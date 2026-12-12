@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Job Stages"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121212">
+
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cardo:ital@1&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a factory floor board: plain words, big targets, one glance tells what is stuck.
@@ -686,8 +690,12 @@ const GS=window.google&&google.script&&google.script.run;
 const EXEC="https:"+SL2+"script.google.com/macros/s/AKfycbz589N1mEfdPPINBzfTfnmzudKx1PKUTzvODapjrqdh9PfhGH5L1SQ88bbM4d92ZpiM7A/exec";
 function api(fn,...args){
   if(GS)return new Promise((ok,no)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e&&e.message?{message:String(e.message).replace(/^Exception:\s*/,"")}:e))[fn](...args)});
-  return fetch(EXEC,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args})})
+  const read=fn==="getState"||fn==="getPage",lim=fn==="uploadChunk"||fn==="readWorkOrder"?180000:30000;
+  const once=()=>{const ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),lim);
+    return fetch(EXEC,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),signal:ac&&ac.signal})
     .then(r=>{if(!r.ok)throw new Error("Network "+r.status);return r.json()})
+    .finally(()=>tm&&clearTimeout(tm))};
+  return once().catch(e=>{if(read)return new Promise(z=>setTimeout(z,1500)).then(once);throw{message:e&&e.name==="AbortError"?"The connection is slow. Try again.":"No connection. Check the internet and try again."}})
     .then(j=>{if(!j||!j.ok)throw{message:(j&&j.error)||"The board did not answer."};return j.r});
 }
 function imgUrl(id,w){return "https:"+SL2+"lh3.googleusercontent.com/d/"+encodeURIComponent(id)+"=w"+(w||900)}
