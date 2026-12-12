@@ -123,6 +123,10 @@ header{border-bottom:1px solid var(--line)}
 .ph h3{margin:0;font-size:20px;line-height:1.15}
 .ph span{font-size:13px;color:var(--soft);font-weight:600}
 .ph b{color:var(--ink)}
+.shr{margin-left:auto;min-height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:inherit;font-weight:700;font-size:13px}
+.shr:hover{background:var(--red);color:#fff}
+.lock{grid-column:1/-1;text-align:center;padding:60px 16px;color:var(--soft)}.lock b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.shbox{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.shbox input{flex:1 1 220px}
 .ph .hot{color:var(--red)}
 .tk .pjn{font-size:12px;font-weight:700;color:var(--soft);text-transform:none}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding-bottom:40px}
@@ -271,6 +275,8 @@ const OWNER={Design:"Design team",Approval:"Design team",Print:"Print operator",
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
+function teamKey(){let k="";const m=/[#&]k=([A-Za-z0-9]+)/.exec(location.hash||"");if(m){k=m[1];try{localStorage.setItem("tjs_key",k)}catch(e){}}if(!k){try{k=localStorage.getItem("tjs_key")||""}catch(e){}}return k}
+function showLocked(){try{localStorage.removeItem("tjs_state")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
@@ -345,7 +351,7 @@ function render(){
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
-    return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}</div>`+g.map(card).join("")}).join("");
+    return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}<button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
 }
 
 function close(){$("veil").classList.add("hide");openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
@@ -463,7 +469,22 @@ document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.
 $("clear").addEventListener("click",()=>{stage=null;filter="live";setProj(null);$("q").value="";render()});
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
 $("q").addEventListener("input",render);
-$("list").addEventListener("click",e=>{const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
+$("list").addEventListener("click",e=>{const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
+const CLIENT_BASE="https:"+SL2+"g8639113459-ui.github.io/job-stages/client.html#t=";
+async function shareSheet(p){
+  show(`<button class="x" aria-label="Close">×</button><h2>Client link</h2><p class="sub">${esc(p)}</p>
+  <p style="margin:0 0 6px">The client sees <b>only this project</b>: job numbers, items and quantities, stage, dates and photos. No notes, names, files or other projects. It updates live.</p>
+  <div id="shIn"><p class="msg">Making the link…</p></div>`);
+  try{const r=await api("shareLink",p);const url=CLIENT_BASE+r.token;
+    $("shIn").innerHTML=`<div class="shbox"><input class="in" id="shUrl" readonly value="${esc(url)}"><button class="btn" id="shCopy">Copy</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" target="_blank" rel="noopener" href="https:${SL2}wa.me/?text=${encodeURIComponent("Live status of your project "+p+" from Tactile Artworks: "+url)}">Send on WhatsApp</a>
+    <a class="btn ghost" target="_blank" rel="noopener" href="${esc(url)}">Open as the client</a></div>
+    <p style="font-size:13px;color:var(--soft);margin:14px 0 6px">Anyone with this link can see this project. Stop it any time; a new link can be made later.</p>
+    <button class="btn ghost" id="shStop" style="color:var(--red);border-color:var(--red)">Stop this link</button><p class="msg" id="shMsg"></p>`;
+    $("shCopy").onclick=()=>{const i=$("shUrl");i.select();(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast("Client link copied."),()=>{try{document.execCommand("copy");toast("Client link copied.")}catch(e){toast("Press and hold the link to copy it.")}})};
+    $("shStop").onclick=async()=>{$("shMsg").textContent="Stopping…";try{await api("stopShare",r.token);$("shMsg").className="msg ok";$("shMsg").textContent="Stopped. The old link no longer opens."}catch(e){$("shMsg").className="msg err";$("shMsg").textContent="Could not stop it: "+(e&&e.message||"try again")}};
+  }catch(e){$("shIn").innerHTML=`<p class="msg err">Could not make the link: ${esc(e&&e.message||"try again")}</p>`}
+}
 $("addBtn").addEventListener("click",()=>{if(!db)return;newForm()});
 /* elements and quantities */
 const qn=v=>{const n=Math.round(+v);return Number.isFinite(n)&&n>=0?n:0};
@@ -692,11 +713,11 @@ function api(fn,...args){
   if(GS)return new Promise((ok,no)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e&&e.message?{message:String(e.message).replace(/^Exception:\s*/,"")}:e))[fn](...args)});
   const read=fn==="getState"||fn==="getPage",lim=fn==="uploadChunk"||fn==="readWorkOrder"?180000:30000;
   const once=()=>{const ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),lim);
-    return fetch(EXEC,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),signal:ac&&ac.signal})
+    return fetch(EXEC,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args,key:teamKey()}),signal:ac&&ac.signal})
     .then(r=>{if(!r.ok)throw new Error("Network "+r.status);return r.json()})
     .finally(()=>tm&&clearTimeout(tm))};
   return once().catch(e=>{if(read)return new Promise(z=>setTimeout(z,1500)).then(once);throw{message:e&&e.name==="AbortError"?"The connection is slow. Try again.":"No connection. Check the internet and try again."}})
-    .then(j=>{if(!j||!j.ok)throw{message:(j&&j.error)||"The board did not answer."};return j.r});
+    .then(j=>{if(j&&j.locked){showLocked();throw{message:"Team link needed."}}if(!j||!j.ok)throw{message:(j&&j.error)||"The board did not answer."};return j.r});
 }
 function imgUrl(id,w){return "https:"+SL2+"lh3.googleusercontent.com/d/"+encodeURIComponent(id)+"=w"+(w||900)}
 function viewUrl(id){return "https:"+SL2+"drive.google.com/file/d/"+encodeURIComponent(id)+"/view"}
@@ -770,6 +791,7 @@ async function start(){
   db=dbShim;assets=assetsShim;sampler=samplerShim;user=null;canWrite=true;canAdmin=true;
   $("setWrap").classList.remove("hide");
   try{const c=JSON.parse(localStorage.getItem("tjs_state")||"null");if(c&&c.jobs)apply(c,true)}catch(e){}
+  if(!teamKey()){showLocked();return}
   poll();
 }
 start();
