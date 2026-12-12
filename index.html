@@ -26,7 +26,8 @@ button{cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>/* no zoom on iPhone when typing */#setDays{font-size:16px}</style>
+<style>/* no zoom on iPhone when typing */#setDays{font-size:16px}
+.whol{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.whol:empty{display:none}.whol button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:700}.whol::before{content:"Tap your name:";flex-basis:100%;font-size:13px;color:var(--soft);font-weight:600}</style>
 </head>
 <body>
 
@@ -328,7 +329,7 @@ textarea.in{min-height:80px;resize:vertical}
 <div class="st"><button class="nv" id="lbP" aria-label="Previous photo">‹</button><img id="lbI" alt=""><button class="nv" id="lbF" aria-label="Next photo">›</button></div></div>
 
 <div class="veil hide" id="who" style="z-index:70" role="dialog" aria-modal="true" aria-labelledby="whoT"><div class="sheet"><h2 id="whoT">Your name</h2><p class="sub">So everyone can see who moved a job or added a file. Asked once on this phone.</p>
-<input class="in" id="whoIn" autocomplete="name" placeholder="e.g. Kiran"><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
+<div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 <style>
 footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color:var(--soft)}
 footer .wrap{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center}
@@ -487,7 +488,7 @@ function repSheet(){const rows=repRows(),by={};rows.forEach(({m})=>{const k=m.it
    Points are worked out on the phone from the jobs themselves (moves dated by the server, material lines, files),
    so everyone sees the same numbers. A stage's points belong to whoever last moved the job forward into it;
    if the job is sent back, those points go, so moving a job back and forth earns nothing. */
-let game={},gameBase=null,gameGoalHit=null,gameSeen=null;
+let game={},gameBase=null,gameGoalHit=null,gameSeen=null,gameKeyPrev=null;
 const PTS={move:10,rescue:5,mat:5,file:2,fileCap:5,ontime:15,add:5};
 const LEVELS=[[0,"Rookie"],[150,"Pro"],[400,"Expert"],[800,"Master"],[1500,"Legend"]];
 const BADGES=[
@@ -505,7 +506,7 @@ function dDiff(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:0
 function levelOf(p){let l=LEVELS[0];LEVELS.forEach(x=>{if(p>=x[0])l=x});const i=LEVELS.indexOf(l),nx=LEVELS[i+1];return{name:l[1],next:nx?nx[1]:"",need:nx?nx[0]-p:0}}
 function scoreEvents(){
   const ev=[],names={},iI=STAGES.indexOf("Install");
-  const who=n=>{const k=nkey(n);if(!k)return "";if(!names[k])names[k]=String(n).trim().replace(/\s+/g," ");return k};
+  const AL=game.aliases||{},who=n=>{let k=nkey(n);if(!k)return "";let disp=String(n).trim().replace(/\s+/g," ");const a=AL[k];if(a){k=nkey(a);disp=a}if(!names[k]||AL[nkey(n)])names[k]=disp;return k};
   jobs.forEach(j=>{
     const h=j.history||[];if(!h.length)return;
     const a=who(h[0].by);if(a&&j.due&&(j.elements||[]).length)ev.push({k:a,p:PTS.add,d:h[0].at,why:"Added job "+j.no,no:j.no,t:"add"});
@@ -541,8 +542,10 @@ function scoreBoard(){
   const dated=done.filter(x=>x.dated);
   return{L,ev,teamToday,goal,doneN:done.length,onRate:dated.length?Math.round(100*dated.filter(x=>x.ok).length/dated.length):null};
 }
-function myKey(){try{return nkey(localStorage.getItem("tjs_name")||"")}catch(e){return ""}}
+function myKey(){let k="";try{k=nkey(localStorage.getItem("tjs_name")||"")}catch(e){}const a=(game.aliases||{})[k];return a?nkey(a):k}
+function allNames(){const m={};jobs.forEach(j=>{(j.history||[]).concat(j.materials||[],j.docs||[],j.links||[]).forEach(x=>{const n=String(x&&x.by||"").trim().replace(/\s+/g," "),k=nkey(n);if(!k)return;const a=(game.aliases||{})[k];const d=a||n;m[nkey(d)]=m[nkey(d)]&&m[nkey(d)].length>=d.length?m[nkey(d)]:d})});return Object.values(m).sort()}
 function gameTick(){
+  if(myKey()!==gameKeyPrev){gameBase=null;gameSeen=null;gameKeyPrev=myKey()}
   const B=scoreBoard(),me=B.L.find(o=>o.k===myKey());
   $("scPts").textContent=me?me.today:0;$("scStreak").textContent=me?me.streak:0;
   $("scRank").textContent=me&&me.rank?"#"+me.rank:"–";$("scLv").textContent=me?me.lv.name:"Rookie";
@@ -602,7 +605,7 @@ function guideSheet(){show(`<button class="x" aria-label="Close">×</button><div
   <li><span><b>Earn points every day</b>Points for each job moved on, on-time finishes and rescued stuck jobs. Top scorer of the month wins the prize.</span></li></ol>
   <div class="row"><button class="btn" type="button" id="gGo">Start</button><button class="btn ghost" type="button" id="gScore">See the scoreboard</button></div></div>`,"guide");
   try{localStorage.setItem("tjs_guide","1")}catch(e){}
-  $("gGo").onclick=()=>{close();myKey()||myName()};$("gScore").onclick=()=>scoreSheet()}
+  $("gGo").onclick=()=>{close();if(!myKey())myName().then(()=>gameTick())};$("gScore").onclick=()=>scoreSheet()}
 $("scoreBtn").addEventListener("click",()=>scoreSheet());
 $("helpBtn").addEventListener("click",guideSheet);
 try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if($("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
@@ -1009,7 +1012,11 @@ function myName(force){
   let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}
   if(n&&!force)return Promise.resolve(n);
   if(whoWait)return whoWait;
-  whoWait=new Promise(res=>{const w=$("who");$("whoIn").value=n;w.classList.remove("hide");setTimeout(()=>$("whoIn").focus(),50);
+  whoWait=new Promise(res=>{const w=$("who"),N=allNames();$("whoIn").value=n;$("whoHint").textContent="";
+    $("whoList").innerHTML=N.map(x=>`<button type="button" data-wn="${esc(x)}">${esc(x)}</button>`).join("");
+    $("whoList").onclick=e=>{const b=e.target.closest("[data-wn]");if(b){$("whoIn").value=b.dataset.wn;done()}};
+    $("whoIn").oninput=()=>{const v=nkey($("whoIn").value),f=v.split(" ")[0];const m=v.length>=3?N.find(x=>{const k=nkey(x);return k!==v&&(k.indexOf(v)===0||v.indexOf(k)===0||k.split(" ")[0]===f)}):null;$("whoHint").textContent=m?`Is this you: ${m}? Tap it above so your points stay together.`:""};
+    w.classList.remove("hide");if(!N.length)setTimeout(()=>$("whoIn").focus(),50);
     const done=()=>{const v=$("whoIn").value.trim().slice(0,40);if(!v){$("whoIn").focus();return}
       try{localStorage.setItem("tjs_name",v)}catch(e){}w.classList.add("hide");whoWait=null;$("whoOk").onclick=null;res(v)};
     $("whoOk").onclick=done;$("whoIn").onkeydown=e=>{if(e.key==="Enter")done()}});
