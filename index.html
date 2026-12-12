@@ -85,6 +85,7 @@ header{border-bottom:1px solid var(--line)}
 
 <style>
 .bar{display:flex;gap:10px;align-items:center;padding:10px 0 14px;position:sticky;top:0;background:var(--bg);z-index:5}
+@media(max-width:700px){.bar{flex-wrap:wrap}.bar input{flex:1 1 100%!important}.bar .btn{flex:1 1 0;padding:0 8px;font-size:15px}.bar .wo{flex:0 0 52px}}
 .bar input{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px}
 .btn{height:48px;border-radius:24px;border:0;padding:0 20px;font-weight:700;background:var(--red);color:#fff;white-space:nowrap}
 .btn.ghost{background:var(--tint);color:var(--ink)}
@@ -100,6 +101,7 @@ header{border-bottom:1px solid var(--line)}
   <div class="bar">
     <input id="q" type="search" placeholder="Search job no, project, client, item, owner" aria-label="Search">
     <button class="btn ghost wo" id="woBtn" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
+    <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
     <button class="btn" id="addBtn">+ New job</button>
     <input type="file" id="pfile" class="hide" multiple>
     <input type="file" id="file" class="hide" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.docx,.txt,image/*,application/pdf">
@@ -260,7 +262,11 @@ textarea.in{min-height:80px;resize:vertical}
 .eadd button{background:none;border:0;color:var(--red);font-weight:700;min-height:40px;padding:0}
 .etot{font-size:14px;font-weight:700;color:var(--soft)}.etot b{font-size:24px;color:var(--red);font-variant-numeric:tabular-nums}
 .chk{background:var(--ambbg);color:var(--amb);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;margin:6px 0}
-.tk[draggable=true]{cursor:grab}.tk.dragging{opacity:.4}
+.tk[draggable=true]{cursor:grab}.tk{cursor:pointer}.tk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.qm{margin-top:4px;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:14px;width:100%}
+.qm:hover{background:var(--ink);color:var(--bg)}.qm.warn{border-color:var(--amb);color:var(--amb)}
+.rp table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.rp th,.rp td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}.rp td.n{text-align:right;font-weight:800}.rp th.n{text-align:right}
+.rp .mtabs{margin:4px 0 10px}.tk.dragging{opacity:.4}
 .stop.over .ring{border-color:var(--red);background:var(--redbg);transform:scale(1.12)}
 </style>
 <div class="drop hide" id="drop"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M12 11v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><b id="dropT">Drop the work order here</b><span id="dropS">Claude reads it and fills in the new job.</span></div></div>
@@ -370,13 +376,14 @@ function render(){
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage);
     const pfTxt=(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
     const cover=pics.length?`<span class="cover"><img src="${IMG(pics[pics.length-1].id)}" alt="" loading="lazy" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
-    return `<button class="tk f-${r.f}" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
+    const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
+    return `<div class="tk f-${r.f}" role="button" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
       <span class="cl">${esc(j.client)}</span>
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span>${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span>${due}</span><span>${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${pfTxt}</span></button>`};
+      <span class="meta"><span>${due}</span><span>${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${pfTxt}</span>${nx&&canWrite!==false?`<button type="button" class="qm${mNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -407,6 +414,22 @@ async function addMat(){const it=$("mItem"),q=+$("mQty").value,m=$("eMsg"),opt=i
   catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}}
 function wireMat(){const T=$("mTypes");if(!T)return;T.onclick=e=>{const b=e.target.closest("[data-mt]");if(!b)return;matType=b.dataset.mt;$("mForm").innerHTML=matForm();wireMat()};
   const it=$("mItem");if(it)it.onchange=()=>{const o=it.selectedOptions[0];if($("mCode"))$("mCode").value=o.dataset.code||"";$("mQty").placeholder=o.dataset.unit==="sheet"?"Sheets":"Sq ft"}}
+let repRange="week",repProj="";
+function repRows(){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const from=repRange==="today"?t0:repRange==="week"?new Date(t0.getTime()-6*864e5):repRange==="month"?new Date(now.getFullYear(),now.getMonth(),1):null;
+  const out=[];jobs.forEach(j=>{if(repProj&&projOf(j)!==repProj)return;(j.materials||[]).forEach(m=>{const d=new Date(m.at);if(from&&d<from)return;out.push({j,m})})});return out}
+function repSheet(){const rows=repRows(),by={};rows.forEach(({m})=>{const k=m.item+(m.unit!=="sheet"&&m.spec?" · "+m.spec:"");const o=by[k]=by[k]||{item:m.item,code:m.unit!=="sheet"?m.spec:"",type:m.type,unit:m.unit,qty:0,sqft:0,jobs:new Set()};o.qty+=+m.qty||0;o.sqft+=+m.sqft||0});
+  rows.forEach(({j,m})=>{const k=m.item+(m.unit!=="sheet"&&m.spec?" · "+m.spec:"");by[k].jobs.add(j.no)});
+  const L=Object.values(by).sort((a,b)=>a.type.localeCompare(b.type)||b.sqft-a.sqft),tot=L.reduce((s,o)=>s+o.sqft,0);
+  const R=[["today","Today"],["week","Last 7 days"],["month","This month"],["all","All"]];
+  show(`<button class="x" aria-label="Close">×</button><h2>Material report</h2><p class="sub">${tot.toFixed(1)} sq ft used · ${rows.length} entr${rows.length==1?"y":"ies"}</p>
+  <div class="rp"><div class="mtabs" id="rpR">${R.map(([k,l])=>`<button type="button" data-rr="${k}" aria-pressed="${k===repRange}">${l}</button>`).join("")}</div>
+  <select class="in" id="rpP"><option value="">All projects</option>${projList().map(p=>`<option${p===repProj?" selected":""}>${esc(p)}</option>`).join("")}</select>
+  ${L.length?`<table><thead><tr><th>Material</th><th class="n">Used</th><th class="n">Sq ft</th></tr></thead><tbody>${L.map(o=>`<tr><td>${esc(o.item)}${o.code?` <span style="color:var(--soft)">· ${esc(o.code)}</span>`:""}<br><span style="color:var(--soft);font-size:12px">${esc(o.type)} · job${o.jobs.size>1?"s":""} ${esc([...o.jobs].join(", "))}</span></td><td class="n">${+o.qty.toFixed(2)} ${o.unit==="sheet"?"sh":"sq ft"}</td><td class="n">${o.sqft.toFixed(1)}</td></tr>`).join("")}</tbody></table>
+  <div class="row"><button class="btn ghost" type="button" id="rpCopy">Copy for Excel</button></div>`:`<p class="msg">No material entered for this choice yet.</p>`}</div>`);
+  $("rpR").onclick=e=>{const b=e.target.closest("[data-rr]");if(b){repRange=b.dataset.rr;repSheet()}};$("rpP").onchange=e=>{repProj=e.target.value;repSheet()};
+  const c=$("rpCopy");if(c)c.onclick=()=>{const tsv=[["Date","Job no","Project","Stage","Type","Item","Thickness / code","Qty","Unit","Sq ft","By"].join("\t")].concat(rows.map(({j,m})=>[String(m.at||"").slice(0,10),j.no,projOf(j),m.stage,m.type,m.item,m.spec,m.qty,m.unit,m.sqft,m.by].join("\t"))).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject()).then(()=>toast("Copied. Paste into Excel or Sheets."),()=>toast("Could not copy on this phone."))}}
 function close(){$("veil").classList.add("hide");openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html){$("sheet").innerHTML=html;$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
@@ -538,7 +561,8 @@ document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.
 $("clear").addEventListener("click",()=>{stage=null;filter="live";setProj(null);$("q").value="";render()});
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
 $("q").addEventListener("input",render);
-$("list").addEventListener("click",e=>{const g=e.target.closest("[data-merge]");if(g){mergeSheet(g.dataset.merge);return}const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
+$("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
+$("list").addEventListener("click",e=>{const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}const g=e.target.closest("[data-merge]");if(g){mergeSheet(g.dataset.merge);return}const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
 const CLIENT_BASE="https:"+SL2+"g8639113459-ui.github.io/project-status/#t=";
 let mergeFrom=null;
 function mergeSheet(p){mergeFrom=p;const n=jobs.filter(j=>projOf(j)===p).length,others=projList().filter(x=>x!==p);
@@ -563,6 +587,7 @@ async function shareSheet(p){
     $("shStop").onclick=async()=>{$("shMsg").textContent="Stopping…";try{await api("stopShare",r.token);$("shMsg").className="msg ok";$("shMsg").textContent="Stopped. The old link no longer opens."}catch(e){$("shMsg").className="msg err";$("shMsg").textContent="Could not stop it: "+(e&&e.message||"try again")}};
   }catch(e){$("shIn").innerHTML=`<p class="msg err">Could not make the link: ${esc(e&&e.message||"try again")}</p>`}
 }
+$("repBtn").onclick=()=>repSheet();
 $("addBtn").addEventListener("click",()=>{if(!db)return;newForm()});
 /* elements and quantities */
 const qn=v=>{const n=Math.round(+v);return Number.isFinite(n)&&n>=0?n:0};
