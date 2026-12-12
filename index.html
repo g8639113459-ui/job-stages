@@ -170,6 +170,18 @@ textarea.in{min-height:80px;resize:vertical}
 .row{display:flex;gap:10px;margin-top:16px}.row .btn{flex:1}
 .msg{min-height:22px;font-size:14px;font-weight:600;margin-top:10px}
 .msg.err{color:var(--red)}.msg.ok{color:var(--grn)}
+.mat{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.mat.need{border-color:var(--red);box-shadow:0 0 0 3px rgba(208,62,72,.12)}
+.mat h4{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mat h4 small{font-weight:600;color:var(--soft);font-size:12.5px}
+.ml{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.ml b{font-size:17px}.ml small{color:var(--soft);display:block;font-size:12px}
+.ml button{border:0;background:none;color:var(--soft);font-size:20px;width:36px;height:36px}
+.mtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mtabs button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;font-size:13px}
+.mtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:6px}
+.nomat{color:var(--amb);font-weight:700}
 .hist{list-style:none;margin:8px 0 0;padding:0 0 0 18px;border-left:3px solid var(--line)}
 .hist li{position:relative;padding:4px 0 10px;font-size:14px}
 .hist li::before{content:"";position:absolute;left:-26px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
@@ -285,7 +297,7 @@ const nice=s=>{const d=pd(s);return d?d.toLocaleDateString("en-IN",{day:"numeric
 const h=new Date().getHours();$("hi").textContent=h<12?"Good morning.":h<17?"Good afternoon.":"Good evening.";
 
 let assets=null,sampler=null,pending=[],dragId=null;
-let proj=null;try{proj=localStorage.getItem("tjs_proj")||null}catch(e){}
+let mats=[],matType="Acrylic";let proj=null;try{proj=localStorage.getItem("tjs_proj")||null}catch(e){}
 let db=null,user=null,jobs=[],stuckDays=2,canWrite=true,canAdmin=false,filter="live",stage=null,openId=null,openSig="",names={},lastMsg=null;
 
 function judge(j){
@@ -355,7 +367,8 @@ function render(){
     const atTxt=r.at===null?"":`${r.at} day${r.at==1?"":"s"} at ${esc(j.stage)}`;
     const due=r.left===null?"":r.left<0?`<b style="color:var(--red)">${-r.left} day${r.left==-1?"":"s"} late</b>`:`Due ${nice(j.due)} · ${r.left} day${r.left==1?"":"s"} left`;
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
-    const pfTxt=pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"";
+    const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage);
+    const pfTxt=(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
     const cover=pics.length?`<span class="cover"><img src="${IMG(pics[pics.length-1].id)}" alt="" loading="lazy" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
     return `<button class="tk f-${r.f}" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
@@ -370,6 +383,30 @@ function render(){
     return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
 }
 
+function matDone(j,stage){return (j.materials||[]).some(m=>m.stage===stage)||!!(j.noMat&&j.noMat[stage])}
+const MTYPES=[["Acrylic","Acrylic"],["Printing vinyl","Printing vinyl"],["Board","ACP / boards"],["Cut film","Cut film"]];
+function matItems(t){return mats.filter(m=>m.type===t)}
+function matLabel(m){return m.unit==="sheet"?`${m.thick} · ${m.detail||m.name}`:m.name}
+function matForm(){const it=matItems(matType),first=it[0]||{};const vin=matType==="Printing vinyl"||matType==="Cut film";
+  return `<div class="mtabs" id="mTypes">${MTYPES.map(([t,l])=>`<button type="button" data-mt="${t}" aria-pressed="${t===matType}">${l}</button>`).join("")}</div>
+  <div class="mrow"><select class="in" id="mItem">${it.map(m=>`<option value="${esc(m.name)}" data-code="${esc(m.code||"")}" data-unit="${m.unit}">${esc(matLabel(m))}</option>`).join("")}</select>
+  <input class="in" id="mQty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${first.unit==="sheet"?"Sheets":"Sq ft"}"></div>
+  ${vin?`<input class="in" id="mCode" placeholder="Vinyl code, e.g. IJ1220" value="${esc(first.code||"")}" style="margin-top:8px">`:""}
+  <p style="font-size:12.5px;color:var(--soft);margin:6px 0 0" id="mHint">${first.unit==="sheet"?"Sheets used (8 x 4 ft). Half a sheet = 0.5.":"Sq ft used, including waste."}</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="mAdd">Add material</button></div>`}
+function matHtml(j){const ls=(j.materials||[]).slice().reverse(),need=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),nm=j.noMat||{};
+  return `<div class="mat${need&&lastMsg&&lastMsg.id===j._id?" need":""}" id="matBox"><h4>Material used <small>${ls.length?ls.reduce((s,m)=>s+(+m.sqft||0),0).toFixed(1)+" sq ft in total":"for stock"}</small></h4>
+  ${ls.map(m=>`<div class="ml"><b>${esc(m.qty)}</b><span>${esc(m.unit==="sheet"?(m.qty==1?"sheet":"sheets"):"sq ft")} · ${esc(m.item)}${m.unit!=="sheet"&&m.spec?` · code ${esc(m.spec)}`:""}<small>${esc(m.sqft)} sq ft · at ${esc(m.stage)} · ${esc(m.by||"")}</small></span>${canWrite?`<button type="button" data-rmm="${esc(m.id)}" aria-label="Remove">×</button>`:""}</div>`).join("")}
+  ${Object.keys(nm).map(s=>`<div class="ml"><b>–</b><span>No material used at ${esc(s)}<small>${esc(nm[s].by||"")}</small></span><span></span></div>`).join("")}
+  ${canWrite?`<div id="mForm">${mats.length?matForm():`<p class="msg">Loading the material list…</p>`}</div>${["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?`<button class="btn ghost" type="button" id="mNone" style="margin-top:8px">No material used at ${esc(j.stage)}</button>`:""}`:""}</div>`}
+async function addMat(){const it=$("mItem"),q=+$("mQty").value,m=$("eMsg"),opt=it&&it.selectedOptions[0];if(!opt){return}
+  if(!(q>0)){m.className="msg err";m.textContent="Enter how much was used.";$("mQty").focus();return}
+  const code=$("mCode")?$("mCode").value.trim():"";if(matType==="Printing vinyl"&&!code&&!opt.dataset.code){m.className="msg err";m.textContent="Enter the vinyl code (for example IJ1220).";$("mCode").focus();return}
+  const j=jobs.find(x=>x._id===openId);m.className="msg";m.textContent="Saving the material…";
+  try{apply(await api("addMaterial",j.no,{item:it.value,qty:q,code,stage:j.stage,byName:await myName()}));lastMsg={id:openId,cls:"msg ok",text:"Material saved. Stock will update."};openSig="";openJob(openId)}
+  catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}}
+function wireMat(){const T=$("mTypes");if(!T)return;T.onclick=e=>{const b=e.target.closest("[data-mt]");if(!b)return;matType=b.dataset.mt;$("mForm").innerHTML=matForm();wireMat()};
+  const it=$("mItem");if(it)it.onchange=()=>{const o=it.selectedOptions[0];if($("mCode"))$("mCode").value=o.dataset.code||"";$("mQty").placeholder=o.dataset.unit==="sheet"?"Sheets":"Sq ft"}}
 function close(){$("veil").classList.add("hide");openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html){$("sheet").innerHTML=html;$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
@@ -377,13 +414,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),stuckDays].join("|");
+  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
+  if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
   const hist=(j.history||[]).slice().reverse().map(x=>`<li><b>${esc(x.stage)}</b> · ${esc(nice(x.at))}<br><span>${esc(x.by||"")}</span></li>`).join("");
   show(`<button class="x" aria-label="Close">×</button>
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(j.stage||"No stage")}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
+  ${matHtml(j)}
   ${prodHtml(j,canWrite!==false)}
   ${docsHtml(j.docs||[],canWrite!==false)}
   ${assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:""}
@@ -400,12 +439,17 @@ function openJob(id){
   <p class="msg" id="eMsg"></p>
   <label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`);
   if(lastMsg&&lastMsg.id===id){$("eMsg").className=lastMsg.cls;$("eMsg").textContent=lastMsg.text}
-  wirePicker("eProj");
+  wirePicker("eProj");wireMat();
   loadNames((j.history||[]).map(x=>x.by));
 }
 
 async function moveTo(id,st){
   const j=jobs.find(x=>x._id===id);if(!j||j.stage===st)return;
+  if(["Print","Cut"].includes(j.stage)&&STAGES.indexOf(st)>STAGES.indexOf(j.stage)&&!matDone(j,j.stage)){
+    lastMsg={id,cls:"msg err",text:`Before moving out of ${j.stage}, enter the material used (or tap "No material used at ${j.stage}").`};
+    const m=$("eMsg");if(m&&openId===id){m.className=lastMsg.cls;m.textContent=lastMsg.text}
+    const box=$("matBox");if(box&&openId===id){box.classList.add("need");box.scrollIntoView({behavior:"smooth",block:"center"})}else{openJob(id);setTimeout(()=>{const b=$("matBox");if(b){b.classList.add("need");b.scrollIntoView({behavior:"smooth",block:"center"})}},200)}
+    toast(`Enter the material used at ${j.stage} first.`);return}
   const me=await myName(),t=today();
   const history=(j.history||[]).concat([{stage:st,at:t,by:me||""}]).slice(-60);
   await write(id,{stage:st,stageAt:t,owner:OWNER[st],history,updated:new Date().toISOString(),by:me||""},`Moved to ${st}.`);
@@ -421,6 +465,9 @@ $("sheet").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.useproj){const s=$(b.dataset.for);s.value=b.dataset.useproj;$(b.dataset.for+"New").classList.add("hide");$(b.dataset.for+"Hint").textContent="";return}
   if(b.id==="mgGo")return doMerge();
+  if(b.id==="mAdd")return addMat();
+  if(b.id==="mNone"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{apply(await api("addMaterial",j.no,{none:true,stage:j.stage,byName:await myName()}));lastMsg={id:openId,cls:"msg ok",text:`Noted: no material used at ${j.stage}.`};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}})();return}
+  if(b.dataset.rmm){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Removing…";try{apply(await api("removeMaterial",j.no,b.dataset.rmm,await myName()));lastMsg={id:openId,cls:"msg ok",text:"Removed. The stock gets the amount back."};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not remove: "+(e&&e.message||"try again")}})();return}
   if(b.id==="nSave")return addJob();
   if(b.dataset.addel!==undefined){const box=b.closest(".eled");box.querySelector(".rows").insertAdjacentHTML("beforeend",elRow({}));elTotal(box);box.querySelector(".rows .er:last-child input.q").focus();return}
   if(b.dataset.rmel!==undefined){const box=b.closest(".eled");b.closest(".er").remove();elTotal(box);return}
@@ -773,6 +820,7 @@ let ver=0,pollT=null,busy=false;
 function apply(st,cached){
   if(!st)return;
   stuckDays=+st.stuckDays>=1?+st.stuckDays:2;$("setDays").value=stuckDays;
+  if(st.materials&&st.materials.length)mats=st.materials;
   if(!st.same){ver=st.ver;jobs=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}))}
   if(cached)sync(false,"Saved copy · updating…");else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()));if(!st.same){try{localStorage.setItem("tjs_state",JSON.stringify({ver:ver,stuckDays:stuckDays,jobs:jobs}))}catch(e){}}}
   render();if(openId)openJob(openId);
