@@ -470,7 +470,7 @@ $("clear").addEventListener("click",()=>{stage=null;filter="live";setProj(null);
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
 $("q").addEventListener("input",render);
 $("list").addEventListener("click",e=>{const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
-const CLIENT_BASE="https:"+SL2+"g8639113459-ui.github.io/job-stages/client.html#t=";
+const CLIENT_BASE="https:"+SL2+"g8639113459-ui.github.io/project-status/#t=";
 async function shareSheet(p){
   show(`<button class="x" aria-label="Close">×</button><h2>Client link</h2><p class="sub">${esc(p)}</p>
   <p style="margin:0 0 6px">The client sees <b>only this project</b>: job numbers, items and quantities, stage, dates and photos. No notes, names, files or other projects. It updates live.</p>
@@ -791,7 +791,6 @@ async function start(){
   db=dbShim;assets=assetsShim;sampler=samplerShim;user=null;canWrite=true;canAdmin=true;
   $("setWrap").classList.remove("hide");
   try{const c=JSON.parse(localStorage.getItem("tjs_state")||"null");if(c&&c.jobs)apply(c,true)}catch(e){}
-  if(!teamKey()){showLocked();return}
   poll();
 }
 start();
