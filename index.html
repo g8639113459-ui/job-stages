@@ -637,7 +637,7 @@ try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if($("veil").classList
 
 /* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
 const PROOF=["QC","Install"];
-function picDone(j,stage){const from=j.stageAt||"";return (j.docs||[]).some(d=>isPic(d)&&String(d.at||"")>=from)||!!(j.noPic&&j.noPic[stage])}
+function picDone(j,stage){const from=j.stageAt||"";return (j.docs||[]).some(d=>isPic(d)&&(d.stage?d.stage===stage&&String(d.at||"")>=from:String(d.at||"")>from))||!!(j.noPic&&j.noPic[stage])}
 function needPic(j){return PROOF.includes(j.stage)&&!picDone(j,j.stage)}
 const REASONS=["Waiting for client approval","Waiting for material","Machine down","Waiting for site","Not enough people","Design changes","Other"];
 function delayOf(j){const d=j.delay;return d&&d.stage===j.stage?d:null}
@@ -1046,7 +1046,7 @@ async function attach(id,files){
   if(!keep.length)return;
   const me=await myName();
   const m=$("eMsg");if(m){m.className="msg";m.textContent="Saving "+keep.length+" document"+(keep.length>1?"s":"")+"…"}
-  const docs=await uploadAll(keep,me);if(!docs.length){if(m)m.textContent="";return}
+  const docs=(await uploadAll(keep,me)).map(d=>Object.assign(d,{stage:j.stage}));if(!docs.length){if(m)m.textContent="";return}
   const cur=jobs.find(x=>x._id===id)||j;
   await write(id,{docs:(cur.docs||[]).concat(docs).slice(-40),updated:new Date().toISOString()},docs.length>1?docs.length+" documents added.":"Document added.");
 }
