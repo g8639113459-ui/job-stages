@@ -1705,6 +1705,9 @@ body>footer{display:none}
 .app .side .cnt span{white-space:nowrap;letter-spacing:.02em}
 .app .side .cnt{padding-left:7px;padding-right:5px}
 @media(max-width:759px){.app.tight .side>section{display:none}}
+/* phone: smaller photo strip on cards so more jobs fit */
+@media(max-width:759px){.app .tk .cover{height:110px;max-height:110px}.app .tk .cover img{height:100%;width:100%;object-fit:cover}}
+@media(min-width:760px) and (max-height:800px){.app .tk .cover{height:130px;max-height:130px}.app .tk .cover img{height:100%;width:100%;object-fit:cover}}
 @media print{html,body{height:auto;overflow:visible}.app{display:block;height:auto}}
 </style>
 
