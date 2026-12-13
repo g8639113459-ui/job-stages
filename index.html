@@ -161,7 +161,7 @@ header{border-bottom:1px solid var(--line)}
     <input type="file" id="file" class="hide" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.docx,.txt,image/*,application/pdf">
   </div>
   <p class="droptip" id="dropTip"><span class="desk">Drag a work order (PDF, photo, Excel or Word) anywhere on this page: Claude reads it and fills in the new job. Drag a job card onto a stage to move it.</span><span class="touch">Tap the document button to add a job from its work order (PDF, photo, Excel or Word): Claude reads it and fills in the boxes.</span></p>
-  <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button></div>
+  <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button></div>
   <div class="projs" id="projs" aria-label="Projects"></div>
   <p class="showing"><span id="showing"></span><button id="clear" class="hide">Show all live jobs</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
@@ -240,6 +240,25 @@ header{border-bottom:1px solid var(--line)}
 @media(max-width:700px){.rvnum{grid-template-columns:repeat(2,1fr)}.rvnum b{font-size:9vw}.rvnum span,.rvk{font-size:3.5vw}.tv h2{font-size:7vw}.rvbars div,.tvlist div,.tvlb div{font-size:4vw}.tvp{font-size:4vw}.rvnav{flex-wrap:wrap;font-size:3vw}}
 </style>
 <div id="rv" class="tv hide" role="dialog" aria-label="Weekly review"><div class="tvin"></div></div>
+<style>
+#crep{position:fixed;inset:0;z-index:85;background:#fff;color:#111;overflow:auto;font-family:Montserrat,system-ui,sans-serif}
+.crbar{position:sticky;top:0;background:#f6f6f7;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px max(4vw,14px);border-bottom:1px solid #e4e4e7}.crbar span{font-size:12px;color:#636466}
+.crdoc{max-width:820px;margin:0 auto;padding:28px max(4vw,16px) 40px}
+.crtop{display:flex;gap:18px;align-items:center;border-bottom:3px solid #d03e48;padding-bottom:14px}.crtop img{height:44px}.crtop h1{margin:0;font-size:26px}.crtop p{margin:2px 0 0;color:#636466;font-weight:600}
+.crtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 6px}.crtiles div{border:1px solid #e4e4e7;border-radius:12px;padding:10px 12px}.crtiles b{display:block;font-size:24px}.crtiles span{font-size:12px;color:#636466;font-weight:600}
+.crsum{font-size:14px;color:#636466;margin:6px 0 14px}
+.crj{border:1px solid #e4e4e7;border-radius:12px;padding:12px 14px;margin:0 0 10px;break-inside:avoid}.crh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.crh b{font-size:17px}
+.crs{font-size:13px;font-weight:700;background:#fdecee;color:#a1222c;border-radius:12px;padding:2px 10px}.crj p{margin:4px 0;font-size:14px}.crj ul{margin:6px 0;padding-left:18px;font-size:14px}.crj li span{color:#636466}
+.crt{color:#636466;font-size:12px!important}.crp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.crp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.crft{margin-top:18px;font-size:12px;color:#636466;word-break:break-all}
+@media print{body.crOn>*:not(#crep){display:none!important}#crep{position:static;overflow:visible}.noprint{display:none!important}.crdoc{padding:0}}
+@media(max-width:520px){.crtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.crp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plan{list-style:none;margin:0 0 8px;padding:0;counter-reset:pl}.plan li{counter-increment:pl;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.pl1{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.pl1::before{content:counter(pl);font-weight:800;color:var(--red)}.pl1 b{font-size:17px}.pl1 span{font-size:13px;color:var(--soft)}.pl1 em{font-style:normal;font-weight:800;color:var(--red);font-size:13px}
+.pl2{font-size:13px;margin:4px 0 6px}.plan .chips{gap:6px}.plan .chip{min-height:36px;font-size:13px}
+.alerts{font-size:12px;color:var(--soft)}.alerts.on{color:var(--grn);font-weight:700}
+</style>
+<div id="crep" class="hide" role="dialog" aria-label="Client progress report"></div>
 <datalist id="projList"></datalist>
 <main class="wrap"><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 
@@ -374,6 +393,7 @@ footer input{width:70px;min-height:40px;border:1px solid var(--line);border-radi
 <footer><div class="wrap">
   <span>Tactile Artworks · Factory AI · Job stage tracker (#121) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button></span>
+  <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
 </div></footer>
 
@@ -479,7 +499,7 @@ function render(){
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
-    return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
+    return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr mg" data-rep="${esc(p)}">Report</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
 }
 
 function matDone(j,stage){return (j.materials||[]).some(m=>m.stage===stage)||!!(j.noMat&&j.noMat[stage])}
@@ -786,6 +806,63 @@ document.addEventListener("keydown",e=>{if($("rv").classList.contains("hide"))re
 $("rvBtn").addEventListener("click",rvOn);
 if(location.hash==="#review")setTimeout(rvOn,700);
 
+/* ---------- client report (print / save as PDF), machine plan, WhatsApp share-in ---------- */
+function clientReport(p){
+  const L=jobs.filter(j=>projOf(j)===p).sort((a,b)=>String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+  const done=L.filter(j=>["Install","Invoiced"].includes(j.stage)).length,pcs=L.reduce((s,j)=>s+pieces(j),0);
+  const logo=(document.querySelector(".plate img")||{}).src||"";
+  const word={Design:"Design",Approval:"Waiting for approval",Print:"In production",Cut:"In production",QC:"Quality check",Dispatch:"Dispatched",Install:"Installed",Invoiced:"Completed"};
+  const by={};L.forEach(j=>{const w=word[j.stage]||j.stage;by[w]=(by[w]||0)+1});
+  const rows=L.map(j=>{const h=(j.history||[]).filter((x,i,a)=>a.findIndex(y=>y.stage===x.stage)===i).map(x=>`${esc(word[x.stage]||x.stage)} ${esc(nice(x.at))}`).join(" → ");
+    const pics=(j.docs||[]).filter(isPic).slice(-4);
+    return `<section class="crj"><div class="crh"><b>Job ${esc(j.no)}</b><span class="crs">${esc(word[j.stage]||j.stage)}</span></div>
+    <p>${esc(j.client||"")}${j.due?` · Due ${esc(nice(j.due))}`:""}</p>
+    ${(j.elements||[]).length?`<ul>${j.elements.filter(e=>e.name).map(e=>`<li><b>${esc(e.qty||"")}</b> ${esc(e.name)}${e.size?` <span>${esc(e.size)}</span>`:""}</li>`).join("")}</ul>`:j.items?`<p>${esc(j.items)}</p>`:""}
+    ${h?`<p class="crt">${h}</p>`:""}
+    ${pics.length?`<div class="crp">${pics.map(d=>`<img src="${esc(imgUrl(d.id,500))}" alt="Photo of job ${esc(j.no)}" loading="eager">`).join("")}</div>`:""}</section>`}).join("");
+  $("crep").innerHTML=`<div class="crbar noprint"><button class="btn" type="button" id="crPrint">Print / Save as PDF</button><button class="btn ghost" type="button" id="crClose">Close</button><span>On iPhone: Print, then pinch the preview out and Share to save the PDF.</span></div>
+  <div class="crdoc"><div class="crtop">${logo?`<img src="${logo}" alt="Tactile Artworks">`:""}<div><h1>${esc(p)}</h1><p>Progress report · ${esc(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}))}</p></div></div>
+  <div class="crtiles"><div><b>${L.length}</b><span>jobs</span></div><div><b>${pcs||"–"}</b><span>pieces</span></div><div><b>${done}</b><span>installed or completed</span></div><div><b>${L.length?Math.round(100*done/L.length):0}%</b><span>done</span></div></div>
+  <p class="crsum">${Object.entries(by).map(([w,n])=>`${n} ${esc(w.toLowerCase())}`).join(" · ")}</p>
+  ${rows||"<p>No jobs in this project yet.</p>"}
+  <p class="crft">Tactile Artworks · live status: ${esc((shareCache||[]).find(s=>s.project===p)?CLIENT_BASE+(shareCache||[]).find(s=>s.project===p).token:"ask us for your project link")}</p></div>`;
+  $("crep").classList.remove("hide");document.body.classList.add("crOn");
+  $("crPrint").onclick=()=>window.print();$("crClose").onclick=()=>{$("crep").classList.add("hide");document.body.classList.remove("crOn")};
+  if(!shareCache)loadShares().then(()=>{if(!$("crep").classList.contains("hide"))clientReport(p)});
+}
+/* machine plan */
+const MACH={Print:["HP Latex 700W","UV printer"],Cut:["Biesse CNC router","Laser cutter","Plotter cutter","By hand"]};
+const SPEED={"HP Latex 700W":150,"UV printer":60,"Biesse CNC router":40,"Laser cutter":25,"Plotter cutter":200};
+function planSheet(){
+  const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>["Print","Cut"].includes(x.j.stage));
+  const order=(a,b)=>(a.r.late?0:1)-(b.r.late?0:1)||String(a.j.due||"9999").localeCompare(String(b.j.due||"9999"))||(b.r.at||0)-(a.r.at||0);
+  const groups={};live.forEach(x=>{const m=x.j.machine&&MACH[x.j.stage].includes(x.j.machine)?x.j.machine:(x.j.stage==="Print"?"HP Latex 700W":"Cut · machine not set");(groups[m]=groups[m]||[]).push(x)});
+  const names=["HP Latex 700W","UV printer","Biesse CNC router","Laser cutter","Plotter cutter","By hand","Cut · machine not set"].filter(n=>groups[n]);
+  const sq=j=>(j.materials||[]).filter(m=>m.stage===j.stage).reduce((s,m)=>s+(+m.sqft||0),0);
+  const card=(x,m)=>{const s=sq(x.j),hrs=s&&SPEED[m]?s/SPEED[m]:0;
+    return `<li><div class="pl1"><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span>${x.r.late?`<em>late</em>`:x.r.left!==null?`<span>due ${esc(nice(x.j.due))}</span>`:`<span>no due date</span>`}</div>
+    <div class="pl2">${esc(((x.j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||x.j.items||"")}${s?` · ${s.toFixed(0)} sq ft${hrs?` ≈ ${hrs<1?Math.round(hrs*60)+" min":hrs.toFixed(1)+" h"}`:""}`:""} · ${x.r.at} day${x.r.at==1?"":"s"} here</div>
+    <div class="chips">${MACH[x.j.stage].map(k=>`<button class="chip" type="button" data-mach="${esc(k)}" data-mj="${esc(x.j._id)}" aria-pressed="${x.j.machine===k}">${esc(k)}</button>`).join("")}</div></li>`};
+  const next=jobs.filter(j=>j.stage==="Approval").length,nextCut=jobs.filter(j=>j.stage==="Print").length;
+  show(`<button class="x" aria-label="Close">×</button><h2>Machine plan · today</h2><p class="sub">Jobs at Print and Cut, in order: late first, then by due date. Tap a machine to set where a job runs.</p>
+  ${names.length?names.map(m=>{const L=groups[m].sort(order),tot=L.reduce((s,x)=>s+sq(x.j),0),h=SPEED[m]&&tot?tot/SPEED[m]:0;
+    return `<h3 class="sh3">${esc(m)} · ${L.length} job${L.length>1?"s":""}${h?` · about ${h.toFixed(1)} h of running`:""}</h3><ol class="plan">${L.map(x=>card(x,m)).join("")}</ol>`}).join(""):`<p class="msg">No jobs at Print or Cut right now.</p>`}
+  <p class="note">Coming next: ${next} job${next==1?"":"s"} at Approval (to Print), ${nextCut} at Print (to Cut). Run times use the machine speeds in the stock register's Rework Rates tab and the sq ft entered as material.</p>
+  <div class="row"><button class="btn ghost" type="button" id="plCopy">Copy plan for WhatsApp</button></div>`,"plan");
+  $("sheet").querySelectorAll("[data-mach]").forEach(b=>b.onclick=async()=>{const j=jobs.find(x=>x._id===b.dataset.mj);if(!j)return;try{const me=await myName();apply(await api("patchJob",j.no,{machine:b.dataset.mach,byName:me}));planSheet()}catch(e){toast("Could not save: "+(e&&e.message||"try again"))}});
+  $("plCopy").onclick=()=>{const t=[`*Machine plan · ${nice(today())}*`].concat(names.map(m=>`\n*${m}*\n`+groups[m].sort(order).map((x,i)=>`${i+1}. ${x.j.no} ${projOf(x.j)}${x.r.late?" (LATE)":x.j.due?" (due "+nice(x.j.due)+")":""}`).join("\n"))).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied. Paste it in the team WhatsApp group."),()=>toast("Could not copy on this phone."))}}
+$("planBtn").addEventListener("click",planSheet);
+/* work order shared from WhatsApp (Android: Share > Job Stages) */
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+async function takeShared(){if(!/[?&]shared=1/.test(location.search)||!window.caches)return;
+  try{const c=await caches.open("tjs-share"),r=await c.match("shared-file");if(!r){toast("Nothing was shared. Try again from WhatsApp.");return}
+    const b=await r.blob(),n=decodeURIComponent(r.headers.get("x-name")||"work-order.jpg");await c.delete("shared-file");
+    history.replaceState(null,"",location.pathname);const f=new File([b],n,{type:b.type||"image/jpeg"});
+    const go=()=>{if(!db){setTimeout(go,400);return}openId=null;takeFiles([f]);toast("Work order received from WhatsApp. Claude is reading it…")};go()}
+  catch(e){toast("Could not open the shared work order.")}}
+setTimeout(takeShared,800);
+
 function close(){$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html,view){$("sheet").dataset.view=view||"";$("sheet").innerHTML=html;$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
@@ -931,7 +1008,7 @@ $("clear").addEventListener("click",()=>{stage=null;filter="live";myOnly=false;s
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
 $("q").addEventListener("input",render);
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
-$("list").addEventListener("click",e=>{const w=e.target.closest("[data-whyid]");if(w){e.stopPropagation();whySheet(w.dataset.whyid);return}const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}const g=e.target.closest("[data-merge]");if(g){mergeSheet(g.dataset.merge);return}const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
+$("list").addEventListener("click",e=>{const rp=e.target.closest("[data-rep]");if(rp){e.stopPropagation();clientReport(rp.dataset.rep);return}const w=e.target.closest("[data-whyid]");if(w){e.stopPropagation();whySheet(w.dataset.whyid);return}const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}const g=e.target.closest("[data-merge]");if(g){mergeSheet(g.dataset.merge);return}const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
 const CLIENT_BASE="https:"+SL2+"g8639113459-ui.github.io/project-status/#t=";
 let mergeFrom=null;
 function mergeSheet(p){mergeFrom=p;const n=jobs.filter(j=>projOf(j)===p).length,others=projList().filter(x=>x!==p);
@@ -1220,6 +1297,7 @@ function apply(st,cached){
   stuckDays=+st.stuckDays>=1?+st.stuckDays:2;$("setDays").value=stuckDays;
   if(st.materials&&st.materials.length)mats=st.materials;
   if(st.game)game=st.game;
+  if(st.alerts!==undefined){const a=$("alertsTxt");a.textContent=st.alerts?"Phone alerts: on (Telegram)":"Phone alerts: off";a.classList.toggle("on",!!st.alerts)}
   if(!st.same){ver=st.ver;jobs=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}))}
   if(cached)sync(false,"Saved copy · updating…");else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()));if(!st.same){try{localStorage.setItem("tjs_state",JSON.stringify({ver:ver,stuckDays:stuckDays,jobs:jobs}))}catch(e){}}}
   render();if(openId)openJob(openId);
