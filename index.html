@@ -96,7 +96,7 @@ header{border-bottom:1px solid var(--line)}
 .guide li::before{content:counter(g);width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:18px}
 .guide li b{display:block;font-size:16px}
 </style>
-<section class="wrap"><button class="score" id="scoreBtn" type="button" aria-label="Open the scoreboard">
+<section class="wrap"><p class="hero" id="hero"></p><button class="score" id="scoreBtn" type="button" aria-label="Open the scoreboard">
   <span class="sc-k"><span class="sc-lv" id="scLv">Rookie</span><b id="scPts">0</b><small>your points today</small></span>
   <span class="sc-k fire"><b id="scStreak">0</b><small>🔥 day streak</small></span>
   <span class="sc-k"><b id="scRank">–</b><small>rank this month</small></span>
@@ -496,9 +496,9 @@ function render(){
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
       <span class="cl">${esc(j.client)}</span>
       ${elCard(j)}
-      <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span>${atTxt}</span></span>
+      <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span>${due}</span><span>${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
+      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -867,6 +867,11 @@ async function takeShared(){if(!/[?&]shared=1/.test(location.search)||!window.ca
 setTimeout(takeShared,800);
 
 try{const lg=document.querySelector(".plate img");if(lg)$("bfLogo").src=lg.src;$("secDate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}catch(e){}
+function heroTick(){const el=$("hero");if(!el)return;const L=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),st=L.filter(x=>x.r.f==="stuck").length,ov=L.filter(x=>x.r.late).length,dt=L.filter(x=>x.r.left===0&&!["Install","Invoiced"].includes(x.j.stage)).length;
+  const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";let n="";try{n=(localStorage.getItem("tjs_name")||"").split(" ")[0]}catch(e){}
+  const parts=[];if(st)parts.push(`<span class="act">${st} job${st>1?"s are":" is"} stuck</span>`);if(ov)parts.push(`<span class="act">${ov} ${ov>1?"are":"is"} overdue</span>`);if(dt)parts.push(`${dt} due today`);
+  el.innerHTML=`<em>${esc(g)}${n?", "+esc(n):""}.</em>`+(parts.length?parts.join(parts.length>2?", ":" and ").replace(/, ([^,]*)$/," and $1")+". Clear those first.":`<span class="okk">Everything is on track.</span> ${L.length} live job${L.length==1?"":"s"}.`);
+  document.querySelectorAll(".counts .cnt b").forEach(b=>b.dataset.z=b.textContent.trim()==="0"?"0":"")}
 function close(){$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html,view){$("sheet").dataset.view=view||"";$("sheet").innerHTML=html;$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
@@ -1307,6 +1312,7 @@ function apply(st,cached){
   render();if(openId)openJob(openId);
   try{gameTick()}catch(e){}
   try{myWorkTick();tvDraw()}catch(e){}
+  try{heroTick()}catch(e){}
 }
 async function poll(){
   clearTimeout(pollT);if(busy)return;busy=true;
@@ -1438,6 +1444,56 @@ header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;back
 footer{border-top:0;background:var(--card)}
 @media(max-width:700px){.cnt{min-height:96px;padding:12px}.cnt b{font-size:36px}.hd h1{font-size:20px;padding-left:12px}.plate img{height:32px}.sec{margin-top:24px}}
 @media(max-width:520px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.cnt:nth-child(2){border-right:0}.cnt:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+</style>
+<style>
+/* ===== Round 2: hierarchy, colour balance, brand device =====
+   Bringhurst / Lupton: one modular scale (1.25), two weights do the work (500 text, 800 display), one headline per screen.
+   Albers / 60-30-10: paper 60, ink 30, red 10; department colours used as 8–12% tints, full strength only in small marks.
+   Wheeler: one brand device repeated: the red slash from the Tactile logo; Cardo italic is the human voice; logo grey for secondary text.
+   Gestalt: each ticket has three zones: who (number, status), what (items), next (progress, action). */
+:root{--t1:12px;--t2:14px;--t3:16px;--t4:20px;--t5:25px;--t6:31px;--t7:39px;--t8:49px}
+.hd .hi{display:none}#helpBtn{margin-left:auto}.sec b{white-space:nowrap}.hero{margin-bottom:calc(var(--u)*1)}
+/* brand device: the red slash */
+.sec b::after{content:" /";color:var(--red)}
+.sec{border-top-width:1px}.sec span{font-size:var(--t1)}
+/* headline: the one sentence that matters */
+.hero{margin:calc(var(--u)*4) 0 0;font-size:clamp(26px,4.4vw,var(--t8));line-height:1.08;font-weight:800;letter-spacing:-.03em;max-width:20ch;text-wrap:balance}
+.hero em{display:block;font:italic 400 clamp(18px,2.4vw,var(--t5))/1.2 Cardo,serif;letter-spacing:0;color:var(--soft);margin-bottom:8px}
+.hero .act{color:var(--red)}.hero .okk{color:var(--grn)}
+.hero::after{content:"";display:block;width:56px;height:6px;background:var(--red);margin-top:calc(var(--u)*2);transform:skewX(-24deg)}
+/* counts: numbers carry colour only when they need action */
+.counts .cnt b{color:var(--ink)}.counts .cnt.stuck b{color:var(--red)}.counts .cnt.over b{color:var(--amb)}.counts .cnt.unk b{color:var(--soft)}
+.counts .cnt b[data-z="0"]{color:light-dark(#c9c6be,#3a3a42)!important}
+/* ticket zones */
+.tk{padding:calc(var(--u)*2) calc(var(--u)*2) calc(var(--u)*2) calc(var(--u)*3);gap:10px}
+.tk .top{margin:calc(var(--u)*-2) calc(var(--u)*-2) 0 calc(var(--u)*-3);padding:14px 16px 12px 24px;background:color-mix(in srgb,var(--sc,var(--line)) 10%,var(--card));border-bottom:1px solid color-mix(in srgb,var(--sc,var(--line)) 22%,var(--card));align-items:center}
+.tk .cover+.top{margin-top:0}
+.tk .no{font-size:var(--t6)}
+.tk .flag{font-size:var(--t1);letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 4px 8px;border-radius:20px;background:var(--card);display:inline-flex;align-items:center;gap:6px}
+.tk .flag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.tk .flag.stuck{background:var(--red);color:#fff}.tk .flag.over{background:var(--ambbg)}
+.tk .cl{font-size:var(--t2);color:var(--soft);font-weight:600}
+.tk .meta{font-size:var(--t1);gap:6px 14px;align-items:center}
+.tk .meta>span{display:inline-flex;align-items:center;gap:5px}
+.tk .meta .due::before,.tk .meta .own::before,.tk .meta .at::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:.75}
+.tk .meta .due{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+.tk .meta .own{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}
+.tk .meta .at{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.tk .meta .own:empty,.tk .meta .due:empty{display:none}
+.tk .nomat,.tk .nopic,.tk .nopf{background:var(--ambbg);color:var(--amb);padding:3px 8px;border-radius:3px;font-size:var(--t1)}
+.tk .nopf{background:var(--redbg);color:var(--red)}
+.tk .haspf,.tk .told{color:var(--grn)}
+.tk .mcost{font-size:var(--t2)}
+.tk .qm{margin-top:auto;min-height:48px;font-size:var(--t2)}
+.tk .qm.warn{background:var(--ambbg);color:var(--amb);border-color:var(--amb)}
+.tk.f-stuck .qm.warn{background:var(--red);color:#fff;border-color:var(--red)}
+/* project heading: index slash */
+.ph h3::before{content:"/";color:var(--red);margin-right:10px;font-weight:400}
+.ph span{font-size:var(--t1)}
+/* quieter chrome so content leads */
+.droptip{font-size:var(--t1);color:var(--soft)}
+.pj{font-size:var(--t2)}
+.status{font-size:var(--t1)}
 </style>
 </body>
 </html>
