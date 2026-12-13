@@ -227,6 +227,19 @@ header{border-bottom:1px solid var(--line)}
 .bar10.big{height:3vh;border-radius:2vh;background:#2a2a30}.tvft{margin-top:auto;font-size:1.3vw;opacity:.5}
 </style>
 <div id="tv" class="tv hide" role="dialog" aria-label="TV mode"><div class="tvin"></div></div>
+<style>
+.cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px}.cost div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.cost b{display:block;font-size:20px;font-weight:800}.cost b.hot{color:var(--red)}.cost span{font-size:12px;color:var(--soft);font-weight:600}
+.note{font-size:12px;color:var(--soft);margin:4px 0 12px}
+.tell{margin:0 0 12px}.btn.wa{display:inline-flex;align-items:center;justify-content:center;background:#1fa855;color:#fff;text-decoration:none;width:100%}
+.told{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--grn)}.tk .told{margin:0}
+.mcost{font-weight:700;color:var(--ink)}
+.rvk{margin:0;font-size:1.6vw;color:#ffb84d;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.rvnum{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5vw;margin-top:3vh}.rvnum div{border:3px solid #2a2a30;border-radius:2vw;padding:2vw}.rvnum b{display:block;font-size:5vw;line-height:1.05}.rvnum span{font-size:1.6vw;font-weight:700;opacity:.8}
+.rvbars{display:grid;gap:1.6vh;margin-top:2vh}.rvbars div{display:grid;grid-template-columns:14vw 1fr 9vw;align-items:center;gap:1.5vw;font-size:2.2vw}.rvbars i{display:block;height:3.4vh;background:#d03e48;border-radius:1vh}.rvbars b{text-align:right}
+.rvnav{margin-top:auto;display:flex;gap:1.5vw;align-items:center;font-size:1.3vw;opacity:.75}.rvnav span{flex:1}.rvnav button{background:#1d1d23;color:#f2f2f4;border:1px solid #2a2a30;border-radius:1vw;padding:.8vh 1.2vw;font:inherit;font-weight:700;min-height:44px}
+@media(max-width:700px){.rvnum{grid-template-columns:repeat(2,1fr)}.rvnum b{font-size:9vw}.rvnum span,.rvk{font-size:3.5vw}.tv h2{font-size:7vw}.rvbars div,.tvlist div,.tvlb div{font-size:4vw}.tvp{font-size:4vw}.rvnav{flex-wrap:wrap;font-size:3vw}}
+</style>
+<div id="rv" class="tv hide" role="dialog" aria-label="Weekly review"><div class="tvin"></div></div>
 <datalist id="projList"></datalist>
 <main class="wrap"><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 
@@ -360,7 +373,7 @@ footer input{width:70px;min-height:40px;border:1px solid var(--line);border-radi
 </style>
 <footer><div class="wrap">
   <span>Tactile Artworks · Factory AI · Job stage tracker (#121) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
-  <span><button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button></span>
+  <span><button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
 </div></footer>
 
@@ -462,7 +475,7 @@ function render(){
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span>${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span>${due}</span><span>${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
+      <span class="meta"><span>${due}</span><span>${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -699,12 +712,13 @@ function ownerSheet(){const now=new Date(),mo=ownMonth||today().slice(0,7);const
   <h3 class="sh3">Days per stage (average)</h3>${D.avg.length?`<ul class="rules">${D.avg.map(a=>`<li><span>${esc(a.s)}${D.slow&&a.s===D.slow.s?" · slowest":""}</span><b>${a.avg.toFixed(1)} days <span style="color:var(--soft);font-weight:600">(${a.n})</span></b></li>`).join("")}</ul>`:`<p class="msg">No finished stages this month yet.</p>`}
   <h3 class="sh3">Why jobs got stuck</h3>${D.rs.length?`<ul class="rules">${D.rs.map(([r,n])=>`<li><span>${esc(r)}</span><b>${n}</b></li>`).join("")}</ul>`:`<p class="msg">No reasons given yet. Tap "Why stuck?" on a stuck card.</p>`}
   <h3 class="sh3">Material used (sq ft)</h3>${Object.keys(D.mats).length?`<ul class="rules">${Object.entries(D.mats).map(([t,s])=>`<li><span>${esc(t)}</span><b>${s.toFixed(1)}</b></li>`).join("")}</ul>`:`<p class="msg">No material entered this month.</p>`}
+  ${(()=>{const P={};jobs.forEach(j=>(j.materials||[]).forEach(m=>{if(dayOf(m.at).slice(0,7)!==mo)return;const r=rateOf(m.item);if(!r)return;const p=projOf(j);P[p]=(P[p]||0)+(m.unit==="sheet"?+m.qty:+m.sqft)*r}));const L=Object.entries(P).sort((a,b)=>b[1]-a[1]);return `<h3 class="sh3">Material cost by project (estimate)</h3>`+(L.length?`<ul class="rules">${L.map(([p,c])=>`<li><span>${esc(p)}</span><b>${inr(c)}</b></li>`).join("")}</ul><p class="note">Provisional rates from the stock register (Rework Rates tab). Material only.</p>`:`<p class="msg">No priced material this month.</p>`)})()}
   ${top.length?`<h3 class="sh3">Top performers</h3><ul class="rules">${top.map((o,i)=>`<li><span>${["🥇","🥈","🥉"][i]} ${esc(o.name)}</span><b>${o.pts} pts</b></li>`).join("")}</ul>`:""}
   <h3 class="sh3">Late jobs finished</h3>${D.done.filter(x=>x.dated&&!x.on).length?`<ul class="rules">${D.done.filter(x=>x.dated&&!x.on).map(x=>`<li><span>${esc(x.j.no)} · ${esc(projOf(x.j))}</span><b>${x.late} day${x.late==1?"":"s"} late</b></li>`).join("")}</ul>`:`<p class="msg">None.</p>`}
-  <div class="row"><button class="btn" type="button" id="owWa">Copy morning message</button><button class="btn ghost" type="button" id="owTv">Open TV mode</button></div>`,"owner");
+  <div class="row"><button class="btn" type="button" id="owWa">Copy morning message</button><button class="btn ghost" type="button" id="owTv">Open TV mode</button><button class="btn ghost" type="button" id="owRv">Weekly review</button></div>`,"owner");
   $("owM").onchange=e=>{ownMonth=e.target.value;ownerSheet()};
   $("owWa").onclick=()=>{const t=morningText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied. Paste it in the team WhatsApp group."),()=>toast("Could not copy on this phone."))};
-  $("owTv").onclick=()=>{close();tvOn()}}
+  $("owTv").onclick=()=>{close();tvOn()};$("owRv").onclick=()=>{close();rvOn()}}
 /* TV mode: big screen, rotates every 20 s */
 let tvT=null,tvI=0;
 function tvSlides(){const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),B=scoreBoard();
@@ -725,6 +739,53 @@ $("myBtn").addEventListener("contextmenu",e=>{e.preventDefault();mySheet()});
 $("myEdit").addEventListener("click",mySheet);
 if(location.hash==="#tv")setTimeout(tvOn,600);
 
+/* ---------- job cost, client WhatsApp update, weekly review ---------- */
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+function rateOf(item){const m=(mats||[]).find(x=>x.name===item);return m&&+m.rate>0?+m.rate:null}
+function jobCost(j){let c=0,miss=0;(j.materials||[]).forEach(m=>{const r=rateOf(m.item);if(r===null){miss++;return}c+=(m.unit==="sheet"?+m.qty:+m.sqft)*r});return{c,miss,n:(j.materials||[]).length}}
+function costHtml(j){const k=jobCost(j);if(!k.n&&!j.quote)return"";const q=+j.quote||0;
+  return `<div class="cost"><div><b>${k.n?inr(k.c):"–"}</b><span>material used${k.miss?` (${k.miss} line${k.miss>1?"s":""} without a rate)`:""}</span></div>${q?`<div><b>${inr(q)}</b><span>quoted</span></div><div><b class="${k.c>q*0.4?"hot":""}">${Math.round(100*k.c/q)}%</b><span>material of quote</span></div>`:""}</div><p class="note">Estimate from provisional rates in the stock register (Rework Rates tab, 4 Dec). Material only: no ink, labour or machine time.</p>`}
+/* client WhatsApp update */
+const TELL={Dispatch:"has been dispatched",Install:"has been installed",Invoiced:"is complete",QC:"has passed quality check",Print:"is in production",Cut:"is in production",Approval:"is waiting for your approval",Design:"is in design"};
+let shareCache=null,shareAt=0;
+async function loadShares(force){if(!force&&shareCache&&Date.now()-shareAt<60000)return shareCache;try{shareCache=await api("listShares");shareAt=Date.now()}catch(e){shareCache=shareCache||[]}return shareCache}
+function waText(j,link){const p=projOf(j),what=(j.elements||[]).filter(e=>e.name).slice(0,3).map(e=>`${e.qty?e.qty+" ":""}${e.name}`).join(", ")||j.items||"";
+  return `Hello, an update from Tactile Artworks.\n\n${p}${j.client&&j.client!==p?" · "+j.client:""}\nJob ${j.no}${what?": "+what:""}\nStatus: ${TELL[j.stage]||j.stage}.\n\nPhotos and live status: ${link}\n\nThank you.`}
+function tellHtml(j){const s=(shareCache||[]).find(x=>x.project===projOf(j));
+  if(!shareCache)return `<div class="tell" id="tellBox"><span class="note">Loading the client link…</span></div>`;
+  return `<div class="tell" id="tellBox">${s?`<a class="btn wa" id="waGo" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(j,CLIENT_BASE+s.token))}">Send client update on WhatsApp</a>`:`<button class="btn ghost" type="button" id="waMake">Make a client link for ${esc(projOf(j))}</button>`}${toldTxt(j)}<p class="note">Opens WhatsApp with the message ready: pick the client's chat and send. The link shows only this project's jobs and photos.</p></div>`}
+async function markTold(id){const j=jobs.find(x=>x._id===id);if(!j)return;try{const me=await myName();apply(await api("patchJob",j.no,{told:{stage:j.stage,at:today(),by:me},byName:me}))}catch(e){}}
+function toldTxt(j){const t=j.told;return t&&t.stage===j.stage?`<span class="told">Client told ✓</span>`:""}
+/* weekly review: full screen, tap right for next, left for back */
+let rvI=0,rvWk=0;
+function weekRange(back){const t=pd(today()),dow=(t.getDay()+6)%7,mon=new Date(t.getTime()-(dow+7*back)*864e5),end=new Date(mon.getTime()+6*864e5);return{from:dayOf(mon),to:dayOf(end),label:`${nice(dayOf(mon))} – ${nice(dayOf(end))}`}}
+function reviewSlides(){const W=weekRange(rvWk),inW=d=>d&&d>=W.from&&d<=W.to;
+  const {ev,names}=scoreEvents(),moves=ev.filter(e=>e.t==="move"&&inW(e.d)),P={};ev.filter(e=>inW(e.d)).forEach(e=>P[e.k]=(P[e.k]||0)+e.p);
+  const top=Object.entries(P).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const done=[],sd={},rs={};let cost=0;
+  jobs.forEach(j=>{const h=j.history||[],x=h.find(e=>STAGES.indexOf(e.stage)>=STAGES.indexOf("Install"));if(x&&inW(x.at))done.push({j,on:!!(j.due&&x.at<=j.due),dated:!!j.due});
+    stageDays(j).forEach(s=>{if(inW(s.end))(sd[s.stage]=sd[s.stage]||[]).push(s.d)});
+    const d=j.delay;if(d&&inW(d.at))rs[d.reason]=(rs[d.reason]||0)+1;
+    (j.materials||[]).forEach(m=>{if(inW(dayOf(m.at))){const r=rateOf(m.item);if(r)cost+=(m.unit==="sheet"?+m.qty:+m.sqft)*r}})});
+  const dated=done.filter(x=>x.dated),on=dated.length?Math.round(100*dated.filter(x=>x.on).length/dated.length):null;
+  const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),stuck=live.filter(x=>x.r.f==="stuck");
+  const avg=Object.keys(sd).map(s=>({s,a:sd[s].reduce((p,q)=>p+q,0)/sd[s].length,n:sd[s].length})).sort((a,b)=>STAGES.indexOf(a.s)-STAGES.indexOf(b.s)),mx=Math.max(1,...avg.map(a=>a.a));
+  const nxt=live.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7&&!["Install","Invoiced"].includes(x.j.stage)).sort((a,b)=>a.r.left-b.r.left).slice(0,8);
+  const hd=t=>`<p class="rvk">Weekly review · ${esc(W.label)}</p><h2>${t}</h2>`;
+  return[
+   hd("The week in numbers")+`<div class="rvnum"><div><b>${moves.length}</b><span>job moves</span></div><div><b>${done.length}</b><span>jobs finished</span></div><div><b>${on===null?"–":on+"%"}</b><span>on time</span></div><div><b>${stuck.length}</b><span>stuck now</span></div><div><b>${cost?inr(cost):"–"}</b><span>material used (est.)</span></div></div>`,
+   hd("Days per stage")+(avg.length?`<div class="rvbars">${avg.map(a=>`<div><span>${esc(a.s)}</span><i style="width:${Math.round(80*a.a/mx)}%"></i><b>${a.a.toFixed(1)} d</b></div>`).join("")}</div><p class="tvp">Slowest: <b>${esc(avg.slice().sort((a,b)=>b.a-a.a)[0].s)}</b></p>`:`<p class="tvp">No stage finished this week yet.</p>`),
+   hd("Why jobs got stuck")+(Object.keys(rs).length?`<div class="tvlb">${Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<div><span>•</span><b>${esc(r)}</b><em>${n}</em></div>`).join("")}</div>`:`<p class="tvp">No reasons given this week.</p>`)+(stuck.length?`<h3>Stuck right now</h3><div class="tvlist">${stuck.slice(0,6).map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)} · ${x.r.at} d</span><span>${esc((delayOf(x.j)||{}).reason||"no reason given")}</span></div>`).join("")}</div>`:""),
+   hd("Top performers")+(top.length?`<div class="tvlb">${top.map(([k,p],i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(names[k])}</b><em>${p}</em></div>`).join("")}</div>`:`<p class="tvp">No points this week.</p>`)+`<p class="tvp">${esc(game.prize||"")}</p>`,
+   hd("Due next 7 days")+(nxt.length?`<div class="tvlist">${nxt.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)}</span><span>${x.r.left===0?"today":"in "+x.r.left+" d"}</span></div>`).join("")}</div>`:`<p class="tvp">Nothing due in the next 7 days.</p>`)]}
+function rvDraw(){const S=reviewSlides();rvI=Math.max(0,Math.min(S.length-1,rvI));$("rv").querySelector(".tvin").innerHTML=S[rvI]+`<div class="rvnav"><button type="button" data-rvw="1">◀ Week before</button><span>${rvI+1} / ${S.length} · tap right side for next, left for back</span><button type="button" data-rvw="0">This week</button><button type="button" data-rvx="1">Close ✕</button></div>`}
+function rvOn(){rvI=0;rvWk=(new Date().getDay()===1)?1:0;$("rv").classList.remove("hide");rvDraw();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
+function rvOff(){$("rv").classList.add("hide");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+$("rv").addEventListener("click",e=>{const w=e.target.closest("[data-rvw]");if(w){rvWk=w.dataset.rvw==="1"?rvWk+1:0;rvI=0;rvDraw();return}if(e.target.closest("[data-rvx]"))return rvOff();rvI+=e.clientX>innerWidth/2?1:-1;rvDraw()});
+document.addEventListener("keydown",e=>{if($("rv").classList.contains("hide"))return;if(e.key==="ArrowRight"||e.key===" "){rvI++;rvDraw()}if(e.key==="ArrowLeft"){rvI--;rvDraw()}if(e.key==="Escape")rvOff()});
+$("rvBtn").addEventListener("click",rvOn);
+if(location.hash==="#review")setTimeout(rvOn,700);
+
 function close(){$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html,view){$("sheet").dataset.view=view||"";$("sheet").innerHTML=html;$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
@@ -732,7 +793,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),stuckDays].join("|");
+  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),j.quote||"",!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
@@ -741,10 +802,12 @@ function openJob(id){
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(j.stage||"No stage")}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${matHtml(j)}
+  ${costHtml(j)}
   ${prodHtml(j,canWrite!==false)}
   ${docsHtml(j.docs||[],canWrite!==false)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>Photo needed at ${esc(j.stage)}.</b> Add a photo of the finished work, then move the job on. It also shows on the client link.<br><button type="button" id="noPic">No photo possible here</button></div>`:""}
   ${assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:""}
+  ${tellHtml(j)}
   ${canWrite&&next?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STAGES.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${s===j.stage}">${s}</button>`).join("")}</div>`:""}
   <label>Elements and quantities</label>${canWrite!==false?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
@@ -753,12 +816,14 @@ function openJob(id){
   <label for="eItems">Description</label><textarea class="in" id="eItems" ${canWrite?"":"readonly"}>${esc(j.items)}</textarea>
   <div class="two"><div><label for="eOwner">Owner</label><input class="in" id="eOwner" value="${esc(j.owner)}" ${canWrite?"":"readonly"}></div>
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
+  <label for="eQuote">Quoted value ₹ (whole job, optional)</label><input class="in" id="eQuote" inputmode="numeric" value="${esc(j.quote||"")}" ${canWrite?"":"readonly"} placeholder="e.g. 85000">
   <label for="eNotes">Notes</label><textarea class="in" id="eNotes" ${canWrite?"":"readonly"}>${esc(j.notes)}</textarea>
   ${canWrite?`<div class="row"><button class="btn ghost" id="eSave">Save changes</button></div>`:""}
   <p class="msg" id="eMsg"></p>
   <label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`);
   if(lastMsg&&lastMsg.id===id){$("eMsg").className=lastMsg.cls;$("eMsg").textContent=lastMsg.text}
   wirePicker("eProj");wireMat();
+  if(!shareCache)loadShares().then(()=>{if(openId===id){openSig="";openJob(id)}});
   loadNames((j.history||[]).map(x=>x.by));
 }
 
@@ -786,10 +851,12 @@ async function write(id,data,ok){
     say("msg err",(e&&e.message)?"Could not save: "+e.message:"Could not save. Check the connection and try again.")}
 }
 $("sheet").addEventListener("click",e=>{
+  if(e.target.closest("#waGo")){markTold(openId);return}
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.useproj){const s=$(b.dataset.for);s.value=b.dataset.useproj;$(b.dataset.for+"New").classList.add("hide");$(b.dataset.for+"Hint").textContent="";return}
   if(b.id==="mgGo")return doMerge();
   if(b.id==="mAdd")return addMat();
+  if(b.id==="waMake"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{try{await api("shareLink",projOf(j));await loadShares(true);openSig="";openJob(openId);toast("Client link made. Tap Send client update.")}catch(e){toast("Could not make the link: "+(e&&e.message||"try again"))}})();return}
   if(b.id==="noPic"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const me=await myName(),np=Object.assign({},j.noPic||{});np[j.stage]={at:today(),by:me};try{apply(await api("patchJob",j.no,{noPic:np,byName:me}));lastMsg={id:openId,cls:"msg ok",text:`Noted: no photo at ${j.stage} (${me}).`};openSig="";openJob(openId)}catch(e){toast("Could not save: "+(e&&e.message||"try again"))}})();return}
   if(b.id==="mNone"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{apply(await api("addMaterial",j.no,{none:true,stage:j.stage,byName:await myName()}));lastMsg={id:openId,cls:"msg ok",text:`Noted: no material used at ${j.stage}.`};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}})();return}
   if(b.dataset.rmm){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Removing…";try{apply(await api("removeMaterial",j.no,b.dataset.rmm,await myName()));lastMsg={id:openId,cls:"msg ok",text:"Removed. The stock gets the amount back."};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not remove: "+(e&&e.message||"try again")}})();return}
@@ -810,7 +877,7 @@ $("sheet").addEventListener("click",e=>{
     const els=readEls("eEls");if(els===null)return;
     const pr=readProj("eProj");if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
-    write(openId,{elements:els,project:pv,client:cv,items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),updated:new Date().toISOString()},"Saved.")}
+    write(openId,{elements:els,project:pv,client:cv,items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
 });
 
 function newForm(files){
