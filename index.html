@@ -161,6 +161,7 @@ header{border-bottom:1px solid var(--line)}
     <input type="file" id="file" class="hide" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.docx,.txt,image/*,application/pdf">
   </div>
   <p class="droptip" id="dropTip"><span class="desk">Drag a work order (PDF, photo, Excel or Word) anywhere on this page: Claude reads it and fills in the new job. Drag a job card onto a stage to move it.</span><span class="touch">Tap the document button to add a job from its work order (PDF, photo, Excel or Word): Claude reads it and fills in the boxes.</span></p>
+  <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button></div>
   <div class="projs" id="projs" aria-label="Projects"></div>
   <p class="showing"><span id="showing"></span><button id="clear" class="hide">Show all live jobs</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
@@ -204,6 +205,28 @@ header{border-bottom:1px solid var(--line)}
 .empty{grid-column:1/-1;text-align:center;padding:40px 10px;color:var(--soft)}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
 </style>
+<style>
+.mywrap{display:flex;gap:8px;margin:0 0 8px}
+.mywrap .pj em{font-style:normal;color:var(--red);font-size:12px;font-weight:800}
+.nopic{color:var(--amb);font-weight:700}
+.whyb{background:none;border:1.5px dashed var(--red);color:var(--red);border-radius:10px;min-height:36px;padding:0 10px;font:inherit;font-weight:700;font-size:13px;text-align:left}
+.whyr{font-size:13px;font-weight:700;color:var(--red)}
+.picneed{border:2px solid var(--amb);background:var(--ambbg);border-radius:12px;padding:12px;margin:0 0 12px;font-size:14px}
+.picneed button{margin-top:8px;background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:13px;padding:0;min-height:32px}
+.ogrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.ogrid div{border:1px solid var(--line);border-radius:12px;padding:10px}.ogrid b{display:block;font-size:24px;font-weight:800}.ogrid span{font-size:12px;color:var(--soft);font-weight:600}
+@media(max-width:520px){.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tv{position:fixed;inset:0;z-index:80;background:#0f0f12;color:#f2f2f4;overflow:hidden;cursor:pointer}
+.tvin{padding:3vw 4vw;height:100%;display:flex;flex-direction:column;gap:2vh}
+.tv h2{font-size:4vw;margin:0}.tv h3{font-size:2.4vw;margin:1vh 0 0;color:#ffb84d}.tvp{font-size:2vw;margin:0;opacity:.85}
+.tvrail{display:grid;grid-template-columns:repeat(8,1fr);gap:1vw}
+.tvrail div{border:3px solid #2a2a30;border-radius:2vw;padding:1.5vw;text-align:center}.tvrail div.has{border-color:#f2f2f4}.tvrail div.hot{border-color:#d03e48}
+.tvrail b{display:block;font-size:5vw;line-height:1}.tvrail span{font-size:1.5vw;font-weight:700}.tvrail em{display:block;font-style:normal;color:#ff6b75;font-size:1.3vw;font-weight:800}
+.tvlist{display:grid;gap:1vh}.tvlist div{display:grid;grid-template-columns:1fr 3fr 2fr 3fr;gap:2vw;font-size:2.1vw;padding:1vh 1vw;border-bottom:1px solid #2a2a30}.tvlist b{font-size:2.4vw}
+.tvlb{display:grid;gap:1vh}.tvlb div{display:grid;grid-template-columns:4vw 1fr auto;gap:2vw;font-size:3vw;align-items:center}.tvlb em{font-style:normal;font-weight:800}
+.bar10.big{height:3vh;border-radius:2vh;background:#2a2a30}.tvft{margin-top:auto;font-size:1.3vw;opacity:.5}
+</style>
+<div id="tv" class="tv hide" role="dialog" aria-label="TV mode"><div class="tvin"></div></div>
 <datalist id="projList"></datalist>
 <main class="wrap"><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 
@@ -337,6 +360,7 @@ footer input{width:70px;min-height:40px;border:1px solid var(--line);border-radi
 </style>
 <footer><div class="wrap">
   <span>Tactile Artworks · Factory AI · Job stage tracker (#121) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span><button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
 </div></footer>
 
@@ -410,6 +434,7 @@ function render(){
   const pnames=Object.keys(pmap).sort((a,b)=>pmap[b].hot-pmap[a].hot||a.localeCompare(b));
   $("projs").innerHTML=pnames.length>0?`<button class="pj" data-p="" aria-pressed="${!proj}">All projects <small>${liveAll.length}</small></button>`+pnames.map(p=>`<button class="pj" data-p="${esc(p)}" aria-pressed="${proj===p}">${esc(p)} <small>${pmap[p].n}</small>${pmap[p].hot?`<em>${pmap[p].hot} stuck</em>`:""}</button>`).join(""):"";
   let rows=stage?all.filter(x=>x.j.stage===stage):live;
+  if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
   $("projList").innerHTML=[...new Set(ALL.map(x=>projOf(x.j)))].sort().map(p=>`<option value="${esc(p)}">`).join("");
   if(!stage&&filter==="stuck")rows=rows.filter(x=>x.r.f==="stuck");
   if(!stage&&filter==="over")rows=rows.filter(x=>x.r.late);
@@ -418,8 +443,8 @@ function render(){
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
   rows.sort((a,b)=>rank[a.r.f]-rank[b.r.f]||(b.r.at??-1)-(a.r.at??-1)||String(a.j.no).localeCompare(String(b.j.no),undefined,{numeric:true}));
   const what=stage?`At ${stage}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Overdue jobs",unk:"Jobs with no stage date"}[filter];
-  $("showing").textContent=`${proj?proj+" · ":""}${what} · ${rows.length}`;
-  $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj);
+  $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${what} · ${rows.length}`;
+  $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly);
   if(!rows.length){$("list").innerHTML=jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`;return}
   const card=({j,r})=>{
     const si=STAGES.indexOf(j.stage);
@@ -427,8 +452,8 @@ function render(){
     const atTxt=r.at===null?"":`${r.at} day${r.at==1?"":"s"} at ${esc(j.stage)}`;
     const due=r.left===null?"":r.left<0?`<b style="color:var(--red)">${-r.left} day${r.left==-1?"":"s"} late</b>`:`Due ${nice(j.due)} · ${r.left} day${r.left==1?"":"s"} left`;
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
-    const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage);
-    const pfTxt=(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
+    const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j),dl=delayOf(j);
+    const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
     const cover=pics.length?`<span class="cover"><img src="${IMG(pics[pics.length-1].id)}" alt="" loading="lazy" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
     const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
     return `<div class="tk f-${r.f}" role="button" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
@@ -437,7 +462,7 @@ function render(){
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span>${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span>${due}</span><span>${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${pfTxt}</span>${nx&&canWrite!==false?`<button type="button" class="qm${mNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
+      <span class="meta"><span>${due}</span><span>${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -601,7 +626,7 @@ function scoreSheet(keep){
 }
 function guideSheet(){show(`<button class="x" aria-label="Close">×</button><div class="guide"><h2>How Job Stages works</h2><p class="sub">Three things. That's all.</p>
   <ol><li><span><b>Find your job</b>Tap a stage circle, a project or a count, or type the job number in search.</span></li>
-  <li><span><b>Tap Move on the job card when your part is done</b>At Print and Cut, enter the material used first. Add photos at QC and Install.</span></li>
+  <li><span><b>Tap Move on the job card when your part is done</b>At Print and Cut, enter the material used first. At QC and Install, add a photo first. Tap <b style="display:inline">My work</b> to see only your stages.</span></li>
   <li><span><b>Earn points every day</b>Points for each job moved on, on-time finishes and rescued stuck jobs. Top scorer of the month wins the prize.</span></li></ol>
   <div class="row"><button class="btn" type="button" id="gGo">Start</button><button class="btn ghost" type="button" id="gScore">See the scoreboard</button></div></div>`,"guide");
   try{localStorage.setItem("tjs_guide","1")}catch(e){}
@@ -610,6 +635,96 @@ $("scoreBtn").addEventListener("click",()=>scoreSheet());
 $("helpBtn").addEventListener("click",guideSheet);
 try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if($("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
 
+/* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
+const PROOF=["QC","Install"];
+function picDone(j,stage){const from=j.stageAt||"";return (j.docs||[]).some(d=>isPic(d)&&String(d.at||"")>=from)||!!(j.noPic&&j.noPic[stage])}
+function needPic(j){return PROOF.includes(j.stage)&&!picDone(j,j.stage)}
+const REASONS=["Waiting for client approval","Waiting for material","Machine down","Waiting for site","Not enough people","Design changes","Other"];
+function delayOf(j){const d=j.delay;return d&&d.stage===j.stage?d:null}
+function whySheet(id){const j=jobs.find(x=>x._id===id);if(!j)return;const d=delayOf(j);
+  show(`<button class="x" aria-label="Close">×</button><h2>Why is ${esc(j.no)} stuck?</h2><p class="sub">At ${esc(j.stage)} for ${judge(j).at} days. Pick the reason: it shows on the card and in the owner report.</p>
+  <div class="chips">${REASONS.map(r=>`<button class="chip" type="button" data-why="${esc(r)}" aria-pressed="${!!d&&d.reason===r}">${esc(r)}</button>`).join("")}</div><p class="msg" id="whyMsg"></p>`,"why");
+  $("sheet").querySelectorAll("[data-why]").forEach(b=>b.onclick=async()=>{const m=$("whyMsg");m.className="msg";m.textContent="Saving…";
+    try{const me=await myName();const st=await api("patchJob",j.no,{delay:{reason:b.dataset.why,stage:j.stage,at:today(),by:me},byName:me});apply(st);close();toast("Reason saved: "+b.dataset.why)}
+    catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}})}
+/* my work: the stages this phone looks after */
+function myStages(){try{return JSON.parse(localStorage.getItem("tjs_my")||"[]")}catch(e){return[]}}
+let mySeen=null;
+function myWorkTick(){const S=myStages(),el=$("myBtn");if(!el)return;
+  const L=jobs.filter(j=>S.includes(j.stage));
+  el.innerHTML=S.length?`My work <small>${L.length}</small>${L.filter(j=>judge(j).f==="stuck").length?`<em>${L.filter(j=>judge(j).f==="stuck").length} stuck</em>`:""}`:"Set my work";
+  el.setAttribute("aria-pressed",String(myOnly));
+  const ids=new Set(L.map(j=>j._id+"|"+j.stage));
+  if(mySeen&&S.length){const nw=L.filter(j=>!mySeen.has(j._id+"|"+j.stage));if(nw.length)toast(`New for you: ${nw.map(j=>j.no+" at "+j.stage).join(", ")}`)}
+  mySeen=ids}
+let myOnly=false;
+function mySheet(){const S=myStages();
+  show(`<button class="x" aria-label="Close">×</button><h2>My work</h2><p class="sub">Pick the stages you look after on this phone. "My work" then shows only those jobs, and the board tells you when a new job reaches you.</p>
+  <div class="chips" id="myCh">${STAGES.map(s=>`<button class="chip" type="button" data-my="${s}" aria-pressed="${S.includes(s)}">${s}</button>`).join("")}</div>
+  <div class="row"><button class="btn" type="button" id="mySave">Save</button></div>`,"my");
+  $("myCh").onclick=e=>{const b=e.target.closest("[data-my]");if(b)b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))};
+  $("mySave").onclick=()=>{const v=[...$("myCh").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.my);try{localStorage.setItem("tjs_my",JSON.stringify(v))}catch(e){}
+    mySeen=null;myOnly=v.length>0;close();render();myWorkTick();toast(v.length?"Showing your work: "+v.join(", "):"My work cleared")}}
+/* owner report */
+let ownMonth=null;
+function stageDays(j){const h=j.history||[],out=[];for(let i=0;i<h.length-1;i++){const a=h[i],b=h[i+1];if(a.at&&b.at&&STAGES.indexOf(b.stage)>STAGES.indexOf(a.stage))out.push({stage:a.stage,d:Math.max(0,days(a.at,b.at)),end:b.at})}return out}
+function ownerData(mo){
+  const done=[],sd={},rs={};
+  jobs.forEach(j=>{const h=j.history||[],x=h.find(e=>STAGES.indexOf(e.stage)>=STAGES.indexOf("Install"));
+    if(x&&x.at&&x.at.slice(0,7)===mo)done.push({j,on:!!(j.due&&x.at<=j.due),dated:!!j.due,late:j.due?Math.max(0,days(j.due,x.at)):0});
+    stageDays(j).forEach(s=>{if(s.end.slice(0,7)!==mo)return;(sd[s.stage]=sd[s.stage]||[]).push(s.d)});
+    const d=j.delay;if(d&&d.at&&String(d.at).slice(0,7)===mo)rs[d.reason]=(rs[d.reason]||0)+1});
+  const avg=Object.keys(sd).map(s=>({s,n:sd[s].length,avg:sd[s].reduce((a,b)=>a+b,0)/sd[s].length})).sort((a,b)=>STAGES.indexOf(a.s)-STAGES.indexOf(b.s));
+  const dated=done.filter(x=>x.dated),onRate=dated.length?Math.round(100*dated.filter(x=>x.on).length/dated.length):null;
+  const mats={};jobs.forEach(j=>(j.materials||[]).forEach(m=>{if(String(m.at||"").slice(0,7)!==mo&&dayOf(m.at).slice(0,7)!==mo)return;mats[m.type]=(mats[m.type]||0)+(+m.sqft||0)}));
+  const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed");
+  return{done,onRate,avg,slow:avg.slice().sort((a,b)=>b.avg-a.avg)[0],rs:Object.entries(rs).sort((a,b)=>b[1]-a[1]),mats,live,stuck:live.filter(x=>x.r.f==="stuck"),over:live.filter(x=>x.r.late)};
+}
+function morningText(){const t=today(),y=new Date(pd(t).getTime()-864e5),yd=dayOf(y);
+  const ev=scoreEvents().ev.filter(e=>e.d===yd),P={},names=scoreEvents().names;ev.forEach(e=>P[e.k]=(P[e.k]||0)+e.p);
+  const top=Object.entries(P).sort((a,b)=>b[1]-a[1]).slice(0,3),moves=ev.filter(e=>e.t==="move").length;
+  const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),stuck=live.filter(x=>x.r.f==="stuck"),due=live.filter(x=>x.r.left!==null&&x.r.left<=0&&!["Install","Invoiced"].includes(x.j.stage));
+  const L=[`*Tactile Job Stages · ${nice(t)}*`,`Yesterday: ${moves} job move${moves==1?"":"s"}.`];
+  if(top.length)L.push("🏆 "+top.map(([k,p],i)=>["🥇","🥈","🥉"][i]+" "+names[k]+" "+p).join("  "));
+  L.push(stuck.length?`🔴 Stuck (${stuck.length}): `+stuck.map(x=>`${x.j.no} at ${x.j.stage} ${x.r.at}d${delayOf(x.j)?" – "+delayOf(x.j).reason:""}`).join("; "):"✅ Nothing stuck.");
+  L.push(due.length?`⏰ Due today or late (${due.length}): `+due.map(x=>`${x.j.no} (${x.j.stage})`).join("; "):"⏰ Nothing due today.");
+  L.push(`Goal today: ${+game.dailyGoal>0?+game.dailyGoal:10} job moves. Board: https://g8639113459-ui.github.io/job-stages/`);return L.join("\n")}
+function ownerSheet(){const now=new Date(),mo=ownMonth||today().slice(0,7);const D=ownerData(mo),B=scoreBoard();
+  const ms=[];for(let i=0;i<6;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push(d.getFullYear()+"-"+pad(d.getMonth()+1))}
+  const mName=m=>new Date(m+"-01T00:00:00").toLocaleString("en-IN",{month:"long",year:"numeric"});
+  const top=mo===today().slice(0,7)?B.L.filter(o=>o.pts>0).slice(0,3):[];
+  show(`<button class="x" aria-label="Close">×</button><h2>Owner report</h2><p class="sub">${esc(mName(mo))}</p>
+  <select class="in" id="owM">${ms.map(m=>`<option value="${m}"${m===mo?" selected":""}>${esc(mName(m))}</option>`).join("")}</select>
+  <div class="ogrid"><div><b>${D.done.length}</b><span>jobs finished</span></div><div><b>${D.onRate===null?"–":D.onRate+"%"}</b><span>on time</span></div><div><b>${D.stuck.length}</b><span>stuck now</span></div><div><b>${D.over.length}</b><span>overdue now</span></div></div>
+  <h3 class="sh3">Days per stage (average)</h3>${D.avg.length?`<ul class="rules">${D.avg.map(a=>`<li><span>${esc(a.s)}${D.slow&&a.s===D.slow.s?" · slowest":""}</span><b>${a.avg.toFixed(1)} days <span style="color:var(--soft);font-weight:600">(${a.n})</span></b></li>`).join("")}</ul>`:`<p class="msg">No finished stages this month yet.</p>`}
+  <h3 class="sh3">Why jobs got stuck</h3>${D.rs.length?`<ul class="rules">${D.rs.map(([r,n])=>`<li><span>${esc(r)}</span><b>${n}</b></li>`).join("")}</ul>`:`<p class="msg">No reasons given yet. Tap "Why stuck?" on a stuck card.</p>`}
+  <h3 class="sh3">Material used (sq ft)</h3>${Object.keys(D.mats).length?`<ul class="rules">${Object.entries(D.mats).map(([t,s])=>`<li><span>${esc(t)}</span><b>${s.toFixed(1)}</b></li>`).join("")}</ul>`:`<p class="msg">No material entered this month.</p>`}
+  ${top.length?`<h3 class="sh3">Top performers</h3><ul class="rules">${top.map((o,i)=>`<li><span>${["🥇","🥈","🥉"][i]} ${esc(o.name)}</span><b>${o.pts} pts</b></li>`).join("")}</ul>`:""}
+  <h3 class="sh3">Late jobs finished</h3>${D.done.filter(x=>x.dated&&!x.on).length?`<ul class="rules">${D.done.filter(x=>x.dated&&!x.on).map(x=>`<li><span>${esc(x.j.no)} · ${esc(projOf(x.j))}</span><b>${x.late} day${x.late==1?"":"s"} late</b></li>`).join("")}</ul>`:`<p class="msg">None.</p>`}
+  <div class="row"><button class="btn" type="button" id="owWa">Copy morning message</button><button class="btn ghost" type="button" id="owTv">Open TV mode</button></div>`,"owner");
+  $("owM").onchange=e=>{ownMonth=e.target.value;ownerSheet()};
+  $("owWa").onclick=()=>{const t=morningText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied. Paste it in the team WhatsApp group."),()=>toast("Could not copy on this phone."))};
+  $("owTv").onclick=()=>{close();tvOn()}}
+/* TV mode: big screen, rotates every 20 s */
+let tvT=null,tvI=0;
+function tvSlides(){const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),B=scoreBoard();
+  const rail=`<div class="tvrail">${STAGES.map(s=>{const n=live.filter(x=>x.j.stage===s).length,h=live.filter(x=>x.j.stage===s&&x.r.f==="stuck").length;return `<div class="${h?"hot":n?"has":""}"><b>${n}</b><span>${s}</span>${h?`<em>${h} stuck</em>`:""}</div>`}).join("")}</div>`;
+  const stuck=live.filter(x=>x.r.f==="stuck"||x.r.late).slice(0,8);
+  const s1=`<h2>Where the work is</h2>${rail}<h3>${stuck.length?"Needs action now":"Nothing stuck or late 👏"}</h3><div class="tvlist">${stuck.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)} · ${x.r.f==="stuck"?x.r.at+" days":""}${x.r.late?" overdue":""}</span><span>${esc((delayOf(x.j)||{}).reason||x.j.owner||"")}</span></div>`).join("")}</div>`;
+  const s2=`<h2>🏆 Star of ${esc(new Date().toLocaleString("en-IN",{month:"long"}))}</h2><p class="tvp">${esc(game.prize||"")}</p><div class="tvlb">${B.L.filter(o=>o.pts>0).slice(0,6).map((o,i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(o.name)}</b><em>${o.pts}</em></div>`).join("")||"<p>No points yet this month.</p>"}</div><h3>Team today: ${B.teamToday} of ${B.goal} job moves</h3><div class="bar10 big${B.teamToday>=B.goal?" done":""}"><em style="width:${Math.min(100,Math.round(100*B.teamToday/B.goal))}%"></em></div>`;
+  const wk=live.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7&&!["Install","Invoiced"].includes(x.j.stage)).sort((a,b)=>a.r.left-b.r.left).slice(0,8);
+  const s3=`<h2>Due in the next 7 days</h2><div class="tvlist">${wk.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)}</span><span>${x.r.left===0?"today":x.r.left+" day"+(x.r.left==1?"":"s")}</span></div>`).join("")||"<p>Nothing due this week.</p>"}</div>`;
+  return[s1,s2,s3]}
+function tvDraw(){const el=$("tv");if(!el||el.classList.contains("hide"))return;const S=tvSlides();el.querySelector(".tvin").innerHTML=S[tvI%S.length]+`<p class="tvft">Tactile Job Stages · ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} · tap to exit</p>`}
+function tvOn(){$("tv").classList.remove("hide");tvI=0;tvDraw();clearInterval(tvT);tvT=setInterval(()=>{tvI++;tvDraw()},20000);try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
+function tvOff(){$("tv").classList.add("hide");clearInterval(tvT);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}if(location.hash==="#tv")history.replaceState(null,"",location.pathname)}
+$("tv").addEventListener("click",tvOff);
+$("ownBtn").addEventListener("click",ownerSheet);$("tvBtn").addEventListener("click",tvOn);
+$("myBtn").addEventListener("click",()=>{if(!myStages().length)return mySheet();myOnly=!myOnly;render();myWorkTick()});
+$("myBtn").addEventListener("contextmenu",e=>{e.preventDefault();mySheet()});
+$("myEdit").addEventListener("click",mySheet);
+if(location.hash==="#tv")setTimeout(tvOn,600);
+
 function close(){$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html,view){$("sheet").dataset.view=view||"";$("sheet").innerHTML=html;$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
@@ -617,7 +732,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),stuckDays].join("|");
+  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
@@ -628,6 +743,7 @@ function openJob(id){
   ${matHtml(j)}
   ${prodHtml(j,canWrite!==false)}
   ${docsHtml(j.docs||[],canWrite!==false)}
+  ${needPic(j)?`<div class="picneed" id="picBox"><b>Photo needed at ${esc(j.stage)}.</b> Add a photo of the finished work, then move the job on. It also shows on the client link.<br><button type="button" id="noPic">No photo possible here</button></div>`:""}
   ${assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:""}
   ${canWrite&&next?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STAGES.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${s===j.stage}">${s}</button>`).join("")}</div>`:""}
@@ -653,6 +769,11 @@ async function moveTo(id,st){
     const m=$("eMsg");if(m&&openId===id){m.className=lastMsg.cls;m.textContent=lastMsg.text}
     const box=$("matBox");if(box&&openId===id){box.classList.add("need");box.scrollIntoView({behavior:"smooth",block:"center"})}else{openJob(id);setTimeout(()=>{const b=$("matBox");if(b){b.classList.add("need");b.scrollIntoView({behavior:"smooth",block:"center"})}},200)}
     toast(`Enter the material used at ${j.stage} first.`);return}
+  if(PROOF.includes(j.stage)&&STAGES.indexOf(st)>STAGES.indexOf(j.stage)&&!picDone(j,j.stage)){
+    lastMsg={id,cls:"msg err",text:`Before moving out of ${j.stage}, add a photo of the finished work.`};
+    const go=()=>{const b=$("picBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})};
+    if(openId===id){const m=$("eMsg");if(m){m.className=lastMsg.cls;m.textContent=lastMsg.text}go()}else{openJob(id);setTimeout(go,200)}
+    toast(`Add a photo at ${j.stage} first.`);return}
   const me=await myName(),t=today();
   const history=(j.history||[]).concat([{stage:st,at:t,by:me||""}]).slice(-60);
   await write(id,{stage:st,stageAt:t,owner:OWNER[st],history,updated:new Date().toISOString(),by:me||""},`Moved to ${st}.`);
@@ -669,6 +790,7 @@ $("sheet").addEventListener("click",e=>{
   if(b.dataset.useproj){const s=$(b.dataset.for);s.value=b.dataset.useproj;$(b.dataset.for+"New").classList.add("hide");$(b.dataset.for+"Hint").textContent="";return}
   if(b.id==="mgGo")return doMerge();
   if(b.id==="mAdd")return addMat();
+  if(b.id==="noPic"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const me=await myName(),np=Object.assign({},j.noPic||{});np[j.stage]={at:today(),by:me};try{apply(await api("patchJob",j.no,{noPic:np,byName:me}));lastMsg={id:openId,cls:"msg ok",text:`Noted: no photo at ${j.stage} (${me}).`};openSig="";openJob(openId)}catch(e){toast("Could not save: "+(e&&e.message||"try again"))}})();return}
   if(b.id==="mNone"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{apply(await api("addMaterial",j.no,{none:true,stage:j.stage,byName:await myName()}));lastMsg={id:openId,cls:"msg ok",text:`Noted: no material used at ${j.stage}.`};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}})();return}
   if(b.dataset.rmm){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Removing…";try{apply(await api("removeMaterial",j.no,b.dataset.rmm,await myName()));lastMsg={id:openId,cls:"msg ok",text:"Removed. The stock gets the amount back."};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not remove: "+(e&&e.message||"try again")}})();return}
   if(b.id==="nSave")return addJob();
@@ -738,11 +860,11 @@ function loadNames(){}
 
 $("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;stage=stage===b.dataset.s?null:b.dataset.s;filter="live";render()});
 document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.closest(".cnt");if(!b)return;stage=null;filter=filter===b.dataset.f?"live":b.dataset.f;render()});
-$("clear").addEventListener("click",()=>{stage=null;filter="live";setProj(null);$("q").value="";render()});
+$("clear").addEventListener("click",()=>{stage=null;filter="live";myOnly=false;setProj(null);$("q").value="";render();myWorkTick()});
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
 $("q").addEventListener("input",render);
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
-$("list").addEventListener("click",e=>{const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}const g=e.target.closest("[data-merge]");if(g){mergeSheet(g.dataset.merge);return}const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
+$("list").addEventListener("click",e=>{const w=e.target.closest("[data-whyid]");if(w){e.stopPropagation();whySheet(w.dataset.whyid);return}const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}const g=e.target.closest("[data-merge]");if(g){mergeSheet(g.dataset.merge);return}const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
 const CLIENT_BASE="https:"+SL2+"g8639113459-ui.github.io/project-status/#t=";
 let mergeFrom=null;
 function mergeSheet(p){mergeFrom=p;const n=jobs.filter(j=>projOf(j)===p).length,others=projList().filter(x=>x!==p);
@@ -1035,6 +1157,7 @@ function apply(st,cached){
   if(cached)sync(false,"Saved copy · updating…");else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()));if(!st.same){try{localStorage.setItem("tjs_state",JSON.stringify({ver:ver,stuckDays:stuckDays,jobs:jobs}))}catch(e){}}}
   render();if(openId)openJob(openId);
   try{gameTick()}catch(e){}
+  try{myWorkTick();tvDraw()}catch(e){}
 }
 async function poll(){
   clearTimeout(pollT);if(busy)return;busy=true;
