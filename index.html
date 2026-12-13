@@ -103,6 +103,8 @@ header{border-bottom:1px solid var(--line)}
   <span class="sc-team"><small id="scTeam">Team today: 0 of 10 job moves</small><span class="bar10" id="scBarW"><em id="scBar" style="width:0%"></em></span></span>
   <span class="sc-go">Scoreboard ›</span>
 </button></section>
+<section class="wrap"><div class="mt" id="myToday" aria-live="polite"></div></section>
+
 
 <style>
 .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:18px 0 6px}
@@ -1361,6 +1363,45 @@ async function start(){
   try{const c=JSON.parse(localStorage.getItem("tjs_state")||"null");if(c&&c.jobs)apply(c,true)}catch(e){}
   poll();
 }
+
+/* ===== Round 6: "Your jobs today": a person's own jobs, most urgent first, with one-tap Move ===== */
+function myTodayTick(){const el=document.getElementById("myToday");if(!el||typeof jobs==="undefined")return;
+  let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}
+  const S=myStages(),first=(n.trim().split(/\s+/)[0]||"").toLowerCase();
+  if(!jobs.length){el.innerHTML="";return}
+  if(!n){el.innerHTML=`<div class="mt-h"><span class="ey">Your jobs today</span></div><p class="mt-e"><b>See your own jobs first, every day.</b><br>Tell the board your name once on this phone.<br><button type="button" data-mt="name">Tell us your name</button></p>`;return}
+  const L=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed");
+  const mine=L.filter(x=>S.includes(x.j.stage)||(first.length>=3&&String(x.j.owner||"").toLowerCase().split(/[^a-zऀ-෿]+/).includes(first)));
+  const head=`<div class="mt-h"><span class="ey">Your jobs today</span><span class="nm">${esc(n)}</span>${mine.length?`<span class="ct">${mine.length} job${mine.length==1?"":"s"}</span>`:""}</div>`;
+  if(!mine.length){
+    el.innerHTML=head+(S.length?`<p class="mt-e"><span class="ok">Nothing waiting at your stations.</span> Well done.<br><button type="button" data-mt="stages" style="background:var(--ink)">Change my stations</button></p>`
+      :`<p class="mt-e"><b>Which stations do you work at?</b><br>Pick them once (for example Print and Cut) and your jobs show here every morning.<br><button type="button" data-mt="stages">Choose my stations</button></p>`);return}
+  const rk=x=>x.r.f==="stuck"?0:x.r.late?1:2;
+  mine.sort((a,b)=>rk(a)-rk(b)||((a.r.left??999)-(b.r.left??999))||((b.r.at||0)-(a.r.at||0)));
+  const row=({j,r})=>{const si=STAGES.indexOf(j.stage),nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
+    const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j);
+    const at=r.at===null?"":`${r.at} day${r.at==1?"":"s"} here`;
+    const due=r.left===null?"":r.left<0?`<span class="lt">${-r.left} day${r.left==-1?"":"s"} late</span>`:r.left===0?`<span class="lt">Due today</span>`:`Due ${nice(j.due)}`;
+    return `<div class="mt-row${r.f==="stuck"?" stk":""}" data-stage="${esc(j.stage||"")}" data-open="${esc(j._id)}" role="button" tabindex="0">
+      <span class="mt-no">${esc(j.no)}</span>
+      <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(j.stage||"No stage")}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span>
+      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:`<span></span>`}</div>`};
+  const top=mine.slice(0,5);
+  el.innerHTML=head+top.map(row).join("")+`<div class="mt-f">${mine.length>5?`<button type="button" data-mt="all">See all ${mine.length} of my jobs</button>`:""}<button type="button" class="ln" data-mt="stages">${S.length?"Change my stations":"Choose my stations"}</button></div>`;
+}
+document.getElementById("myToday").addEventListener("click",e=>{
+  const a=e.target.closest("[data-mt]");if(a){const k=a.dataset.mt;
+    if(k==="name")myName(true).then(()=>{render()});
+    else if(k==="stages")mySheet();
+    else if(k==="all"){const S=myStages();if(S.length){if(!myOnly){myOnly=true;render();myWorkTick()}}else{let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}$("q").value=n.split(" ")[0];render()}$("projs").scrollIntoView({behavior:"smooth",block:"start"})}
+    return}
+  const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}
+  const r=e.target.closest("[data-open]");if(r)openJob(r.dataset.open)});
+document.getElementById("myToday").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.open){e.preventDefault();openJob(e.target.dataset.open)}});
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);try{myTodayTick()}catch(e){console.error(e)}return o}})();
+try{myTodayTick()}catch(e){}
+
+
 start();
 }
 </script>
@@ -1495,5 +1536,56 @@ footer{border-top:0;background:var(--card)}
 .pj{font-size:var(--t2)}
 .status{font-size:var(--t1)}
 </style>
+<style>
+/* ===== Round 6: "Your jobs today" on top + floor-size controls ===== */
+.mt{margin-top:calc(var(--u)*3);background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:4px}
+.mt:empty{display:none}
+.mt-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 16px 10px}
+.mt-h .ey{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.mt-h .ey::before{content:"/ ";color:var(--red)}
+.mt-h .nm{font:italic 18px Cardo,serif;color:var(--soft)}
+.mt-h .ct{margin-left:auto;font-size:14px;font-weight:700;color:var(--soft)}
+.mt-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(200px,290px);align-items:center;gap:6px 16px;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer;position:relative}
+.mt-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,var(--line))}
+.mt-row:hover{background:var(--tint)}
+.mt-no{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;min-width:64px;padding-left:4px}
+.mt-mid{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mt-mid b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-mid span{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--soft);font-weight:600}
+.mt-mid .st{background:var(--sc,var(--tint));color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:2px;font-weight:700}
+.mt-mid .hot{color:var(--red)}.mt-mid .lt{color:var(--amb)}
+.mt-row .qm{margin:0}
+.mt-row[data-stage=Design],.mt-row[data-stage=Approval]{--sc:var(--d-studio)}.mt-row[data-stage=Print],.mt-row[data-stage=Cut]{--sc:var(--d-prod)}.mt-row[data-stage=QC]{--sc:var(--d-qc)}.mt-row[data-stage=Dispatch],.mt-row[data-stage=Install]{--sc:var(--d-site)}
+.mt-row.stk::before{background:var(--red)}
+.mt-f{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.mt-f button{min-height:48px;padding:0 18px;border-radius:4px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:inherit;font-weight:800;font-size:15px}
+.mt-f .ln{border:0;padding:0 4px;color:var(--soft);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.mt-e{padding:4px 16px 16px;font-size:16px;color:var(--soft)}
+.mt-e b{color:var(--ink)}
+.mt-e .ok{color:var(--grn);font-weight:800}
+.mt-e button{display:inline-flex;margin-top:10px;min-height:52px;padding:0 22px;border-radius:4px;border:0;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:16px;align-items:center}
+@media(max-width:620px){
+  .mt-row{grid-template-columns:auto minmax(0,1fr);padding:12px 14px 14px}
+  .mt-row .qm{grid-column:1/-1}
+  .mt-no{font-size:26px;min-width:0}
+}
+/* floor-size controls: bigger targets and text for gloves, dust and older phones */
+.qm{min-height:56px;font-size:17px}
+.btn{height:52px;font-size:16px}
+.bar input{height:52px;font-size:17px}
+.pj{min-height:48px;font-size:15px}
+.whyb{min-height:48px;font-size:15px}
+.shr{min-height:44px;font-size:14px}
+.tk .cl{font-size:15px}
+.tk .meta{font-size:15px}
+.tk .it,.tk .el{font-size:16px}
+.cnt{min-height:120px}
+.sheet .btn{height:56px;font-size:17px}
+.sheet .in,.sheet input.in,.sheet select.in{min-height:52px;font-size:17px}
+.hbtn{width:48px;height:48px;font-size:19px}
+footer .btn{height:44px!important;font-size:14px!important}
+@media(max-width:620px){.qm{min-height:58px;font-size:18px}.tk .no{font-size:30px}}
+</style>
+
 </body>
 </html>
