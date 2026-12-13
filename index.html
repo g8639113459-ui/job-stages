@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
+<meta name="tjs-build" content="202612130752">
+<script>(function(){var B="202612130752",busy=false;
+function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
+function check(){if(busy||!navigator.onLine)return;busy=true;
+ fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
+  var m=t.match(/name="tjs-build" content="(\d+)"/);if(m&&m[1]>B){if(idle())location.replace(location.pathname+"?v="+m[1]+location.hash);else setTimeout(check,30000)}}).catch(function(){busy=false})}
+setTimeout(check,2500);setInterval(check,300000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
+window.addEventListener("pageshow",function(e){if(e.persisted)check()});})();</script>
+
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Job Stages"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121212">
