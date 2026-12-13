@@ -1014,7 +1014,7 @@ function loadNames(){}
 $("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;stage=stage===b.dataset.s?null:b.dataset.s;filter="live";render()});
 document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.closest(".cnt");if(!b)return;stage=null;filter=filter===b.dataset.f?"live":b.dataset.f;render()});
 $("clear").addEventListener("click",()=>{stage=null;filter="live";myOnly=false;setProj(null);$("q").value="";render();myWorkTick()});
-$("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
+$("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();(window.shellTop?0:window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"}))});
 $("q").addEventListener("input",render);
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
 $("list").addEventListener("click",e=>{const rp=e.target.closest("[data-rep]");if(rp){e.stopPropagation();clientReport(rp.dataset.rep);return}const w=e.target.closest("[data-whyid]");if(w){e.stopPropagation();whySheet(w.dataset.whyid);return}const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}const g=e.target.closest("[data-merge]");if(g){mergeSheet(g.dataset.merge);return}const s=e.target.closest("[data-share]");if(s){shareSheet(s.dataset.share);return}const t=e.target.closest(".tk");if(t)openJob(t.dataset.id)});
@@ -1495,5 +1495,293 @@ footer{border-top:0;background:var(--card)}
 .pj{font-size:var(--t2)}
 .status{font-size:var(--t1)}
 </style>
+<style>
+/* ===== Round 5: one screen on every device =====
+   The page never scrolls; only the jobs panel does.
+   Laptop / tablet: masthead on top, a left rail (headline, four counts, the production line as a vertical route), jobs on the right.
+   Phone: masthead, compact headline + counts + station strip, jobs, and a tab bar at the bottom. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0}
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hd hd" "side pane"}
+.app>header{grid-area:hd;z-index:6}
+.app .wrap{max-width:none;margin:0}
+.app>.side{grid-area:side;overflow:auto;overscroll-behavior:contain;border-right:1px solid var(--line);background:var(--card);padding:calc(var(--u)*2.5) calc(var(--u)*2.5) calc(var(--u)*2);display:flex;flex-direction:column;gap:calc(var(--u)*2);scrollbar-width:thin}
+.app>.side>*{padding:0!important}
+.app>.pane{grid-area:pane;display:flex;flex-direction:column;min-width:0;min-height:0}
+.app>.pane>section{flex:none;padding:calc(var(--u)*1.5) calc(var(--u)*3) 0}
+.app>.pane>main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 calc(var(--u)*3) calc(var(--u)*3);-webkit-overflow-scrolling:touch}
+.app .list{padding-bottom:calc(var(--u)*3)}
+
+/* masthead: one line */
+.app .hd{padding:calc(var(--u)*1.25) calc(var(--u)*3) calc(var(--u)*1.25);gap:calc(var(--u)*2);flex-wrap:nowrap}
+.app .plate img{height:32px}
+.app .hd h1{font-size:22px}
+.app .hd h1 .eyb{font-size:10px;margin-bottom:4px}
+.app #helpBtn{margin-left:0}
+.hbtn.menu{display:inline-flex;align-items:center;justify-content:center}
+.hbtn.menu svg{width:20px;height:20px}
+/* scoreboard as a chip in the masthead */
+.app .hd .score{margin:0 0 0 auto;width:auto;flex:0 1 auto;min-width:0;grid-template-columns:auto auto auto minmax(120px,200px) auto;gap:4px 16px;padding:6px 8px 6px 14px;border-radius:4px}
+.app .hd .score .sc-k{flex-direction:row;align-items:baseline;gap:6px}
+.app .hd .score .sc-k b{font-size:20px}
+.app .hd .score .sc-k small{font-size:11px;white-space:nowrap}
+.app .hd .score .sc-team small{font-size:11px;white-space:nowrap}
+.app .hd .score .sc-go{font-size:13px;padding:6px 10px;border:0;border-left:1px solid #2a2a30}
+@media(max-width:1180px){.app .hd .score .sc-team{display:none}.app .hd .score{grid-template-columns:auto auto auto auto}}
+
+/* rail: headline */
+.app .side .hero{margin:0;font-size:25px;line-height:1.12;max-width:none}
+.app .side .hero em{font-size:17px;margin-bottom:4px}
+.app .side .hero::after{margin-top:12px;width:40px;height:4px}
+/* rail: section labels kept as small eyebrows with the red slash */
+.app .side .sec{margin:0 0 calc(var(--u)*1);padding-top:calc(var(--u)*1)}
+.app .side .sec em{display:none}
+/* rail: four counts, 2 x 2 */
+.app .side .counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.app .side .cnt{min-height:76px;padding:10px 12px;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)}
+.app .side .cnt:nth-child(2n){border-right:0!important}
+.app .side .cnt:nth-child(n+3){border-bottom:0}
+.app .side .cnt b{font-size:32px}
+.app .side .cnt span{font-size:10px}
+.app .side .status{flex-direction:column;gap:2px;font-size:12px}
+/* rail: the production line as a vertical route */
+.app .side .rail{overflow:visible}
+.app .side .stops{display:flex;flex-direction:column;min-width:0;gap:0}
+.app .side .stops::before{left:17px;right:auto;top:18px;bottom:18px;width:6px;height:auto;background:linear-gradient(180deg,var(--d-studio) 0 25%,var(--d-prod) 25% 50%,var(--d-qc) 50% 62.5%,var(--d-site) 62.5% 87.5%,var(--d-acc) 87.5%)}
+.app .side .stop{flex-direction:row;align-items:center;gap:12px;padding:3px 8px 3px 0;border-radius:4px;min-height:42px;text-align:left}
+.app .side .stop:hover{background:var(--tint)}
+.app .side .stop[aria-pressed=true]{background:var(--tint)}
+.app .side .stop .ring{width:40px;height:40px;border-width:3px;font-size:15px;flex:none}
+.app .side .stop small{font-size:12px}
+.app .side .stop em{margin-left:auto;min-height:0;font-size:11px}
+.app .side .legend{display:none}
+/* jobs panel: one tool row */
+.app .pane .sec{display:none}
+.app .bar{position:static;padding:0 0 calc(var(--u)*1.25);background:none;flex-wrap:nowrap}
+.app .bar input{height:44px}
+.app .bar .btn{height:44px}
+.app .droptip{display:none}
+.app .tools2{display:flex;gap:8px;align-items:center;margin:0 0 calc(var(--u)*1)}
+.app .tools2 .mywrap{margin:0;flex:none}
+.app .tools2 .projs{flex:1;min-width:0;padding:0;margin:0}
+.app .pj{min-height:38px}
+.app .showing{margin:0 0 calc(var(--u)*1);min-height:24px;align-items:center}
+.app .showing button{min-height:24px}
+.app #repBtn,.app #myEdit{display:none}
+
+/* More drawer (footer + extra tools) */
+.mshade{position:fixed;inset:0;background:rgba(10,10,12,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--card);z-index:41;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.25);overflow:auto;overscroll-behavior:contain}
+.drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-top:4px solid var(--red);border-bottom:1px solid var(--line)}
+.drawer .dh b{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.drawer .dh b::before{content:"/ ";color:var(--red)}
+.drawer .dh button{width:40px;height:40px;border:0;background:var(--tint);border-radius:50%;font-size:22px;color:var(--ink)}
+.drawer .dl{display:flex;flex-direction:column;padding:8px 12px}
+.drawer .dl button{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:left}
+.drawer .dl button:hover{background:var(--tint)}
+.drawer .dl button i{width:8px;height:8px;background:var(--red);flex:none}
+.drawer .dl button small{margin-left:auto;font-size:12px;color:var(--soft);font-weight:600}
+.drawer footer{background:none;margin-top:auto;padding:12px 20px 24px}
+.drawer footer .wrap{padding:0!important;flex-direction:column;align-items:flex-start}
+.drawer footer .wrap:not(.brandfoot)>span:not(.alerts):not(#setWrap){display:none}
+.drawer .brandfoot{order:2;width:100%}
+.drawer #setWrap{display:flex;align-items:center;gap:8px}
+.drawer #setWrap.hide{display:none!important}
+body>footer{display:none}
+
+/* tab bar: phones only */
+.tabbar{display:none}
+
+/* ===== phone ===== */
+@media(max-width:759px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"hd" "side" "pane" "tab"}
+  .app .hd{padding:8px 12px 8px;gap:10px}
+  .app .plate img{height:26px}
+  .app .hd h1{font-size:17px;padding-left:10px}
+  .app .hd h1 .eyb{display:none}
+  .app .hbtn{width:36px;height:36px}
+  .app .hbtn.menu{display:none}
+  .app .hd .score{grid-template-columns:auto auto;gap:2px 10px;padding:4px 10px}
+  .app .hd .score .sc-k:nth-child(3),.app .hd .score .sc-go,.app .hd .score .sc-lv{display:none}
+  .app .hd .score .sc-k b{font-size:17px}
+  .app .hd .score .sc-k small{font-size:10px}
+  .app>.side{border-right:0;border-bottom:1px solid var(--line);padding:10px 12px 8px;gap:8px;overflow:visible;transition:none}
+  .app .side .sec{display:none}
+  .app .side .hero{font-size:18px;line-height:1.2}
+  .app .side .hero em{display:inline;font-size:16px;margin:0 6px 0 0}
+  .app .side .hero::after{display:none}
+  .app .side .counts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .app .side .cnt{min-height:0;padding:6px 8px;border-bottom:0!important;border-right:1px solid var(--line)!important}
+  .app .side .cnt:last-child{border-right:0!important}
+  .app .side .cnt b{font-size:22px}
+  .app .side .cnt span{font-size:9px;letter-spacing:.08em}
+  .app .side .status{display:none}
+  .app .side .rail{overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px!important}
+  .app .side .rail::-webkit-scrollbar{display:none}
+  .app .side .stops{flex-direction:row;gap:0;min-width:max-content}
+  .app .side .stops::before{left:22px;right:22px;top:17px;bottom:auto;width:auto;height:4px;background:linear-gradient(90deg,var(--d-studio) 0 25%,var(--d-prod) 25% 50%,var(--d-qc) 50% 62.5%,var(--d-site) 62.5% 87.5%,var(--d-acc) 87.5%)}
+  .app .side .stop{flex-direction:column;gap:2px;padding:0 4px;min-height:0;width:62px}
+  .app .side .stop .ring{width:34px;height:34px;font-size:14px}
+  .app .side .stop small{font-size:9px;letter-spacing:.04em}
+  .app .side .stop small::before{display:none}
+  .app .side .stop em{display:none}
+  .app .side .stop.hot small{color:var(--red)}
+  .app>.pane>section{padding:8px 12px 0}
+  .app>.pane>main{padding:0 12px 12px}
+  .app .bar{flex-wrap:nowrap;gap:8px;padding:0 0 8px}
+  .app .bar input{flex:1 1 auto!important;height:42px}
+  .app .bar .btn:not(.wo){display:none}
+  .app .bar .wo{flex:0 0 48px;height:42px;padding:0}
+  .app .bar .wo span{display:none}
+  .app .tools2 .mywrap{display:none}
+  .app .pj{min-height:34px;font-size:13px;padding:4px 12px}
+  .app .showing{font-size:12px;margin-bottom:6px}
+  .app .list{grid-template-columns:minmax(0,1fr)}
+  /* when the jobs are scrolled, the headline and counts fold away */
+  .app.tight .side .hero,.app.tight .side .counts{display:none}
+  .app.tight>.side{padding-top:6px;padding-bottom:4px}
+  .tabbar{grid-area:tab;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;background:none;color:var(--soft);font:inherit;font-size:11px;font-weight:700;position:relative}
+  .tabbar button svg{width:22px;height:22px}
+  .tabbar button[aria-pressed=true]{color:var(--ink)}
+  .tabbar button[aria-pressed=true]::before{content:"";position:absolute;top:-4px;left:30%;right:30%;height:3px;background:var(--red)}
+  .tabbar .tnew span.pl{width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-14px;box-shadow:0 4px 12px rgba(208,62,72,.35)}
+  .tabbar .tnew{color:var(--ink)}
+  .tabbar b{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--card);font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .tabbar b:empty{display:none}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .drawer{top:auto;left:0;width:auto;max-height:86dvh;border-radius:12px 12px 0 0}
+}
+/* tablet portrait */
+@media(min-width:760px) and (max-width:1023px){
+  .app{grid-template-columns:262px minmax(0,1fr)}
+  .app>.side{padding:16px 16px 12px}
+  .app .side .hero{font-size:21px}
+  .app .side .cnt b{font-size:28px}
+  .app>.pane>section{padding:12px 16px 0}.app>.pane>main{padding:0 16px 16px}
+  .app .bar .wo span,.app #repBtn{display:none}
+  .app .list{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+}
+/* short laptop screens: tighten the rail so it still fits */
+@media(min-width:760px) and (max-height:760px){
+  .app .side .hero{font-size:21px}.app .side .hero em{font-size:15px}
+  .app .side .cnt{min-height:64px}.app .side .cnt b{font-size:26px}
+  .app .side .stop{min-height:32px}.app .side .stop .ring{width:30px;height:30px;font-size:13px;border-width:3px}
+  .app .side .stops::before{left:12px;top:14px;bottom:14px}
+  .app>.side{gap:10px;padding-top:12px;padding-bottom:10px}
+  .app .side .sec{margin-bottom:6px}
+}
+
+/* ---- fit fixes ---- */
+.app .side .counts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.app .side .cnt{min-height:0;padding:8px 8px 7px;border-bottom:0!important;border-right:1px solid var(--line)!important;gap:4px}
+.app .side .cnt:last-child{border-right:0!important}
+.app .side .cnt b{font-size:26px}
+.app .side .cnt span{font-size:9px;letter-spacing:.06em}
+.app .side section:nth-child(2) .sec{display:none}
+.app .side .status{flex-direction:row;font-size:12px}
+.app .side #rule{display:none}
+.app .hd h1{white-space:nowrap}
+/* compact score chip: tablets and phones */
+@media(max-width:1023px){
+  .app .hd .score{grid-template-columns:auto auto;gap:2px 12px;padding:5px 12px}
+  .app .hd .score .sc-k:nth-child(3),.app .hd .score .sc-go,.app .hd .score .sc-lv,.app .hd .score .sc-team,.app .hd .score small{display:none}
+  .app .hd .score .sc-k b{font-size:18px}
+  .app .hd .score .sc-k:first-child b::after{content:" pts";font-size:11px;font-weight:600;color:#b9b9be}
+  .app .hd .score .sc-k.fire b::after{content:" 🔥";font-size:13px}
+}
+@media(max-width:759px){
+  .app .side .cnt{padding:6px 8px}
+  .app .side .cnt b{font-size:22px}
+  .app .side .stops{min-width:0;width:100%}
+  .app .side .rail{margin:0;padding:0!important;overflow:visible}
+  .app .side .stop{flex:1 1 0;width:auto;min-width:0;padding:0}
+  .app .side .stop small{font-size:8px;letter-spacing:0;white-space:nowrap}
+  .app .side .stops::before{left:6%;right:6%}
+  .app .ph{margin-top:8px;padding-top:8px;gap:2px 10px}
+  .app .ph h3{font-size:20px}
+  .app .ph .shr,.app .ph button{min-height:30px;font-size:12px;padding:0 10px}
+}
+.app .side .cnt span{white-space:nowrap;letter-spacing:.02em}
+.app .side .cnt{padding-left:7px;padding-right:5px}
+@media(max-width:759px){.app.tight .side>section{display:none}}
+@media print{html,body{height:auto;overflow:visible}.app{display:block;height:auto}}
+</style>
+
+<script>
+/* ===== Round 5: one-screen app shell (moves existing parts; all ids and handlers stay as they are) ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  try{
+    const hdr=document.querySelector("header"),hd=hdr.querySelector(".hd");
+    const heroSec=$("hero").parentElement,cntSec=document.querySelector(".counts").parentElement;
+    const rail=$("stops").closest("nav"),railHead=rail.previousElementSibling;
+    const jobsSec=$("q").closest("section"),main=$("list").closest("main"),foot=document.querySelector("footer");
+    const app=document.createElement("div");app.className="app";app.id="app";
+    const side=document.createElement("aside");side.className="side";side.setAttribute("aria-label","Today and the production line");
+    const pane=document.createElement("div");pane.className="pane";
+    document.body.insertBefore(app,hdr);
+    app.append(hdr,side,pane);
+    side.append(heroSec,cntSec,railHead,rail);
+    pane.append(jobsSec,main);
+    /* score chip and menu in the masthead */
+    hd.insertBefore($("scoreBtn"),$("helpBtn"));
+    const mb=document.createElement("button");mb.className="hbtn menu";mb.type="button";mb.id="menuBtn";mb.setAttribute("aria-label","More");mb.title="More";
+    mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    hd.append(mb);
+    /* my work + project chips on one row */
+    const t2=document.createElement("div");t2.className="tools2";
+    const mw=jobsSec.querySelector(".mywrap");mw.parentNode.insertBefore(t2,mw);t2.append(mw,$("projs"));
+    /* More drawer: extra tools + the old footer */
+    const shade=document.createElement("div");shade.className="mshade hide";
+    const dr=document.createElement("div");dr.className="drawer hide";dr.setAttribute("role","dialog");dr.setAttribute("aria-label","More");
+    const items=[["planBtn","Machine plan","Print and cut, by machine"],["repBtn","Material report","Used, by material"],["myEdit","My stages","Choose your stations"],["ownBtn","Owner report",""],["rvBtn","Weekly review","Friday deck"],["tvBtn","TV mode","For the factory screen"],["nameBtn","Change my name",""],["helpBtn","How it works",""]];
+    dr.innerHTML='<div class="dh"><b>More</b><button type="button" aria-label="Close">×</button></div><div class="dl">'+items.map(([id,t,s])=>`<button type="button" data-for="${id}"><i></i>${t}${s?`<small>${s}</small>`:""}</button>`).join("")+"</div>";
+    dr.append(foot);
+    document.body.append(shade,dr);
+    const open=v=>{dr.classList.toggle("hide",!v);shade.classList.toggle("hide",!v)};
+    mb.onclick=()=>open(true);shade.onclick=()=>open(false);dr.querySelector(".dh button").onclick=()=>open(false);
+    dr.querySelector(".dl").addEventListener("click",e=>{const b=e.target.closest("[data-for]");if(!b)return;open(false);const t=$(b.dataset.for);if(t)setTimeout(()=>t.click(),60)});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dr.classList.contains("hide"))open(false)});
+    /* phone tab bar */
+    const I={
+      jobs:'<path d="M4 5h16v14H4zM4 10h16M10 10v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      me:'<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      plus:'<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+      plan:'<path d="M3 8h18v9H3zM7 8V4h10v4M7 17v3h10v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      more:'<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+    const sv=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+    const tb=document.createElement("nav");tb.className="tabbar";tb.setAttribute("aria-label","Main");
+    tb.innerHTML=`<button type="button" data-t="jobs" aria-pressed="true">${sv("jobs")}All jobs</button><button type="button" data-t="me" aria-pressed="false">${sv("me")}My work<b id="tbMy"></b></button><button type="button" class="tnew" data-t="new"><span class="pl">${sv("plus")}</span>New job</button><button type="button" data-t="plan">${sv("plan")}Machines</button><button type="button" data-t="more">${sv("more")}More</button>`;
+    app.append(tb);
+    const scroller=main;
+    tb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;
+      if(t==="jobs"){if(!$("clear").classList.contains("hide"))$("clear").click();scroller.scrollTo({top:0,behavior:"smooth"})}
+      else if(t==="me"){$("myBtn").click();scroller.scrollTo({top:0})}
+      else if(t==="new")$("addBtn").click();
+      else if(t==="plan")$("planBtn").click();
+      else if(t==="more")open(true);
+      setTimeout(sync,50)});
+    function sync(){
+      const all=$("clear").classList.contains("hide"),me=$("myBtn").getAttribute("aria-pressed")==="true";
+      tb.querySelector('[data-t=jobs]').setAttribute("aria-pressed",String(all&&!me));
+      tb.querySelector('[data-t=me]').setAttribute("aria-pressed",String(me));
+      const n=$("myBtn").querySelector("small");$("tbMy").textContent=n?n.textContent:"";
+    }
+    new MutationObserver(sync).observe($("myBtn"),{childList:true,subtree:true,attributes:true});
+    new MutationObserver(sync).observe($("clear"),{attributes:true});
+    sync();
+    /* phone: headline and counts fold away while scrolling the jobs */
+    const phone=matchMedia("(max-width:759px)");
+    scroller.addEventListener("scroll",()=>{if(!phone.matches){app.classList.remove("tight");return}
+      const y=scroller.scrollTop;if(y>80)app.classList.add("tight");else if(y<6)app.classList.remove("tight")},{passive:true});
+    /* filters jump the jobs panel to the top instead of scrolling the window */
+    const top=()=>scroller.scrollTo({top:0,behavior:"smooth"});
+    $("stops").addEventListener("click",top);document.querySelector(".counts").addEventListener("click",top);$("projs").addEventListener("click",()=>setTimeout(top,0));
+    window.shellTop=top;
+  }catch(e){console.error("shell",e)}
+})();
+</script>
+
 </body>
 </html>
