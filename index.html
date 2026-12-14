@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612140845">
-<script>(function(){var B="202612140845",busy=false;
+<meta name="tjs-build" content="202612140855">
+<script>(function(){var B="202612140855",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1356,8 +1356,7 @@ function readEls(id,quiet){const box=$(id);if(!box)return [];const out=[];let ba
     if(!q&&!nm&&!sz)return;
     if(q&&!/^\d{1,5}$/.test(q)){bad=bad||"Quantities must be whole numbers.";if(!quiet)qi.style.borderColor="var(--red)";return}
     if(!nm||/^[\d\s.,x×*-]+$/i.test(nm)){bad=bad||(nm?"The element box has only a number. Put the number in the Qty box and write what the element is, e.g. Blade sign.":"Write what each element is, e.g. Blade sign.");if(!quiet)ni.style.borderColor="var(--red)";return}
-    if(!(+q>0)){bad=bad||"Each element needs a quantity of 1 or more in the Qty box.";if(!quiet)qi.style.borderColor="var(--red)";return}
-    out.push({qty:+q,name:nm.slice(0,80),size:sz.slice(0,30)})});
+    out.push({qty:q?+q:0,name:nm.slice(0,80),size:sz.slice(0,30)})});
   elsErr=bad;if(bad){if(!quiet)toast(bad);return null}return out}
 $("sheet").addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("q"))elTotal(e.target.closest(".eled"))});
 
