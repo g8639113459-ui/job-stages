@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612140639">
-<script>(function(){var B="202612140639",busy=false;
+<meta name="tjs-build" content="202612140649">
+<script>(function(){var B="202612140649",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -556,6 +556,54 @@ footer .btn{height:44px!important;font-size:14px!important}
 @keyframes undoT{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.undo i{display:none}.mt-sk{animation:none}}
 </style>
+<style>
+/* ===== Round 9: site team ===== */
+.site{margin:18px 0;border:1px solid var(--line);border-top:4px solid var(--d-site);border-radius:4px;background:var(--card);padding:0 14px 14px}
+.site>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.site>summary::-webkit-details-marker{display:none}
+.site>summary b{font-weight:800}
+.site>summary b::before{content:"/ ";color:var(--red-ink)}
+.site>summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .15s}
+.site[open]>summary::after{transform:rotate(-135deg)}
+.site>summary .sitec{letter-spacing:.04em;text-transform:none}
+.site label small,.site-ph small{color:var(--soft);font-weight:600}
+.site-go{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.site-go .btn{display:inline-flex;align-items:center;text-decoration:none}
+.site-ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.site-ph .btn{width:100%;margin-top:6px}
+.sgal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.sgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;background:var(--tint)}
+.snags{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.snags li{display:flex;align-items:flex-start;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:4px}
+.snags li button{flex:none;width:44px;height:44px;border-radius:4px;border:2px solid var(--ink);background:var(--card);color:var(--card);font-weight:800;font-size:20px}
+.snags li.done button{background:var(--d-qc);border-color:var(--d-qc);color:#fff}
+.snags li span{display:flex;flex-direction:column;gap:2px;font-weight:600;padding-top:4px}
+.snags li.done span{text-decoration:line-through;color:var(--soft)}
+.snags li small{text-decoration:none;font-weight:500;color:var(--soft);font-size:13px}
+.snag-add{display:flex;gap:8px;align-items:stretch}
+.snag-add .in{flex:1;margin:0}
+.snag-add .btn{flex:none}
+.site-none{color:var(--soft);font-size:14px;margin:6px 0}
+.signed{display:flex;flex-direction:column;gap:2px;margin:6px 0;padding:12px 14px;border-radius:4px;background:light-dark(#e8f3ed,#13261d)}
+.signed b{color:light-dark(#1f6b4a,#7fd8a9);font-size:16px}
+.signed span{color:var(--soft);font-size:14px}
+.signed .lnk{align-self:flex-start;margin-top:6px;min-height:40px;border:0;background:none;padding:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:14px}
+.sitec{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;background:var(--tint);color:var(--ink)}
+.sitec.now{background:var(--d-site);color:light-dark(#fff,#0c0c0f)}
+.sitec.late{background:light-dark(#fbe9ea,#3a1518);color:var(--red-ink)}
+.sitec.ok{background:light-dark(#e8f3ed,#13261d);color:light-dark(#1f6b4a,#7fd8a9)}
+/* Site today panel on the board */
+.st-p{margin-top:calc(var(--u)*3);background:var(--card);border:1px solid var(--line);border-top:4px solid var(--d-site);border-radius:4px}
+.st-p:empty{display:none}
+.st-p .mt-h .ey::before{content:"/ ";color:var(--red-ink)}
+.st-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:12px 16px;border-top:1px solid var(--line);position:relative}
+.st-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--d-site)}
+.st-row[data-stage=Design],.st-row[data-stage=Approval]{--sc:var(--d-studio)}.st-row[data-stage=Print],.st-row[data-stage=Cut]{--sc:var(--d-prod)}.st-row[data-stage=QC]{--sc:var(--d-qc)}.st-row[data-stage=Dispatch],.st-row[data-stage=Install]{--sc:var(--d-site)}.st-row[data-stage=Invoiced]{--sc:var(--d-acc)}
+.st-row[data-stage=Print] .st,.st-row[data-stage=Cut] .st{background:light-dark(#94601f,var(--d-prod))}
+.st-act{display:flex;gap:8px}
+.st-act .btn{display:inline-flex;align-items:center;text-decoration:none;min-width:72px;justify-content:center}
+@media(max-width:620px){.st-row{grid-template-columns:minmax(0,1fr)}.st-act .btn{flex:1}.site-ph{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 
@@ -577,6 +625,7 @@ footer .btn{height:44px!important;font-size:14px!important}
   <span class="sc-go">Scoreboard ›</span>
 </button></section>
 <section class="wrap" aria-label="Your jobs today"><div class="mt" id="myToday"><div class="mt-sk" aria-hidden="true"></div></div></section>
+<section class="wrap" aria-label="Site today"><div class="st-p" id="siteToday"></div></section>
 
 
 
@@ -740,7 +789,7 @@ function render(){
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
+      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -915,7 +964,7 @@ try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if($("veil").classList
 
 /* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
 const PROOF=["QC","Install"];
-function picDone(j,stage){const from=j.stageAt||"";return (j.docs||[]).some(d=>isPic(d)&&(d.stage?d.stage===stage&&String(d.at||"")>=from:String(d.at||"")>from))||!!(j.noPic&&j.noPic[stage])}
+function picDone(j,stage){const from=j.stageAt||"";return (j.docs||[]).some(d=>isPic(d)&&d.tag!=="before"&&(d.stage?d.stage===stage&&String(d.at||"")>=from:String(d.at||"")>from))||!!(j.noPic&&j.noPic[stage])}
 function needPic(j){return PROOF.includes(j.stage)&&!picDone(j,j.stage)}
 const REASONS=["Waiting for client approval","Waiting for material","Machine down","Waiting for site","Not enough people","Design changes","Other"];
 function delayOf(j){const d=j.delay;return d&&d.stage===j.stage?d:null}
@@ -1064,6 +1113,7 @@ function clientReport(p){
     <p>${esc(j.client||"")}${j.due?` · Due ${esc(nice(j.due))}`:""}</p>
     ${(j.elements||[]).length?`<ul>${j.elements.filter(e=>e.name).map(e=>`<li><b>${esc(e.qty||"")}</b> ${esc(e.name)}${e.size?` <span>${esc(e.size)}</span>`:""}</li>`).join("")}</ul>`:j.items?`<p>${esc(j.items)}</p>`:""}
     ${h?`<p class="crt">${h}</p>`:""}
+    ${j.signoff?`<p class="crt"><b>Installed and accepted by ${esc(j.signoff.name)}</b> · ${esc(fmtAt(j.signoff.at))}</p>`:(j.site&&j.site.on?`<p class="crt">Installation planned ${esc(nice(j.site.on))}</p>`:"")}
     ${pics.length?`<div class="crp">${pics.map(d=>`<img src="${esc(imgUrl(d.id,500))}" alt="Photo of job ${esc(j.no)}" loading="eager">`).join("")}</div>`:""}</section>`}).join("");
   $("crep").innerHTML=`<div class="crbar noprint"><button class="btn" type="button" id="crPrint">Print / Save as PDF</button><button class="btn ghost" type="button" id="crClose">Close</button><span>On iPhone: Print, then pinch the preview out and Share to save the PDF.</span></div>
   <div class="crdoc"><div class="crtop">${logo?`<img src="${logo}" alt="Tactile Artworks">`:""}<div><h1>${esc(p)}</h1><p>Progress report · ${esc(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}))}</p></div></div>
@@ -1121,7 +1171,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),j.quote||"",!!shareCache,stuckDays].join("|");
+  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
@@ -1138,6 +1188,7 @@ function openJob(id){
   ${tellHtml(j)}
   ${canWrite&&next?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STAGES.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${s===j.stage}">${s}</button>`).join("")}</div>`:""}
+  ${siteHtml(j)}
   <label>Elements and quantities</label>${canWrite!==false?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
   <div class="two"><div><label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}</div>
   <div><label for="eClient">Client and site</label><input class="in" id="eClient" value="${esc(j.client)}" ${canWrite?"":"readonly"}></div></div>
@@ -1442,7 +1493,8 @@ async function attach(id,files){
   if(!keep.length)return;
   const me=await myName();
   const m=$("eMsg");if(m){m.className="msg";m.textContent="Saving "+keep.length+" document"+(keep.length>1?"s":"")+"…"}
-  const docs=(await uploadAll(keep,me)).map(d=>Object.assign(d,{stage:j.stage}));if(!docs.length){if(m)m.textContent="";return}
+  const tag=picTag&&Date.now()-picTagAt<180000?picTag:"";picTag="";
+  const docs=(await uploadAll(keep,me)).map(d=>Object.assign(d,{stage:j.stage},tag?{tag}:{}));if(!docs.length){if(m)m.textContent="";return}
   const cur=jobs.find(x=>x._id===id)||j;
   await write(id,{docs:(cur.docs||[]).concat(docs).slice(-40),updated:new Date().toISOString()},docs.length>1?docs.length+" documents added.":"Document added.");
 }
@@ -1613,7 +1665,7 @@ function myTodayTick(){const el=document.getElementById("myToday");if(!el||typeo
   if(!jobs.length){if(window.__tjsLoaded)el.innerHTML="";return}
   if(!n){el.innerHTML=`<div class="mt-h"><span class="ey">Your jobs today</span></div><p class="mt-e"><b>See your own jobs first, every day.</b><br>Tell the board your name once on this phone.<br><button type="button" data-mt="name">Tell us your name</button></p>`;return}
   const L=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed");
-  const mine=L.filter(x=>S.includes(x.j.stage)||(first.length>=3&&String(x.j.owner||"").toLowerCase().split(/[^a-zऀ-෿]+/).includes(first)));
+  const mine=L.filter(x=>S.includes(x.j.stage)||(first.length>=3&&(String(x.j.owner||"")+" "+String((x.j.site||{}).crew||"")).toLowerCase().split(/[^a-zऀ-෿]+/).includes(first)));
   const head=`<div class="mt-h"><span class="ey">Your jobs today</span><span class="nm">${esc(n)}</span>${mine.length?`<span class="ct">${mine.length} job${mine.length==1?"":"s"}</span>`:""}</div>`;
   if(!mine.length){
     el.innerHTML=head+(S.length?`<p class="mt-e"><span class="ok">Nothing waiting at your stations.</span> Well done.<br><button type="button" data-mt="stages" style="background:var(--ink)">Change my stations</button></p>`
@@ -1669,9 +1721,81 @@ function fromCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_K)||"null
 const show0=show;
 show=function(html,view){show0(html,view);try{const h=$("sheet").querySelector("h1,h2,h3,h4");$("veil").setAttribute("aria-label",((h&&h.textContent)||"Details").trim().slice(0,80))}catch(e){}};
 
+/* ===== Round 9: site team — install day, site details, before/after photos, snag list, client sign-off ===== */
+const MAPS="https:"+SL2+"www.google.com/maps/search/?api=1&query=";
+let picTag="",picTagAt=0;
+function siteOf(j){return j.site||{}}
+function snagsOpen(j){return (j.snags||[]).filter(x=>!x.done).length}
+function siteDone(j){return !!j.signoff||j.stage==="Invoiced"}
+function telHref(p){return "tel:"+String(p||"").replace(/[^\d+]/g,"")}
+function mapHref(s){return s.map&&/^https?:\/\//i.test(s.map)?s.map:(s.addr?MAPS+encodeURIComponent(s.addr):"")}
+function fmtAt(iso){try{const d=new Date(iso);return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}catch(e){return iso||""}}
+function siteWhen(j){const s=siteOf(j),t=today();if(!s.on)return null;
+  if(siteDone(j))return{cls:"ok",txt:"Signed off"};
+  if(s.on===t)return{cls:"now",txt:"Site today"};
+  if(s.on<t)return{cls:"late",txt:"Install day passed"};
+  return{cls:"",txt:"Site "+nice(s.on)}}
+function siteChip(j){const w=siteWhen(j),n=snagsOpen(j);
+  return (w?`<span class="sitec ${w.cls}">${esc(w.txt)}</span>`:"")+(n?`<span class="sitec late">${n} snag${n>1?"s":""}</span>`:"")}
+function siteHtml(j){
+  const s=siteOf(j),ed=canWrite!==false,pics=(j.docs||[]).filter(isPic);
+  const bef=pics.filter(d=>d.tag==="before"),aft=pics.filter(d=>d.tag==="after"||(d.tag!=="before"&&d.stage==="Install"));
+  const sn=j.snags||[],so=j.signoff,w=siteWhen(j),open=["Dispatch","Install","Invoiced"].includes(j.stage)||!!s.on||!!so||sn.length;
+  const strip=arr=>arr.length?`<div class="sgal">${arr.slice(-6).map(d=>`<img src="${IMG(d.id)}" alt="${esc(d.name||"Site photo")}" loading="lazy">`).join("")}</div>`:"";
+  const ro=ed?"":"readonly";
+  return `<details class="site" id="siteBox"${open?" open":""}><summary><b>Site</b><span class="sitec ${w?w.cls:""}">${w?esc(w.txt):"Install day, address, photos, sign-off"}</span></summary>
+  <div class="two"><div><label for="sOn">Install day</label><input class="in" id="sOn" type="date" value="${esc(s.on||"")}" ${ro}></div><div><label for="sCrew">Crew</label><input class="in" id="sCrew" value="${esc(s.crew||"")}" placeholder="e.g. Suraj, Ravi" ${ro}></div></div>
+  <label for="sAddr">Site address</label><textarea class="in" id="sAddr" rows="2" placeholder="Building, floor, area" ${ro}>${esc(s.addr||"")}</textarea>
+  <label for="sMap">Map link <small>optional</small></label><input class="in" id="sMap" inputmode="url" value="${esc(s.map||"")}" placeholder="Paste a Google Maps link" ${ro}>
+  <div class="two"><div><label for="sCn">Site contact</label><input class="in" id="sCn" value="${esc(s.cname||"")}" placeholder="Name" ${ro}></div><div><label for="sCp">Phone</label><input class="in" id="sCp" type="tel" inputmode="tel" value="${esc(s.cphone||"")}" placeholder="98xxxxxxxx" ${ro}></div></div>
+  <div class="site-go">${ed?`<button type="button" class="btn ghost" id="sSave">Save site details</button>`:""}${mapHref(s)?`<a class="btn ghost" href="${esc(mapHref(s))}" target="_blank" rel="noopener">Open map</a>`:""}${s.cphone?`<a class="btn ghost" href="${esc(telHref(s.cphone))}">Call ${esc(s.cname||"site")}</a>`:""}</div>
+  <div class="site-ph"><div><label>Before photos <small>${bef.length}</small></label>${strip(bef)}${ed&&assets?`<button type="button" class="btn ghost" data-ptag="before">+ Before photo</button>`:""}</div>
+   <div><label>After photos <small>${aft.length}</small></label>${strip(aft)}${ed&&assets?`<button type="button" class="btn ghost" data-ptag="after">+ After photo</button>`:""}</div></div>
+  <label>Snag list ${sn.length?`<small>${snagsOpen(j)} open of ${sn.length}</small>`:""}</label>
+  ${sn.length?`<ul class="snags">${sn.map((x,i)=>`<li class="${x.done?"done":""}"><button type="button" data-snag="${i}" aria-pressed="${!!x.done}" aria-label="${x.done?"Fixed":"Not fixed yet"}: ${esc(x.t)}" ${ed?"":"disabled"}>${x.done?"✓":""}</button><span>${esc(x.t)}<small>${esc(x.by||"")} · ${esc(nice(x.at))}${x.done&&x.dby?` · fixed by ${esc(x.dby)}`:""}</small></span></li>`).join("")}</ul>`:`<p class="site-none">No snags.</p>`}
+  ${ed?`<div class="snag-add"><input class="in" id="snIn" placeholder="e.g. Sign 7 tilted, Floor 6" aria-label="New snag"><button type="button" class="btn ghost" id="snAdd">Add snag</button></div>`:""}
+  <label>Client sign-off</label>
+  ${so?`<p class="signed"><b>✓ Accepted by ${esc(so.name)}</b><span>${esc(fmtAt(so.at))}${so.by?" · recorded by "+esc(so.by):""}</span>${ed?`<button type="button" class="lnk" id="soUndo">Remove sign-off</button>`:""}</p>`
+   :ed?`<div class="snag-add"><input class="in" id="soName" placeholder="Client person's name" aria-label="Client person who accepted the work"><button type="button" class="btn" id="soGo">Client accepted</button></div>${snagsOpen(j)?`<p class="site-none">${snagsOpen(j)} snag${snagsOpen(j)>1?"s are":" is"} still open. You can still record the sign-off.</p>`:""}`:`<p class="site-none">Not signed off yet.</p>`}
+  </details>`;
+}
+$("sheet").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!openId)return;
+  const j=jobs.find(x=>x._id===openId);if(!j)return;
+  if(b.id==="sSave"){const v=id=>($(id)?$(id).value.trim():"");
+    const cp=v("sCp");if(cp&&cp.replace(/\D/g,"").length<8){toast("Check the phone number.");return}
+    write(openId,{site:{on:v("sOn"),crew:v("sCrew"),addr:v("sAddr"),map:v("sMap"),cname:v("sCn"),cphone:cp}},"Site details saved.");return}
+  if(b.dataset.ptag){picTag=b.dataset.ptag;picTagAt=Date.now();$("file").click();return}
+  if(b.dataset.snag!==undefined){(async()=>{const me=await myName(),sn=(j.snags||[]).map(x=>Object.assign({},x)),x=sn[+b.dataset.snag];if(!x)return;
+    x.done=!x.done;if(x.done){x.dby=me;x.dat=today()}else{delete x.dby;delete x.dat}
+    write(openId,{snags:sn},x.done?"Snag marked fixed.":"Snag reopened.")})();return}
+  if(b.id==="snAdd"){const t=($("snIn").value||"").trim();if(!t){$("snIn").focus();return}
+    (async()=>{const me=await myName();write(openId,{snags:(j.snags||[]).concat([{t:t.slice(0,200),by:me,at:today()}]).slice(-60)},"Snag added.")})();return}
+  if(b.id==="soGo"){const n=($("soName").value||"").trim();if(!n){$("soName").focus();toast("Type the client person's name.");return}
+    (async()=>{const me=await myName();if(await write(openId,{signoff:{name:n.slice(0,80),at:new Date().toISOString(),by:me}},"Client sign-off saved."))toast(`Sign-off saved: ${n}.`)})();return}
+  if(b.id==="soUndo"){write(openId,{signoff:null},"Sign-off removed.");return}
+});
+/* "Site today": every job with an install day today, passed and not signed off, or tomorrow */
+function siteTodayTick(){const el=document.getElementById("siteToday");if(!el)return;
+  const t=today(),tm=(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())})();
+  const L=jobs.filter(j=>{const s=siteOf(j);return s.on&&!siteDone(j)&&(s.on<=tm)});
+  if(!L.length){el.innerHTML="";return}
+  const rk=j=>{const o=siteOf(j).on;return o<t?0:o===t?1:2};
+  L.sort((a,b)=>rk(a)-rk(b)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+  const nT=L.filter(j=>siteOf(j).on===t).length,nL=L.filter(j=>siteOf(j).on<t).length,nM=L.length-nT-nL;
+  el.innerHTML=`<div class="mt-h"><span class="ey">Site today</span><span class="nm">${esc(new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}))}</span><span class="ct">${[nT?nT+" today":"",nL?nL+" missed":"",nM?nM+" tomorrow":""].filter(Boolean).join(" · ")}</span></div>`+
+  L.map(j=>{const s=siteOf(j),w=siteWhen(j),n=snagsOpen(j),m=mapHref(s);
+    return `<div class="st-row" data-stage="${esc(j.stage||"")}"><button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${esc(j.no)}</span><span class="mt-mid"><b>${esc(projOf(j))}</b><span><span class="sitec ${w.cls}">${s.on===t?"Today":s.on<t?"Missed · "+esc(nice(s.on)):"Tomorrow"}</span><i class="st">${esc(j.stage||"")}</i>${s.addr?`<span>${esc(s.addr.split("\n")[0].slice(0,60))}</span>`:""}${s.crew?`<span>Crew: ${esc(s.crew)}</span>`:""}${n?`<span class="hot">${n} snag${n>1?"s":""}</span>`:""}</span></span></button>
+    <span class="st-act">${m?`<a class="btn ghost" href="${esc(m)}" target="_blank" rel="noopener" aria-label="Map for job ${esc(j.no)}">Map</a>`:""}${s.cphone?`<a class="btn ghost" href="${esc(telHref(s.cphone))}" aria-label="Call ${esc(s.cname||"site contact")} for job ${esc(j.no)}">Call</a>`:""}</span></div>`}).join("");
+}
+document.getElementById("siteToday").addEventListener("click",e=>{const r=e.target.closest("[data-open]");if(r){openJob(r.dataset.open);setTimeout(()=>{const b=$("siteBox");if(b){b.open=true;b.scrollIntoView({behavior:"smooth",block:"start"})}},150)}});
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);try{siteTodayTick()}catch(e){console.error(e)}return o}})();
+
 start();
 }
 </script>
+
+
 
 
 
