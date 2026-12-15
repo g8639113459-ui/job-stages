@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612151150">
-<script>(function(){var B="202612151150",busy=false;
+<meta name="tjs-build" content="202612151155">
+<script>(function(){var B="202612151155",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -710,7 +710,7 @@ const nice=s=>{const d=pd(s);return d?d.toLocaleDateString("en-IN",{day:"numeric
 const h=new Date().getHours();$("hi").textContent=h<12?"Good morning.":h<17?"Good afternoon.":"Good evening.";
 
 let assets=null,sampler=null,pending=[],dragId=null;
-let mats=[],matType="Acrylic",delJobs=[];let proj=null;try{proj=localStorage.getItem("tjs_proj")||null}catch(e){}
+let mats=[],matType="Acrylic",delJobs=[],lastDraw=0;let proj=null;try{proj=localStorage.getItem("tjs_proj")||null}catch(e){}
 let db=null,user=null,jobs=[],stuckDays=2,canWrite=true,canAdmin=false,filter="live",stage=null,openId=null,openSig="",names={},lastMsg=null;
 
 function judge(j){
@@ -783,7 +783,7 @@ function render(){
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j),dl=delayOf(j);
     const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
-    const cover=pics.length?`<span class="cover"><img src="${IMG(pics[pics.length-1].id)}" alt="" loading="lazy" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
+    const cover=pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,560))}" alt="" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
     const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
     return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
@@ -1227,8 +1227,10 @@ async function moveTo(id,st){
     toast(`Add a photo at ${j.stage} first.`);return}
   const me=await myName(),t=today();
   const history=(j.history||[]).concat([{stage:st,at:t,by:me||""}]).slice(-60);
-  const from=j.stage;
+  const from=j.stage,prev={stage:j.stage,stageAt:j.stageAt,owner:j.owner};
+  Object.assign(j,{stage:st,stageAt:t,owner:OWNER[st]});try{render();if(openId===id){openSig="";openJob(id)}}catch(e){}
   if(await write(id,{stage:st,stageAt:t,owner:OWNER[st],history,updated:new Date().toISOString(),by:me||""},`Moved to ${st}.`))undoOffer(id,from,st);
+  else{Object.assign(j,prev);try{render();if(openId===id){openSig="";openJob(id)}}catch(e){}toast("Could not move job "+j.no+". Check the connection and try again.")}
 }
 async function write(id,data,ok){
   const say=(cls,text)=>{lastMsg={id,cls,text};const m=$("eMsg");if(m){m.className=cls;m.textContent=text}};
@@ -1475,7 +1477,7 @@ function docsHtml(all,edit){
   if(!all.length)return `<p style="color:var(--soft);font-size:14px;margin:4px 0">No documents yet.</p>`;
   all=all.filter(d=>!d.prod);if(!all.length)return "";
   const pics=all.filter(isPic),docs=all.filter(d=>!isPic(d));
-  const gal=pics.length?`<div class="gal">${pics.map((d,i)=>`<div><button class="th" data-pic="${i}" aria-label="View ${esc(d.name)}"><img src="${IMG(d.id)}" alt="" loading="lazy"></button>${edit?`<button class="rm" data-rmd="${esc(d.id)}" aria-label="Remove photo">×</button>`:""}</div>`).join("")}</div>`:"";
+  const gal=pics.length?`<div class="gal">${pics.map((d,i)=>`<div><button class="th" data-pic="${i}" aria-label="View ${esc(d.name)}"><img src="${esc(imgUrl(d.id,400))}" alt="" loading="lazy" decoding="async"></button>${edit?`<button class="rm" data-rmd="${esc(d.id)}" aria-label="Remove photo">×</button>`:""}</div>`).join("")}</div>`:"";
   return gal+(docs.length?`<ul class="docs">${docs.map(d=>`<li><span class="kind">${esc(d.kind||"FILE")}</span><a href="${VIEW(d.id)}" target="_blank" rel="noopener">${esc(d.name)}</a><small>${esc(nice(d.at)||"")}</small>${edit?`<button data-rmd="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">×</button>`:""}</li>`).join("")}</ul>`:"")}
 function pendingHtml(){return pending.map((p,i)=>`<li><span class="kind">${esc(KIND(p.file))}</span><span class="nm">${esc(p.file.name)}</span><small>${p.keep?kb(p.file.size):"read only"}</small><button data-rmp="${i}" aria-label="Remove">×</button></li>`).join("")}
 function addPending(files,read){
@@ -1611,7 +1613,7 @@ function apply(st,cached){
   if(st.alerts!==undefined){const a=$("alertsTxt");a.textContent=st.alerts?"Phone alerts: on (Telegram)":"Phone alerts: off";a.classList.toggle("on",!!st.alerts)}
   if(!st.same){ver=st.ver;const all=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}));jobs=all.filter(j=>!j.deleted);delJobs=all.filter(j=>j.deleted);try{const b=$("delBtn");if(b){b.textContent="Deleted jobs ("+delJobs.length+")";b.classList.toggle("hide",!delJobs.length)}}catch(e){}}
   if(cached)sync(false,"Saved copy · updating…");else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()));if(!st.same){try{localStorage.setItem("tjs_state",JSON.stringify({ver:ver,stuckDays:stuckDays,jobs:jobs}))}catch(e){}}}
-  render();if(openId)openJob(openId);
+  if(!st.same||!lastDraw||Date.now()-lastDraw>300000){lastDraw=Date.now();render();if(openId)openJob(openId);}
   try{gameTick()}catch(e){}
   try{myWorkTick();tvDraw()}catch(e){}
   try{heroTick()}catch(e){}
