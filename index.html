@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612140855">
-<script>(function(){var B="202612140855",busy=false;
+<meta name="tjs-build" content="202612151118">
+<script>(function(){var B="202612151118",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -603,6 +603,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 .st-act{display:flex;gap:8px}
 .st-act .btn{display:inline-flex;align-items:center;text-decoration:none;min-width:72px;justify-content:center}
 @media(max-width:620px){.st-row{grid-template-columns:minmax(0,1fr)}.st-act .btn{flex:1}.site-ph{grid-template-columns:minmax(0,1fr)}}
+.mlam{margin-top:10px}.mlam label{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -797,7 +798,7 @@ function render(){
 }
 
 function matDone(j,stage){return (j.materials||[]).some(m=>m.stage===stage)||!!(j.noMat&&j.noMat[stage])}
-const MTYPES=[["Acrylic","Acrylic"],["Printing vinyl","Printing vinyl"],["Board","ACP / boards"],["Cut film","Cut film"]];
+const MTYPES=[["Acrylic","Acrylic"],["Printing vinyl","Printing vinyl"],["Lamination","Lamination"],["Board","ACP / boards"],["Cut film","Cut film"]];function lamFor(n){n=String(n||"");if(/canvas|fabric|flex|backlit|wallpaper/i.test(n))return "";const L=matItems("Lamination").map(m=>m.name);const p=/IJ1220|^3M/i.test(n)?"3M 4157 Matte lamination":/avery|3100/i.test(n)?"Avery DOL 3100 Matte lamination":"Matte lamination";return L.includes(p)?p:(L[0]||"")}
 function matItems(t){return mats.filter(m=>m.type===t)}
 function matLabel(m){return m.unit==="sheet"?`${m.thick} · ${m.detail||m.name}`:m.name}
 function matForm(){const it=matItems(matType),first=it[0]||{};const vin=matType==="Printing vinyl"||matType==="Cut film";
@@ -805,7 +806,9 @@ function matForm(){const it=matItems(matType),first=it[0]||{};const vin=matType=
   <div class="mrow"><select class="in" id="mItem" aria-label="Material used">${it.map(m=>`<option value="${esc(m.name)}" data-code="${esc(m.code||"")}" data-unit="${m.unit}">${esc(matLabel(m))}</option>`).join("")}</select>
   <input class="in" id="mQty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${first.unit==="sheet"?"Sheets":"Sq ft"}"></div>
   ${vin?`<input class="in" id="mCode" placeholder="Vinyl code, e.g. IJ1220" value="${esc(first.code||"")}" style="margin-top:8px">`:""}
-  <p style="font-size:12.5px;color:var(--soft);margin:6px 0 0" id="mHint">${first.unit==="sheet"?"Sheets used (8 x 4 ft). Half a sheet = 0.5.":"Sq ft used, including waste."}</p>
+  ${matType==="Printing vinyl"&&matItems("Lamination").length?`<div class="mlam"><label for="mLam">Lamination film used with this print</label><div class="mrow"><select class="in" id="mLam"><option value="">No lamination</option>${matItems("Lamination").map(m=>`<option value="${esc(m.name)}"${m.name===lamFor(first.name)?" selected":""}>${esc(m.name)}</option>`).join("")}</select>
+  <input class="in" id="mLamQty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sq ft (same as print)" aria-label="Lamination sq ft"></div></div>`:""}
+  <p style="font-size:12.5px;color:var(--soft);margin:6px 0 0" id="mHint">${first.unit==="sheet"?"Sheets used (8 x 4 ft). Half a sheet = 0.5.":matType==="Printing vinyl"?"Sq ft used, including waste. The print and its lamination both come off stock.":"Sq ft used, including waste."}</p>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="mAdd">Add material</button></div>`}
 function matHtml(j){const ls=(j.materials||[]).slice().reverse(),need=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),nm=j.noMat||{};
   return `<div class="mat${need&&lastMsg&&lastMsg.id===j._id?" need":""}" id="matBox"><h4 aria-level="3">Material used <small>${ls.length?ls.reduce((s,m)=>s+(+m.sqft||0),0).toFixed(1)+" sq ft in total":"for stock"}</small></h4>
@@ -816,10 +819,13 @@ async function addMat(){const it=$("mItem"),q=+$("mQty").value,m=$("eMsg"),opt=i
   if(!(q>0)){m.className="msg err";m.textContent="Enter how much was used.";$("mQty").focus();return}
   const code=$("mCode")?$("mCode").value.trim():"";if(matType==="Printing vinyl"&&!code&&!opt.dataset.code){m.className="msg err";m.textContent="Enter the vinyl code (for example IJ1220).";$("mCode").focus();return}
   const j=jobs.find(x=>x._id===openId);m.className="msg";m.textContent="Saving the material…";
-  try{apply(await api("addMaterial",j.no,{item:it.value,qty:q,code,stage:j.stage,byName:await myName()}));lastMsg={id:openId,cls:"msg ok",text:"Material saved. Stock will update."};openSig="";openJob(openId)}
+  const lam=$("mLam")?$("mLam").value:"",lq=$("mLamQty")&&+$("mLamQty").value>0?+$("mLamQty").value:q;
+  try{const who=await myName();let st=await api("addMaterial",j.no,{item:it.value,qty:q,code,stage:j.stage,byName:who});
+    if(lam){m.textContent="Saving the lamination…";st=await api("addMaterial",j.no,{item:lam,qty:lq,code:"",stage:j.stage,byName:who})}
+    apply(st);lastMsg={id:openId,cls:"msg ok",text:lam?`Print vinyl and ${lam} (${lq} sq ft) saved. Stock will update.`:"Material saved. Stock will update."};openSig="";openJob(openId)}
   catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}}
 function wireMat(){const T=$("mTypes");if(!T)return;T.onclick=e=>{const b=e.target.closest("[data-mt]");if(!b)return;matType=b.dataset.mt;$("mForm").innerHTML=matForm();wireMat()};
-  const it=$("mItem");if(it)it.onchange=()=>{const o=it.selectedOptions[0];if($("mCode"))$("mCode").value=o.dataset.code||"";$("mQty").placeholder=o.dataset.unit==="sheet"?"Sheets":"Sq ft"}}
+  const it=$("mItem");if(it)it.onchange=()=>{const o=it.selectedOptions[0];if($("mCode"))$("mCode").value=o.dataset.code||"";if($("mLam"))$("mLam").value=lamFor(it.value);$("mQty").placeholder=o.dataset.unit==="sheet"?"Sheets":"Sq ft"}}
 let repRange="week",repProj="";
 function repRows(){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const from=repRange==="today"?t0:repRange==="week"?new Date(t0.getTime()-6*864e5):repRange==="month"?new Date(now.getFullYear(),now.getMonth(),1):null;
@@ -1254,7 +1260,7 @@ $("sheet").addEventListener("click",e=>{
   if(b.dataset.rmd){const j=jobs.find(x=>x._id===openId);if(j)write(openId,{docs:(j.docs||[]).filter(d=>d.id!==b.dataset.rmd)},"Document removed from this job.");return}
   if(b.id==="mv"||b.dataset.st)moveTo(openId,b.dataset.to||b.dataset.st);
   if(b.id==="eSave"){const j=jobs.find(x=>x._id===openId);
-    const els=readEls("eEls");if(els===null){const m=$("eMsg");if(m){m.className="msg err";m.textContent=elsErr}return}
+    const els=readEls("eEls");if(els===null)return;
     const pr=readProj("eProj");if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
     write(openId,{elements:els,project:pv,client:cv,items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
@@ -1294,8 +1300,8 @@ async function addJob(){
   let docs=[],links=[];
   const lk=$("nLink").value.trim();
   if(lk){const L=linkOf(lk);if(!L){m.className="msg err";m.textContent="The production file link must be a full https link.";return}links=[Object.assign(L,{label:"Print file",at:t,by:me||""})]}
-  const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent=elsErr;return}
   if(pending.length){m.textContent="Saving the document"+(pending.length>1?"s":"")+"…";docs=await uploadAll(pending.map(x=>x.file),me);}
+  const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent="Check the quantities: whole numbers only.";return}
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
   const project=pr.p;
   try{await db.doc("jobs/"+id).set({no,project,client,elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
@@ -1349,15 +1355,11 @@ function elRow(e){return `<div class="er"><input class="q" type="number" min="0"
 function elEditor(a){a=cleanEls(a);const sum=a.reduce((s,e)=>s+qn(e.qty),0);
   return `<div class="rows">${(a.length?a:[{}]).map(elRow).join("")}</div><div class="eadd"><button data-addel>+ Add element</button><span class="etot">Total <b>${sum}</b> pcs</span></div>`}
 function elTotal(box){if(!box)return;let s=0;box.querySelectorAll("input.q").forEach(i=>s+=qn(i.value));const b=box.querySelector(".etot b");if(b)b.textContent=s}
-let elsErr="";
-function readEls(id,quiet){const box=$(id);if(!box)return [];const out=[];let bad="";
-  box.querySelectorAll(".er").forEach(r=>{const qi=r.querySelector(".q"),ni=r.querySelector(".nm"),q=qi.value.trim(),nm=ni.value.trim(),sz=r.querySelector(".sz").value.trim();
-    qi.style.borderColor="";ni.style.borderColor="";
-    if(!q&&!nm&&!sz)return;
-    if(q&&!/^\d{1,5}$/.test(q)){bad=bad||"Quantities must be whole numbers.";if(!quiet)qi.style.borderColor="var(--red)";return}
-    if(!nm||/^[\d\s.,x×*-]+$/i.test(nm)){bad=bad||(nm?"The element box has only a number. Put the number in the Qty box and write what the element is, e.g. Blade sign.":"Write what each element is, e.g. Blade sign.");if(!quiet)ni.style.borderColor="var(--red)";return}
+function readEls(id){const box=$(id);if(!box)return [];const out=[];let bad=false;
+  box.querySelectorAll(".er").forEach(r=>{const q=r.querySelector(".q").value.trim(),nm=r.querySelector(".nm").value.trim(),sz=r.querySelector(".sz").value.trim();
+    if(!q&&!nm&&!sz)return;if(q&&!/^\d{1,5}$/.test(q)){bad=true;r.querySelector(".q").style.borderColor="var(--red)";return}
     out.push({qty:q?+q:0,name:nm.slice(0,80),size:sz.slice(0,30)})});
-  elsErr=bad;if(bad){if(!quiet)toast(bad);return null}return out}
+  if(bad){toast("Quantities must be whole numbers.");return null}return out}
 $("sheet").addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("q"))elTotal(e.target.closest(".eled"))});
 
 /* production files: links, and uploads straight into Google Drive (up to 500 MB) */
@@ -1544,7 +1546,7 @@ ${c.text?"The work order text:\n"+c.text.slice(0,30000):c.pdf?"The work order is
     const put=(id,v)=>{const el=$(id);v=String(v??"").trim();if(el&&v&&!el.value.trim())el.value=v;return!!v};
     let got=[put("nNo",r&&r.jobNo),put("nClient",r&&r.client),put("nItems",r&&r.items),/^\d{4}-\d{2}-\d{2}$/.test(String(r&&r.due||""))&&put("nDue",r.due)].filter(Boolean).length;
     const els=Array.isArray(r&&r.elements)?r.elements.map(e=>({qty:Math.round(+e.qty),name:String(e.name||"").trim().slice(0,80),size:String(e.size||"").trim().slice(0,30)})).filter(e=>e.name&&e.qty>0&&e.qty<100000):[];
-    const box=$("nEls"),cur=readEls("nEls",true)||[];
+    const box=$("nEls"),cur=readEls("nEls")||[];
     if(els.length&&box&&!cur.length){box.innerHTML=elEditor(els);got++}
     const sum=els.reduce((a,e)=>a+e.qty,0),st=+(r&&r.statedTotal)||0;
     let warn=String(r&&r.check||"").trim().slice(0,300);
