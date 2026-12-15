@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612151141">
-<script>(function(){var B="202612151141",busy=false;
+<meta name="tjs-build" content="202612151150">
+<script>(function(){var B="202612151150",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -604,6 +604,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 .st-act .btn{display:inline-flex;align-items:center;text-decoration:none;min-width:72px;justify-content:center}
 @media(max-width:620px){.st-row{grid-template-columns:minmax(0,1fr)}.st-act .btn{flex:1}.site-ph{grid-template-columns:minmax(0,1fr)}}
 .mlam{margin-top:10px}.mlam label{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
+.delb{color:#b42318;border-color:#f1c4c0}.delb2{background:#b42318;color:#fff}.delc{margin-top:10px;padding:12px;border:1px solid #f1c4c0;border-radius:12px;background:#fff6f5}.delc p{margin:0 0 8px;font-size:14px}.dlist{list-style:none;padding:0;margin:8px 0}.dlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)}.dlist small{display:block;color:var(--soft);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -687,7 +688,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
   <span>Tactile Artworks · Factory AI · Job stage tracker (#121) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
-  <span><button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button></span>
+  <span><button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
 </div></footer>
@@ -709,7 +710,7 @@ const nice=s=>{const d=pd(s);return d?d.toLocaleDateString("en-IN",{day:"numeric
 const h=new Date().getHours();$("hi").textContent=h<12?"Good morning.":h<17?"Good afternoon.":"Good evening.";
 
 let assets=null,sampler=null,pending=[],dragId=null;
-let mats=[],matType="Acrylic";let proj=null;try{proj=localStorage.getItem("tjs_proj")||null}catch(e){}
+let mats=[],matType="Acrylic",delJobs=[];let proj=null;try{proj=localStorage.getItem("tjs_proj")||null}catch(e){}
 let db=null,user=null,jobs=[],stuckDays=2,canWrite=true,canAdmin=false,filter="live",stage=null,openId=null,openSig="",names={},lastMsg=null;
 
 function judge(j){
@@ -1203,7 +1204,7 @@ function openJob(id){
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
   <label for="eQuote">Quoted value ₹ (whole job, optional)</label><input class="in" id="eQuote" inputmode="numeric" value="${esc(j.quote||"")}" ${canWrite?"":"readonly"} placeholder="e.g. 85000">
   <label for="eNotes">Notes</label><textarea class="in" id="eNotes" ${canWrite?"":"readonly"}>${esc(j.notes)}</textarea>
-  ${canWrite?`<div class="row"><button class="btn ghost" id="eSave">Save changes</button></div>`:""}
+  ${canWrite?`<div class="row"><button class="btn ghost" id="eSave">Save changes</button><button class="btn ghost delb" id="eDel" type="button">Delete job</button></div><div class="delc hide" id="eDelC" role="alert"><p>Delete job <b>${esc(j.no)}</b>? It goes off the board for everyone. You can bring it back from <b>Deleted jobs</b> at the bottom of the board.</p><div class="row"><button class="btn delb2" id="eDelYes" type="button">Yes, delete</button><button class="btn ghost" id="eDelNo" type="button">Cancel</button></div></div>`:""}
   <p class="msg" id="eMsg"></p>
   <label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`);
   if(lastMsg&&lastMsg.id===id){$("eMsg").className=lastMsg.cls;$("eMsg").textContent=lastMsg.text}
@@ -1608,7 +1609,7 @@ function apply(st,cached){
   if(st.materials&&st.materials.length)mats=st.materials;
   if(st.game)game=st.game;
   if(st.alerts!==undefined){const a=$("alertsTxt");a.textContent=st.alerts?"Phone alerts: on (Telegram)":"Phone alerts: off";a.classList.toggle("on",!!st.alerts)}
-  if(!st.same){ver=st.ver;jobs=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}))}
+  if(!st.same){ver=st.ver;const all=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}));jobs=all.filter(j=>!j.deleted);delJobs=all.filter(j=>j.deleted);try{const b=$("delBtn");if(b){b.textContent="Deleted jobs ("+delJobs.length+")";b.classList.toggle("hide",!delJobs.length)}}catch(e){}}
   if(cached)sync(false,"Saved copy · updating…");else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()));if(!st.same){try{localStorage.setItem("tjs_state",JSON.stringify({ver:ver,stuckDays:stuckDays,jobs:jobs}))}catch(e){}}}
   render();if(openId)openJob(openId);
   try{gameTick()}catch(e){}
@@ -1796,6 +1797,27 @@ function siteTodayTick(){const el=document.getElementById("siteToday");if(!el)re
 }
 document.getElementById("siteToday").addEventListener("click",e=>{const r=e.target.closest("[data-open]");if(r){openJob(r.dataset.open);setTimeout(()=>{const b=$("siteBox");if(b){b.open=true;b.scrollIntoView({behavior:"smooth",block:"start"})}},150)}});
 (function(){const r0=render;render=function(){const o=r0.apply(this,arguments);try{siteTodayTick()}catch(e){console.error(e)}return o}})();
+
+
+/* ===== v25: delete a job (kept in the data as deleted; Undo for 10 s; restore from Deleted jobs) ===== */
+async function setDeleted(no,on){const who=await myName();const st=await api("patchJob",String(no),{deleted:on?{at:new Date().toISOString(),by:who}:null,byName:who});apply(st);return st}
+function delUndo(no){let el=document.getElementById("undoBar");
+  if(!el){el=document.createElement("div");el.id="undoBar";el.className="undo";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
+  el.innerHTML=`<span>Job ${esc(no)} deleted.</span><button type="button">Undo</button><i></i>`;el.classList.remove("hide");
+  clearTimeout(undoT);undoT=setTimeout(()=>el.classList.add("hide"),10000);
+  el.querySelector("button").onclick=async()=>{el.classList.add("hide");try{await setDeleted(no,false);toast("Job "+no+" is back on the board.")}catch(e){toast("Could not undo: "+(e&&e.message||"try again"))}}}
+function showDeleted(){
+  show(`<button class="x" aria-label="Close">×</button><h2>Deleted jobs</h2><p class="sub">These are off the board. Restore puts a job back where it was.</p>
+  ${delJobs.length?`<ul class="dlist">${delJobs.map(j=>`<li><div><b>${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(((j.elements||[]).filter(e=>e.name).map(e=>e.name).join(", ")||j.items||"").slice(0,80))} · ${esc(j.stage)} · deleted ${esc(String(j.deleted&&j.deleted.at||"").slice(0,10))}${j.deleted&&j.deleted.by?" by "+esc(j.deleted.by):""}</small></div><button class="btn ghost" type="button" data-restore="${esc(j.no)}">Restore</button></li>`).join("")}</ul>`:`<p class="msg">No deleted jobs.</p>`}`,"deleted")}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="eDel"){$("eDelC").classList.remove("hide");b.classList.add("hide");$("eDelYes").focus();return}
+  if(b.id==="eDelNo"){$("eDelC").classList.add("hide");$("eDel").classList.remove("hide");return}
+  if(b.id==="eDelYes"){const j=jobs.find(x=>x._id===openId);if(!j)return;b.disabled=true;b.textContent="Deleting…";
+    try{const no=j.no;await setDeleted(no,true);close();delUndo(no)}catch(err){b.disabled=false;b.textContent="Yes, delete";const m=$("eMsg");if(m){m.className="msg err";m.textContent="Could not delete: "+(err&&err.message||"try again")}}return}
+  if(b.id==="delBtn"){showDeleted();return}
+  if(b.dataset.restore){b.disabled=true;b.textContent="Restoring…";try{await setDeleted(b.dataset.restore,true===false);toast("Job "+b.dataset.restore+" is back on the board.");if(delJobs.length)showDeleted();else close()}catch(err){b.disabled=false;b.textContent="Restore";toast("Could not restore: "+(err&&err.message||"try again"))}}
+});
 
 start();
 }
