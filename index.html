@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612151118">
-<script>(function(){var B="202612151118",busy=false;
+<meta name="tjs-build" content="202612151141">
+<script>(function(){var B="202612151141",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -797,7 +797,7 @@ function render(){
     return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr mg" data-rep="${esc(p)}">Report</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
 }
 
-function matDone(j,stage){return (j.materials||[]).some(m=>m.stage===stage)||!!(j.noMat&&j.noMat[stage])}
+function matDone(j,stage){const L=j.materials||[];return L.some(m=>m.stage===stage)||!!(j.noMat&&j.noMat[stage])||(stage==="Cut"&&L.some(m=>m.stage==="Print"))}
 const MTYPES=[["Acrylic","Acrylic"],["Printing vinyl","Printing vinyl"],["Lamination","Lamination"],["Board","ACP / boards"],["Cut film","Cut film"]];function lamFor(n){n=String(n||"");if(/canvas|fabric|flex|backlit|wallpaper/i.test(n))return "";const L=matItems("Lamination").map(m=>m.name);const p=/IJ1220|^3M/i.test(n)?"3M 4157 Matte lamination":/avery|3100/i.test(n)?"Avery DOL 3100 Matte lamination":"Matte lamination";return L.includes(p)?p:(L[0]||"")}
 function matItems(t){return mats.filter(m=>m.type===t)}
 function matLabel(m){return m.unit==="sheet"?`${m.thick} · ${m.detail||m.name}`:m.name}
