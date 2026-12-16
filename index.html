@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170101">
-<script>(function(){var B="202612170101",busy=false;
+<meta name="tjs-build" content="202612170107">
+<script>(function(){var B="202612170107",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -874,6 +874,13 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .stops.s5{grid-template-columns:repeat(5,minmax(96px,1fr))!important;min-width:0!important}
 .stops.s5::before{left:10%!important;right:10%!important;background:linear-gradient(90deg,var(--d-studio) 0 25%,light-dark(#8a5a14,#d9a55a) 25% 50%,var(--d-prod) 50% 75%,var(--d-qc) 75%)!important}
 .stops.s5 .stop[data-s=Approved]{--sc:var(--d-prod)}.stops.s5 .stop[data-s=Install]{--sc:var(--d-site)}
+.aibox.mk{border-color:color-mix(in srgb,var(--blu,#3b5a8a) 40%,var(--line))}
+details.aibox.mk>summary{list-style:none;cursor:pointer}details.aibox.mk>summary::-webkit-details-marker{display:none}
+.mk-s{font-weight:700;font-size:16px;margin:2px 0 10px}
+.mk-r{margin:0 0 10px;padding-left:22px}.mk-r li{margin:0 0 8px;font-size:15px;line-height:1.4}.mk-m{font-size:12px;font-weight:700;color:var(--soft);background:var(--line);border-radius:6px;padding:1px 6px}
+.mk-h{margin:10px 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.mk-h.warn{color:var(--red-ink,var(--red))}
+.mk-l{margin:0;padding-left:20px}.mk-l li{font-size:15px;margin:0 0 4px}.mk-l span{color:var(--soft)}
+.mk-te{margin:10px 0 6px;font-size:15px}.mk-te summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -2957,6 +2964,31 @@ function setType(t){ptype=t;try{t?localStorage.setItem("tjs_type",t):localStorag
 function typesDraw(live){const el=document.getElementById("types");if(!el)return;const m={};live.forEach(x=>{const t=jtype(x.j);m[t]=(m[t]||0)+1});const ks=JTYPES.filter(t=>m[t]);
   if(ptype&&!m[ptype])setType(null);
   el.innerHTML=ks.length>1||ptype?`<button class="ty" data-t="" aria-pressed="${!ptype}">All types <small>${live.length}</small></button>`+ks.map(t=>`<button class="ty" data-t="${t}" aria-pressed="${ptype===t}">${t} <small>${m[t]}</small></button>`).join(""):"";}
+
+/* ===== v71: How to make it ===== */
+const MK={},MK_RUN={},MK_ASK={};
+function makeHtml(j){const id=j._id,M=MK[id];
+  if(MK_RUN[id])return `<div class="aibox run mk"><h4>How to make it</h4><p><i class="spin"></i>Claude is writing the steps…</p></div>`;
+  if(!j.make)return canWrite!==false&&window.__aiReady?`<div class="aibox mk"><h4>How to make it</h4><p class="ai-s">Claude reads the artwork and writes the machine route, materials, fixings and site points, in English and Telugu.</p><button type="button" class="btn ai-go" data-mk="go">🛠 Write how to make it</button></div>`:"";
+  if(!M){if(!MK_ASK[id]){MK_ASK[id]=1;api("getMake",j.no).then(m=>{if(m){MK[id]=m;if(openId===id){openSig="";openJob(id)}}}).catch(()=>{delete MK_ASK[id]})}
+    return `<div class="aibox mk"><h4>How to make it</h4><p class="ai-s">${esc(j.make.summary||"")}</p><p class="ai-k"><i class="spin"></i>Opening the steps…</p></div>`}
+  const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+  return `<details class="aibox mk" open><summary><h4>How to make it</h4></summary>
+    <p class="mk-s">${esc(M.summary||"")}</p>
+    <ol class="mk-r">${(M.route||[]).map(r=>`<li><b>${esc(r.step)}</b>${r.machine?` <span class="mk-m">${esc(r.machine)}</span>`:""}<br>${esc(r.what)}</li>`).join("")}</ol>
+    ${(M.materials||[]).length?`<p class="mk-h">Materials</p><ul class="mk-l">${M.materials.map(m=>`<li><b>${esc(m.qty)}</b> ${esc(m.item)}${m.for?` <span>· ${esc(m.for)}</span>`:""}</li>`).join("")}</ul>`:""}
+    ${(M.fixings||[]).length?`<p class="mk-h">Fixings</p><ul class="mk-l">${li(M.fixings)}</ul>`:""}
+    ${(M.install||[]).length?`<p class="mk-h">At site</p><ul class="mk-l">${li(M.install)}</ul>`:""}
+    ${(M.risks||[]).length?`<p class="mk-h warn">Watch out</p><ul class="mk-l">${li(M.risks)}</ul>`:""}
+    ${M.te&&(M.te.route||[]).length?`<details class="mk-te"><summary>తెలుగులో చూడండి</summary><p>${esc(M.te.summary||"")}</p><ol>${li(M.te.route)}</ol></details>`:""}
+    <p class="ai-k">Claude · ${esc(fmtT(M.t))}${(M.files||[]).length?" · from "+esc(M.files.join(", ")):" · no artwork file, from the description"}</p>
+    ${canWrite!==false?`<button type="button" class="btn ghost" data-mk="again">Write it again</button>`:""}</details>`}
+async function makeRun(id,force){const j=jobs.find(x=>x._id===id);if(!j||MK_RUN[id])return;MK_RUN[id]=1;if(openId===id){openSig="";openJob(id)}
+  try{const r=await api("makeSheet",j.no,await myName(),force?"fresh":false);delete MK_RUN[id];if(r&&r.make){MK[id]=r.make;j.make={t:r.make.t,summary:r.make.summary,n:(r.make.route||[]).length}}toast(`Job ${j.no}: how to make it is ready`)}
+  catch(e){delete MK_RUN[id];toast("How to make it: "+((e&&e.message)||"could not finish. Try again."))}
+  if(openId===id){openSig="";openJob(id)}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mk]");if(!b||!openId)return;makeRun(openId,b.dataset.mk==="again")});
+(function(){const a0=aiHtml;aiHtml=function(j){return a0.apply(this,arguments)+makeHtml(j)}})();
 start();
 }
 </script>
