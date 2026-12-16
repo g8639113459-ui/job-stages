@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160850">
-<script>(function(){var B="202612160850",busy=false;
+<meta name="tjs-build" content="202612160918">
+<script>(function(){var B="202612160918",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -734,6 +734,48 @@ footer .btn{height:44px!important;font-size:14px!important}
 .rn-more{display:block;width:calc(100% - 16px);margin:0 8px 10px;min-height:40px;border:1px dashed var(--line);background:none;border-radius:12px;font:inherit;font-weight:700;color:var(--soft)}
 .rn-ok{margin:0;padding:6px 18px 18px;color:var(--grn);font-weight:700}
 @media(max-width:620px){.rn-h{padding:14px 14px 10px}.rn-t{font-size:20px}.rn-wa{margin-left:0}.rn-r{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 6px}.rn-i{width:32px;height:32px;border-radius:10px}.rn-a{grid-column:2}.rn-b{width:100%}.rn-m b{white-space:normal}}
+/* v36 approval gate */
+.gateban{margin-top:16px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;letter-spacing:.01em}
+.gateban::before{content:"✋";font-size:20px}
+.gateban small{margin-left:auto;font-weight:600;font-size:12.5px;opacity:.75}
+.apbox,.prbox{border-radius:14px;border:1.5px solid var(--line);padding:12px 14px;margin:0 0 14px;background:var(--card)}
+.apbox h4,.prbox h4{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.prbox h4 small{font-weight:600;color:var(--soft);font-size:12.5px}
+.apbox.now{border-color:var(--amb);background:var(--ambbg)}
+.apbox.done{border-color:color-mix(in srgb,var(--grn) 55%,var(--card))}
+.ap-stamp{display:flex;flex-direction:column;gap:2px;background:light-dark(#e7f4ec,#14261c);color:var(--grn);border-radius:10px;padding:10px 12px}.ap-stamp b{font-size:17px}.ap-stamp span{font-size:13.5px;color:var(--ink)}
+.ap-note{font-size:13.5px;color:var(--soft);margin:6px 0 8px}.ap-warn{font-size:13.5px;color:var(--red-ink);font-weight:700;margin:6px 0}
+.ap-ret{font-size:13.5px;color:var(--red-ink);background:var(--redbg);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-weight:600}
+.ap-ok{font-weight:700;color:var(--grn);margin:0 0 8px}
+.ap-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.ap-go{background:#1f7a4d;border-color:#1f7a4d;color:#fff;width:100%}.btn.ap-back{background:var(--card);border-color:var(--red);color:var(--red-ink);width:100%}
+#apRetBox textarea,#apRev input{margin-bottom:8px}
+.ap-revs{margin-top:8px;font-size:13px}.ap-revs ul{margin:6px 0 0;padding-left:18px;color:var(--soft)}
+.pr-r{display:flex;gap:10px;align-items:baseline;font-size:13.5px;padding:3px 0}.pr-r b{font-size:16px;min-width:3em;text-align:right}
+.pr-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.er{grid-template-columns:none!important;display:grid!important;gap:6px!important;padding:8px 0;border-bottom:1px dashed var(--line)}
+.er2{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px}
+.er3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(64px,.9fr);gap:6px;align-items:center}
+.er4{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
+.er input{min-width:0}.er .sft{font-weight:800;font-size:14px;text-align:center;background:var(--tint);border-radius:10px;padding:10px 4px;white-space:nowrap}.er .sft small{display:block;font-size:10px;font-weight:600;color:var(--soft)}
+.er .lg{font-size:11.5px;color:var(--soft)}
+.elk{font-size:12.5px;color:var(--soft);display:flex;gap:6px;align-items:center;margin:4px 0 10px}.elk::before{content:"🔒"}
+.ac-r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.ac-r time{color:var(--soft);font-size:12.5px}.ac-r small{display:block;color:var(--soft);font-size:12px}.ac-no{border:0;background:var(--tint);border-radius:8px;font:inherit;font-weight:800;padding:2px 8px;cursor:pointer}
+#acQ{margin-bottom:8px}
+.apl-r{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.apl-r b{font-size:16px}
+.dr-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin:4px 0 12px}
+.dr-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}.dr-k div{background:var(--tint);border-radius:12px;padding:10px;text-align:center}.dr-k b{display:block;font-size:24px;font-weight:800}.dr-k small{font-size:12px;color:var(--soft)}.dr-k .hot{background:var(--redbg);color:var(--red-ink)}
+.sheet h4{margin:16px 0 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.dr-r{display:flex;flex-direction:column;padding:7px 0;border-bottom:1px solid var(--line)}.dr-r b{font-size:14.5px}.dr-r span{font-size:13px;color:var(--soft)}.dr-r.hot b{color:var(--red-ink)}
+.dr-none{color:var(--soft);font-size:13.5px;margin:2px 0}
+.dr-st{display:flex;flex-wrap:wrap;gap:6px}.dr-st span{background:var(--tint);border-radius:999px;padding:4px 10px;font-size:13px}
+.stops{grid-template-columns:repeat(10,minmax(78px,1fr))!important;min-width:900px!important}
+.stops::before{background:linear-gradient(90deg,var(--d-studio) 0 40%,var(--d-prod) 40% 60%,var(--d-qc) 60% 70%,var(--d-site) 70% 90%,var(--d-acc) 90%)!important}
+.prog{grid-template-columns:repeat(10,1fr)!important}.tvrail{grid-template-columns:repeat(10,1fr)!important}
+.stop[data-s="Pre-production check"],.tk[data-stage="Pre-production check"],.mt-row[data-stage="Pre-production check"],.st-row[data-stage="Pre-production check"]{--sc:light-dark(#8a5a14,#d9a55a)}
+.stop[data-s=Approved],.tk[data-stage=Approved],.mt-row[data-stage=Approved],.st-row[data-stage=Approved]{--sc:light-dark(#1f7a4d,#5fc48f)}
+.tk .appr{color:var(--grn);font-weight:700}
+@media(max-width:620px){.gateban{font-size:14.5px}.gateban small{display:none}.dr-bar{grid-template-columns:1fr 1fr}.dr-bar select{grid-column:1/-1}.dr-k{grid-template-columns:repeat(2,1fr)}.er3{grid-template-columns:repeat(3,minmax(0,1fr))}.er3 .sft{grid-column:1/-1}}
+.apbox.flash{animation:apf 1.6s}@keyframes apf{0%,40%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:none}}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -755,6 +797,7 @@ footer .btn{height:44px!important;font-size:14px!important}
   <span class="sc-team"><small id="scTeam">Team today: 0 of 10 job moves</small><span class="bar10" id="scBarW"><em id="scBar" style="width:0%"></em></span></span>
   <span class="sc-go">Scoreboard ›</span>
 </button></section>
+<section class="wrap" aria-label="Rule"><div class="gateban">Not approved here = not printed.<small>Pre-production check → Approved → Print</small></div></section>
 <section class="wrap" aria-label="Right now"><div class="rn" id="rightNow"></div></section>
 <section class="wrap" aria-label="Your jobs today"><div class="mt" id="myToday"><div class="mt-sk" aria-hidden="true"></div></div></section>
 <section class="wrap" aria-label="Site today"><div class="st-p" id="siteToday"></div></section>
@@ -818,7 +861,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
   <span>Tactile Artworks · Factory AI · Job stage tracker (#121) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
-  <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
+  <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
 </div></footer>
@@ -826,8 +869,8 @@ footer .btn{height:44px!important;font-size:14px!important}
 <script>
 {
 const SL2="/"+"/";
-const STAGES=["Design","Approval","Print","Cut","QC","Dispatch","Install","Invoiced"];
-const OWNER={Design:"Design team",Approval:"Design team",Print:"Print operator",Cut:"CNC operator",QC:"QC lead",Dispatch:"Installation team",Install:"Installation team",Invoiced:"Accounts"};
+const STAGES=["Design","Approval","Pre-production check","Approved","Print","Cut","QC","Dispatch","Install","Invoiced"];
+const OWNER={Design:"Design team",Approval:"Design team","Pre-production check":"Production",Approved:"Print operator",Print:"Print operator",Cut:"CNC operator",QC:"QC lead",Dispatch:"Installation team",Install:"Installation team",Invoiced:"Accounts"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -883,7 +926,7 @@ function render(){
   $("nStuck").textContent=live.filter(x=>x.r.f==="stuck").length;
   $("nOver").textContent=live.filter(x=>x.r.late).length;
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
-  $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
+  $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
   $("stops").innerHTML=STAGES.map(s=>{
     const here=all.filter(x=>x.j.stage===s),hot=here.filter(x=>x.r.f==="stuck").length;
     return `<button class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${stage===s}"><span class="ring">${here.length}</span><small>${s}</small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
@@ -921,7 +964,7 @@ function render(){
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx)} →`}</button>`:""}</div>`};
+      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?(j.check&&j.check.ok?"Approve →":"Check job →"):mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx)} →`}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -1308,7 +1351,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[j.floor||"",JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
+  const sig=[j.floor||"",j.art||"",JSON.stringify(j.appr||0),JSON.stringify(j.check||0),j.rev||0,(j.prints||[]).length,(j.returns||[]).length,JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
@@ -1316,22 +1359,25 @@ function openJob(id){
   show(`<button class="x" aria-label="Close">×</button>
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(j.stage||"No stage")}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
+  ${gateHtml(j)}
   ${matHtml(j)}
+  ${printHtml(j)}
   ${costHtml(j)}
   ${prodHtml(j,canWrite!==false)}
   ${docsHtml(j.docs||[],canWrite!==false)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>Photo needed at ${esc(j.stage)}.</b> Add a photo of the finished work, then move the job on. It also shows on the client link.<br><button type="button" id="noPic">No photo possible here</button></div>`:""}
   ${assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:""}
   ${tellHtml(j)}
-  ${canWrite&&next?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
+  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STAGES.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${s===j.stage}">${s}</button>`).join("")}</div>`:""}
   ${siteHtml(j)}
   ${ckHtml(j)}
   ${payHtml(j)}
-  <label>Elements and quantities</label>${canWrite!==false?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
+  <label>Items: size, quantity, material${revTag(j)}</label>${canWrite!==false&&!isLocked(j)?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:(isLocked(j)?`<p class="elk">Locked after approval. Tap Edit in Approval to change.</p>`:"")+elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
   <div class="two"><div><label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}</div>
   <div><label for="eClient">Client and site</label><input class="in" id="eClient" value="${esc(j.client)}" ${canWrite?"":"readonly"}></div></div>
   <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
+  <label for="eArt">Drive artwork link <small>(needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="https://drive.google.com/…" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>`:""}</div>
   <label for="eItems">Description</label><textarea class="in" id="eItems" ${canWrite?"":"readonly"}>${esc(j.items)}</textarea>
   <div class="two"><div><label for="eOwner">Owner</label><input class="in" id="eOwner" value="${esc(j.owner)}" ${canWrite?"":"readonly"}></div>
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
@@ -1350,6 +1396,9 @@ function openJob(id){
 async function moveTo(id,st){
   if(openId===id&&$("mQty")&&+$("mQty").value>0&&["Print","Cut"].includes((jobs.find(x=>x._id===id)||{}).stage)){await addMat()}
   const j=jobs.find(x=>x._id===id);if(!j||j.stage===st)return;
+  {const fi=STAGES.indexOf(j.stage),ti=STAGES.indexOf(st),go=()=>{const b=$("apBox");if(b){b.scrollIntoView({behavior:"smooth",block:"center"});b.classList.add("flash");setTimeout(()=>b.classList.remove("flash"),1600)}};
+   if(st==="Approved"||(ti>=PRINT_IX&&fi<PRINT_IX&&!j.appr)){toast(st==="Approved"&&j.stage===PPC&&j.check&&j.check.ok?"Tap Approve and choose who approves.":"Needs approval first");if(openId!==id)openJob(id);setTimeout(go,150);return}
+   if(j.appr&&ti>=0&&ti<3){toast("This job is approved. Tap Edit to make a revision.");if(openId!==id)openJob(id);setTimeout(go,150);return}}
   if(["Print","Cut"].includes(j.stage)&&STAGES.indexOf(st)>STAGES.indexOf(j.stage)&&!matDone(j,j.stage)){
     lastMsg={id,cls:"msg err",text:`Before moving out of ${j.stage}, enter the material used (or tap "No material used at ${j.stage}").`};
     const m=$("eMsg");if(m&&openId===id){m.className=lastMsg.cls;m.textContent=lastMsg.text}
@@ -1401,7 +1450,8 @@ $("sheet").addEventListener("click",e=>{
     const els=readEls("eEls");if(els===null)return;
     const pr=readProj("eProj");if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
-    write(openId,{elements:els,project:pv,client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
+    const artv=$("eArt")?$("eArt").value.trim():"";if(artv&&!/^https?:\/\//i.test(artv)){const m=$("eMsg");m.className="msg err";m.textContent="The artwork link must start with https://";return}
+    write(openId,{...(isLocked(j)?{}:{elements:els,art:artv}),project:pv,client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
 });
 
 function newForm(files){
@@ -1413,9 +1463,10 @@ function newForm(files){
   <div class="two"><div><label for="nProj">Project</label>${projPicker("nProj",proj||"")}</div>
   <div><label for="nClient">Client and site</label><input class="in" id="nClient" placeholder="Client and site"></div></div>
   <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
-  <label>Elements and quantities</label><div class="eled" id="nEls">${elEditor([])}</div>
+  <label>Items: size, quantity, material</label><div class="eled" id="nEls">${elEditor([])}</div>
+  <label for="nArt">Drive artwork link <small>(needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="https://drive.google.com/…">
   <label for="nItems">Description</label><textarea class="in" id="nItems" placeholder="What is being made, material, finish"></textarea>
-  <label>Stage now</label><div class="chips" id="nSt">${STAGES.map((s,i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${s}</button>`).join("")}</div>
+  <label>Stage now</label><div class="chips" id="nSt">${STAGES.slice(0,3).map((s,i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${s}</button>`).join("")}</div>
   <label for="nOwner">Owner</label><input class="in" id="nOwner" value="${OWNER.Design}">
   <label for="nLink">Production file link <span style="font-weight:500">(Google Drive, OneDrive, Dropbox…), optional</span></label><input class="in" id="nLink" type="url" inputmode="url" placeholder="drive.google.com/…">
   <label>Documents</label><ul class="docs" id="nDocs"></ul>
@@ -1443,7 +1494,7 @@ async function addJob(){
   const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent="Check the quantities: whole numbers only.";return}
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
   const project=pr.p;
-  try{await db.doc("jobs/"+id).set({no,project,client,floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
+  try{await db.doc("jobs/"+id).set({no,project,client,art:($("nArt")&&/^https?:\/\//i.test($("nArt").value.trim())?$("nArt").value.trim():""),floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
     close();toast(`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
   catch(e){m.className="msg err";m.textContent=(e&&e.message)?e.message:"Could not save. Check the connection and try again."}
 }
@@ -1488,18 +1539,27 @@ const qn=v=>{const n=Math.round(+v);return Number.isFinite(n)&&n>=0?n:0};
 function cleanEls(a){return (Array.isArray(a)?a:[]).filter(e=>e&&(e.name||e.qty))}
 function boldQty(t){return esc(t).replace(/(^|[,;:(]\s*|\band\s+)(\d{1,5})(?=\s+(?!(?:mm|cm|m|in|inch|inches|ft|feet|x|X)\b)[A-Za-z])/g,"$1<b>$2</b>")}
 function elList(a,max){a=cleanEls(a);if(!a.length)return "";const show=max?a.slice(0,max):a,sum=a.reduce((s,e)=>s+qn(e.qty),0);
-  return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more element${a.length-max>1?"s":""}</span>`:""}${a.length>1?`<span class="tot"><b>${sum}</b><span>pieces in total</span></span>`:""}</span>`}
+  const sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
+  return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}${!max&&(e.mat||e.lam)?` <small>· ${esc([e.mat,e.lam].filter(Boolean).join(" + "))}</small>`:""}${!max&&(+e.sft||sftOf(e))?` <small>· ${+e.sft||sftOf(e)} SFT</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more item${a.length-max>1?"s":""}</span>`:""}${a.length>1||sf?`<span class="tot"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:""}</span>`}
 function elCard(j){return elList(j.elements,3)||`<span class="it">${boldQty(j.items)}</span>`}
-function elRow(e){return `<div class="er"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><input class="nm" aria-label="Element" value="${esc(e.name||"")}" placeholder="Element, e.g. Hose reel beacon"><input class="sz" aria-label="Size" value="${esc(e.size||"")}" placeholder="Size"><button data-rmel aria-label="Remove element">×</button></div>`}
-function elEditor(a){a=cleanEls(a);const sum=a.reduce((s,e)=>s+qn(e.qty),0);
-  return `<div class="rows">${(a.length?a:[{}]).map(elRow).join("")}</div><div class="eadd"><button data-addel>+ Add element</button><span class="etot">Total <b>${sum}</b> pcs</span></div>`}
-function elTotal(box){if(!box)return;let s=0;box.querySelectorAll("input.q").forEach(i=>s+=qn(i.value));const b=box.querySelector(".etot b");if(b)b.textContent=s}
-function readEls(id){const box=$(id);if(!box)return [];const out=[];let bad=false;
-  box.querySelectorAll(".er").forEach(r=>{const q=r.querySelector(".q").value.trim(),nm=r.querySelector(".nm").value.trim(),sz=r.querySelector(".sz").value.trim();
-    if(!q&&!nm&&!sz)return;if(q&&!/^\d{1,5}$/.test(q)){bad=true;r.querySelector(".q").style.borderColor="var(--red)";return}
-    out.push({qty:q?+q:0,name:nm.slice(0,80),size:sz.slice(0,30)})});
-  if(bad){toast("Quantities must be whole numbers.");return null}return out}
-$("sheet").addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("q"))elTotal(e.target.closest(".eled"))});
+function elRow(e){const sft=+e.sft||sftOf(e);return `<div class="er" data-size="${esc(e.size||"")}"><div class="er2"><input class="nm" aria-label="Item" value="${esc(e.name||"")}" placeholder="Item, e.g. Hose reel beacon"><button data-rmel aria-label="Remove item">×</button></div>
+  <div class="er3"><input class="w" type="number" min="0" step="1" inputmode="numeric" aria-label="Width in mm" value="${e.w||""}" placeholder="W mm${e.size&&!e.w?" ("+esc(e.size)+")":""}"><input class="h" type="number" min="0" step="1" inputmode="numeric" aria-label="Height in mm" value="${e.h||""}" placeholder="H mm"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><span class="sft"><b>${sft||"–"}</b><small>SFT</small></span></div>
+  <div class="er4"><input class="emat" aria-label="Material" list="elMats" value="${esc(e.mat||"")}" placeholder="Material"><input class="elam" aria-label="Lamination" list="elLams" value="${esc(e.lam||"")}" placeholder="Lamination"></div></div>`}
+function elEditor(a){a=cleanEls(a);const sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
+  const M=(typeof mats!=="undefined"?mats:[]).filter(m=>m.type!=="Lamination").map(m=>m.name),Lm=(typeof mats!=="undefined"?mats:[]).filter(m=>m.type==="Lamination").map(m=>m.name).concat(["No lamination"]);
+  return `<datalist id="elMats">${M.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><datalist id="elLams">${Lm.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><div class="rows">${(a.length?a:[{}]).map(elRow).join("")}</div><div class="eadd"><button data-addel>+ Add item</button><span class="etot">Total <b>${sum}</b> pcs · <b class="sf">${sf}</b> SFT</span></div><p class="lg" style="margin:4px 0 0;font-size:11.5px;color:var(--soft)">SFT = W × H (mm) ÷ 92,903 × Qty</p>`}
+function elTotal(box){if(!box)return;let s=0,sf=0;box.querySelectorAll(".er").forEach(r=>{const q=qn(r.querySelector(".q").value),e={w:+r.querySelector(".w").value,h:+r.querySelector(".h").value,qty:q},v=sftOf(e);s+=q;sf+=v;const o=r.querySelector(".sft b");if(o)o.textContent=v||"–"});
+  const b=box.querySelector(".etot b");if(b)b.textContent=s;const f=box.querySelector(".etot .sf");if(f)f.textContent=Math.round(sf*100)/100}
+function readEls(id){const box=$(id);if(!box)return [];const out=[];let bad=false,msg="";
+  box.querySelectorAll(".er").forEach(r=>{const g=c=>(r.querySelector(c)||{value:""}).value.trim(),q=g(".q"),nm=g(".nm"),w=g(".w"),h=g(".h"),mt=g(".emat"),lm=g(".elam"),sz=r.dataset.size||"";
+    if(!q&&!nm&&!w&&!h&&!mt&&!lm)return;
+    if(q&&!/^\d{1,5}$/.test(q)){bad=true;msg="Quantities must be whole numbers.";r.querySelector(".q").style.borderColor="var(--red)";return}
+    if((w&&!/^\d{1,5}(\.\d+)?$/.test(w))||(h&&!/^\d{1,5}(\.\d+)?$/.test(h))){bad=true;msg="Width and height are numbers in mm.";return}
+    if(!nm||/^[\d\s.,x×*-]+$/.test(nm)){bad=true;msg="Write what each item is, e.g. Blade sign. Put the number in the Qty box.";r.querySelector(".nm").style.borderColor="var(--red)";return}
+    const e={qty:q?+q:0,name:nm.slice(0,80)};if(w)e.w=+w;if(h)e.h=+h;if(mt)e.mat=mt.slice(0,60);if(lm)e.lam=lm.slice(0,60);
+    if(e.w&&e.h)e.size=e.w+"x"+e.h+" mm";else if(sz)e.size=sz.slice(0,30);const v=sftOf(e);if(v)e.sft=v;out.push(e)});
+  if(bad){toast(msg);return null}return out}
+$("sheet").addEventListener("input",e=>{if(e.target.closest&&e.target.closest(".er"))elTotal(e.target.closest(".eled"))});
 
 /* production files: links, and uploads straight into Google Drive (up to 500 MB) */
 const MAXUP=500*1024*1024;
@@ -2051,7 +2111,7 @@ function flDatalist(p){const L=[...new Set(jobs.filter(x=>!p||projOf(x)===p).map
   return `<datalist id="flList">${L.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>`}
 function flKey(a){let m;if(a===NOFL)return 9999;if(/^basement/i.test(a))return -1;if(a==="Ground floor")return 0;
   if(m=a.match(/^Floors (\d+)/))return +m[1]+.5;if(m=a.match(/^Floor (\d+)$/))return +m[1];return 1000}
-function flGrp(st){return ["Design","Approval"].includes(st)?"d":["Print","Cut","QC"].includes(st)?"m":["Dispatch","Install"].includes(st)?"s":"k"}
+function flGrp(st){return ["Design","Approval","Pre-production check","Approved"].includes(st)?"d":["Print","Cut","QC"].includes(st)?"m":["Dispatch","Install"].includes(st)?"s":"k"}
 function flStat(L){const t=today();let W=0,P=0,pcs=0,late=0;const g={d:0,m:0,s:0,k:0};
   L.forEach(j=>{const pc=(j.elements||[]).reduce((s,e)=>s+(+e.qty||0),0),w=pc||1;pcs+=pc;W+=w;
     const i=Math.max(0,STAGES.indexOf(j.stage));P+=w*i/(STAGES.length-1);g[flGrp(j.stage)]+=w;
@@ -2117,7 +2177,7 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
 /* v34: card pictures sized to the screen (phones and iPad load about a third less) */
 var CARD_W=(()=>{const w=innerWidth<=620?(innerWidth-40)/2:260;return Math.min(1000,Math.max(400,Math.ceil(w*(devicePixelRatio||1)*1.5/100)*100))})();
 /* v35: stuck limit per stage, counted in working days (Sundays off) */
-var STUCK_LIM={Design:3,Approval:3,Print:1,Cut:1,QC:1,Dispatch:1,Install:2};
+var STUCK_LIM={Design:3,Approval:3,"Pre-production check":1,Approved:1,Print:1,Cut:1,QC:1,Dispatch:1,Install:2};
 function stuckLim(st){return STUCK_LIM[st]||stuckDays}
 function wdays(a,b){const A=pd(a),B=pd(b);if(!A||!B)return null;if(B<=A)return 0;let n=0;const d=new Date(A);while(d<B&&n<1000){d.setDate(d.getDate()+1);if(d.getDay()!==0)n++}return n}
 /* v35: "Right now" — the 5 most important actions, worked out from the board every refresh.
@@ -2132,6 +2192,7 @@ function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]
     const lateBy=j.due&&pd(j.due)?days(j.due,t):0;
     if(r.late){out.push({j,s:100+lateBy*5,c:"late",txt:`${lateBy} day${lateBy==1?"":"s"} late at ${j.stage}`,hint:mN?"enter the material used":pN?"add the "+j.stage+" photo":j.stage==="Approval"?"get the client's approval":"finish and move it",act,who});return}
     if(r.left===0&&!["Install","Invoiced"].includes(j.stage)){out.push({j,s:90,c:"late",txt:`due today, still at ${j.stage}`,hint:j.stage==="Approval"?"get the client's approval today":"move it on today",act,who});return}
+    if(j.stage===PPC&&!(r.left!==null&&r.left<=0)){const ck=j.check&&j.check.ok;out.push({j,s:ck?78:76,c:"need",txt:ck?"checked, waiting for approval":"waiting for pre-production check",hint:ck?(j.art?"approve it":"add the artwork link, then approve"):"check it: Checked or Returned",act:{k:"open",l:ck?"Approve":"Check job"},who:ck?"Approver":"Production"});return}
     if(r.f==="stuck"&&!dl){out.push({j,s:70+(r.at||0),c:"stuck",txt:`${r.at} working day${r.at==1?"":"s"} at ${j.stage}`,hint:"move it, or tell why it's stuck",act:{k:"why",l:"Why stuck?"},act2:act,who});return}
     if(mN||pN){out.push({j,s:60,c:"need",txt:`at ${j.stage}`,hint:mN?"material not entered":"photo needed",act,who});return}
     if(r.left!==null&&r.left>0&&r.left<=2&&STAGES.indexOf(j.stage)<=STAGES.indexOf("QC")){out.push({j,s:50-r.left,c:"soon",txt:`due ${nice(j.due)}, at ${j.stage}`,hint:"keep it moving",act,who})}
@@ -2162,6 +2223,130 @@ document.addEventListener("click",e=>{const R=e.target.closest&&e.target.closest
   const s=e.target.closest("[data-rns]");if(s){rnScope=s.dataset.rns;rnTick();return}
   if(e.target.closest("#rnMore")){rnAll=!rnAll;rnTick();return}
   if(e.target.closest("#rnWa")){rnShare();return}});
+
+/* ===== v36 approval gate (16 Dec 2026) =====
+   Design → Approval (client) → Pre-production check → Approved → Print …  Production marks Checked or Returned (reason → back to Design).
+   Approve: pick the approver's name (no PIN, Gowtham's choice); name, date and time are recorded. Nothing enters Print or later without approval.
+   Approved jobs are locked for item size, qty, material, lamination and the artwork link; Edit starts revision R1, R2… back at Pre-production check.
+   The server enforces the same rules, so an old phone cannot skip them. */
+function wdn(n){return n+" working day"+(n==1?"":"s")}
+var APPROVERS=null,PPC="Pre-production check",PRINT_IX=STAGES.indexOf("Print");
+function sftOf(e){const w=+e.w||0,h=+e.h||0,q=+e.qty||0;return w>0&&h>0&&q>0?Math.round(w*h/92903*q*100)/100:0}
+function jobSft(j){return Math.round((j.elements||[]).reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100}
+function isLocked(j){return !!(j&&j.appr)}
+function revTag(j){return j&&j.rev?` · R${j.rev}`:""}
+function fmtT(iso){try{return new Date(iso).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+async function loadApprovers(force){if(APPROVERS&&!force)return APPROVERS;try{APPROVERS=await api("getApprovers")||[]}catch(e){APPROVERS=APPROVERS||[]}return APPROVERS}
+async function gateCall(fn,args,ok){const m=$("eMsg");if(m){m.className="msg";m.textContent="Saving…"}
+  try{const st=await api(fn,...args);apply(st);openSig="";if(openId)openJob(openId);toast(ok);const m2=$("eMsg");if(m2){m2.className="msg ok";m2.textContent=ok}return true}
+  catch(e){const t=(e&&e.message)||"Could not save. Try again.";const m2=$("eMsg");if(m2){m2.className="msg err";m2.textContent=t}toast(t);return false}}
+function gateHtml(j){
+  const si=STAGES.indexOf(j.stage),art=String(j.art||""),ret=(j.returns||[]).slice(-1)[0];
+  const revs=(j.revs||[]).map(r=>`<li><b>R${r.rev}</b> approved by ${esc(r.appr&&r.appr.by||"–")} ${esc(r.appr?nice(r.appr.at)+" "+(r.appr.time||""):"")} · closed ${esc(fmtT(r.closed))}${r.reason?` · ${esc(r.reason)}`:""}</li>`).join("");
+  let body="";
+  if(j.appr){
+    body=`<div class="ap-stamp"><b>✓ Approved${revTag(j)}</b><span>by ${esc(j.appr.by)} · ${esc(nice(j.appr.at))}, ${esc(j.appr.time||"")}</span></div>
+    <p class="ap-note">Locked: item sizes, quantities, material, lamination and the artwork link. To change them, start a revision.</p>
+    ${canWrite?`<div id="apRev"><button type="button" class="btn ghost" id="apEdit">Edit (new revision R${(j.rev||0)+1})</button></div>`:""}`;
+  }else if(j.stage===PPC){
+    const ck=j.check&&j.check.ok;
+    body=ck?`<div class="ap-ok">✓ Checked by ${esc(j.check.by||"production")} · ${esc(fmtT(j.check.t))}</div>
+      ${/^https?:\/\//i.test(art)?"":`<p class="ap-warn">Add the Drive artwork link below before approval.</p>`}
+      ${canWrite?`<button type="button" class="btn ap-go" id="apApprove">Approve</button><div id="apWho"></div>`:""}`
+    :`<p class="ap-note">Production: check the artwork, sizes and material, then mark it.</p>
+      ${canWrite?`<div class="ap-two"><button type="button" class="btn ap-go" id="apCheck">✓ Checked</button><button type="button" class="btn ap-back" id="apRet">↩ Returned</button></div><div id="apRetBox"></div>`:""}`;
+  }else if(si>=0&&si<STAGES.indexOf(PPC)){
+    body=`<p class="ap-note">Next: Pre-production check, then Approved. Nothing is printed before approval.</p>`;
+  }else{
+    body=`<p class="ap-note">Approved before the approval gate started (16 Dec 2026).</p>`;
+  }
+  return `<div class="apbox${j.appr?" done":j.stage===PPC?" now":""}" id="apBox"><h4 aria-level="3">Approval${revTag(j)}</h4>
+    ${ret&&!j.appr?`<p class="ap-ret">↩ Returned ${esc(nice(ret.at))} by ${esc(ret.by||"production")}: ${esc(ret.reason)}</p>`:""}${body}
+    ${revs?`<details class="ap-revs"><summary>Earlier revisions (${(j.revs||[]).length})</summary><ul>${revs}</ul></details>`:""}</div>`}
+function printHtml(j){if(STAGES.indexOf(j.stage)<PRINT_IX)return "";const P=j.prints||[],tot=Math.round(P.reduce((s,x)=>s+(+x.sft||0),0)*100)/100,plan=jobSft(j);
+  return `<div class="prbox"><h4 aria-level="3">SFT printed <small>${tot} of ${plan||"–"} SFT</small></h4>
+  ${P.slice().reverse().slice(0,6).map(x=>`<div class="pr-r"><b>${x.sft}</b><span>SFT · ${esc(x.stage||"")} · ${esc(x.by||"")} · ${esc(fmtT(x.t))}</span></div>`).join("")}
+  ${canWrite?`<div class="pr-f"><input class="in" id="prSft" type="number" inputmode="decimal" step="0.01" min="0" placeholder="SFT printed now"><button type="button" class="btn" id="prAdd">Save SFT</button></div>`:""}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b||!openId)return;const j=jobs.find(x=>x._id===openId);if(!j)return;
+  if(b.id==="apCheck"){gateCall("checkJob",[j.no,true,"",await myName()],"Marked Checked. Ready for approval.");return}
+  if(b.id==="apRet"){$("apRetBox").innerHTML=`<label for="apWhy">Why is it returned? (goes back to Design)</label><textarea class="in" id="apWhy" placeholder="e.g. Size does not match the drawing"></textarea><button type="button" class="btn ap-back" id="apRetGo">Return to Design</button>`;$("apWhy").focus();return}
+  if(b.id==="apRetGo"){const r=$("apWhy").value.trim();if(!r){toast("Write why it is returned.");$("apWhy").focus();return}gateCall("checkJob",[j.no,false,r,await myName()],"Returned to Design.");return}
+  if(b.id==="apApprove"){if(!/^https?:\/\//i.test(String(j.art||""))){toast("Add the Drive artwork link before approval.");const a=$("eArt");if(a){a.focus();a.scrollIntoView({behavior:"smooth",block:"center"})}return}
+    const L=await loadApprovers(true),me=await myName();
+    $("apWho").innerHTML=`<label>Who is approving?</label>${L.length?`<div class="chips">${L.map(n=>`<button type="button" class="chip ap-n" data-apn="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:`<div class="pr-f"><input class="in" id="apName" value="${esc(me||"")}" placeholder="Approver name"><button type="button" class="btn ap-go" id="apNameGo">Approve</button></div>`}`;return}
+  if(b.dataset.apn){gateCall("approveJob",[j.no,b.dataset.apn,await myName()],"Approved by "+b.dataset.apn+".");return}
+  if(b.id==="apNameGo"){const n=$("apName").value.trim();if(!n){toast("Write the approver's name.");return}gateCall("approveJob",[j.no,n,await myName()],"Approved by "+n+".");return}
+  if(b.id==="apEdit"){$("apRev").innerHTML=`<label for="apRevWhy">What changes in R${(j.rev||0)+1}?</label><input class="in" id="apRevWhy" placeholder="e.g. Qty 40 → 45"><button type="button" class="btn" id="apRevGo">Start revision R${(j.rev||0)+1}</button>`;$("apRevWhy").focus();return}
+  if(b.id==="apRevGo"){gateCall("reviseJob",[j.no,$("apRevWhy").value.trim(),await myName()],"Revision R"+((j.rev||0)+1)+" started. Back at Pre-production check.");return}
+  if(b.id==="prAdd"){const v=+$("prSft").value;if(!(v>0)){toast("Enter the SFT printed.");return}gateCall("addPrint",[j.no,v,await myName()],v+" SFT printed saved.");return}
+},true);
+/* ----- Activity log ----- */
+async function activitySheet(){show(`<button class="x" aria-label="Close">×</button><h2>Activity</h2><p class="sub">Who did what, when, on which job. Newest first.</p><p class="msg" id="acMsg">Loading…</p><div id="acL"></div>`,"activity");
+  try{const L=await api("getLog",200);$("acMsg").textContent="";const f=s=>{try{return new Date(s).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return s}};
+    $("acL").innerHTML=`<input class="in" id="acQ" placeholder="Filter: job no, name or action">`+`<div id="acRows">${L.map(x=>`<div class="ac-r" data-q="${esc((x.no+" "+x.what+" "+x.by).toLowerCase())}"><time>${esc(f(x.t))}</time><div>${x.no?`<button type="button" class="ac-no" data-jopen="${esc(x.no)}">Job ${esc(x.no)}</button> `:""}${esc(x.what)}<small>${esc(x.by||"")}</small></div></div>`).join("")}</div>`;
+    $("acQ").addEventListener("input",()=>{const q=$("acQ").value.trim().toLowerCase();document.querySelectorAll(".ac-r").forEach(r=>r.classList.toggle("hide",!!q&&!r.dataset.q.includes(q)))})}
+  catch(e){$("acMsg").className="msg err";$("acMsg").textContent="Could not load the activity log. Try again."}}
+/* ----- Approvers (admin, no PIN by Gowtham's choice) ----- */
+async function approverSheet(){const L=await loadApprovers(true);
+  show(`<button class="x" aria-label="Close">×</button><h2>Approvers</h2><p class="sub">Only these names can approve a job for printing. No PIN, as you chose: the name, date and time are recorded on the job.</p>
+  <div id="apL">${L.map(n=>`<div class="apl-r"><b>${esc(n)}</b><button type="button" class="btn ghost" data-aprm="${esc(n)}">Remove</button></div>`).join("")||`<p class="msg">No approvers yet. Until you add one, anyone typing a name can approve.</p>`}</div>
+  <div class="pr-f"><input class="in" id="apAdd" placeholder="Approver name, e.g. Gowtham"><button type="button" class="btn" id="apAddGo">Add</button></div><p class="msg" id="apMsg"></p>`,"approvers")}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
+  if(b.id==="actBtn"){activitySheet();return}
+  if(b.id==="aprBtn"){approverSheet();return}
+  if(b.id==="apAddGo"||b.dataset.aprm){const L=(await loadApprovers()).slice();if(b.dataset.aprm)L.splice(L.indexOf(b.dataset.aprm),1);else{const n=$("apAdd").value.trim();if(!n)return;if(!L.includes(n))L.push(n)}
+    try{APPROVERS=await api("setApprovers",L,await myName());approverSheet();toast("Approvers saved.")}catch(x){$("apMsg").className="msg err";$("apMsg").textContent="Could not save. Try again."}return}
+  if(b.dataset.jopen&&b.classList.contains("ac-no")){const j=jobs.find(x=>String(x.no)===b.dataset.jopen);if(j)openJob(j._id);else toast("Job "+b.dataset.jopen+" is no longer on the board.");return}
+});
+/* ----- Daily owner report (kept at 7 PM IST by the server) ----- */
+var repDay=null;
+async function dailySheet(day){repDay=day||repDay||today();
+  show(`<button class="x" aria-label="Close">×</button><h2>Daily owner report</h2><p class="sub" id="drSub">Loading…</p><div id="drB"></div>`,"daily");
+  let R=null,days=[];try{[R,days]=await Promise.all([api("ownerReport",repDay),api("listReports").catch(()=>[])])}catch(e){$("drSub").textContent="Could not load the report. Try again.";return}
+  window.__rep=R;const d=new Date(R.day+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const opts=[today()].concat((days||[]).filter(x=>x!==today()));
+  $("drSub").textContent=d+(R.saved?" · saved at 7 PM":" · live now, saved at 7 PM");
+  const mats=Object.keys(R.materials||{}),stg=STAGES.filter(s=>R.stages&&R.stages[s]);
+  $("drB").innerHTML=`<div class="dr-bar"><select class="in" id="drDay">${opts.map(x=>`<option value="${x}"${x===R.day?" selected":""}>${x===today()?"Today (live)":new Date(x+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</option>`).join("")}</select>
+    <button type="button" class="btn" id="drShare">Share</button><button type="button" class="btn ghost" id="drPdf">Download PDF</button><button type="button" class="btn ghost" id="drMonth">Monthly ›</button></div>
+  <div class="dr-k"><div><b>${R.approved.length}</b><small>approved</small></div><div><b>${R.sftPrinted}</b><small>SFT printed</small></div><div class="${R.stuck.length?"hot":""}"><b>${R.stuck.length}</b><small>stuck</small></div><div class="${R.overdue.length?"hot":""}"><b>${R.overdue.length}</b><small>overdue</small></div></div>
+  <h4>Approved today</h4>${R.approved.length?R.approved.map(a=>`<div class="dr-r"><b>Job ${esc(a.no)}${a.rev?" R"+a.rev:""}</b><span>${esc(a.project)} · by ${esc(a.by)} ${esc(a.time)}${a.sft?` · ${a.sft} SFT`:""}</span></div>`).join(""):`<p class="dr-none">None.</p>`}
+  <h4>SFT printed</h4>${R.printed.length?R.printed.map(a=>`<div class="dr-r"><b>Job ${esc(a.no)} · ${a.sft} SFT</b><span>${esc(a.project)} · ${esc(a.by||"")}</span></div>`).join(""):`<p class="dr-none">Nothing recorded.</p>`}
+  <h4>Material consumed</h4>${mats.length?mats.map(k=>`<div class="dr-r"><b>${Math.round(R.materials[k]*100)/100}</b><span>${esc(k)}</span></div>`).join(""):`<p class="dr-none">Nothing recorded.</p>`}
+  <h4>Jobs by stage now</h4><div class="dr-st">${stg.map(s=>`<span>${esc(s)} <b>${R.stages[s]}</b></span>`).join("")}</div>
+  <h4>Stuck</h4>${R.stuck.length?R.stuck.map(a=>`<div class="dr-r hot"><b>Job ${esc(a.no)} · ${esc(a.stage)} ${wdn(a.days)}</b><span>${esc(a.project)}${a.reason?" · "+esc(a.reason):""}</span></div>`).join(""):`<p class="dr-none">None.</p>`}
+  <h4>Overdue</h4>${R.overdue.length?R.overdue.map(a=>`<div class="dr-r hot"><b>Job ${esc(a.no)} · ${wdn(a.late)} late</b><span>${esc(a.project)} · at ${esc(a.stage)} · due ${esc(nice(a.due))}</span></div>`).join(""):`<p class="dr-none">None.</p>`}`;
+  $("drDay").addEventListener("change",()=>dailySheet($("drDay").value))}
+function repText(R){const L=[`*Tactile daily report · ${new Date(R.day+"T12:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}*`,
+  `Approved: ${R.approved.length} · SFT printed: ${R.sftPrinted} · Stuck: ${R.stuck.length} · Overdue: ${R.overdue.length}`];
+  if(R.approved.length)L.push("","*Approved*",...R.approved.map(a=>`• Job ${a.no}${a.rev?" R"+a.rev:""} (${a.project}) by ${a.by} ${a.time}`));
+  if(R.printed.length)L.push("","*Printed*",...R.printed.map(a=>`• Job ${a.no}: ${a.sft} SFT`));
+  const mk=Object.keys(R.materials||{});if(mk.length)L.push("","*Material*",...mk.map(k=>`• ${k}: ${Math.round(R.materials[k]*100)/100}`));
+  if(R.stuck.length)L.push("","*Stuck*",...R.stuck.map(a=>`• Job ${a.no} (${a.project}) at ${a.stage}, ${wdn(a.days)}${a.reason?" – "+a.reason:""}`));
+  if(R.overdue.length)L.push("","*Overdue*",...R.overdue.map(a=>`• Job ${a.no} (${a.project}) ${wdn(a.late)} late at ${a.stage}`));
+  L.push("","https://g8639113459-ui.github.io/job-stages/");return L.join("\n")}
+function loadJsPdf(){return window.jspdf?Promise.resolve(window.jspdf):new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>ok(window.jspdf);s.onerror=no;document.head.appendChild(s)})}
+async function repPdf(R){let J;try{J=await loadJsPdf()}catch(e){toast("Could not load the PDF maker. Check the connection.");return}
+  const doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,M=16;let y=18;
+  const line=(t,sz,bold,col)=>{doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(sz||10);doc.setTextColor(...(col||[20,20,22]));doc.splitTextToSize(String(t),W-2*M).forEach(l=>{if(y>282){doc.addPage();y=18}doc.text(l,M,y);y+=sz?sz*0.45:4.6})};
+  doc.setFillColor(208,62,72);doc.rect(0,0,W,6,"F");
+  line("Tactile Artworks · Daily owner report",16,true);line(new Date(R.day+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(R.saved?" · saved 7 PM":" · live"),10,false,[110,110,115]);y+=3;
+  line(`Approved ${R.approved.length}    SFT printed ${R.sftPrinted}    Stuck ${R.stuck.length}    Overdue ${R.overdue.length}`,11,true);y+=2;
+  const sec=(h,rows)=>{y+=2;line(h,12,true,[208,62,72]);if(!rows.length)line("None.",10,false,[110,110,115]);rows.forEach(r=>line("• "+r,10))};
+  sec("Approved today",R.approved.map(a=>`Job ${a.no}${a.rev?" R"+a.rev:""} · ${a.project} · by ${a.by} ${a.time}${a.sft?" · "+a.sft+" SFT":""}`));
+  sec("SFT printed",R.printed.map(a=>`Job ${a.no} · ${a.sft} SFT · ${a.project} · ${a.by||""}`));
+  sec("Material consumed",Object.keys(R.materials||{}).map(k=>`${k}: ${Math.round(R.materials[k]*100)/100}`));
+  sec("Jobs by stage now",[STAGES.filter(s=>R.stages&&R.stages[s]).map(s=>s+" "+R.stages[s]).join("   ")]);
+  sec("Stuck",R.stuck.map(a=>`Job ${a.no} · ${a.project} · ${a.stage}, ${wdn(a.days)}${a.reason?" · "+a.reason:""}`));
+  sec("Overdue",R.overdue.map(a=>`Job ${a.no} · ${a.project} · ${wdn(a.late)} late at ${a.stage} (due ${a.due})`));
+  y+=4;line("Not approved here = not printed.",9,true,[110,110,115]);
+  doc.save(`Tactile daily report ${R.day}.pdf`)}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
+  if(b.id==="ownBtn"){e.stopImmediatePropagation();dailySheet(today());return}
+  if(b.id==="drMonth"){ownerSheet();return}
+  if(b.id==="drShare"&&window.__rep){const t=repText(window.__rep);if(navigator.share){try{await navigator.share({title:"Tactile daily report",text:t});return}catch(x){if(x&&x.name==="AbortError")return}}window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");return}
+  if(b.id==="drPdf"&&window.__rep){repPdf(window.__rep);return}
+},true);
 
 start();
 }
