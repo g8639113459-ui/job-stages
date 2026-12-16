@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170134">
-<script>(function(){var B="202612170134",busy=false;
+<meta name="tjs-build" content="202612170138">
+<script>(function(){var B="202612170138",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -881,6 +881,7 @@ details.aibox.mk>summary{list-style:none;cursor:pointer}details.aibox.mk>summary
 .mk-h{margin:10px 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.mk-h.warn{color:var(--red-ink,var(--red))}
 .mk-l{margin:0;padding-left:20px}.mk-l li{font-size:15px;margin:0 0 4px}.mk-l span{color:var(--soft)}
 .mk-te{margin:10px 0 6px;font-size:15px}.mk-te summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.prog{grid-template-columns:repeat(5,1fr)!important}.tvrail{grid-template-columns:repeat(5,1fr)!important}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1034,6 +1035,10 @@ function inStep(j,st){const a=stepIx(j.stage),b=stepIx(st);return a>=0&&a===b}
 /* where one tap goes: Design and Approval to Pre-check; Approved starts Print; Print or Cut to QC; QC or Dispatch to Install; Install to Invoiced */
 const NEXT5={"Design":"Pre-production check","Approval":"Pre-production check","Pre-production check":"Approved","Approved":"Print","Print":"QC","Cut":"QC","QC":"Install","Dispatch":"Install","Install":"Invoiced"};
 function nextOf(st){return NEXT5[st]||null}
+
+/* v73: step label for a stage, e.g. "Production · Print"; counts per step from a {stage: n} map */
+function stepLbl(st){const i=stepIx(st);if(i<0)return st||"No stage";const nm=STEPS[i][0];return STEPS[i][1].length>1&&st!==nm?nm+" · "+(st==="Pre-production check"?"Pre-check":st):nm}
+function stepCounts(m){return STEPS.map(([nm,L])=>({nm,s:L[0],v:L.reduce((a,x)=>a+((m||{})[x]||0),0)}))}
 function render(){
   const ALL=jobs.map(j=>({j,r:judge(j)}));
   if(proj&&!ALL.some(x=>projOf(x.j)===proj))setProj(null);
@@ -1073,8 +1078,8 @@ function render(){
   $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly&&!ptype);
   if(!rows.length){$("list").innerHTML=jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`;return}
   const card=({j,r})=>{
-    const si=STAGES.indexOf(j.stage);
-    const prog=STAGES.map((s,i)=>`<i class="${i<si?"d":i===si?"c":""}"></i>`).join("");
+    const si=stepIx(j.stage);
+    const prog=STEPS.map((s,i)=>`<i class="${i<si||j.stage==="Invoiced"?"d":i===si?"c":""}"></i>`).join("");
     const atTxt=r.at===null?"":`${r.at} day${r.at==1?"":"s"} at ${esc(j.stage)}`;
     const due=r.left===null?"":r.left<0?`<b style="color:var(--red)">${-r.left} day${r.left==-1?"":"s"} late</b>`:`Due ${nice(j.due)} · ${r.left} day${r.left==1?"":"s"} left`;
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
@@ -1086,7 +1091,7 @@ function render(){
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
       <span class="cl">${esc(cardWhere(j))}${cardWhere(j)?" · ":""}<span class="tyt">${jtype(j)}</span></span>${updTxt(j)?`<span class="upd">${updTxt(j)}</span>`:""}
       ${elCard(j)}
-      <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
+      <span class="meta"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
       <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?(j.check&&j.check.ok?"Approve →":"Check job →"):mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx)} →`}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
@@ -1291,10 +1296,10 @@ function myWorkTick(){const S=myStages(),el=$("myBtn");if(!el)return;
 let myOnly=false;
 function mySheet(){const S=myStages();
   show(`<button class="x" aria-label="Close">×</button><h2>My work</h2><p class="sub">Pick the stages you look after on this phone. "My work" then shows only those jobs, and the board tells you when a new job reaches you.</p>
-  <div class="chips" id="myCh">${STAGES.map(s=>`<button class="chip" type="button" data-my="${s}" aria-pressed="${S.includes(s)}">${s}</button>`).join("")}</div>
+  <div class="chips" id="myCh">${STEPS.map(([nm,L])=>`<button class="chip" type="button" data-my="${L.join(",")}" aria-pressed="${L.some(x=>S.includes(x))}">${nm}</button>`).join("")}</div>
   <div class="row"><button class="btn" type="button" id="mySave">Save</button></div>`,"my");
   $("myCh").onclick=e=>{const b=e.target.closest("[data-my]");if(b)b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))};
-  $("mySave").onclick=()=>{const v=[...$("myCh").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.my);try{localStorage.setItem("tjs_my",JSON.stringify(v))}catch(e){}
+  $("mySave").onclick=()=>{const v=[...$("myCh").querySelectorAll('[aria-pressed="true"]')].flatMap(b=>b.dataset.my.split(","));try{localStorage.setItem("tjs_my",JSON.stringify(v))}catch(e){}
     mySeen=null;myOnly=v.length>0;close();render();myWorkTick();toast(v.length?"Showing your work: "+v.join(", "):"My work cleared")}}
 /* owner report */
 let ownMonth=null;
@@ -1340,7 +1345,7 @@ function ownerSheet(){const now=new Date(),mo=ownMonth||today().slice(0,7);const
 /* TV mode: big screen, rotates every 20 s */
 let tvT=null,tvI=0;
 function tvSlides(){const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),B=scoreBoard();
-  const rail=`<div class="tvrail">${STAGES.map(s=>{const n=live.filter(x=>x.j.stage===s).length,h=live.filter(x=>x.j.stage===s&&x.r.f==="stuck").length;return `<div class="${h?"hot":n?"has":""}"><b>${n}</b><span>${s}</span>${h?`<em>${h} stuck</em>`:""}</div>`}).join("")}</div>`;
+  const rail=`<div class="tvrail">${STEPS.map(([nm,L])=>{const n=live.filter(x=>L.includes(x.j.stage)).length,h=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;return `<div class="${h?"hot":n?"has":""}"><b>${n}</b><span>${nm}</span>${h?`<em>${h} stuck</em>`:""}</div>`}).join("")}</div>`;
   const stuck=live.filter(x=>x.r.f==="stuck"||x.r.late).slice(0,8);
   const s1=`<h2>Where the work is</h2>${rail}<h3>${stuck.length?"Needs action now":"Nothing stuck or late 👏"}</h3><div class="tvlist">${stuck.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)} · ${x.r.f==="stuck"?x.r.at+" days":""}${x.r.late?" overdue":""}</span><span>${esc((delayOf(x.j)||{}).reason||x.j.owner||"")}</span></div>`).join("")}</div>`;
   const s2=`<h2>🏆 Star of ${esc(new Date().toLocaleString("en-IN",{month:"long"}))}</h2><p class="tvp">${esc(game.prize||"")}</p><div class="tvlb">${B.L.filter(o=>o.pts>0).slice(0,6).map((o,i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(o.name)}</b><em>${o.pts}</em></div>`).join("")||"<p>No points yet this month.</p>"}</div><h3>Team today: ${B.teamToday} of ${B.goal} job moves</h3><div class="bar10 big${B.teamToday>=B.goal?" done":""}"><em style="width:${Math.min(100,Math.round(100*B.teamToday/B.goal))}%"></em></div>`;
@@ -1482,7 +1487,7 @@ function openJob(id){
   const hist=(j.history||[]).slice().reverse().map(x=>`<li><b>${esc(x.stage)}</b> · ${esc(nice(x.at))}<br><span>${esc(x.by||"")}</span></li>`).join("");
   show(`<button class="x" aria-label="Close">×</button>
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
-  <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(j.stage||"No stage")}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
+  <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${gateHtml(j)}
   ${aiHtml(j)}
   ${matHtml(j)}
@@ -1596,7 +1601,7 @@ function newForm(files){
   <label for="nArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="Paste the Google Drive or OneDrive link">
   <label for="nPdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><input class="in" id="nPdf" type="url" inputmode="url" placeholder="Paste the PDF link">
   <label for="nItems">Description</label><textarea class="in" id="nItems" placeholder="What is being made, material, finish"></textarea>
-  <label>Stage now</label><div class="chips" id="nSt">${STAGES.slice(0,3).map((s,i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${s}</button>`).join("")}</div>
+  <label>Stage now</label><div class="chips" id="nSt">${[["Design","Design"],["Pre-production check","Pre-check"]].map(([s,l],i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${l}</button>`).join("")}</div>
   <label for="nOwner">Owner</label><input class="in" id="nOwner" value="${OWNER.Design}">
   <div class="row"><button class="btn" id="nSave">Add to the board</button></div><p class="msg" id="eMsg"></p>`);
   $("nSt").addEventListener("click",e=>{const c=e.target.closest("[data-ns]");if(!c)return;
@@ -2026,7 +2031,7 @@ function myTodayTick(){const el=document.getElementById("myToday");if(!el||typeo
     const due=r.left===null?"":r.left<0?`<span class="lt">${-r.left} day${r.left==-1?"":"s"} late</span>`:r.left===0?`<span class="lt">Due today</span>`:`Due ${nice(j.due)}`;
     return `<div class="mt-row${r.f==="stuck"?" stk":""}" data-stage="${esc(j.stage||"")}" data-open="${esc(j._id)}">
       <button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${esc(j.no)}</span>
-      <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(j.stage||"No stage")}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span></button>
+      <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(stepLbl(j.stage))}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span></button>
       ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":"Move to "+esc(nx)+" →"}</button>`:`<span></span>`}</div>`};
   const top=mine.slice(0,5);
   el.innerHTML=head+top.map(row).join("")+`<div class="mt-f">${mine.length>5?`<button type="button" data-mt="all">See all ${mine.length} of my jobs</button>`:""}<button type="button" class="ln" data-mt="stages">${S.length?"Change my stations":"Choose my stations"}</button></div>`;
@@ -2454,7 +2459,7 @@ async function dailySheet(day){repDay=day||repDay||today();
   <h4>Approved today</h4>${R.approved.length?R.approved.map(a=>`<div class="dr-r"><b>Job ${esc(a.no)}${a.rev?" R"+a.rev:""}</b><span>${esc(a.project)} · by ${esc(a.by)} ${esc(a.time)}${a.sft?` · ${a.sft} SFT`:""}</span></div>`).join(""):`<p class="dr-none">None.</p>`}
   <h4>SFT printed</h4>${R.printed.length?R.printed.map(a=>`<div class="dr-r"><b>Job ${esc(a.no)} · ${a.sft} SFT</b><span>${esc(a.project)} · ${esc(a.by||"")}</span></div>`).join(""):`<p class="dr-none">Nothing recorded.</p>`}
   <h4>Material consumed</h4>${mats.length?mats.map(k=>`<div class="dr-r"><b>${Math.round(R.materials[k]*100)/100}</b><span>${esc(k)}</span></div>`).join(""):`<p class="dr-none">Nothing recorded.</p>`}
-  <h4>Jobs by stage now</h4><div class="dr-st">${stg.map(s=>`<span>${esc(s)} <b>${R.stages[s]}</b></span>`).join("")}</div>
+  <h4>Jobs by step now</h4><div class="dr-st">${stepCounts(R.stages).filter(x=>x.v).map(x=>`<span>${esc(x.nm)} <b>${x.v}</b></span>`).join("")}</div>
   <h4>Stuck</h4>${R.stuck.length?R.stuck.map(a=>`<div class="dr-r hot"><b>Job ${esc(a.no)} · ${esc(a.stage)} ${wdn(a.days)}</b><span>${esc(a.project)}${a.reason?" · "+esc(a.reason):""}</span></div>`).join(""):`<p class="dr-none">None.</p>`}
   <h4>Overdue</h4>${R.overdue.length?R.overdue.map(a=>`<div class="dr-r hot"><b>Job ${esc(a.no)} · ${wdn(a.late)} late</b><span>${esc(a.project)} · at ${esc(a.stage)} · due ${esc(nice(a.due))}</span></div>`).join(""):`<p class="dr-none">None.</p>`}`;
   $("drDay").addEventListener("change",()=>dailySheet($("drDay").value))}
@@ -2477,7 +2482,7 @@ async function repPdf(R){let J;try{J=await loadJsPdf()}catch(e){toast("Could not
   sec("Approved today",R.approved.map(a=>`Job ${a.no}${a.rev?" R"+a.rev:""} · ${a.project} · by ${a.by} ${a.time}${a.sft?" · "+a.sft+" SFT":""}`));
   sec("SFT printed",R.printed.map(a=>`Job ${a.no} · ${a.sft} SFT · ${a.project} · ${a.by||""}`));
   sec("Material consumed",Object.keys(R.materials||{}).map(k=>`${k}: ${Math.round(R.materials[k]*100)/100}`));
-  sec("Jobs by stage now",[STAGES.filter(s=>R.stages&&R.stages[s]).map(s=>s+" "+R.stages[s]).join("   ")]);
+  sec("Jobs by step now",[stepCounts(R.stages).filter(x=>x.v).map(x=>x.nm+" "+x.v).join("   ")]);
   sec("Stuck",R.stuck.map(a=>`Job ${a.no} · ${a.project} · ${a.stage}, ${wdn(a.days)}${a.reason?" · "+a.reason:""}`));
   sec("Overdue",R.overdue.map(a=>`Job ${a.no} · ${a.project} · ${wdn(a.late)} late at ${a.stage} (due ${a.due})`));
   y+=4;line("Not approved here = not printed.",9,true,[110,110,115]);
@@ -2536,7 +2541,7 @@ async function rnCards(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.w
         const tag=x.c==="late"?(/^due today/.test(x.txt)?"DUE TODAY":"LATE"):x.c==="stuck"?"STUCK":x.c==="soon"?"DUE SOON":/material/.test(x.hint)?"MATERIAL":/approv/.test(x.hint)?"APPROVE":/check/.test(x.hint)?"CHECK":"PHOTO";
         c.font=`800 24px ${F}`;const tgw=c.measureText(tag).width+44;rr(c,W-64-24-tgw,py+14,tgw,46,23);c.fillStyle=col;c.fill();c.fillStyle="#fff";c.fillText(tag,W-64-24-tgw+22,py+46);
         const sl=(ST_IC[j.stage]||"")+" "+j.stage;c.font=`700 24px ${F}`;const sw=c.measureText(sl).width+32;rr(c,tx,py+72,sw,44,22);c.fillStyle=stCol(j.stage);c.fill();c.fillStyle="#fff";c.fillText(sl,tx+16,py+102);
-        const si=STAGES.indexOf(j.stage),segw=(tw-9*6)/10;for(let k=0;k<10;k++){rr(c,tx+k*(segw+6),py+132,segw,10,5);c.fillStyle=k<si?stCol(j.stage):k===si?"#d03e48":"#e3e0da";c.fill()}
+        const si=stepIx(j.stage),segw=(tw-4*6)/5;for(let k=0;k<5;k++){rr(c,tx+k*(segw+6),py+132,segw,10,5);c.fillStyle=k<si?stCol(j.stage):k===si?"#d03e48":"#e3e0da";c.fill()}
         c.fillStyle=x.c==="late"||x.c==="stuck"?"#b8323c":"#141416";c.font=`700 30px ${F}`;c.fillText(fitText(c,x.txt.charAt(0).toUpperCase()+x.txt.slice(1),tw),tx,py+188);
         c.fillStyle="#141416";c.font=`800 32px ${F}`;c.fillText(fitText(c,"👉 "+x.hint.charAt(0).toUpperCase()+x.hint.slice(1),tw),tx,py+232);
       });
@@ -2592,7 +2597,7 @@ function rnDash(L){const [cv,x]=cvs(1900,1250);
   cHBars(x,900,330,1000,rows,[{k:"late",c:"#d03e48"},{k:"stuck",c:"#8f2a33"},{k:"need",c:"#e0a32e"},{k:"soon",c:"#3f5a86"}]);
   // pipeline: live jobs by stage, red = stuck
   cTitle(x,"Where all live jobs are (red = stuck)",0,790);
-  const cols=STAGES.filter(s=>s!=="Invoiced").map(s=>{const J2=live.filter(j=>j.stage===s);return{l:s,s:s==="Pre-production check"?"Pre-check":s,v:J2.length,h:J2.filter(j=>judge(j).f==="stuck").length}});
+  const cols=STEPS.map(([nm,L])=>{const J2=live.filter(j=>L.includes(j.stage)&&j.stage!=="Invoiced");return{l:L[0]==="Approved"?"Print":L[0],s:nm,v:J2.length,h:J2.filter(j=>judge(j).f==="stuck").length}});
   cVBars(x,0,810,1900,440,cols,stCol,true);
   return cv.toDataURL("image/png")}
 function repDash(R){const [cv,x]=cvs(1900,1180);
@@ -2607,7 +2612,7 @@ function repDash(R){const [cv,x]=cvs(1900,1180);
   else{cTitle(x,"Stuck and overdue by project",900,300);const bp={};R.stuck.forEach(a=>{(bp[a.project]=bp[a.project]||{l:a.project,s:0,o:0}).s++});R.overdue.forEach(a=>{(bp[a.project]=bp[a.project]||{l:a.project,s:0,o:0}).o++});
     cHBars(x,900,330,1000,Object.values(bp).sort((a,b)=>(b.s+b.o)-(a.s+a.o)).slice(0,6),[{k:"s",c:"#8f2a33"},{k:"o",c:"#d03e48"}])}
   cTitle(x,"Jobs by stage now",0,790);
-  cVBars(x,0,810,1900,370,STAGES.filter(s=>s!=="Invoiced").map(s=>({l:s,s:s==="Pre-production check"?"Pre-check":s,v:(R.stages||{})[s]||0})),stCol,false);
+  cVBars(x,0,810,1900,370,stepCounts(Object.assign({},R.stages,{Invoiced:0})).map(x=>({l:x.s==="Approved"?"Print":x.s,s:x.nm,v:x.v})),stCol,false);
   return cv.toDataURL("image/png")}
 
 /* v39: Right now as ONE precise document for everyone: an action sheet of 1–2 A4 pages.
