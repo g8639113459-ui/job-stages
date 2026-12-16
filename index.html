@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160918">
-<script>(function(){var B="202612160918",busy=false;
+<meta name="tjs-build" content="202612160922">
+<script>(function(){var B="202612160922",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2261,7 +2261,7 @@ function gateHtml(j){
     body=`<p class="ap-note">Approved before the approval gate started (16 Dec 2026).</p>`;
   }
   return `<div class="apbox${j.appr?" done":j.stage===PPC?" now":""}" id="apBox"><h4 aria-level="3">Approval${revTag(j)}</h4>
-    ${ret&&!j.appr?`<p class="ap-ret">↩ Returned ${esc(nice(ret.at))} by ${esc(ret.by||"production")}: ${esc(ret.reason)}</p>`:""}${body}
+    ${ret&&!j.appr&&(ret.rev||0)===(j.rev||0)?`<p class="ap-ret">↩ Returned ${esc(nice(ret.at))} by ${esc(ret.by||"production")}: ${esc(ret.reason)}</p>`:""}${body}
     ${revs?`<details class="ap-revs"><summary>Earlier revisions (${(j.revs||[]).length})</summary><ul>${revs}</ul></details>`:""}</div>`}
 function printHtml(j){if(STAGES.indexOf(j.stage)<PRINT_IX)return "";const P=j.prints||[],tot=Math.round(P.reduce((s,x)=>s+(+x.sft||0),0)*100)/100,plan=jobSft(j);
   return `<div class="prbox"><h4 aria-level="3">SFT printed <small>${tot} of ${plan||"–"} SFT</small></h4>
