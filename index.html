@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160629">
-<script>(function(){var B="202612160629",busy=false;
+<meta name="tjs-build" content="202612160642">
+<script>(function(){var B="202612160642",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -624,6 +624,24 @@ footer .btn{height:44px!important;font-size:14px!important}
 .srow span{flex:1;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow em{font-style:normal;font-size:12.5px;font-weight:700;background:var(--bg2,#f1efe9);border-radius:999px;padding:3px 9px}.srow em.ins{background:#e7f1ff;color:#1d4f91}.srow em.lt{background:#fdecea;color:#b42318}
 .none{color:var(--soft);font-size:13px;margin:0 0 6px}
 .savebar{position:sticky;bottom:-28px;margin:14px -4px 0;padding:10px 4px calc(10px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -10px rgba(0,0,0,.25);z-index:6}.savebar .btn{width:100%;background:var(--ink,#111);color:#fff;border-color:var(--ink,#111)}
+/* v29 floor progress */
+.flp{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 -2px;scrollbar-width:none}.flp::-webkit-scrollbar{display:none}.flp .pj{min-height:40px;font-size:13.5px}
+.flsum{display:flex;align-items:center;gap:14px;margin:4px 0 8px}.flsum>b{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.02em}.flsum span{font-size:14px;color:var(--soft);line-height:1.35}.flsum strong{display:block;color:var(--ink);font-size:16px}
+.flsum em,.fl small em{font-style:normal;color:#b42318;font-weight:700}
+.flbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg2,#ece9e3);margin:6px 0}
+.flbar i{display:block;height:100%}.flbar i.d,.flleg i.d{background:#4a5a86}.flbar i.m,.flleg i.m{background:#c98a2b}.flbar i.s,.flleg i.s{background:#2f7f86}.flbar i.k,.flleg i.k{background:#1f7a4d}
+.flleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--soft);margin:4px 0 14px}.flleg span{display:flex;align-items:center;gap:6px}.flleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.fl{border:1px solid var(--line,#e3e0da);border-radius:12px;background:var(--card,#fff);margin:0 0 10px;padding:0 12px}
+.fl>summary{list-style:none;cursor:pointer;padding:12px 0;min-height:56px}.fl>summary::-webkit-details-marker{display:none}
+.flh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.flh b{font-size:16px}.flh strong{font-size:16px;font-weight:800}
+.fl small{display:block;font-size:13px;color:var(--soft)}
+.fl[open]{padding-bottom:6px}.fl[open]>summary{border-bottom:1px solid var(--line,#eee);margin-bottom:8px}
+.fl.nofl{border-style:dashed}.flnote{font-size:13px;color:var(--soft);margin:0 0 8px}
+.srow em.d{background:#e6e9f2;color:#33416b}.srow em.m{background:#f8ecd8;color:#7a4f10}.srow em.s{background:#dff0f1;color:#1d5a5f}.srow em.k{background:#dcefe4;color:#155c38}
+@media(max-width:480px){.flsum>b{font-size:34px}.fl{padding:0 10px}}
+.mywrap{flex-wrap:wrap}
+@media(max-width:620px){#flBtn{flex:1 1 100%;justify-content:center}}
+
 </style>
 </head>
 <body>
@@ -677,7 +695,7 @@ footer .btn{height:44px!important;font-size:14px!important}
     <input type="file" id="file" class="hide" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.docx,.txt,image/*,application/pdf">
   </div>
   <p class="droptip" id="dropTip"><span class="desk">Drag a work order (PDF, photo, Excel or Word) anywhere on this page: Claude reads it and fills in the new job. Drag a job card onto a stage to move it.</span><span class="touch">Tap the document button to add a job from its work order (PDF, photo, Excel or Word): Claude reads it and fills in the boxes.</span></p>
-  <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button></div>
+  <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button><button class="pj" id="flBtn" type="button">▦ Floor progress</button></div>
   <div class="projs" id="projs" aria-label="Projects"></div>
   <p class="showing"><span id="showing"></span><button id="clear" class="hide">Show all live jobs</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
@@ -806,7 +824,7 @@ function render(){
     const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
     return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
-      <span class="cl">${esc(j.client)}</span>
+      <span class="cl">${esc(cardWhere(j))}</span>
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
@@ -1197,7 +1215,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
+  const sig=[j.floor||"",JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
@@ -1220,6 +1238,7 @@ function openJob(id){
   <label>Elements and quantities</label>${canWrite!==false?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
   <div class="two"><div><label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}</div>
   <div><label for="eClient">Client and site</label><input class="in" id="eClient" value="${esc(j.client)}" ${canWrite?"":"readonly"}></div></div>
+  <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
   <label for="eItems">Description</label><textarea class="in" id="eItems" ${canWrite?"":"readonly"}>${esc(j.items)}</textarea>
   <div class="two"><div><label for="eOwner">Owner</label><input class="in" id="eOwner" value="${esc(j.owner)}" ${canWrite?"":"readonly"}></div>
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
@@ -1289,7 +1308,7 @@ $("sheet").addEventListener("click",e=>{
     const els=readEls("eEls");if(els===null)return;
     const pr=readProj("eProj");if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
-    write(openId,{elements:els,project:pv,client:cv,items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
+    write(openId,{elements:els,project:pv,client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
 });
 
 function newForm(files){
@@ -1300,6 +1319,7 @@ function newForm(files){
   <div><label for="nDue">Due date</label><input class="in" id="nDue" type="date"></div></div>
   <div class="two"><div><label for="nProj">Project</label>${projPicker("nProj",proj||"")}</div>
   <div><label for="nClient">Client and site</label><input class="in" id="nClient" placeholder="Client and site"></div></div>
+  <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
   <label>Elements and quantities</label><div class="eled" id="nEls">${elEditor([])}</div>
   <label for="nItems">Description</label><textarea class="in" id="nItems" placeholder="What is being made, material, finish"></textarea>
   <label>Stage now</label><div class="chips" id="nSt">${STAGES.map((s,i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${s}</button>`).join("")}</div>
@@ -1330,7 +1350,7 @@ async function addJob(){
   const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent="Check the quantities: whole numbers only.";return}
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
   const project=pr.p;
-  try{await db.doc("jobs/"+id).set({no,project,client,elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
+  try{await db.doc("jobs/"+id).set({no,project,client,floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
     close();toast(`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
   catch(e){m.className="msg err";m.textContent=(e&&e.message)?e.message:"Could not save. Check the connection and try again."}
 }
@@ -1918,6 +1938,48 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 
 /* v28: Save changes also saves material typed but not yet added */
 document.addEventListener("click",e=>{const b=e.target.closest("#eSave");if(b&&$("mQty")&&+$("mQty").value>0)addMat()},true);
+/* v29: floor or area per job, and Floor progress view (daily batches added up by floor) */
+var NOFL="No floor set",flProj=null;
+function areaNorm(v){let s=String(v||"").trim().replace(/\s+/g," ");if(!s)return"";let m;
+  if(m=s.match(/\b(?:floors?|levels?)\s*(\d{1,2})\s*(?:to|-|–|&|and)\s*(\d{1,2})\b/i))return"Floors "+(+m[1])+"–"+(+m[2]);
+  if(m=s.match(/\b(?:floor|level)\s*(\d{1,2})\b/i)||s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:floor|f)\b/i)||s.match(/\bL\s?(\d{1,2})\b/))return"Floor "+(+m[1]);
+  if(/\b(ground floor|gf)\b/i.test(s))return"Ground floor";
+  return s.charAt(0).toUpperCase()+s.slice(1)}
+function areaOf(j){if(j.floor&&String(j.floor).trim())return areaNorm(j.floor);
+  const c=String(j.client||""),i=c.indexOf(",");const a=i>=0?c.slice(i+1).trim():"";
+  if(!a){const m=areaNorm(c);return(/^Floors? \d/.test(m)||m==="Ground floor")?m:NOFL}
+  if(/^(hyderabad|bangalore|bengaluru|chennai|pune|mumbai|delhi|gurgaon|gurugram|noida|kochi|coimbatore|india)$/i.test(a))return NOFL;
+  return areaNorm(a)||NOFL}
+function cardWhere(j){const c=String(j.client||"");if(!j.floor)return c;const a=areaNorm(j.floor);return areaOf({client:c})===a?c:(c?c+" · ":"")+a}
+function flDatalist(p){const L=[...new Set(jobs.filter(x=>!p||projOf(x)===p).map(areaOf))].filter(a=>a!==NOFL).sort((a,b)=>flKey(a)-flKey(b)||a.localeCompare(b));
+  return `<datalist id="flList">${L.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>`}
+function flKey(a){let m;if(a===NOFL)return 9999;if(/^basement/i.test(a))return -1;if(a==="Ground floor")return 0;
+  if(m=a.match(/^Floors (\d+)/))return +m[1]+.5;if(m=a.match(/^Floor (\d+)$/))return +m[1];return 1000}
+function flGrp(st){return ["Design","Approval"].includes(st)?"d":["Print","Cut","QC"].includes(st)?"m":["Dispatch","Install"].includes(st)?"s":"k"}
+function flStat(L){const t=today();let W=0,P=0,pcs=0,late=0;const g={d:0,m:0,s:0,k:0};
+  L.forEach(j=>{const pc=(j.elements||[]).reduce((s,e)=>s+(+e.qty||0),0),w=pc||1;pcs+=pc;W+=w;
+    const i=Math.max(0,STAGES.indexOf(j.stage));P+=w*i/(STAGES.length-1);g[flGrp(j.stage)]+=w;
+    if(j.due&&j.due<t&&!["Install","Invoiced"].includes(j.stage))late++});
+  return{n:L.length,pcs,late,pct:W?Math.round(P/W*100):0,g,W}}
+function flBar(S){return `<div class="flbar">${["d","m","s","k"].map(k=>S.g[k]?`<i class="${k}" style="width:${(S.g[k]/S.W*100).toFixed(1)}%"></i>`:"").join("")}</div>`}
+function flLine(S){return `${S.n} batch${S.n==1?"":"es"}${S.pcs?` · ${S.pcs} pc${S.pcs==1?"":"s"}`:""}${S.late?` · <em>${S.late} late</em>`:""}`}
+function showFloors(){
+  const P=projList();if(!P.length){show(`<button class="x" aria-label="Close">×</button><h2>Floor progress</h2><p class="msg">No jobs yet.</p>`,"floors");return}
+  if(!flProj||!P.includes(flProj))flProj=(proj&&P.includes(proj))?proj:P.slice().sort((a,b)=>jobs.filter(j=>projOf(j)===b&&j.stage!=="Invoiced").length-jobs.filter(j=>projOf(j)===a&&j.stage!=="Invoiced").length)[0];
+  const J=jobs.filter(j=>projOf(j)===flProj),by={};J.forEach(j=>{const a=areaOf(j);(by[a]=by[a]||[]).push(j)});
+  const A=Object.keys(by).sort((a,b)=>flKey(a)-flKey(b)||a.localeCompare(b)),T=flStat(J);
+  const row=j=>`<button type="button" class="srow" data-jopen="${esc(j._id)}"><b>${esc(j.no)}</b><span>${esc(((j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||j.items||j.client||"")}</span><em class="${flGrp(j.stage)}">${esc(j.stage)}</em></button>`;
+  show(`<button class="x" aria-label="Close">×</button><h2>Floor progress</h2><p class="sub">Each day's batch, added up by floor. Tap a floor to see its batches.</p>
+  ${P.length>1?`<div class="flp">${P.map(p=>`<button type="button" class="pj" data-flp="${esc(p)}" aria-pressed="${p===flProj}">${esc(p)}</button>`).join("")}</div>`:""}
+  <div class="flsum"><b>${T.pct}%</b><span><strong>${esc(flProj)}</strong>${flLine(T)}</span></div>${flBar(T)}
+  <div class="flleg"><span><i class="d"></i>Design</span><span><i class="m"></i>Making</span><span><i class="s"></i>Site</span><span><i class="k"></i>Done</span></div>
+  ${A.map(a=>{const L=by[a],S=flStat(L);L.sort((x,y)=>STAGES.indexOf(x.stage)-STAGES.indexOf(y.stage)||String(x.no).localeCompare(String(y.no),void 0,{numeric:true}));
+    return `<details class="fl${a===NOFL?" nofl":""}"><summary><div class="flh"><b>${esc(a)}</b><strong>${S.pct}%</strong></div>${flBar(S)}<small>${flLine(S)}</small></summary>
+    ${a===NOFL?`<p class="flnote">Open each job and fill in <b>Floor or area</b> so it counts under its floor.</p>`:""}${L.map(row).join("")}</details>`}).join("")}`,"floors");const on=document.querySelector('.flp [aria-pressed="true"]');if(on)on.scrollIntoView({block:"nearest",inline:"center"})}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="flBtn"){showFloors();return}
+  if(b.dataset.flp){flProj=b.dataset.flp;showFloors();const sh=$("sheet");if(sh)sh.scrollTop=0}});
+
 start();
 }
 </script>
