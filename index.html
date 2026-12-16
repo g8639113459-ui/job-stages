@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161918">
-<script>(function(){var B="202612161918",busy=false;
+<meta name="tjs-build" content="202612161923">
+<script>(function(){var B="202612161923",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1423,6 +1423,7 @@ function openJob(id){
   <label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}<input type="hidden" id="eClient" value="${esc(j.client)}">
   <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
   <label for="eArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="Paste the Google Drive or OneDrive link" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>`:""}</div>
+  <label for="ePdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="ePdf" type="url" inputmode="url" value="${esc(j.pdf||"")}" placeholder="Paste the PDF link" ${canWrite?"":"readonly"}>${j.pdf?`<a class="btn ghost" href="${esc(j.pdf)}" target="_blank" rel="noopener">Open</a>`:""}</div>
   <label for="eItems">Description</label><textarea class="in" id="eItems" ${canWrite?"":"readonly"}>${esc(j.items)}</textarea>
   <div class="two"><div><label for="eOwner">Owner</label><input class="in" id="eOwner" value="${esc(j.owner)}" ${canWrite?"":"readonly"}></div>
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
@@ -1496,8 +1497,8 @@ $("sheet").addEventListener("click",e=>{
     const els=readEls("eEls");if(els===null)return;
     const pr=readProj("eProj");if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
-    const artv=$("eArt")?$("eArt").value.trim():"";if(artv&&!/^https?:\/\//i.test(artv)){const m=$("eMsg");m.className="msg err";m.textContent="The artwork link must start with https://";return}
-    write(openId,{...(isLocked(j)?{}:{elements:els,art:artv}),project:pv,client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
+    const artv=$("eArt")?$("eArt").value.trim():"";if(artv&&!/^https?:\/\//i.test(artv)){const m=$("eMsg");m.className="msg err";m.textContent="The artwork link must start with https://";return}const pdfv=$("ePdf")?$("ePdf").value.trim():"";if(pdfv&&!/^https:\/\//i.test(pdfv)){const m=$("eMsg");m.className="msg err";m.textContent="The PDF link must start with https://";return}
+    write(openId,{...(isLocked(j)?{}:{elements:els,art:artv}),pdf:pdfv,project:pv,client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
 });
 
 function newForm(files){
@@ -1511,6 +1512,7 @@ function newForm(files){
   <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
   <label>Items</label><div class="elsum" id="nElSum">Filled in automatically from the work order.</div><button type="button" class="linkb" id="nElHand">Type items by hand</button><div id="nElWrap" class="hide"><div class="eled" id="nEls">${elEditor([])}</div></div>
   <label for="nArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="Paste the Google Drive or OneDrive link">
+  <label for="nPdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><input class="in" id="nPdf" type="url" inputmode="url" placeholder="Paste the PDF link">
   <label for="nItems">Description</label><textarea class="in" id="nItems" placeholder="What is being made, material, finish"></textarea>
   <label>Stage now</label><div class="chips" id="nSt">${STAGES.slice(0,3).map((s,i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${s}</button>`).join("")}</div>
   <label for="nOwner">Owner</label><input class="in" id="nOwner" value="${OWNER.Design}">
@@ -1532,12 +1534,13 @@ async function addJob(){
   m.className="msg";m.textContent="Saving…";
   let docs=[],links=[];
   const lk=($("nArt")?$("nArt").value.trim():"");
+  const pdfN=($("nPdf")?$("nPdf").value.trim():"");if(pdfN&&!/^https:\/\//i.test(pdfN)){m.className="msg err";m.textContent="The PDF link must start with https://";return}
   if(lk){const L=linkOf(lk);if(!L){m.className="msg err";m.textContent="The production file link must be a full https link.";return}links=[Object.assign(L,{label:"Print file",at:t,by:me||""})]}
   if(pending.length){m.textContent="Saving the document"+(pending.length>1?"s":"")+"…";docs=await uploadAll(pending.map(x=>x.file),me);}
   const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent="Check the quantities: whole numbers only.";return}
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
   const project=pr.p;
-  try{await db.doc("jobs/"+id).set({no,project,client,art:($("nArt")&&/^https?:\/\//i.test($("nArt").value.trim())?$("nArt").value.trim():""),floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
+  try{await db.doc("jobs/"+id).set({no,project,client,art:($("nArt")&&/^https?:\/\//i.test($("nArt").value.trim())?$("nArt").value.trim():""),pdf:pdfN,floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
     window.__anTry=0;close();toast(`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
   catch(e){const N=$("nNo");if(N&&N.dataset.auto&&e&&/already on the board/.test(e.message||"")&&(window.__anTry=(window.__anTry||0)+1)<10){N.value=bumpNo(N.value);return addJob()}
     window.__anTry=0;m.className="msg err";m.textContent=(e&&e.message)?e.message:"Could not save. Check the connection and try again."}
