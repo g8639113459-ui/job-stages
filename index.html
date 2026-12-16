@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160830">
-<script>(function(){var B="202612160830",busy=false;
+<meta name="tjs-build" content="202612160841">
+<script>(function(){var B="202612160841",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -707,7 +707,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 .tk .cover img.photo{object-fit:cover;padding:0}
 .tk .cover:not(.none)::after{content:"";position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(17,17,20,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center/13px no-repeat;pointer-events:none;opacity:.85}
 </style>
-</head>
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
 
 
@@ -884,7 +884,7 @@ function render(){
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j),dl=delayOf(j);
     const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
-    const cover=pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,1000))}" crossorigin="anonymous" alt="Picture of job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
+    const cover=pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,CARD_W))}" crossorigin="anonymous" alt="Picture of job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
     const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
     return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover||`<span class="cover none"><span>No picture yet</span></span>`}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
@@ -2084,6 +2084,8 @@ document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&
 document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest(".tk .cover img");if(!im)return;const tk=im.closest(".tk"),j=tk&&jobs.find(x=>x._id===tk.dataset.id);if(!j)return;
   const P=(j.docs||[]).filter(isPic);if(!P.length)return;e.stopPropagation();e.preventDefault();lightbox(P,P.length-1)},true);
 
+/* v34: card pictures sized to the screen (phones and iPad load about a third less) */
+var CARD_W=(()=>{const w=innerWidth<=620?(innerWidth-40)/2:260;return Math.min(1000,Math.max(400,Math.ceil(w*(devicePixelRatio||1)*1.5/100)*100))})();
 start();
 }
 </script>
