@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161129">
-<script>(function(){var B="202612161129",busy=false;
+<meta name="tjs-build" content="202612161158">
+<script>(function(){var B="202612161158",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2660,13 +2660,15 @@ function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nP
   const f=(($("nFloor")||{}).value||"").trim();return (p||"—")+(f?", "+f:"")}
 /* v45: job no fills itself — next number in the chosen project's series (MT-13 -> MT-14, 1051 -> 1052); anyone can still type over it */
 function autoNo(){const el=$("nNo");if(!el||(el.value.trim()&&!el.dataset.auto))return;
-  const sel=$("nProj"),p=sel&&sel.value!=="__new"?(sel.value||""):"";
+  /* v47: job no = job count order inside the project (7th Amazon job = 7, 14th MTech job = MT-14) */
+  const sel=$("nProj"),isNew=sel&&sel.value==="__new",p=isNew?((($("nProjNew")||{}).value||"").trim()):((sel&&sel.value)||"");
+  if(!p){el.value="";el.placeholder="Pick the project first";delete el.dataset.auto;return}
   const used=new Set(jobs.map(x=>String(x.no).trim().toUpperCase())),pat=/^(.*?)(\d+)$/;
-  const pick=list=>{const g={};list.forEach(n=>{const m=pat.exec(String(n).trim());if(!m)return;const k=m[1],v=+m[2];g[k]=g[k]||{n:0,max:-1,w:1};g[k].n++;if(v>g[k].max){g[k].max=v;g[k].w=m[2].length}});
-    let b=null;for(const k in g)if(b===null||g[k].n>g[b].n||(g[k].n===g[b].n&&g[k].max>g[b].max))b=k;return b===null?null:{pre:b,next:g[b].max+1,w:g[b].w}};
-  let r=p?pick(jobs.filter(x=>projOf(x)===p).map(x=>x.no)):null;
-  if(!r)r=pick(jobs.map(x=>x.no).filter(n=>/^\d+$/.test(String(n).trim())))||{pre:"",next:1001,w:4};
-  let v,guard=0;do{v=r.pre+String(r.next).padStart(r.w,"0");r.next++}while(used.has(v.toUpperCase())&&++guard<5000);
+  const mine=p&&!isNew?jobs.filter(x=>projOf(x)===p):[];
+  const g={};mine.forEach(x=>{const m=pat.exec(String(x.no).trim());if(!m)return;const k=m[1];g[k]=g[k]||{n:0,w:1};g[k].n++;if(m[2][0]==="0")g[k].w=Math.max(g[k].w,m[2].length)});
+  let pre=null,w=1;for(const k in g)if(pre===null||g[k].n>g[pre].n){pre=k;w=g[k].w}
+  if(pre===null){const ini=(p||"").split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0,2).map(t=>t[0].toUpperCase()).join("");pre=ini?ini+"-":"";w=ini?2:1}
+  let n=mine.length+1,v,guard=0;do{v=pre+String(n).padStart(w,"0");n++}while(used.has(v.toUpperCase())&&++guard<5000);
   el.value=v;el.dataset.auto="1"}
 function bumpNo(v){const m=/^(.*?)(\d+)$/.exec(v);return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):v+"-2"}
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="nNo")delete e.target.dataset.auto;if(e.target&&e.target.id==="nProjNew")autoNo()},true);
