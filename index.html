@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170044">
-<script>(function(){var B="202612170044",busy=false;
+<meta name="tjs-build" content="202612170101">
+<script>(function(){var B="202612170101",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -871,6 +871,9 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .ty[aria-pressed=true]{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
 .ty[aria-pressed=true] small{color:var(--bg);opacity:.8}
 .tyt{font-weight:800}
+.stops.s5{grid-template-columns:repeat(5,minmax(96px,1fr))!important;min-width:0!important}
+.stops.s5::before{left:10%!important;right:10%!important;background:linear-gradient(90deg,var(--d-studio) 0 25%,light-dark(#8a5a14,#d9a55a) 25% 50%,var(--d-prod) 50% 75%,var(--d-qc) 75%)!important}
+.stops.s5 .stop[data-s=Approved]{--sc:var(--d-prod)}.stops.s5 .stop[data-s=Install]{--sc:var(--d-site)}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1015,6 +1018,15 @@ function readProj(id){const s=$(id);if(!s||!s.value)return{err:"Pick the project
   const m=projLike(v);if(m)return{err:`"${v}" looks like the existing project "${m}". Tap Use ${m}, or change the name.`};return{p:v}}
 function setProj(p){proj=p;try{p?localStorage.setItem("tjs_proj",p):localStorage.removeItem("tjs_proj")}catch(e){}}
 
+
+/* v70: five steps. Each step holds one or more of the 10 stages; one tap moves a job to the next step. */
+const STEPS=[["Design",["Design","Approval"]],["Pre-check",["Pre-production check"]],["Production",["Approved","Print","Cut"]],["QC & Dispatch",["QC","Dispatch"]],["Install & Invoice",["Install","Invoiced"]]];
+function stepIx(st){return STEPS.findIndex(x=>x[1].includes(st))}
+function stepName(st){const i=stepIx(st);return i>=0?STEPS[i][0]:st}
+function inStep(j,st){const a=stepIx(j.stage),b=stepIx(st);return a>=0&&a===b}
+/* where one tap goes: Design and Approval to Pre-check; Approved starts Print; Print or Cut to QC; QC or Dispatch to Install; Install to Invoiced */
+const NEXT5={"Design":"Pre-production check","Approval":"Pre-production check","Pre-production check":"Approved","Approved":"Print","Print":"QC","Cut":"QC","QC":"Install","Dispatch":"Install","Install":"Invoiced"};
+function nextOf(st){return NEXT5[st]||null}
 function render(){
   const ALL=jobs.map(j=>({j,r:judge(j)}));
   if(proj&&!ALL.some(x=>projOf(x.j)===proj))setProj(null);
@@ -1025,16 +1037,16 @@ function render(){
   $("nOver").textContent=live.filter(x=>x.r.late).length;
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
   $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
-  $("stops").innerHTML=STAGES.map(s=>{
-    const here=all.filter(x=>x.j.stage===s),hot=here.filter(x=>x.r.f==="stuck").length;
-    return `<button class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${stage===s}"><span class="ring">${here.length}</span><small>${s==="Pre-production check"?"Pre-check":s}</small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
+  $("stops").classList.add("s5");$("stops").innerHTML=STEPS.map(([nm,L])=>{const s=L[0];
+    const here=all.filter(x=>L.includes(x.j.stage)),hot=here.filter(x=>x.r.f==="stuck").length;
+    return `<button class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${!!stage&&stepIx(stage)===stepIx(s)}" title="${L.map(x=>x+" "+all.filter(y=>y.j.stage===x).length).join(" · ")}"><span class="ring">${here.length}</span><small>${nm}</small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
   document.querySelectorAll(".cnt").forEach(b=>b.setAttribute("aria-pressed",String(!stage&&filter===b.dataset.f&&filter!=="live")));
   const q=$("q").value.trim().toLowerCase();
   const pmap={};liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
   const pnames=Object.keys(pmap).sort((a,b)=>pmap[b].hot-pmap[a].hot||a.localeCompare(b));
   $("projs").innerHTML=pnames.length>0?`<button class="pj" data-p="" aria-pressed="${!proj}">All projects <small>${liveAll.length}</small></button>`+pnames.map(p=>`<button class="pj" data-p="${esc(p)}" aria-pressed="${proj===p}">${esc(p)} <small>${pmap[p].n}</small>${pmap[p].hot?`<em>${pmap[p].hot} stuck</em>`:""}</button>`).join(""):"";
   try{typesDraw(live)}catch(e){}
-  let rows=stage?all.filter(x=>x.j.stage===stage):live;
+  let rows=stage?all.filter(x=>inStep(x.j,stage)):live;
   if(ptype)rows=rows.filter(x=>jtype(x.j)===ptype);
   if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
   $("projList").innerHTML=[...new Set(ALL.map(x=>projOf(x.j)))].sort().map(p=>`<option value="${esc(p)}">`).join("");
@@ -1049,7 +1061,7 @@ function render(){
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
   rows.sort((a,b)=>{const pa=/^\d+$/.test(String(a.j.no).trim()),pb=/^\d+$/.test(String(b.j.no).trim());return (pb-pa)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true})});
   if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
-  const what=stage?`At ${stage}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week"}[filter];
+  const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly&&!ptype);
   if(!rows.length){$("list").innerHTML=jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`;return}
@@ -1062,7 +1074,7 @@ function render(){
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j),dl=delayOf(j);
     const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
     const cover=pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,CARD_W))}" crossorigin="anonymous" alt="Picture of job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
-    const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
+    const nx=nextOf(j.stage);
     return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover||`<span class="cover none"><span>No picture yet</span></span>`}${canWrite!==false&&db?`<button class="tkdel" type="button" data-del="${esc(j._id)}" aria-label="Delete job ${esc(j.no)}">×</button>`:""}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
       <span class="cl">${esc(cardWhere(j))}${cardWhere(j)?" · ":""}<span class="tyt">${jtype(j)}</span></span>${updTxt(j)?`<span class="upd">${updTxt(j)}</span>`:""}
@@ -1459,7 +1471,7 @@ function openJob(id){
   const sig=[j.floor||"",j.art||"",JSON.stringify(j.appr||0),JSON.stringify(j.check||0),j.rev||0,(j.prints||[]).length,(j.returns||[]).length,JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
-  openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
+  openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=nextOf(j.stage);
   const hist=(j.history||[]).slice().reverse().map(x=>`<li><b>${esc(x.stage)}</b> · ${esc(nice(x.at))}<br><span>${esc(x.by||"")}</span></li>`).join("");
   show(`<button class="x" aria-label="Close">×</button>
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
@@ -1614,7 +1626,7 @@ async function addJob(){
 
 function loadNames(){}
 
-$("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;stage=stage===b.dataset.s?null:b.dataset.s;filter="live";render()});
+$("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;stage=stage&&stepIx(stage)===stepIx(b.dataset.s)?null:b.dataset.s;filter="live";render()});
 document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.closest(".cnt");if(!b)return;stage=null;filter=filter===b.dataset.f?"live":b.dataset.f;render()});
 $("clear").addEventListener("click",()=>{stage=null;filter="live";myOnly=false;setProj(null);setType(null);$("q").value="";render();myWorkTick()});
 $("types").addEventListener("click",e=>{const b=e.target.closest(".ty");if(!b)return;const t=b.dataset.t||null;setType(ptype===t?null:t);render()});
@@ -2001,7 +2013,7 @@ function myTodayTick(){const el=document.getElementById("myToday");if(!el||typeo
       :`<p class="mt-e"><b>Which stations do you work at?</b><br>Pick them once (for example Print and Cut) and your jobs show here every morning.<br><button type="button" data-mt="stages">Choose my stations</button></p>`);return}
   const rk=x=>x.r.f==="stuck"?0:x.r.late?1:2;
   mine.sort((a,b)=>rk(a)-rk(b)||((a.r.left??999)-(b.r.left??999))||((b.r.at||0)-(a.r.at||0)));
-  const row=({j,r})=>{const si=STAGES.indexOf(j.stage),nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
+  const row=({j,r})=>{const si=STAGES.indexOf(j.stage),nx=nextOf(j.stage);
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j);
     const at=r.at===null?"":`${r.at} day${r.at==1?"":"s"} here`;
     const due=r.left===null?"":r.left<0?`<span class="lt">${-r.left} day${r.left==-1?"":"s"} late</span>`:r.left===0?`<span class="lt">Due today</span>`:`Due ${nice(j.due)}`;
@@ -2305,7 +2317,7 @@ function wdays(a,b){const A=pd(a),B=pd(b);if(!A||!B)return null;if(B<=A)return 0
    Order: late jobs, due today, stuck with no reason given, waiting for a photo or material, due in the next 2 working days.
    "Share on WhatsApp" sends the list grouped by who owns each job, so every person sees their own lines. */
 var rnAll=false,rnScope="all";
-function rnNext(j){const i=STAGES.indexOf(j.stage);return i>=0&&i<STAGES.length-1?STAGES[i+1]:null}
+function rnNext(j){return nextOf(j.stage)}
 function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]),out=[];
   jobs.forEach(j=>{const r=judge(j);if(r.f==="closed")return;if(rnScope==="mine"&&S.length&&!S.includes(j.stage))return;
     const nx=rnNext(j),mN=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pN=needPic(j),dl=delayOf(j),who=j.owner||"Team";
