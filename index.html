@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161956">
-<script>(function(){var B="202612161956",busy=false;
+<meta name="tjs-build" content="202612162017">
+<script>(function(){var B="202612162017",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -831,6 +831,26 @@ body.clean footer{padding-top:10px}
 .qc[aria-pressed="true"] b{color:inherit}
 .qc.clr{color:var(--soft)}
 section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4;background:var(--paper,var(--bg));padding-top:6px}
+.aibox{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:var(--card)}
+.aibox h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.aibox.ok{border-color:color-mix(in srgb,var(--grn) 45%,var(--line));background:color-mix(in srgb,var(--grn) 7%,var(--card))}
+.aibox.check{border-color:color-mix(in srgb,var(--amb) 55%,var(--line));background:var(--ambbg)}
+.aibox.problem{border-color:color-mix(in srgb,var(--red) 55%,var(--line));background:var(--redbg)}
+.aibox .ai-h{font-weight:800;font-size:17px;margin:0 0 4px}
+.aibox.ok .ai-h{color:var(--grn)}.aibox.problem .ai-h{color:var(--red)}.aibox.check .ai-h{color:var(--amb)}
+.aibox .ai-s{margin:0 0 8px;font-size:15px}
+.aibox .ai-k{margin:6px 0 0;font-size:12.5px;color:var(--soft)}
+.aibox .ai-l{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.aibox .ai-l li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14.5px;line-height:1.35}
+.aibox .ai-l li.hi{border-left:4px solid var(--red)}
+.aibox .ai-l em{font-style:normal;font-weight:700}
+.aibox .btn{margin-top:8px;width:100%}
+.aibox.run p{display:flex;gap:8px;align-items:center;margin:0}
+.brief{margin:8px 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.brief summary{font-weight:800;cursor:pointer;font-size:15px}
+.brief ul{margin:6px 0 4px;padding-left:18px;font-size:14.5px;line-height:1.45}
+.tk,.ph{scroll-margin-top:calc(var(--barH,70px) + 64px)}
+.brief .bh{margin:8px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1422,6 +1442,7 @@ function openJob(id){
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(j.stage||"No stage")}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${gateHtml(j)}
+  ${aiHtml(j)}
   ${matHtml(j)}
   ${printHtml(j)}
   ${costHtml(j)}
@@ -1693,7 +1714,7 @@ let lbX0=null;$("lbI").addEventListener("touchstart",e=>{lbX0=e.touches[0].clien
 $("lbI").addEventListener("touchend",e=>{if(lbX0===null)return;const dx=e.changedTouches[0].clientX-lbX0;lbX0=null;if(Math.abs(dx)>50&&lbPics.length>1)lbGo(dx<0?1:-1)});
 document.addEventListener("keydown",e=>{if($("lb").classList.contains("hide"))return;if(e.key==="ArrowLeft")lbGo(-1);if(e.key==="ArrowRight")lbGo(1);if(e.key==="Escape"){e.stopImmediatePropagation();$("lb").classList.add("hide")}},true);
 /* a photo that can't be shown to this viewer: hide its frame */
-document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const c=t.closest(".cover");if(c)c.remove();else if(t.closest(".th"))t.closest(".th").parentElement.classList.add("hide")}},true);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const c=t.closest(".cover");if(c){if(t.crossOrigin&&c.closest(".tk"))return;c.classList.add("none");c.innerHTML="<span>Picture not available</span>"}else if(t.closest(".th"))t.closest(".th").parentElement.classList.add("hide")}},true);
 
 $("woBtn").addEventListener("click",()=>{if(!db)return;openId=null;$("file").click()});
 $("file").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(f.length)takeFiles(f)});
@@ -1749,7 +1770,7 @@ function addPending(files,read){
   if(big.length)toast(`${big.map(f=>f.name).join(", ")}: over 500 MB, can't be uploaded. Add it as a Drive link on the job.`);
   for(const f of files)pending.push({file:f,keep:!!assets&&STORABLE(f)&&f.size<=MAXUP});
   $("nDocs").innerHTML=pendingHtml();
-  if(read)readWorkOrder(files[0]);
+  if(read){const ims=files.filter(f=>/^image\/(png|jpeg|gif|webp)$/.test(typeOf(f)));readWorkOrder(ims.length>1?ims.slice(0,6):files[0])}
 }
 async function uploadAll(files,me){
   const out=[];if(!assets)return out;
@@ -1770,6 +1791,7 @@ async function attach(id,files){
   const docs=(await uploadAll(keep,me)).map(d=>Object.assign(d,{stage:j.stage},tag?{tag}:{}));if(!docs.length){if(m)m.textContent="";return}
   const cur=jobs.find(x=>x._id===id)||j;
   await write(id,{docs:(cur.docs||[]).concat(docs).slice(-40),updated:new Date().toISOString()},docs.length>1?docs.length+" documents added.":"Document added.");
+  const ph=docs.filter(isPic).pop();if(ph&&(cur.stage==="QC"||j.stage==="QC"))setTimeout(()=>aiRun("qc",id,ph.id),2500);
 }
 
 /* reading a work order */
@@ -1790,11 +1812,12 @@ async function contentOf(f){
 }
 async function readWorkOrder(f){
   const rd=$("rd");if(!rd)return;
+  if(Array.isArray(f)){const L=f;f=Object.assign(L[0],{});f.__many=L}
   if(f.size>25*1024*1024){rd.className="reading err";rd.textContent=`${f.name} is ${kb(f.size)}: too big to read. Fill in the boxes, and add the production file as a Drive link after adding the job.`;return}
   const say=(cls,html)=>{if($("rd")){$("rd").className="reading "+cls;$("rd").innerHTML=html}};
   if(!sampler){say("","Fill in the boxes from the work order.");$("nNo").focus();return}
-  say("",`<i class="spin"></i>Reading ${esc(f.name)} carefully and checking every line twice… this takes up to a minute. You can keep filling the other boxes.`);
-  let c;try{c=await contentOf(f)}catch(e){say("err",esc(e.message==="load"?"Could not load the reader. Check the connection and try again.":e.message||"Could not read the file."));return}
+  say("",`<i class="spin"></i>Reading ${esc(f.__many?f.__many.length+" photos":f.name)} carefully and checking every line twice… this takes up to a minute. You can keep filling the other boxes.`);
+  let c;try{c=f.__many?{images:await Promise.all(f.__many.map(shrink))}:await contentOf(f)}catch(e){say("err",esc(e.message==="load"?"Could not load the reader. Check the connection and try again.":e.message||"Could not read the file."));return}
   if(c.images){const lim=await sampler.limits().catch(()=>null);if(!lim||!lim.images){say("err","This file is a picture or a scan, which can't be read here. Fill in the boxes.");return}}
   const prompt=`You read a work order (job sheet) from Tactile Artworks, a signage and environmental graphics factory in Hyderabad, India. Today is ${today()}.
 Return ONLY one JSON object: {"jobNo": string, "client": string, "items": string, "due": string, "elements": [{"qty": number, "name": string, "size": string}], "statedTotal": number|null, "check": string}
@@ -1818,7 +1841,7 @@ ${c.text?"The work order text:\n"+c.text.slice(0,30000):c.pdf?"The work order is
     const sum=els.reduce((a,e)=>a+e.qty,0),st=+(r&&r.statedTotal)||0;
     let warn=String(r&&r.check||"").trim().slice(0,300);
     if(st&&els.length&&st!==sum)warn=`The sheet says total ${st}, but the elements add up to ${sum}. `+warn;
-    say(got?"ok":"err",got?`Filled from ${esc(f.name)}${window.__woChecked==="same"||window.__woChecked==="corrected"?" · checked twice by Claude":""}. Check the boxes and every quantity, then add.`+(warn?`<span class="chk" style="display:block;width:100%">${esc(warn)}</span>`:""):"Nothing found in the file. Fill in the boxes.");
+    say(got?"ok":"err",got?`Filled from ${esc(f.__many?f.__many.length+" photos":f.name)}${window.__woChecked==="same"||window.__woChecked==="corrected"?" · checked twice by Claude":""}. Check the boxes and every quantity, then add.`+(warn?`<span class="chk" style="display:block;width:100%">${esc(warn)}</span>`:""):"Nothing found in the file. Fill in the boxes.");
   }catch(e){
     const code=e&&e.code;
     elHand();say("err",code==="nokey"?"Claude reading is not switched on yet (the API key is missing). Fill in the boxes.":code==="cap"?"Today's work-order reads are used up. Fill in the boxes.":"Could not read it. Fill in the boxes.");
@@ -1870,7 +1893,7 @@ $("nameBtn").addEventListener("click",()=>myName(true).then(n=>toast("Saved: "+n
 /* the board: polled every 12 s (60 s when the page is hidden), at once after any change */
 let ver=0,pollT=null,busy=false;
 function apply(st,cached){
-  if(!st)return;
+  if(!st)return;if(st.brief!==undefined)window.__brief=st.brief;
   stuckDays=+st.stuckDays>=1?+st.stuckDays:2;$("setDays").value=stuckDays;
   const hadM=mats.length;if(st.materials&&st.materials.length)mats=st.materials;
   if(!mats.length&&!window.__matF){window.__matF=1;api("getState",0).then(f=>{window.__matF=0;if(f&&f.materials&&f.materials.length){mats=f.materials;matReady()}}).catch(()=>{window.__matF=0})}
@@ -1917,9 +1940,10 @@ function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=ne
   im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),"image/jpeg",.92)};
   im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u})}
-const samplerShim={limits:async()=>({images:{maxCount:1}}),json:async(prompt,opts)=>{
+const samplerShim={limits:async()=>({images:{maxCount:6}}),json:async(prompt,opts)=>{
   const p={prompt};
-  if(opts&&opts.images&&opts.images.length){p.kind="image";p.mime="image/jpeg";p.data=await b64(opts.images[0])}
+  if(opts&&opts.images&&opts.images.length>1){p.kind="images";p.images=await Promise.all(opts.images.slice(0,6).map(b64))}
+  else if(opts&&opts.images&&opts.images.length){p.kind="image";p.mime="image/jpeg";p.data=await b64(opts.images[0])}
   else if(opts&&opts.pdf){p.kind="pdf";p.data=await b64(opts.pdf)}
   else p.kind="none";
   const r=await api("readWorkOrder",p);
@@ -2809,6 +2833,48 @@ function liveEditListen(F,fdb){
     if(openId===e.id&&!typing){try{openSig="";openJob(openId)}catch(x){}}
     try{toast(`Job ${j.no} updated${e.by?" by "+e.by:""}`)}catch(x){}
   },()=>{})}
+
+/* ===== v63: Claude checks (artwork before approval, QC photo) and the plan of the day ===== */
+const AI_RUN={},AI_ASKED={};
+const AI_KIND={spelling:"Spelling",text:"Sign text",qty:"Quantity",size:"Size",icon:"Icon",colour:"Colour",missing:"Missing",other:"Check"};
+function aiList(c){return (c.issues||[]).map(x=>`<li class="${x.sev==="high"?"hi":""}"><b>${esc(AI_KIND[x.kind]||"Check")}</b>${x.item?` · ${esc(x.item)}`:""}<br><span>${x.found?`Artwork: <em>${esc(x.found)}</em>`:""}${x.expected?` → should be <em>${esc(x.expected)}</em>`:""}</span></li>`).join("")}
+function aiCard(c,title,kind,id){
+  if(AI_RUN[kind+id])return `<div class="aibox run"><h4>${title}</h4><p><i class="spin"></i>Claude is ${kind==="art"?"reading the artwork":"comparing the photo with the artwork"}… up to a minute.</p></div>`;
+  if(!c)return "";
+  const v=c.verdict,head=v==="ok"?`✓ No problems found`:v==="none"?`Claude could not open the artwork`:`⚠ ${(c.issues||[]).length} thing${(c.issues||[]).length==1?"":"s"} to check`;
+  return `<div class="aibox ${v}"><h4>${title}</h4><p class="ai-h">${head}</p>${c.summary?`<p class="ai-s">${esc(c.summary)}</p>`:""}${(c.issues||[]).length?`<ul class="ai-l">${aiList(c)}</ul>`:""}
+    ${(c.skipped||[]).length?`<p class="ai-k">Not read: ${esc(c.skipped.join("; "))}</p>`:""}
+    <p class="ai-k">${c.files&&c.files.length?"Read: "+esc(c.files.join(", "))+" · ":""}${esc(fmtT(c.t))}${c.by?" · asked by "+esc(c.by):""}</p>
+    ${canWrite!==false?`<button type="button" class="btn ghost ai-again" data-ai="${kind}">${kind==="art"?"Check the artwork again":"Check the photo again"}</button>`:""}</div>`}
+function aiHtml(j){const si=STAGES.indexOf(j.stage),ppc=STAGES.indexOf(PPC);let out="";
+  const c=j.aicheck&&(j.aicheck.rev||0)===(j.rev||0)?j.aicheck:null;
+  if(si>=ppc-1&&si<=ppc+1||c){out+=c||AI_RUN["art"+j._id]?aiCard(c,"Claude artwork check","art",j._id):(canWrite!==false&&si<=ppc+1?`<div class="aibox"><h4>Claude artwork check</h4><p class="ai-s">Claude reads the artwork (PDF, picture or CorelDRAW preview from the links and production files) and checks spelling, sign text, quantities and sizes against this job.</p><button type="button" class="btn ai-go" data-ai="art">🔍 Check the artwork with Claude</button></div>`:"")}
+  if(j.qccheck||AI_RUN["qc"+j._id])out+=aiCard(j.qccheck,"Claude QC photo check","qc",j._id);
+  else if(j.stage==="QC"&&canWrite!==false&&(j.docs||[]).some(isPic))out+=`<div class="aibox"><h4>Claude QC photo check</h4><p class="ai-s">Claude compares the newest photo with the approved artwork.</p><button type="button" class="btn ai-go" data-ai="qc">🔍 Compare the photo with the artwork</button></div>`;
+  return out}
+async function aiRun(kind,id,docId,force){const j=jobs.find(x=>x._id===id);if(!j||AI_RUN[kind+id])return;
+  AI_RUN[kind+id]=1;if(openId===id){openSig="";openJob(id)}
+  try{const me=await myName();const st=kind==="art"?await api("artCheck",j.no,me,!!force):await api("qcCheck",j.no,docId||((j.docs||[]).filter(isPic).pop()||{}).id,me);
+    delete AI_RUN[kind+id];apply(st);const jj=jobs.find(x=>x._id===id),c=jj&&(kind==="art"?jj.aicheck:jj.qccheck);
+    if(c)toast(`Job ${j.no}: Claude ${kind==="art"?"artwork":"QC photo"} check · `+(c.verdict==="ok"?"no problems found":c.verdict==="none"?"no artwork it can open":(c.issues||[]).length+" to check"))}
+  catch(e){delete AI_RUN[kind+id];toast("Claude check: "+((e&&e.message)||"could not finish. Try again."))}
+  if(openId===id){openSig="";openJob(id)}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ai]");if(!b||!openId)return;aiRun(b.dataset.ai,openId,null,b.classList.contains("ai-again"))});
+/* the artwork check starts by itself when a job reaches Pre-production check with artwork, once per revision */
+function aiAuto(){if(typeof jobs==="undefined"||!window.__aiReady)return;
+  jobs.forEach(j=>{if(j.stage!==PPC||j.appr)return;const has=/^https?:/i.test(String(j.art||j.pdf||""))||(j.links||[]).length||(j.docs||[]).some(d=>d.prod);if(!has)return;
+    const c=j.aicheck;if(c&&(c.rev||0)===(j.rev||0))return;const k=j._id+":"+(j.rev||0)+":"+(j.art||"")+(j.pdf||"");if(AI_ASKED[k])return;
+    const mine=(j.history||[]).slice(-1)[0];let me="";try{me=localStorage.getItem("tjs_name")||""}catch(x){}
+    if(mine&&mine.by&&me&&mine.by!==me)return;   /* the phone that moved or added the job starts it */
+    AI_ASKED[k]=1;aiRun("art",j._id)})}
+(function(){const r0=apply;apply=function(st){const o=r0.apply(this,arguments);try{if(st&&st.aiReady!==undefined)window.__aiReady=!!st.aiReady;setTimeout(aiAuto,1500)}catch(e){}return o}})();
+/* the plan of the day from Claude, in "Your jobs today" */
+function briefHtml(){const B=window.__brief;if(!B)return "";let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}
+  const S=myStages(),L=[];S.forEach(s=>(B.stations&&B.stations[s]||[]).forEach(x=>L.push(x)));
+  const own=/gowtham/i.test(n)&&(B.owner||[]).length;
+  if(!L.length&&!own)return "";
+  return `<details class="brief" open><summary>✦ Claude's plan for today</summary>${own?`<p class="bh">For you as MD</p><ul>${B.owner.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${L.length?`${own?`<p class="bh">Your stations</p>`:""}<ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</details>`}
+(function(){const t0=myTodayTick;myTodayTick=function(){const o=t0.apply(this,arguments);try{const el=document.getElementById("myToday");if(el){const h=briefHtml(),old=el.querySelector(".brief");if(old)old.remove();if(h){const hd=el.querySelector(".mt-h");if(hd)hd.insertAdjacentHTML("afterend",h);else el.insertAdjacentHTML("afterbegin",h)}}}catch(e){}return o}})();
 start();
 }
 </script>
