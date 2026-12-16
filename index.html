@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161202">
-<script>(function(){var B="202612161202",busy=false;
+<meta name="tjs-build" content="202612161211">
+<script>(function(){var B="202612161211",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -817,6 +817,7 @@ body.clean footer{padding-top:10px}
 .tkdel{position:absolute;top:10px;left:10px;z-index:3;min-width:34px;height:34px;padding:0 10px;border-radius:999px;border:0;background:rgba(18,18,18,.62);color:#fff;font:700 18px/34px Montserrat,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tkdel.arm{background:#d33a43;font-size:13px;letter-spacing:.02em}
 .tk.gone{opacity:0;transform:scale(.96);transition:opacity .2s,transform .2s;pointer-events:none}
+#outPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;max-width:92vw;padding:9px 16px;border-radius:999px;background:#1f6f43;color:#fff;font:600 13px Montserrat,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1458,8 +1459,9 @@ async function moveTo(id,st){
 }
 async function write(id,data,ok){
   const say=(cls,text)=>{lastMsg={id,cls,text};const m=$("eMsg");if(m){m.className=cls;m.textContent=text}};
-  say("msg","Saving…");
-  try{await db.doc("jobs/"+id).update(data);say("msg ok",ok);return true}
+  const jj=jobs.find(x=>x._id===id);if(jj)Object.assign(jj,data);
+  OUT.push({id,data,t:Date.now()});saveOut();say("msg ok",ok);try{render()}catch(e){}flushOut();
+  try{return true}
   catch(e){if(e&&e.code==="invalid_argument"&&canWrite===null){canWrite=false;$("ro").classList.remove("hide")}
     say("msg err",(e&&e.message)?"Could not save: "+e.message:"Could not save. Check the connection and try again.")}
 }
@@ -1848,7 +1850,7 @@ function apply(st,cached){
   else if(!hadM&&mats.length)setTimeout(matReady,0);
   if(st.game)game=st.game;
   if(st.alerts!==undefined){const a=$("alertsTxt");a.textContent=st.alerts?"Phone alerts: on (Telegram)":"Phone alerts: off";a.classList.toggle("on",!!st.alerts)}
-  if(!st.same){ver=st.ver;const all=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}));jobs=all.filter(j=>!j.deleted);delJobs=all.filter(j=>j.deleted);try{const b=$("delBtn");if(b){b.textContent="Deleted jobs ("+delJobs.length+")";b.classList.toggle("hide",!delJobs.length)}}catch(e){}}
+  if(!st.same){ver=st.ver;const all=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}));jobs=all.filter(j=>!j.deleted);delJobs=all.filter(j=>j.deleted);try{if(typeof outReapply==="function")outReapply()}catch(e){}try{const b=$("delBtn");if(b){b.textContent="Deleted jobs ("+delJobs.length+")";b.classList.toggle("hide",!delJobs.length)}}catch(e){}}
   if(cached)sync(false,"Saved copy · updating…");else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()));if(!st.same){try{localStorage.setItem("tjs_state",JSON.stringify({ver:ver,stuckDays:stuckDays,jobs:jobs}))}catch(e){}}}
   if(!st.same||!lastDraw||Date.now()-lastDraw>300000){lastDraw=Date.now();render();if(openId)openJob(openId);}
   try{gameTick()}catch(e){}
@@ -2695,6 +2697,29 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   const card=b.closest(".tk"),no=j.no;if(card)card.classList.add("gone");
   try{await setDeleted(no,true);delUndo(no)}catch(err){if(card)card.classList.remove("gone");b.classList.remove("arm");b.textContent="×";toast("Could not delete job "+no+": "+(err&&err.message||"try again"))}
 },true);
+
+/* v49: instant saves — the phone shows the change at once, the save goes to Google in the background,
+   kept on the phone if the internet drops and retried by itself until it lands */
+var OUT=[];try{OUT=JSON.parse(localStorage.getItem("tjs_out")||"[]")||[]}catch(e){OUT=[]}
+var outBusy=false,outWait=0,outT=0;
+function saveOut(){try{localStorage.setItem("tjs_out",JSON.stringify(OUT))}catch(e){}outTick()}
+function outTick(){let p=document.getElementById("outPill");
+  if(!OUT.length){if(p)p.classList.add("hide");return}
+  if(!p){p=document.createElement("div");p.id="outPill";p.setAttribute("role","status");document.body.appendChild(p)}
+  p.classList.remove("hide");p.textContent=outWait>2000?`⟳ ${OUT.length} change${OUT.length>1?"s":""} waiting for internet · kept on this phone`:`⟳ Saving ${OUT.length} change${OUT.length>1?"s":""}…`}
+function outReapply(){OUT.forEach(it=>{const j=jobs.find(x=>x._id===it.id);if(j)Object.assign(j,it.data)})}
+async function flushOut(){if(outBusy||!OUT.length){outTick();return}outBusy=true;clearTimeout(outT);outTick();
+  while(OUT.length){const it=OUT[0];
+    try{const st=await api("patchJob",it.id,Object.assign({},it.data,{byName:await myName()}));
+      OUT.shift();saveOut();outWait=0;if(!OUT.length){apply(st);try{render();if(openId){openSig="";openJob(openId)}}catch(e){}}}
+    catch(e){const msg=(e&&e.message)||"";
+      if(/connection|network|did not answer|team link/i.test(msg)){outWait=Math.min(30000,Math.max(2000,outWait*2));outBusy=false;outTick();outT=setTimeout(flushOut,outWait);return}
+      OUT.shift();saveOut();toast(`Job ${it.id} not saved: ${msg}`);
+      try{apply(await api("getState",0));render();if(openId){openSig="";openJob(openId)}}catch(x){}}}
+  outBusy=false;outTick()}
+window.addEventListener("online",()=>{outWait=0;flushOut()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&OUT.length){outWait=0;flushOut()}});
+setTimeout(flushOut,1500);
 
 start();
 }
