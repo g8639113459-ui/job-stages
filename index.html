@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612151155">
-<script>(function(){var B="202612151155",busy=false;
+<meta name="tjs-build" content="202612160601">
+<script>(function(){var B="202612160601",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -605,6 +605,24 @@ footer .btn{height:44px!important;font-size:14px!important}
 @media(max-width:620px){.st-row{grid-template-columns:minmax(0,1fr)}.st-act .btn{flex:1}.site-ph{grid-template-columns:minmax(0,1fr)}}
 .mlam{margin-top:10px}.mlam label{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
 .delb{color:#b42318;border-color:#f1c4c0}.delb2{background:#b42318;color:#fff}.delc{margin-top:10px;padding:12px;border:1px solid #f1c4c0;border-radius:12px;background:#fff6f5}.delc p{margin:0 0 8px;font-size:14px}.dlist{list-style:none;padding:0;margin:8px 0}.dlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)}.dlist small{display:block;color:var(--soft);font-size:12.5px}
+.xbox{margin:12px 0;border:1px solid var(--line,#e3e0da);border-radius:14px;background:var(--card,#fff);padding:0 12px}
+.xbox>summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.xbox>summary::-webkit-details-marker{display:none}.xbox>summary::after{content:"▾";margin-left:auto;color:var(--soft)}.xbox[open]>summary::after{content:"▴"}
+.xbox summary b{font-weight:800}.xbox summary span{color:var(--soft);font-weight:500}.xbox .due{color:#b42318}.xbox .paid{color:#1f7a4d}
+.cks{margin:0 0 10px}.cks:not(.now){opacity:.75}.ckh{margin:6px 0 4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}.ckh span{float:right}
+.ck{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:9px 2px;font:inherit;color:inherit;border-bottom:1px solid var(--line,#eee);cursor:pointer;min-height:44px}
+.ck i{flex:0 0 24px;height:24px;border:2px solid #9aa0a6;border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+.ck.on i{background:#1f7a4d;border-color:#1f7a4d}.ck.on span{color:var(--soft)}.ck small{display:block;font-size:12px;color:var(--soft)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 10px}.pgrid div{background:var(--bg2,#f5f3ef);border-radius:10px;padding:8px}.pgrid small{display:block;font-size:11.5px;color:var(--soft)}.pgrid b{font-size:15px}
+@media(max-width:480px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+.plist{list-style:none;padding:0;margin:0 0 8px}.plist li{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line,#eee);font-size:14px}.plist li span{flex:1}.plist li.r b{color:#1f7a4d}
+.rmx{background:none;border:0;font-size:20px;color:var(--soft);width:36px;height:36px;cursor:pointer}
+.xbox .mrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.xbox .mrow .in{flex:1 1 40%;min-width:0}.xbox .mrow .btn{flex:1 1 100%}
+.ckall>summary{cursor:pointer;color:var(--soft);font-size:14px;padding:6px 0 10px}
+.sh{font-size:14px;margin:16px 0 6px;display:flex;justify-content:space-between}.sh span{color:var(--soft);font-weight:500}.sh.today{color:#9a5b13}.sh.late{color:#b42318}
+.srow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card,#fff);border:1px solid var(--line,#e3e0da);border-radius:12px;padding:10px 12px;margin:0 0 6px;font:inherit;color:inherit;cursor:pointer;min-height:48px}
+.srow span{flex:1;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow em{font-style:normal;font-size:12.5px;font-weight:700;background:var(--bg2,#f1efe9);border-radius:999px;padding:3px 9px}.srow em.ins{background:#e7f1ff;color:#1d4f91}.srow em.lt{background:#fdecea;color:#b42318}
+.none{color:var(--soft);font-size:13px;margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -688,7 +706,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
   <span>Tactile Artworks · Factory AI · Job stage tracker (#121) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
-  <span><button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
+  <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
 </div></footer>
@@ -1178,7 +1196,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",!!shareCache,stuckDays].join("|");
+  const sig=[JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=STAGES[si+1];
@@ -1196,6 +1214,8 @@ function openJob(id){
   ${canWrite&&next?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STAGES.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${s===j.stage}">${s}</button>`).join("")}</div>`:""}
   ${siteHtml(j)}
+  ${ckHtml(j)}
+  ${payHtml(j)}
   <label>Elements and quantities</label>${canWrite!==false?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
   <div class="two"><div><label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}</div>
   <div><label for="eClient">Client and site</label><input class="in" id="eClient" value="${esc(j.client)}" ${canWrite?"":"readonly"}></div></div>
@@ -1820,6 +1840,77 @@ document.addEventListener("click",async e=>{
   if(b.id==="delBtn"){showDeleted();return}
   if(b.dataset.restore){b.disabled=true;b.textContent="Restoring…";try{await setDeleted(b.dataset.restore,true===false);toast("Job "+b.dataset.restore+" is back on the board.");if(delJobs.length)showDeleted();else close()}catch(err){b.disabled=false;b.textContent="Restore";toast("Could not restore: "+(err&&err.message||"try again"))}}
 });
+
+/* ===== v27: Project Studio-style features: checklists, payments, schedule (16 Dec 2026) ===== */
+const CK={
+ Design:["Site measurements confirmed","Spelling checked on every sign","Client brand colours and fonts checked"],
+ Approval:["Client approval received (mail or WhatsApp)","Final file locked (version and date in the name)"],
+ Print:["Print size checked 1:1 against the drawing","Colour proof OK"],
+ Cut:["Cut file checked (closed paths, no duplicates)","Hardware and fixings counted and packed"],
+ QC:["Spelling checked again on the finished piece","Size checked against the drawing","Braille checked (if any)"],
+ Dispatch:["Packed and labelled with job number","Delivery challan made"],
+ Install:["Before and after photos taken","Snags cleared","Client sign-off taken"],
+ Invoiced:["Invoice raised","Payment received"]};
+const openBox=new Set(["ckBox"]);
+const rupee=n=>"₹"+Math.round(+n||0).toLocaleString("en-IN");
+function ckItems(j,st){return (CK[st]||[]).map((t,i)=>({k:st+"|"+i,t})).concat((j.ckx||[]).map((x,i)=>({stage:x.stage,k:"x|"+i,t:x.text})).filter(x=>x.stage===st))}
+function ckCount(j,st){const it=ckItems(j,st),c=j.checks||{};return {done:it.filter(x=>c[x.k]).length,all:it.length}}
+function ckHtml(j){
+  const c=j.checks||{},ed=canWrite!==false,cur=ckCount(j,j.stage);
+  const sec=st=>{const it=ckItems(j,st);if(!it.length)return"";const n=ckCount(j,st);
+    return `<div class="cks${st===j.stage?" now":""}"><p class="ckh">${esc(st)} <span>${n.done}/${n.all}</span></p>${it.map(x=>{const d=c[x.k];return `<button type="button" class="ck${d?" on":""}" data-ck="${esc(x.k)}" aria-pressed="${!!d}"${ed?"":" disabled"}><i>${d?"✓":""}</i><span>${esc(x.t)}${d?`<small>${esc(d.by||"")} · ${esc(String(d.at||"").slice(0,10))}</small>`:""}</span></button>`}).join("")}</div>`};
+  const others=STAGES.filter(s=>s!==j.stage);
+  return `<details class="xbox" id="ckBox"${openBox.has("ckBox")?" open":""}><summary>Checklist <b>${cur.done}/${cur.all}</b> at ${esc(j.stage)}</summary>
+  ${sec(j.stage)}
+  <details class="ckall" id="ckAll"${openBox.has("ckAll")?" open":""}><summary>Other stages</summary>${others.map(sec).join("")}</details>
+  ${ed?`<div class="mrow"><input class="in" id="ckNew" placeholder="Add a check for ${esc(j.stage)}, e.g. Fire-rated board used"><button class="btn ghost" type="button" id="ckAdd">Add</button></div>`:""}</details>`}
+function payOf(j){const p=j.pay||{},inv=p.inv||[],rec=p.rec||[];const I=inv.reduce((s,x)=>s+(+x.amt||0),0),R=rec.reduce((s,x)=>s+(+x.amt||0),0);return {inv,rec,I,R,due:Math.max(0,I-R),q:+j.quote||0}}
+function payHtml(j){
+  const p=payOf(j),ed=canWrite!==false,t=today();
+  const old=p.due>0&&p.inv.length?Math.max(...p.inv.map(x=>pd(x.date)?days(x.date,t):0)):0;
+  return `<details class="xbox" id="payBox"${openBox.has("payBox")?" open":""}><summary>Payments ${p.due>0?`<b class="due">${rupee(p.due)} to collect</b>`:p.I?`<b class="paid">Paid</b>`:`<span>${p.q?"Quoted "+rupee(p.q):"Nothing invoiced"}</span>`}</summary>
+  <div class="pgrid"><div><small>Quoted</small><b>${p.q?rupee(p.q):"–"}</b></div><div><small>Invoiced</small><b>${rupee(p.I)}</b></div><div><small>Received</small><b>${rupee(p.R)}</b></div><div><small>To collect</small><b class="${p.due>0?"due":""}">${rupee(p.due)}</b>${old>0?`<small>oldest bill ${old} days</small>`:""}</div></div>
+  ${p.inv.length||p.rec.length?`<ul class="plist">${p.inv.map((x,i)=>`<li><span>Invoice ${esc(x.no||"")} · ${esc(x.date||"")}</span><b>${rupee(x.amt)}</b>${ed?`<button type="button" class="rmx" data-payrm="inv|${i}" aria-label="Remove invoice">×</button>`:""}</li>`).join("")}${p.rec.map((x,i)=>`<li class="r"><span>Received · ${esc(x.mode||"")} · ${esc(x.date||"")}${x.ref?" · "+esc(x.ref):""}</span><b>${rupee(x.amt)}</b>${ed?`<button type="button" class="rmx" data-payrm="rec|${i}" aria-label="Remove payment">×</button>`:""}</li>`).join("")}</ul>`:""}
+  ${ed?`<div class="mrow"><input class="in" id="pInvNo" placeholder="Invoice no."><input class="in" id="pInvAmt" type="number" inputmode="decimal" placeholder="Amount ₹"><button class="btn ghost" type="button" id="pInvAdd">Add invoice</button></div>
+  <div class="mrow"><input class="in" id="pRecAmt" type="number" inputmode="decimal" placeholder="Received ₹"><select class="in" id="pRecMode"><option>Bank transfer</option><option>UPI</option><option>Cheque</option><option>Cash</option></select><button class="btn ghost" type="button" id="pRecAdd">Add payment</button></div>
+  <p class="msg" id="pMsg"></p>`:""}</details>`}
+async function saveJob(patch,okText){const j=jobs.find(x=>x._id===openId);if(!j)return;
+  const m=$("pMsg");try{await write(openId,patch,okText);openSig="";openJob(openId)}catch(e){if(m){m.className="msg err";m.textContent="Could not save."}}}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&(d.classList.contains("xbox")||d.classList.contains("ckall"))){d.open?openBox.add(d.id):openBox.delete(d.id)}},true);
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||!openId)return;const j=jobs.find(x=>x._id===openId);if(!j)return;
+  if(b.dataset.ck){const c=Object.assign({},j.checks||{}),k=b.dataset.ck;if(c[k])delete c[k];else c[k]={by:await myName()||"",at:today()};j.checks=c;openSig="";openJob(openId);await saveJob({checks:c,byName:await myName()},c[k]?"Ticked.":"Unticked.");return}
+  if(b.id==="ckAdd"){const t=($("ckNew").value||"").trim();if(!t)return;const x=(j.ckx||[]).concat([{stage:j.stage,text:t.slice(0,120)}]);await saveJob({ckx:x,byName:await myName()},"Check added.");return}
+  const P=()=>{const p=j.pay||{};return {inv:(p.inv||[]).slice(),rec:(p.rec||[]).slice()}};
+  const bad=t=>{const m=$("pMsg");if(m){m.className="msg err";m.textContent=t}};
+  if(b.id==="pInvAdd"){const a=+$("pInvAmt").value;if(!(a>0))return bad("Type the invoice amount.");const p=P();p.inv.push({no:($("pInvNo").value||"").trim().slice(0,40),amt:a,date:today(),by:await myName()||""});await saveJob({pay:p,byName:await myName()},"Invoice added.");return}
+  if(b.id==="pRecAdd"){const a=+$("pRecAmt").value;if(!(a>0))return bad("Type the amount received.");const p=P();p.rec.push({amt:a,mode:$("pRecMode").value,date:today(),by:await myName()||""});await saveJob({pay:p,byName:await myName()},"Payment added.");return}
+  if(b.dataset.payrm){const[k,i]=b.dataset.payrm.split("|");const p=P();p[k].splice(+i,1);await saveJob({pay:p,byName:await myName()},"Removed.");return}
+});
+/* Schedule: what is due or being installed, day by day */
+function showSchedule(){
+  const t=today(),live=jobs.filter(j=>j.stage!=="Invoiced");
+  const ev=[];live.forEach(j=>{if(j.due&&pd(j.due)&&!["Install","Invoiced"].includes(j.stage))ev.push({d:j.due,j,k:"Due"});const s=siteOf(j);if(s.on&&pd(s.on))ev.push({d:s.on,j,k:"Install"})});
+  const late=ev.filter(x=>x.k==="Due"&&days(x.d,t)>0).sort((a,b)=>a.d<b.d?-1:1);
+  const next=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);const k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());next.push({k,d,items:ev.filter(x=>x.d===k)})}
+  const row=x=>`<button type="button" class="srow" data-jopen="${esc(x.j._id)}"><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))} · ${esc(((x.j.elements||[]).find(e=>e.name)||{}).name||x.j.items||"")}</span><em class="${x.k==="Install"?"ins":""}">${x.k==="Install"?"Install":esc(x.j.stage)}</em></button>`;
+  const nodate=live.filter(j=>!j.due).length;
+  show(`<button class="x" aria-label="Close">×</button><h2>Schedule</h2><p class="sub">Due dates and install days for the next 2 weeks. Tap a job to open it.</p>
+  ${late.length?`<h3 class="sh late">Late (${late.length})</h3>${late.map(x=>row(x).replace("</em>",` · ${days(x.d,t)}d late</em>`)).join("")}`:""}
+  ${next.map(n=>`<h3 class="sh${n.k===t?" today":""}">${n.d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}${n.k===t?" · Today":""} <span>${n.items.length||""}</span></h3>${n.items.length?n.items.map(row).join(""):`<p class="none">Nothing due</p>`}`).join("")}
+  ${nodate?`<p class="msg">${nodate} live job${nodate==1?"":"s"} have no due date, so they are not on this schedule.</p>`:""}`,"schedule")}
+/* Payments across all jobs */
+function showMoney(){
+  const rows=jobs.map(j=>({j,p:payOf(j)})).filter(x=>x.p.I||x.p.q);
+  const by={};rows.forEach(x=>{const k=projOf(x.j);(by[k]=by[k]||{q:0,I:0,R:0,list:[]});by[k].q+=x.p.q;by[k].I+=x.p.I;by[k].R+=x.p.R;by[k].list.push(x)});
+  const T=rows.reduce((s,x)=>({q:s.q+x.p.q,I:s.I+x.p.I,R:s.R+x.p.R}),{q:0,I:0,R:0});
+  show(`<button class="x" aria-label="Close">×</button><h2>Payments</h2><p class="sub">From the Payments box on each job.</p>
+  <div class="pgrid"><div><small>Quoted</small><b>${rupee(T.q)}</b></div><div><small>Invoiced</small><b>${rupee(T.I)}</b></div><div><small>Received</small><b>${rupee(T.R)}</b></div><div><small>To collect</small><b class="due">${rupee(Math.max(0,T.I-T.R))}</b></div></div>
+  ${Object.keys(by).sort((a,b)=>(by[b].I-by[b].R)-(by[a].I-by[a].R)).map(k=>{const g=by[k];return `<h3 class="sh">${esc(k)} <span>${rupee(Math.max(0,g.I-g.R))} to collect</span></h3>${g.list.filter(x=>x.p.due>0||x.p.I).map(x=>`<button type="button" class="srow" data-jopen="${esc(x.j._id)}"><b>${esc(x.j.no)}</b><span>Invoiced ${rupee(x.p.I)} · received ${rupee(x.p.R)}</span><em class="${x.p.due>0?"lt":""}">${x.p.due>0?rupee(x.p.due):"Paid"}</em></button>`).join("")||`<p class="none">Quoted ${rupee(g.q)}, nothing invoiced yet</p>`}`}).join("")||`<p class="msg">No quotes or invoices on the board yet. Open a job and use its Payments box.</p>`}`,"money")}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="schBtn"){showSchedule();return}
+  if(b.id==="monBtn"){showMoney();return}
+  const r=b.closest(".srow");if(r&&r.dataset.jopen){openJob(r.dataset.jopen)}});
 
 start();
 }
