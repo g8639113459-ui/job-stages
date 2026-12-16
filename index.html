@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160922">
-<script>(function(){var B="202612160922",busy=false;
+<meta name="tjs-build" content="202612160927">
+<script>(function(){var B="202612160927",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -776,6 +776,9 @@ footer .btn{height:44px!important;font-size:14px!important}
 .tk .appr{color:var(--grn);font-weight:700}
 @media(max-width:620px){.gateban{font-size:14.5px}.gateban small{display:none}.dr-bar{grid-template-columns:1fr 1fr}.dr-bar select{grid-column:1/-1}.dr-k{grid-template-columns:repeat(2,1fr)}.er3{grid-template-columns:repeat(3,minmax(0,1fr))}.er3 .sft{grid-column:1/-1}}
 .apbox.flash{animation:apf 1.6s}@keyframes apf{0%,40%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:none}}
+.rs-big{display:grid!important;grid-template-columns:48px 1fr;grid-template-rows:auto auto;text-align:left;height:auto!important;min-height:84px;padding:14px 16px!important;margin:0 0 10px;width:100%;align-items:center;gap:2px 12px}
+.rs-big span{grid-row:1/3;font-size:32px}.rs-big b{font-size:17px}.rs-big small{font-size:13px;font-weight:500;opacity:.8}
+.rs-prev{display:grid;gap:10px;margin-top:10px}.rs-prev img{width:100%;border-radius:12px;border:1px solid var(--line)}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -2346,6 +2349,73 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(b.id==="drMonth"){ownerSheet();return}
   if(b.id==="drShare"&&window.__rep){const t=repText(window.__rep);if(navigator.share){try{await navigator.share({title:"Tactile daily report",text:t});return}catch(x){if(x&&x.name==="AbortError")return}}window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");return}
   if(b.id==="drPdf"&&window.__rep){repPdf(window.__rep);return}
+},true);
+
+/* v37: "Right now" shared as pictures — one picture card per person, with each job's artwork, stage colour, status and what to do.
+   Phones send them straight to WhatsApp (share sheet); computers download the PNGs. Text sharing stays, now with icons. */
+var RN_IC={late:"🔴",stuck:"⏸️",need:"📷",soon:"📅"};
+var ST_IC={"Design":"🎨","Approval":"🤝","Pre-production check":"🔍","Approved":"✅","Print":"🖨️","Cut":"✂️","QC":"🧪","Dispatch":"🚚","Install":"🔧","Invoiced":"🧾"};
+function rnIcon(x){return x.c==="need"?(/material/.test(x.hint)?"📦":/approv/.test(x.hint)?"✋":/check/.test(x.hint)?"🔍":"📷"):RN_IC[x.c]||"•"}
+function rnShareText(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
+  const d=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+  let t=`*Right now · ${d}*\n🔴 late · ✋ approve · 🔍 check · 📷 photo · 📦 material · ⏸️ stuck · 📅 due soon\n`;
+  Object.keys(by).sort().forEach(w=>{t+=`\n👤 *${w}*\n`+by[w].slice(0,8).map(x=>`${rnIcon(x)} *Job ${x.j.no}* ${ST_IC[x.j.stage]||""} ${x.txt}\n   👉 ${x.hint.charAt(0).toUpperCase()+x.hint.slice(1)}`).join("\n")+"\n"});
+  t+=`\n✋ Not approved here = not printed.\n📲 https://g8639113459-ui.github.io/job-stages/`;return t}
+function rnShareSheet(){const n=rnItems().length;
+  show(`<button class="x" aria-label="Close">×</button><h2>Share Right now</h2><p class="sub">${n} thing${n==1?"":"s"} to do, grouped by person.</p>
+  <button type="button" class="btn rs-big" id="rsPic"><span>📸</span><b>Pictures, one per person</b><small>Each job with its artwork, stage and what to do. Easiest for the team.</small></button>
+  <button type="button" class="btn ghost rs-big" id="rsTxt"><span>💬</span><b>Text message</b><small>Short list with icons.</small></button>
+  <p class="msg" id="rsMsg"></p><div id="rsPrev" class="rs-prev"></div>`,"rnshare")}
+function loadImg(src,ms){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";let done=false;const f=v=>{if(!done){done=true;ok(v)}};i.onload=()=>f(i);i.onerror=()=>f(null);setTimeout(()=>f(null),ms||5000);i.src=src})}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function stCol(st){const m={"Design":"#3f5a86","Approval":"#3f5a86","Pre-production check":"#8a5a14","Approved":"#1f7a4d","Print":"#94601f","Cut":"#94601f","QC":"#2f7d5b","Dispatch":"#1e6e7e","Install":"#1e6e7e","Invoiced":"#636466"};return m[st]||"#636466"}
+function fitText(c,t,max){if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"}
+async function rnCards(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
+  const F="Montserrat, system-ui, -apple-system, Segoe UI, sans-serif";try{await document.fonts.ready}catch(e){}
+  const logo=await loadImg("tactile-logo.png",3000),d=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+  const pics={};await Promise.all(L.map(async x=>{const P=(x.j.docs||[]).filter(isPic);if(P.length)pics[x.j._id]=await loadImg(imgUrl(P[P.length-1].id,500),6000)}));
+  const out=[];
+  for(const w of Object.keys(by).sort()){const items=by[w];
+    for(let part=0;part<items.length;part+=6){const S=items.slice(part,part+6),W=1080,ROW=300,HEAD=250,FOOT=130,H=HEAD+S.length*ROW+FOOT;
+      const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+      c.fillStyle="#f6f4ef";c.fillRect(0,0,W,H);c.fillStyle="#d03e48";c.fillRect(0,0,W,14);
+      if(logo){const lh=64,lw=logo.width/logo.height*lh;c.drawImage(logo,W-48-lw,44,lw,lh)}
+      c.fillStyle="#6b6b70";c.font=`700 28px ${F}`;c.fillText("RIGHT NOW · "+d.toUpperCase(),48,74);
+      c.fillStyle="#141416";c.font=`800 64px ${F}`;c.fillText(fitText(c,"👤 "+w,W-96-200),48,150);
+      c.fillStyle="#6b6b70";c.font=`600 30px ${F}`;c.fillText(`${items.length} job${items.length==1?"":"s"} to do${items.length>6?` · part ${part/6+1} of ${Math.ceil(items.length/6)}`:""}`,48,200);
+      S.forEach((x,i)=>{const y=HEAD+i*ROW,j=x.j,col=x.c==="late"?"#d03e48":x.c==="stuck"?"#b8323c":x.c==="soon"?"#3f5a86":"#a86a00";
+        c.save();c.shadowColor="rgba(0,0,0,.08)";c.shadowBlur=18;c.shadowOffsetY=4;rr(c,32,y,W-64,ROW-24,28);c.fillStyle="#fff";c.fill();c.restore();
+        rr(c,32,y,14,ROW-24,7);c.fillStyle=col;c.fill();
+        const px=64,py=y+22,ps=ROW-68;rr(c,px,py,ps,ps,20);c.save();c.clip();c.fillStyle="#fff";c.fillRect(px,py,ps,ps);
+        const im=pics[j._id];
+        if(im){const T=trimRect(im);if(T&&T.photo){const s=Math.max(ps/im.width,ps/im.height),iw=im.width*s,ih=im.height*s;c.drawImage(im,px+(ps-iw)/2,py+(ps-ih)/2,iw,ih)}
+          else{const sx=(T?T.x:0)*im.width,sy=(T?T.y:0)*im.height,sw2=(T?T.w:1)*im.width,sh2=(T?T.h:1)*im.height,s=Math.min(ps/sw2,ps/sh2)*0.94,iw=sw2*s,ih=sh2*s;if(T&&T.bg){c.fillStyle=T.bg;c.fillRect(px,py,ps,ps)}c.drawImage(im,sx,sy,sw2,sh2,px+(ps-iw)/2,py+(ps-ih)/2,iw,ih)}}
+        else{c.fillStyle=stCol(j.stage)+"22";c.fillRect(px,py,ps,ps);c.fillStyle=stCol(j.stage);c.font=`800 44px ${F}`;c.textAlign="center";c.fillText(ST_IC[j.stage]||"",px+ps/2,py+ps/2-6);c.font=`700 22px ${F}`;c.fillText("no picture yet",px+ps/2,py+ps/2+36);c.textAlign="left"}
+        c.restore();c.strokeStyle="#e3e0da";c.lineWidth=2;rr(c,px,py,ps,ps,20);c.stroke();
+        const tx=px+ps+32,tw=W-64-tx-24;
+        c.fillStyle="#141416";c.font=`800 56px ${F}`;const nt=fitText(c,String(j.no),tw-260);c.fillText(nt,tx,py+50);const nw=c.measureText(nt).width;c.fillStyle="#6b6b70";c.font=`600 22px ${F}`;c.fillText(fitText(c,projOf(j),Math.max(0,tw-280-nw)),tx+nw+16,py+48);
+        const tag=x.c==="late"?(/^due today/.test(x.txt)?"DUE TODAY":"LATE"):x.c==="stuck"?"STUCK":x.c==="soon"?"DUE SOON":/material/.test(x.hint)?"MATERIAL":/approv/.test(x.hint)?"APPROVE":/check/.test(x.hint)?"CHECK":"PHOTO";
+        c.font=`800 24px ${F}`;const tgw=c.measureText(tag).width+44;rr(c,W-64-24-tgw,py+14,tgw,46,23);c.fillStyle=col;c.fill();c.fillStyle="#fff";c.fillText(tag,W-64-24-tgw+22,py+46);
+        const sl=(ST_IC[j.stage]||"")+" "+j.stage;c.font=`700 24px ${F}`;const sw=c.measureText(sl).width+32;rr(c,tx,py+72,sw,44,22);c.fillStyle=stCol(j.stage);c.fill();c.fillStyle="#fff";c.fillText(sl,tx+16,py+102);
+        const si=STAGES.indexOf(j.stage),segw=(tw-9*6)/10;for(let k=0;k<10;k++){rr(c,tx+k*(segw+6),py+132,segw,10,5);c.fillStyle=k<si?stCol(j.stage):k===si?"#d03e48":"#e3e0da";c.fill()}
+        c.fillStyle=x.c==="late"||x.c==="stuck"?"#b8323c":"#141416";c.font=`700 30px ${F}`;c.fillText(fitText(c,x.txt.charAt(0).toUpperCase()+x.txt.slice(1),tw),tx,py+188);
+        c.fillStyle="#141416";c.font=`800 32px ${F}`;c.fillText(fitText(c,"👉 "+x.hint.charAt(0).toUpperCase()+x.hint.slice(1),tw),tx,py+232);
+      });
+      const fy=H-FOOT+30;c.fillStyle="#141416";rr(c,32,fy,W-64,80,20);c.fill();c.fillStyle="#fff";c.font=`800 30px ${F}`;c.fillText("✋ Not approved here = not printed.",60,fy+52);
+      c.fillStyle="#bdbdc2";c.font=`600 22px ${F}`;c.textAlign="right";c.fillText("Tactile Job Stages",W-60,fy+50);c.textAlign="left";
+      const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9));
+      out.push(new File([blob],`Right now ${w.replace(/[^\w ]+/g,"")}${items.length>6?" "+(part/6+1):""}.jpg`,{type:"image/jpeg"}))}}
+  return out}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
+  if(b.id==="rnWa"){e.stopImmediatePropagation();rnShareSheet();return}
+  if(b.id==="rsTxt"){const t=rnShareText();if(navigator.share){try{await navigator.share({text:t});return}catch(x){if(x&&x.name==="AbortError")return}}window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");return}
+  if(b.id==="rsPic"){const m=$("rsMsg");m.className="msg";m.textContent="Making the pictures…";b.disabled=true;
+    try{const files=await rnCards();$("rsPrev").innerHTML=files.map(f=>`<img src="${URL.createObjectURL(f)}" alt="${esc(f.name)}">`).join("");
+      if(navigator.canShare&&navigator.canShare({files})){m.textContent=files.length+" picture"+(files.length==1?"":"s")+" ready.";
+        try{await navigator.share({files,title:"Right now",text:"Right now · Tactile Job Stages"});m.textContent="Shared."}catch(x){if(!x||x.name!=="AbortError"){m.innerHTML=`Tap <b>Send pictures</b> to open the share sheet.`;$("rsPrev").insertAdjacentHTML("beforebegin",`<button type="button" class="btn" id="rsAgain">Send pictures</button>`);window.__rsFiles=files}}}
+      else{files.forEach(f=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});m.textContent=files.length+" picture"+(files.length==1?"":"s")+" downloaded. Send them on WhatsApp from your photos or downloads."}}
+    catch(x){m.className="msg err";m.textContent="Could not make the pictures. Try the text message."}b.disabled=false;return}
+  if(b.id==="rsAgain"&&window.__rsFiles){try{await navigator.share({files:window.__rsFiles})}catch(x){}return}
 },true);
 
 start();
