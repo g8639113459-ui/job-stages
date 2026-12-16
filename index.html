@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612162152">
-<script>(function(){var B="202612162152",busy=false;
+<meta name="tjs-build" content="202612170044">
+<script>(function(){var B="202612170044",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -864,6 +864,13 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .tk .qtyhi{box-sizing:border-box;max-width:100%;width:fit-content;overflow:hidden}
 .tk .qtyhi em{min-width:0}
 .tk .cover img.photo{object-fit:contain;background:light-dark(#fff,#0f0f13)}
+.tys{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 12px;margin:-2px 0 4px}
+.tys::-webkit-scrollbar{display:none}
+.ty{flex:none;min-height:40px;padding:4px 14px;border-radius:20px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.ty small{font-weight:600;color:var(--soft);font-size:13px}
+.ty[aria-pressed=true]{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.ty[aria-pressed=true] small{color:var(--bg);opacity:.8}
+.tyt{font-weight:800}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -922,6 +929,7 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
   <p class="droptip" id="dropTip"><span class="desk">Drag a work order (PDF, photo, Excel or Word) anywhere on this page: Claude reads it and fills in the new job. Drag a job card onto a stage to move it.</span><span class="touch">Tap the document button to add a job from its work order (PDF, photo, Excel or Word): Claude reads it and fills in the boxes.</span></p>
   <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button><button class="pj" id="flBtn" type="button">▦ Floor progress</button></div>
   <div class="projs" id="projs" aria-label="Projects"></div>
+  <div class="tys" id="types" role="group" aria-label="Job types"></div>
   <p class="showing"><span id="showing"></span><button id="clear" class="hide">Show all live jobs</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
   <main><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
@@ -1025,7 +1033,9 @@ function render(){
   const pmap={};liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
   const pnames=Object.keys(pmap).sort((a,b)=>pmap[b].hot-pmap[a].hot||a.localeCompare(b));
   $("projs").innerHTML=pnames.length>0?`<button class="pj" data-p="" aria-pressed="${!proj}">All projects <small>${liveAll.length}</small></button>`+pnames.map(p=>`<button class="pj" data-p="${esc(p)}" aria-pressed="${proj===p}">${esc(p)} <small>${pmap[p].n}</small>${pmap[p].hot?`<em>${pmap[p].hot} stuck</em>`:""}</button>`).join(""):"";
+  try{typesDraw(live)}catch(e){}
   let rows=stage?all.filter(x=>x.j.stage===stage):live;
+  if(ptype)rows=rows.filter(x=>jtype(x.j)===ptype);
   if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
   $("projList").innerHTML=[...new Set(ALL.map(x=>projOf(x.j)))].sort().map(p=>`<option value="${esc(p)}">`).join("");
   if(!stage&&filter==="stuck")rows=rows.filter(x=>x.r.f==="stuck");
@@ -1034,14 +1044,14 @@ function render(){
   if(!stage&&filter==="today")rows=rows.filter(x=>x.r.left===0);
   if(!stage&&filter==="week")rows=rows.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7);
   try{qchipsDraw(stage?all:live)}catch(e){}
-  if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))});
+  if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))});
     const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
   rows.sort((a,b)=>{const pa=/^\d+$/.test(String(a.j.no).trim()),pb=/^\d+$/.test(String(b.j.no).trim());return (pb-pa)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true})});
   if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const what=stage?`At ${stage}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week"}[filter];
-  $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${what} · ${rows.length}`;
-  $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly);
+  $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
+  $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly&&!ptype);
   if(!rows.length){$("list").innerHTML=jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`;return}
   const card=({j,r})=>{
     const si=STAGES.indexOf(j.stage);
@@ -1055,7 +1065,7 @@ function render(){
     const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
     return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover||`<span class="cover none"><span>No picture yet</span></span>`}${canWrite!==false&&db?`<button class="tkdel" type="button" data-del="${esc(j._id)}" aria-label="Delete job ${esc(j.no)}">×</button>`:""}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
-      <span class="cl">${esc(cardWhere(j))}</span>${updTxt(j)?`<span class="upd">${updTxt(j)}</span>`:""}
+      <span class="cl">${esc(cardWhere(j))}${cardWhere(j)?" · ":""}<span class="tyt">${jtype(j)}</span></span>${updTxt(j)?`<span class="upd">${updTxt(j)}</span>`:""}
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
@@ -1474,6 +1484,7 @@ function openJob(id){
   <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
   <label for="eArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="Paste the Google Drive or OneDrive link" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>`:""}</div>
   <label for="ePdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="ePdf" type="url" inputmode="url" value="${esc(j.pdf||"")}" placeholder="Paste the PDF link" ${canWrite?"":"readonly"}>${j.pdf?`<a class="btn ghost" href="${esc(j.pdf)}" target="_blank" rel="noopener">Open</a>`:""}</div>
+  <label for="eType">Type</label><select class="in" id="eType" ${canWrite?"":"disabled"}><option value="">Auto (${jtypeAuto(j)})</option>${JTYPES.map(t=>`<option${j.type===t?" selected":""}>${t}</option>`).join("")}</select>
   <label for="eItems">Description</label><textarea class="in" id="eItems" ${canWrite?"":"readonly"}>${esc(j.items)}</textarea>
   <div class="two"><div><label for="eOwner">Owner</label><input class="in" id="eOwner" value="${esc(j.owner)}" ${canWrite?"":"readonly"}></div>
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
@@ -1550,7 +1561,7 @@ $("sheet").addEventListener("click",e=>{
     const pr=readProj("eProj");if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
     const artv=$("eArt")?$("eArt").value.trim():"";if(artv&&!/^https?:\/\//i.test(artv)){const m=$("eMsg");m.className="msg err";m.textContent="The artwork link must start with https://";return}const pdfv=$("ePdf")?$("ePdf").value.trim():"";if(pdfv&&!/^https:\/\//i.test(pdfv)){const m=$("eMsg");m.className="msg err";m.textContent="The PDF link must start with https://";return}
-    write(openId,{...(isLocked(j)?{}:{elements:els,art:artv}),pdf:pdfv,project:pv,client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
+    write(openId,{...(isLocked(j)?{}:{elements:els,art:artv}),pdf:pdfv,type:($("eType")?$("eType").value:(j.type||"")),project:pv,client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
 });
 
 function newForm(files){
@@ -1605,7 +1616,8 @@ function loadNames(){}
 
 $("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;stage=stage===b.dataset.s?null:b.dataset.s;filter="live";render()});
 document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.closest(".cnt");if(!b)return;stage=null;filter=filter===b.dataset.f?"live":b.dataset.f;render()});
-$("clear").addEventListener("click",()=>{stage=null;filter="live";myOnly=false;setProj(null);$("q").value="";render();myWorkTick()});
+$("clear").addEventListener("click",()=>{stage=null;filter="live";myOnly=false;setProj(null);setType(null);$("q").value="";render();myWorkTick()});
+$("types").addEventListener("click",e=>{const b=e.target.closest(".ty");if(!b)return;const t=b.dataset.t||null;setType(ptype===t?null:t);render()});
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;setProj(proj===p?null:p);render();window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-12,behavior:"smooth"})});
 $("q").addEventListener("input",render);
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
@@ -2922,6 +2934,17 @@ function sizeHtml(j){if(SZ_RUN[j._id])return `<div class="aibox run"><h4>Size fr
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-szagain]");if(!b||!openId)return;const j=jobs.find(x=>x._id===openId);if(!j)return;
   const d=(j.docs||[]).filter(d=>!d.prod&&(isPic(d)||/pdf/i.test(String(d.kind||d.name)))).pop();if(d)sizeRun(j._id,d.id);else toast("Add the drawing (picture or PDF) to the job first.")});
 (function(){const a0=aiHtml;aiHtml=function(j){return sizeHtml(j)+a0.apply(this,arguments)}})();
+
+/* v69: job type. Set by hand in the job's edit, or worked out from the description, items and materials. */
+const JTYPES=["Signage","Graphics","Frosting","Frames","Other"];
+const JT_RE=[["Frosting",/frost|etch|manifestation|glass|privacy film|gradient film|sand ?blast/g,3],["Frames",/\bframes?\b|framed|\bfr ?\d/g,3],["Signage",/sign|beacon|blade|director|letter|logo|room id|braille|name ?plate|door|wayfinding|directional|elevator|lift|plotted|evacuation|fire|\bid\b|exit|toilet|washroom|restroom|totem|pylon|plaque/g,1],["Graphics",/graphic|wall ?paper|mural|vinyl|wall art|poster|artwork|print|character|cut-?out|backdrop|wall|panel|moss|cork|paint|avery|\b3m\b|lamination|\broll|\bsft\b|sq ?ft|corrugat/g,1]];
+function jtypeAuto(j){const t=[j.items,(j.elements||[]).map(e=>(e.name||"")+" "+(e.mat||"")).join(" ")].join(" ").toLowerCase();let best="Other",bn=0;JT_RE.forEach(([k,re,w])=>{const n=(t.match(re)||[]).length*w;if(n>bn){bn=n;best=k}});return best}
+function jtype(j){return JTYPES.includes(j.type)?j.type:jtypeAuto(j)}
+let ptype=null;try{ptype=localStorage.getItem("tjs_type")||null}catch(e){}
+function setType(t){ptype=t;try{t?localStorage.setItem("tjs_type",t):localStorage.removeItem("tjs_type")}catch(e){}}
+function typesDraw(live){const el=document.getElementById("types");if(!el)return;const m={};live.forEach(x=>{const t=jtype(x.j);m[t]=(m[t]||0)+1});const ks=JTYPES.filter(t=>m[t]);
+  if(ptype&&!m[ptype])setType(null);
+  el.innerHTML=ks.length>1||ptype?`<button class="ty" data-t="" aria-pressed="${!ptype}">All types <small>${live.length}</small></button>`+ks.map(t=>`<button class="ty" data-t="${t}" aria-pressed="${ptype===t}">${t} <small>${m[t]}</small></button>`).join(""):"";}
 start();
 }
 </script>
