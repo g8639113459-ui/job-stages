@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160827">
-<script>(function(){var B="202612160827",busy=false;
+<meta name="tjs-build" content="202612160830">
+<script>(function(){var B="202612160830",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2055,11 +2055,12 @@ function trimRect(img){try{const W=img.naturalWidth,H=img.naturalHeight;if(!W||!
   const sc=Math.min(1,240/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc));
   const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0,w,h);
   const d=cx.getImageData(0,0,w,h).data,px=(x,y)=>{const i=(y*w+x)*4;return[d[i],d[i+1],d[i+2]]};
-  let r={x0:0,y0:0,x1:w,y1:h},trimmed=false;
+  let r={x0:0,y0:0,x1:w,y1:h},trimmed=false,bgc=null;
   for(let pass=0;pass<3;pass++){
     const ins=2,cs=[px(Math.min(r.x0+ins,w-1),Math.min(r.y0+ins,h-1)),px(Math.max(r.x1-1-ins,0),Math.min(r.y0+ins,h-1)),px(Math.min(r.x0+ins,w-1),Math.max(r.y1-1-ins,0)),px(Math.max(r.x1-1-ins,0),Math.max(r.y1-1-ins,0))];
     const bg=[0,1,2].map(k=>cs.reduce((s,c)=>s+c[k],0)/4),spread=Math.max(...cs.map(c=>Math.max(...c.map((v,k)=>Math.abs(v-bg[k])))));
-    if(spread>18){if(pass===0)return{photo:true};break}
+    if(spread>18){if(pass===0)return{photo:true,a:W/H};break}
+    if(pass===0)bgc=`rgb(${bg.map(Math.round).join(',')})`;
     const diff=(x,y)=>{const p=px(x,y);return Math.max(Math.abs(p[0]-bg[0]),Math.abs(p[1]-bg[1]),Math.abs(p[2]-bg[2]))>38};
     const rows=[],cols=new Array(w).fill(0);
     for(let y=r.y0;y<r.y1;y++){let n=0;for(let x=r.x0;x<r.x1;x++)if(diff(x,y)){n++;cols[x]++}rows[y]=n}
@@ -2067,15 +2068,15 @@ function trimRect(img){try{const W=img.naturalWidth,H=img.naturalHeight;if(!W||!
     while(y0<y1&&rows[y0]<2)y0++;while(y1>y0&&rows[y1]<2)y1--;while(x0<x1&&cols[x0]<2)x0++;while(x1>x0&&cols[x1]<2)x1--;
     const nb={x0,y0,x1:x1+1,y1:y1+1},a0=(r.x1-r.x0)*(r.y1-r.y0),a1=(nb.x1-nb.x0)*(nb.y1-nb.y0);
     if(a1<w*h*.02||a1>a0*.97)break;r=nb;trimmed=true}
-  if(!trimmed)return null;
+  if(!trimmed)return{x:0,y:0,w:1,h:1,bg:bgc};
   const pw=(r.x1-r.x0)*.03,ph=(r.y1-r.y0)*.03;
   const x0=Math.max(0,r.x0-pw),y0=Math.max(0,r.y0-ph),x1=Math.min(w,r.x1+pw),y1=Math.min(h,r.y1+ph);
-  return{x:x0/w,y:y0/h,w:(x1-x0)/w,h:(y1-y0)/h}}catch(e){return null}}
-function covFit(img,c){const box=img.parentNode;if(!box)return;img.classList.remove("photo","fit");img.removeAttribute("style");
-  if(!c)return;if(c.photo){img.classList.add("photo");return}
-  const A=box.clientWidth/Math.max(1,box.clientHeight)||1,W=1,H=1/A,iw=img.naturalWidth,ih=img.naturalHeight,ra=iw/ih;
-  /* crop region in "image width" units */
-  const cw=c.w,ch=c.h/ra,s=Math.min(W/cw,H/ch)*.94,dw=s,dh=s/ra,left=(W-cw*s)/2-c.x*s,top=(H-ch*s)/2-(c.y/ra)*s;
+  return{x:x0/w,y:y0/h,w:(x1-x0)/w,h:(y1-y0)/h,bg:bgc}}catch(e){return null}}
+function covFit(img,c){const box=img.parentNode;if(!box)return;img.classList.remove("photo","fit");img.removeAttribute("style");box.style.aspectRatio="";box.style.background="";
+  if(!c)return;const cl=a=>Math.max(.8,Math.min(1.6,a));
+  if(c.photo){img.classList.add("photo");return}
+  const iw=img.naturalWidth,ih=img.naturalHeight,ra=iw/ih,A=box.clientWidth/Math.max(1,box.clientHeight)||1;if(c.bg)box.style.background=c.bg;
+  const W=1,H=1/A,cw=c.w,ch=c.h/ra,s=Math.min(W/cw,H/ch)*.96,dw=s,dh=s/ra,left=(W-cw*s)/2-c.x*s,top=(H-ch*s)/2-(c.y/ra)*s;
   img.classList.add("fit");img.style.cssText=`width:${dw/W*100}%;height:${dh/H*100}%;left:${left/W*100}%;top:${top/H*100}%`}
 function covLoad(img){const k=img.currentSrc||img.src;let c=CROP.get(k);if(c===undefined){c=img.crossOrigin?trimRect(img):null;CROP.set(k,c)}covFit(img,c)}
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".tk .cover"))covLoad(t)},true);
