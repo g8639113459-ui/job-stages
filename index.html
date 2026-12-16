@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161923">
-<script>(function(){var B="202612161923",busy=false;
+<meta name="tjs-build" content="202612161949">
+<script>(function(){var B="202612161949",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -822,6 +822,15 @@ body.clean footer{padding-top:10px}
 .rn-m small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 .stop small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 .tk .upd{display:block;font-size:12px;font-weight:600;color:#7a6f63;margin-top:2px;letter-spacing:.01em}
+.qchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex-basis:100%;grid-column:1/-1;padding:2px 0 0}
+.qchips::-webkit-scrollbar{display:none}
+.qc{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px/1 inherit;min-height:38px;cursor:pointer;font-family:inherit}
+.qc b{font-weight:800;margin-left:2px}
+.qc.hot b{color:var(--red)}
+.qc[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qc[aria-pressed="true"] b{color:inherit}
+.qc.clr{color:var(--soft)}
+section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4;background:var(--paper,var(--bg));padding-top:6px}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -869,10 +878,11 @@ body.clean footer{padding-top:10px}
 <section class="wrap" aria-label="Jobs">
   <div class="sec" role="heading" aria-level="2"><b>03</b><span>Jobs</span><em>Late and stuck first</em></div>
   <div class="bar">
-    <input id="q" type="search" placeholder="Search job no, project, client, item, owner" aria-label="Search">
+    <input id="q" type="search" placeholder="Search job no, item, floor, project, person" aria-label="Search jobs" enterkeyhint="search" autocomplete="off">
     <button class="btn ghost wo" id="woBtn" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
     <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
     <button class="btn" id="addBtn">+ New job</button>
+    <div class="qchips" id="qchips" role="group" aria-label="Quick filters"></div>
     <input type="file" id="pfile" class="hide" multiple>
     <input type="file" id="file" class="hide" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.docx,.txt,image/*,application/pdf">
   </div>
@@ -881,6 +891,7 @@ body.clean footer{padding-top:10px}
   <div class="projs" id="projs" aria-label="Projects"></div>
   <p class="showing"><span id="showing"></span><button id="clear" class="hide">Show all live jobs</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
+  <main><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 </section>
 
 
@@ -891,7 +902,7 @@ body.clean footer{padding-top:10px}
 
 <div id="crep" class="hide" role="dialog" aria-label="Client progress report"></div>
 <datalist id="projList"></datalist>
-<main class="wrap"><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
+
 
 
 <div class="veil hide" id="veil" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
@@ -987,10 +998,15 @@ function render(){
   if(!stage&&filter==="stuck")rows=rows.filter(x=>x.r.f==="stuck");
   if(!stage&&filter==="over")rows=rows.filter(x=>x.r.late);
   if(!stage&&filter==="unk")rows=rows.filter(x=>x.r.f==="unk");
-  if(q)rows=rows.filter(x=>[x.j.no,projOf(x.j),x.j.client,x.j.items,x.j.owner,x.j.stage].join(" ").toLowerCase().includes(q));
+  if(!stage&&filter==="today")rows=rows.filter(x=>x.r.left===0);
+  if(!stage&&filter==="week")rows=rows.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7);
+  try{qchipsDraw(stage?all:live)}catch(e){}
+  if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))});
+    const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
   rows.sort((a,b)=>{const pa=/^\d+$/.test(String(a.j.no).trim()),pb=/^\d+$/.test(String(b.j.no).trim());return (pb-pa)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true})});
-  const what=stage?`At ${stage}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Overdue jobs",unk:"Jobs with no stage date"}[filter];
+  if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
+  const what=stage?`At ${stage}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${what} · ${rows.length}`;
   $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly);
   if(!rows.length){$("list").innerHTML=jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`;return}
@@ -1495,6 +1511,8 @@ $("sheet").addEventListener("click",e=>{
   if(b.id==="mv"||b.dataset.st)moveTo(openId,b.dataset.to||b.dataset.st);
   if(b.id==="eSave"){const j=jobs.find(x=>x._id===openId);
     const els=readEls("eEls");if(els===null)return;
+    {const em=$("eMsg");if(!isLocked(j)&&els.some(x=>!(+x.qty>0))){em.className="msg err";em.textContent="Every item needs a quantity of 1 or more.";return}
+     if(!$("eDue").value){em.className="msg err";em.textContent="Add the due date.";$("eDue").style.borderColor="var(--red)";$("eDue").focus();return}}
     const pr=readProj("eProj");if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
     const artv=$("eArt")?$("eArt").value.trim():"";if(artv&&!/^https?:\/\//i.test(artv)){const m=$("eMsg");m.className="msg err";m.textContent="The artwork link must start with https://";return}const pdfv=$("ePdf")?$("ePdf").value.trim():"";if(pdfv&&!/^https:\/\//i.test(pdfv)){const m=$("eMsg");m.className="msg err";m.textContent="The PDF link must start with https://";return}
@@ -1530,6 +1548,7 @@ async function addJob(){
   if(!no){m.className="msg err";m.textContent="Type the job no.";return}
   const id=no.replace(/[^A-Za-z0-9_\-~:@+]/g,"-").slice(0,80);
   if(jobs.some(x=>x._id===id)){m.className="msg err";m.textContent=`Job ${no} is already on the board.`;return}
+  if(!$("nNo").dataset.auto&&typeof delJobs!=="undefined"&&delJobs.some(x=>x._id===id)){m.className="msg err";m.textContent=`Job ${no} belongs to a deleted job (see ☰ More → Deleted jobs). Use another number.`;return}
   const me=await myName(),t=today();
   m.className="msg";m.textContent="Saving…";
   let docs=[],links=[];
@@ -1538,10 +1557,12 @@ async function addJob(){
   if(lk){const L=linkOf(lk);if(!L){m.className="msg err";m.textContent="The production file link must be a full https link.";return}links=[Object.assign(L,{label:"Print file",at:t,by:me||""})]}
   if(pending.length){m.textContent="Saving the document"+(pending.length>1?"s":"")+"…";docs=await uploadAll(pending.map(x=>x.file),me);}
   const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent="Check the quantities: whole numbers only.";return}
+  if(elements.some(x=>!(+x.qty>0))){m.className="msg err";m.textContent="Every item needs a quantity of 1 or more.";if(typeof elHand==="function")elHand();return}
+  if(!$("nDue").value){m.className="msg err";m.textContent="Add the due date.";$("nDue").style.borderColor="var(--red)";$("nDue").focus();return}
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
   const project=pr.p;
-  try{await db.doc("jobs/"+id).set({no,project,client,art:($("nArt")&&/^https?:\/\//i.test($("nArt").value.trim())?$("nArt").value.trim():""),pdf:pdfN,floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
-    window.__anTry=0;close();toast(`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
+  try{const NN=$("nNo"),stR=await db.doc("jobs/"+id).set({autoNo:!!(NN&&NN.dataset.auto),no,project,client,art:($("nArt")&&/^https?:\/\//i.test($("nArt").value.trim())?$("nArt").value.trim():""),pdf:pdfN,floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
+    window.__anTry=0;close();const gv=(stR&&stR.given)||no;toast(gv!==no?`Job ${no} was taken, so it was added as job ${gv}`:`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
   catch(e){const N=$("nNo");if(N&&N.dataset.auto&&e&&/already on the board/.test(e.message||"")&&(window.__anTry=(window.__anTry||0)+1)<10){N.value=bumpNo(N.value);return addJob()}
     window.__anTry=0;m.className="msg err";m.textContent=(e&&e.message)?e.message:"Could not save. Check the connection and try again."}
 }
@@ -1876,7 +1897,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 const dbShim={doc:path=>{const[col,id]=path.split("/");return{
   update:async data=>{const st=await api("patchJob",id,Object.assign({},data,{byName:await myName()}));apply(st)},
   set:async obj=>{if(col==="settings"){apply(await api("setStuckDays",obj.stuckDays));return}
-    const st=await api("createJob",Object.assign({},obj,{byName:await myName()}));apply(st)}}}};
+    const st=await api("createJob",Object.assign({},obj,{byName:await myName()}));apply(st);return st}}}};
 
 function b64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(new Error("Could not read the file."));r.readAsDataURL(blob)})}
 function showPct(p){document.querySelectorAll(".pct").forEach(el=>el.textContent=p+"%")}
@@ -2676,7 +2697,7 @@ function autoNo(){const el=$("nNo");if(!el||(el.value.trim()&&!el.dataset.auto))
   /* v47: job no = job count order inside the project (7th Amazon job = 7, 14th MTech job = MT-14) */
   const sel=$("nProj"),isNew=sel&&sel.value==="__new",p=isNew?((($("nProjNew")||{}).value||"").trim()):((sel&&sel.value)||"");
   if(!p){el.value="";el.placeholder="Pick the project first";delete el.dataset.auto;return}
-  const used=new Set(jobs.map(x=>String(x.no).trim().toUpperCase())),pat=/^(.*?)(\d+)$/;
+  const used=new Set(jobs.concat(typeof delJobs!=="undefined"?delJobs:[]).map(x=>String(x.no).trim().toUpperCase())),pat=/^(.*?)(\d+)$/;
   const mine=p&&!isNew?jobs.filter(x=>projOf(x)===p):[];
   const g={};mine.forEach(x=>{const m=pat.exec(String(x.no).trim());if(!m)return;const k=m[1];g[k]=g[k]||{n:0,w:1};g[k].n++;if(m[2][0]==="0")g[k].w=Math.max(g[k].w,m[2].length)});
   let pre=null,w=1;for(const k in g)if(pre===null||g[k].n>g[pre].n){pre=k;w=g[k].w}
@@ -2750,6 +2771,25 @@ setTimeout(flushOut,1500);
 function updT(j){const t=Date.parse(j&&(j.updated||j.created)||"");return isNaN(t)?0:t}
 function updTxt(j){const t=updT(j);if(!t)return"";const m=Math.max(0,Math.round((Date.now()-t)/60000));
   return m<1?"Updated just now":m<60?`Updated ${m} min ago`:m<1440?`Updated ${Math.round(m/60)} h ago`:`Updated ${Math.round(m/1440)} day${Math.round(m/1440)==1?"":"s"} ago`}
+
+/* v61: quick filters under the search box */
+function qchipsDraw(L){const el=document.getElementById("qchips");if(!el)return;
+  const n={over:L.filter(x=>x.r.late).length,stuck:L.filter(x=>x.r.f==="stuck").length,today:L.filter(x=>x.r.left===0).length,week:L.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7).length};
+  const C=[["over","Late"],["stuck","Stuck"],["today","Due today"],["week","This week"]];
+  el.innerHTML=C.map(([f,t])=>`<button type="button" class="qc${f==="over"||f==="stuck"?" hot":""}" data-qf="${f}" aria-pressed="${!stage&&filter===f}">${t} <b>${n[f]}</b></button>`).join("")+
+    `<button type="button" class="qc" data-qf="my" aria-pressed="${!!myOnly}">My work</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)el.scrollLeft=0}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qf]");if(!b)return;const f=b.dataset.qf;
+  if(f==="clear"){stage=null;filter="live";myOnly=false;if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}return}
+  if(f==="my"){const m=$("myBtn");if(m)m.click();else{myOnly=!myOnly;render()}return}
+  stage=null;filter=filter===f?"live":f;render();
+  const l=$("list");if(l&&l.getBoundingClientRect().top<0)window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--barH"))||70)-8,behavior:"smooth"})});
+/* search: "/" jumps to the box on a computer; Esc clears it */
+document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable);
+  if(e.key==="/"&&!typing&&!document.querySelector(".veil:not(.hide)")){e.preventDefault();$("q").focus()}
+  if(e.key==="Escape"&&t&&t.id==="q"&&t.value){t.value="";render()}});
+/* project tabs stay in view under the search bar */
+(function(){const b=document.querySelector("section[aria-label=\"Jobs\"] .bar");if(!b||!window.ResizeObserver)return;
+  new ResizeObserver(()=>document.documentElement.style.setProperty("--barH",b.offsetHeight+"px")).observe(b)})();
 start();
 }
 </script>
