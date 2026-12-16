@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161949">
-<script>(function(){var B="202612161949",busy=false;
+<meta name="tjs-build" content="202612161956">
+<script>(function(){var B="202612161956",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1481,7 +1481,7 @@ async function moveTo(id,st){
 async function write(id,data,ok){
   const say=(cls,text)=>{lastMsg={id,cls,text};const m=$("eMsg");if(m){m.className=cls;m.textContent=text}};
   const jj=jobs.find(x=>x._id===id);if(jj)Object.assign(jj,data);
-  {const L=OUT[OUT.length-1];if(L&&L.id===id&&!(outBusy&&OUT.length===1)&&!("stage" in data)&&!("stage" in L.data))Object.assign(L.data,data);else OUT.push({id,data,t:Date.now()})}saveOut();say("msg ok",ok);try{render()}catch(e){}flushOut();
+  {const L=OUT[OUT.length-1];if(L&&L.id===id&&!(outBusy&&OUT.length===1)&&!("stage" in data)&&!("stage" in L.data))Object.assign(L.data,data);else OUT.push({id,data,t:Date.now()})}saveOut();try{livePub(id,data)}catch(x){}say("msg ok",ok);try{render()}catch(e){}flushOut();
   try{return true}
   catch(e){if(e&&e.code==="invalid_argument"&&canWrite===null){canWrite=false;$("ro").classList.remove("hide")}
     say("msg err",(e&&e.message)?"Could not save: "+e.message:"Could not save. Check the connection and try again.")}
@@ -2756,6 +2756,7 @@ setTimeout(flushOut,1500);
   async function live(){if(started||!window.fetch)return;started=true;
     try{const V="10.12.2",A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
       const app=A.initializeApp(CFG,"tjs-live"),fdb=F.getFirestore(app);
+      window.__fb={F,fdb};try{liveEditListen(F,fdb)}catch(x){}
       F.onSnapshot(F.doc(fdb,"live","board"),s=>{window.__liveOn=true;const d=s.data();if(d&&+d.ver>+ver){clearTimeout(pollT);setTimeout(poll,busy?800:0)}},()=>{window.__liveOn=false;started=false;setTimeout(live,30000)});
     }catch(e){window.__liveOn=false;started=false;setTimeout(live,60000)}}
   setTimeout(live,1500);
@@ -2790,6 +2791,24 @@ document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTA
 /* project tabs stay in view under the search bar */
 (function(){const b=document.querySelector("section[aria-label=\"Jobs\"] .bar");if(!b||!window.ResizeObserver)return;
   new ResizeObserver(()=>document.documentElement.style.setProperty("--barH",b.offsetHeight+"px")).observe(b)})();
+
+/* v62: fast lane — each saved change also goes through Firebase so every open phone shows it within about a second.
+   Google stays the record: the full board from Google replaces this a few seconds later. */
+const DEV=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+let liveSeen="";
+function livePub(id,data){const fb=window.__fb;if(!fb)return;const d=JSON.stringify(data);if(d.length>9500)return;
+  let by="";try{by=localStorage.getItem("tjs_name")||""}catch(e){}
+  fb.F.setDoc(fb.F.doc(fb.fdb,"live","edit"),{id:String(id).slice(0,80),d,t:new Date().toISOString(),from:DEV,by:by.slice(0,40)}).catch(()=>{})}
+function liveEditListen(F,fdb){
+  F.onSnapshot(F.doc(fdb,"live","edit"),s=>{const e=s.data();if(!e||e.from===DEV||!e.t||e.t<=liveSeen)return;
+    const first=!liveSeen;liveSeen=e.t;if(first&&Date.now()-Date.parse(e.t)>60000)return;
+    let data;try{data=JSON.parse(e.d)}catch(x){return}
+    const j=jobs.find(x=>x._id===e.id);if(!j)return;Object.assign(j,data);
+    try{render()}catch(x){}
+    const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#sheet")&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if(openId===e.id&&!typing){try{openSig="";openJob(openId)}catch(x){}}
+    try{toast(`Job ${j.no} updated${e.by?" by "+e.by:""}`)}catch(x){}
+  },()=>{})}
 start();
 }
 </script>
