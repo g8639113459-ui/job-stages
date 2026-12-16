@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161124">
-<script>(function(){var B="202612161124",busy=false;
+<meta name="tjs-build" content="202612161129">
+<script>(function(){var B="202612161129",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -809,6 +809,10 @@ body.clean footer{padding-top:10px}
 @media(max-width:620px){body.clean .hd{gap:8px}body.clean .hd h1{font-size:19px;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}body.clean .hd .plate img{width:72px;height:auto}body.clean .hd .hi{display:none}}
 .more-g{margin-top:8px}
 #newVer{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;border:0;border-radius:999px;padding:10px 18px;background:#121212;color:#fff;font:700 14px Montserrat,system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.elsum{border:1px dashed rgba(127,127,127,.45);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;opacity:.9}
+.elsum b{display:block;margin-bottom:4px}.elsum span{opacity:.65}
+.linkb{background:none;border:0;padding:6px 0;color:inherit;opacity:.7;text-decoration:underline;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer}
+.dz.wo1{width:100%;margin:4px 0 6px;padding:16px;border-width:2px;font-size:15px;line-height:1.35;text-align:left}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1489,19 +1493,18 @@ $("sheet").addEventListener("click",e=>{
 function newForm(files){
   pending=[];
   show(`<button class="x" aria-label="Close">×</button><h2>New job</h2><p class="sub">Add it the day the work order is raised.</p>
+  <button class="dz wo1" id="dzNew">📄 Add the work order <span style="font-weight:500;display:block;font-size:13px;opacity:.75">Photo or PDF. Job no, date and items fill in by themselves.</span></button><ul class="docs" id="nDocs"></ul>
   <div class="reading" id="rd"></div>
   <div class="two"><div><label for="nNo">Job no <span style="font-weight:500;opacity:.6">(auto)</span></label><input class="in" id="nNo" placeholder="Job no"></div>
   <div><label for="nDue">Due date</label><input class="in" id="nDue" type="date"></div></div>
   <label for="nProj">Project</label>${projPicker("nProj",proj||"")}<input type="hidden" id="nClient">
   <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
-  <label>Items: size, quantity, material</label><div class="eled" id="nEls">${elEditor([])}</div>
+  <label>Items</label><div class="elsum" id="nElSum">Filled in automatically from the work order.</div><button type="button" class="linkb" id="nElHand">Type items by hand</button><div id="nElWrap" class="hide"><div class="eled" id="nEls">${elEditor([])}</div></div>
   <label for="nArt">Drive artwork link <small>(needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="https://drive.google.com/…">
   <label for="nItems">Description</label><textarea class="in" id="nItems" placeholder="What is being made, material, finish"></textarea>
   <label>Stage now</label><div class="chips" id="nSt">${STAGES.slice(0,3).map((s,i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${s}</button>`).join("")}</div>
   <label for="nOwner">Owner</label><input class="in" id="nOwner" value="${OWNER.Design}">
   <label for="nLink">Production file link <span style="font-weight:500">(Google Drive, OneDrive, Dropbox…), optional</span></label><input class="in" id="nLink" type="url" inputmode="url" placeholder="drive.google.com/…">
-  <label>Documents</label><ul class="docs" id="nDocs"></ul>
-  <button class="dz" id="dzNew">+ Add the work order <span style="font-weight:500">or drag it here</span></button>
   <div class="row"><button class="btn" id="nSave">Add to the board</button></div><p class="msg" id="eMsg"></p>`);
   $("nSt").addEventListener("click",e=>{const c=e.target.closest("[data-ns]");if(!c)return;
     const prev=$("nSt").querySelector("[aria-pressed=true]").dataset.ns;
@@ -1778,14 +1781,14 @@ ${c.text?"The work order text:\n"+c.text.slice(0,30000):c.pdf?"The work order is
     let got=[(($("nNo")&&$("nNo").dataset.auto&&r&&r.jobNo)?($("nNo").value="",delete $("nNo").dataset.auto,put("nNo",r.jobNo)):put("nNo",r&&r.jobNo)),put("nClient",r&&r.client),put("nItems",r&&r.items),/^\d{4}-\d{2}-\d{2}$/.test(String(r&&r.due||""))&&put("nDue",r.due)].filter(Boolean).length;
     const els=Array.isArray(r&&r.elements)?r.elements.map(e=>({qty:Math.round(+e.qty),name:String(e.name||"").trim().slice(0,80),size:String(e.size||"").trim().slice(0,30)})).filter(e=>e.name&&e.qty>0&&e.qty<100000):[];
     const box=$("nEls"),cur=readEls("nEls")||[];
-    if(els.length&&box&&!cur.length){box.innerHTML=elEditor(els);got++}
+    if(els.length&&box&&!cur.length){box.innerHTML=elEditor(els);got++}if(els.length)elSum();else elHand();
     const sum=els.reduce((a,e)=>a+e.qty,0),st=+(r&&r.statedTotal)||0;
     let warn=String(r&&r.check||"").trim().slice(0,300);
     if(st&&els.length&&st!==sum)warn=`The sheet says total ${st}, but the elements add up to ${sum}. `+warn;
     say(got?"ok":"err",got?`Filled from ${esc(f.name)}. Check the boxes and every quantity, then add.`+(warn?`<span class="chk" style="display:block;width:100%">${esc(warn)}</span>`:""):"Nothing found in the file. Fill in the boxes.");
   }catch(e){
     const code=e&&e.code;
-    say("err",code==="nokey"?"Claude reading is not switched on yet (the API key is missing). Fill in the boxes.":code==="cap"?"Today's work-order reads are used up. Fill in the boxes.":"Could not read it. Fill in the boxes.");
+    elHand();say("err",code==="nokey"?"Claude reading is not switched on yet (the API key is missing). Fill in the boxes.":code==="cap"?"Today's work-order reads are used up. Fill in the boxes.":"Could not read it. Fill in the boxes.");
   }
 }
 /* drop files on the job panel itself */
@@ -2668,6 +2671,14 @@ function autoNo(){const el=$("nNo");if(!el||(el.value.trim()&&!el.dataset.auto))
 function bumpNo(v){const m=/^(.*?)(\d+)$/.exec(v);return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):v+"-2"}
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="nNo")delete e.target.dataset.auto;if(e.target&&e.target.id==="nProjNew")autoNo()},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="nProj")autoNo()},true);
+
+/* v46: items come from the work order — the hand editor stays folded away unless needed */
+function elHand(){const w=$("nElWrap"),s=$("nElSum"),b=$("nElHand");if(w)w.classList.remove("hide");if(s)s.classList.add("hide");if(b)b.classList.add("hide")}
+function elSum(){const s=$("nElSum"),L=readEls("nEls")||[];if(!s||!L.length)return;
+  const pcs=L.reduce((a,e)=>a+(+e.qty||0),0);
+  s.innerHTML=`<b>From the work order · ${pcs} pcs</b>`+L.map(e=>`<div>${e.qty} × ${esc(e.name)}${e.size?` <span>· ${esc(e.size)}</span>`:""}</div>`).join("");
+  const b=$("nElHand");if(b)b.textContent="Change items"}
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="nElHand"){e.preventDefault();elHand()}});
 
 start();
 }
