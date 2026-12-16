@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160936">
-<script>(function(){var B="202612160936",busy=false;
+<meta name="tjs-build" content="202612160941">
+<script>(function(){var B="202612160941",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -40,7 +40,7 @@ button{cursor:pointer}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.dr-dash{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;margin:4px 0 6px}</style>
 <style>/* no zoom on iPhone when typing */#setDays{font-size:16px}
 .whol{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.whol:empty{display:none}.whol button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:700}.whol::before{content:"Tap your name:";flex-basis:100%;font-size:13px;color:var(--soft);font-weight:600}</style>
 <style>
@@ -2312,7 +2312,8 @@ async function dailySheet(day){repDay=day||repDay||today();
   const mats=Object.keys(R.materials||{}),stg=STAGES.filter(s=>R.stages&&R.stages[s]);
   $("drB").innerHTML=`<div class="dr-bar"><select class="in" id="drDay">${opts.map(x=>`<option value="${x}"${x===R.day?" selected":""}>${x===today()?"Today (live)":new Date(x+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</option>`).join("")}</select>
     <button type="button" class="btn" id="drShare">Share</button><button type="button" class="btn ghost" id="drPdf">Download PDF</button><button type="button" class="btn ghost" id="drMonth">Monthly ›</button></div>
-  <div class="dr-k"><div><b>${R.approved.length}</b><small>approved</small></div><div><b>${R.sftPrinted}</b><small>SFT printed</small></div><div class="${R.stuck.length?"hot":""}"><b>${R.stuck.length}</b><small>stuck</small></div><div class="${R.overdue.length?"hot":""}"><b>${R.overdue.length}</b><small>overdue</small></div></div>
+  <img class="dr-dash" alt="Graphs: approved, SFT printed, stuck, overdue, health of live jobs, jobs by stage" src="${repDash(R)}">
+  <div class="dr-k hide"><div><b>${R.approved.length}</b><small>approved</small></div><div><b>${R.sftPrinted}</b><small>SFT printed</small></div><div class="${R.stuck.length?"hot":""}"><b>${R.stuck.length}</b><small>stuck</small></div><div class="${R.overdue.length?"hot":""}"><b>${R.overdue.length}</b><small>overdue</small></div></div>
   <h4>Approved today</h4>${R.approved.length?R.approved.map(a=>`<div class="dr-r"><b>Job ${esc(a.no)}${a.rev?" R"+a.rev:""}</b><span>${esc(a.project)} · by ${esc(a.by)} ${esc(a.time)}${a.sft?` · ${a.sft} SFT`:""}</span></div>`).join(""):`<p class="dr-none">None.</p>`}
   <h4>SFT printed</h4>${R.printed.length?R.printed.map(a=>`<div class="dr-r"><b>Job ${esc(a.no)} · ${a.sft} SFT</b><span>${esc(a.project)} · ${esc(a.by||"")}</span></div>`).join(""):`<p class="dr-none">Nothing recorded.</p>`}
   <h4>Material consumed</h4>${mats.length?mats.map(k=>`<div class="dr-r"><b>${Math.round(R.materials[k]*100)/100}</b><span>${esc(k)}</span></div>`).join(""):`<p class="dr-none">Nothing recorded.</p>`}
@@ -2334,7 +2335,7 @@ async function repPdf(R){let J;try{J=await loadJsPdf()}catch(e){toast("Could not
   const line=(t,sz,bold,col)=>{doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(sz||10);doc.setTextColor(...(col||[20,20,22]));doc.splitTextToSize(String(t),W-2*M).forEach(l=>{if(y>282){doc.addPage();y=18}doc.text(l,M,y);y+=sz?sz*0.45:4.6})};
   doc.setFillColor(208,62,72);doc.rect(0,0,W,6,"F");
   line("Tactile Artworks · Daily owner report",16,true);line(new Date(R.day+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(R.saved?" · saved 7 PM":" · live"),10,false,[110,110,115]);y+=3;
-  line(`Approved ${R.approved.length}    SFT printed ${R.sftPrinted}    Stuck ${R.stuck.length}    Overdue ${R.overdue.length}`,11,true);y+=2;
+  try{const D=repDash(R),h=(W-2*M)*1180/1900;doc.addImage(D,"PNG",M,y,W-2*M,h);y+=h+4}catch(e){line(`Approved ${R.approved.length}    SFT printed ${R.sftPrinted}    Stuck ${R.stuck.length}    Overdue ${R.overdue.length}`,11,true)}y+=2;
   const sec=(h,rows)=>{y+=2;line(h,12,true,[208,62,72]);if(!rows.length)line("None.",10,false,[110,110,115]);rows.forEach(r=>line("• "+r,10))};
   sec("Approved today",R.approved.map(a=>`Job ${a.no}${a.rev?" R"+a.rev:""} · ${a.project} · by ${a.by} ${a.time}${a.sft?" · "+a.sft+" SFT":""}`));
   sec("SFT printed",R.printed.map(a=>`Job ${a.no} · ${a.sft} SFT · ${a.project} · ${a.by||""}`));
@@ -2419,6 +2420,59 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(b.id==="rsAgain"&&window.__rsFiles){try{await navigator.share({files:window.__rsFiles})}catch(x){}return}
 },true);
 
+/* v40: graphs for the Right now document and the Daily owner report (drawn on canvas, put into the PDF and the screen) */
+var CF="Montserrat, system-ui, -apple-system, Segoe UI, sans-serif";
+function cvs(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);return[c,x]}
+function cTitle(x,t,X,Y){x.fillStyle="#6b6b70";x.font=`800 30px ${CF}`;x.fillText(t.toUpperCase(),X,Y)}
+function cTile(x,X,Y,W,H,n,label,col,bg){rr(x,X,Y,W,H,26);x.fillStyle=bg||"#f3f1ec";x.fill();x.fillStyle=col||"#141416";x.font=`800 92px ${CF}`;x.fillText(String(n),X+30,Y+108);x.fillStyle="#55555a";x.font=`600 28px ${CF}`;
+  const words=String(label).split(" ");let line="",ly=Y+152;words.forEach(w=>{const t=line?line+" "+w:w;if(x.measureText(t).width>W-60){x.fillText(line,X+30,ly);line=w;ly+=34}else line=t});x.fillText(line,X+30,ly)}
+function cDonut(x,cx,cy,r,segs,center,sub){const tot=segs.reduce((s,a)=>s+a.v,0)||1;let a0=-Math.PI/2;
+  if(!segs.some(s=>s.v)){x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=r*.42;x.strokeStyle="#e3e0da";x.stroke()}
+  segs.forEach(s=>{if(!s.v)return;const a1=a0+s.v/tot*Math.PI*2;x.beginPath();x.arc(cx,cy,r,a0,a1-.015);x.lineWidth=r*.42;x.strokeStyle=s.c;x.stroke();a0=a1});
+  x.textAlign="center";x.fillStyle="#141416";x.font=`800 ${Math.round(r*.62)}px ${CF}`;x.fillText(String(center),cx,cy+r*.2);x.fillStyle="#6b6b70";x.font=`600 ${Math.round(r*.2)}px ${CF}`;x.fillText(sub||"",cx,cy+r*.5);x.textAlign="left"}
+function cLegend(x,X,Y,segs){segs.forEach((s,i)=>{const y=Y+i*50;rr(x,X,y-24,28,28,8);x.fillStyle=s.c;x.fill();x.fillStyle="#141416";x.font=`700 30px ${CF}`;x.fillText(`${s.v}`,X+44,y);x.fillStyle="#55555a";x.font=`600 28px ${CF}`;x.fillText(s.l,X+44+x.measureText(String(s.v)).width+14+ (0),y)})}
+function cHBars(x,X,Y,W,rows,keys,max){const bh=34,gap=18,lw=Math.min(300,W*.38);max=max||Math.max(1,...rows.map(r=>keys.reduce((s,k)=>s+(r[k.k]||0),0)));
+  rows.forEach((r,i)=>{const y=Y+i*(bh+gap);x.fillStyle="#141416";x.font=`700 26px ${CF}`;x.fillText(fitText(x,r.l,lw-14),X,y+bh-8);let xx=X+lw;const bw=W-lw-120;
+    rr(x,xx,y,bw,bh,10);x.fillStyle="#f3f1ec";x.fill();let tot=0;keys.forEach(k=>{const v=r[k.k]||0;if(!v)return;const w=v/max*bw;rr(x,xx,y,Math.max(w,6),bh,10);x.fillStyle=k.c;x.fill();xx+=w;tot+=v});
+    x.fillStyle="#141416";x.font=`800 28px ${CF}`;x.fillText(String(r.t!==undefined?r.t:tot),X+lw+bw+14,y+bh-7)})}
+function cVBars(x,X,Y,W,H,cols,colorOf,hot){const n=cols.length,gw=W/n,max=Math.max(1,...cols.map(c=>c.v));
+  cols.forEach((c,i)=>{const bw=gw*.62,bx=X+i*gw+(gw-bw)/2,bh=c.v/max*(H-90);rr(x,bx,Y+H-60-Math.max(bh,4),bw,Math.max(bh,4),12);x.fillStyle=c.v?colorOf(c.l):"#e3e0da";x.fill();
+    if(hot&&c.h){const hh=c.h/max*(H-90);rr(x,bx,Y+H-60-hh,bw,Math.max(hh,4),12);x.fillStyle="#d03e48";x.fill()}
+    x.textAlign="center";x.fillStyle="#141416";x.font=`800 30px ${CF}`;x.fillText(String(c.v),bx+bw/2,Y+H-70-Math.max(bh,4));x.fillStyle="#55555a";x.font=`600 21px ${CF}`;x.fillText(fitText(x,c.s||c.l,gw-6),bx+bw/2,Y+H-26);x.textAlign="left"})}
+function rnDash(L){const [cv,x]=cvs(1900,1250);
+  const live=jobs.filter(j=>judge(j).f!=="closed"),lateN=L.filter(a=>a.c==="late").length,stuckN=L.filter(a=>a.c==="stuck").length,needN=L.filter(a=>a.c==="need").length,soonN=L.filter(a=>a.c==="soon").length;
+  const onTime=live.length?Math.round(100*live.filter(j=>!judge(j).late).length/live.length):100;
+  const T=[[L.length,"things to do today","#141416","#f3f1ec"],[lateN,"late or due today","#b8323c","#fdecee"],[stuckN,"stuck, no reason given","#b8323c","#fdecee"],[onTime+"%","of live jobs on time","#1f7a4d","#e7f4ec"]];
+  T.forEach((t,i)=>cTile(x,i*480,0,450,220,t[0],t[1],t[2],t[3]));
+  // donut: why jobs need action
+  cTitle(x,"Why jobs need action",0,300);
+  const chk=L.filter(a=>a.c==="need"&&/check|approv/.test(a.hint)).length,pm=needN-chk;
+  const segs=[{l:"Late / due today",v:lateN,c:"#d03e48"},{l:"Stuck",v:stuckN,c:"#8f2a33"},{l:"Check / approve",v:chk,c:"#8a5a14"},{l:"Photo / material",v:pm,c:"#e0a32e"},{l:"Due soon",v:soonN,c:"#3f5a86"}];
+  cDonut(x,170,500,140,segs,L.length,"to do");cLegend(x,360,410,segs);
+  // bars: actions per person, stacked by reason
+  cTitle(x,"Actions per person",900,300);const by={};L.forEach(a=>{const r=by[a.who]=by[a.who]||{l:a.who,late:0,stuck:0,need:0,soon:0};r[a.c]++});
+  const rows=Object.values(by).sort((a,b)=>(b.late+b.stuck+b.need+b.soon)-(a.late+a.stuck+a.need+a.soon)).slice(0,7);
+  cHBars(x,900,330,1000,rows,[{k:"late",c:"#d03e48"},{k:"stuck",c:"#8f2a33"},{k:"need",c:"#e0a32e"},{k:"soon",c:"#3f5a86"}]);
+  // pipeline: live jobs by stage, red = stuck
+  cTitle(x,"Where all live jobs are (red = stuck)",0,790);
+  const cols=STAGES.filter(s=>s!=="Invoiced").map(s=>{const J2=live.filter(j=>j.stage===s);return{l:s,s:s==="Pre-production check"?"Pre-check":s,v:J2.length,h:J2.filter(j=>judge(j).f==="stuck").length}});
+  cVBars(x,0,810,1900,440,cols,stCol,true);
+  return cv.toDataURL("image/png")}
+function repDash(R){const [cv,x]=cvs(1900,1180);
+  const live=Object.values(R.stages||{}).reduce((s,v)=>s+v,0),od=new Set(R.overdue.map(a=>String(a.no))),stO=R.stuck.filter(a=>!od.has(String(a.no))).length,ok=Math.max(0,live-od.size-stO);
+  [[R.approved.length,"approved today","#1f7a4d","#e7f4ec"],[R.sftPrinted,"SFT printed today","#141416","#f3f1ec"],[R.stuck.length,"stuck","#b8323c","#fdecee"],[R.overdue.length,"overdue","#b8323c","#fdecee"]].forEach((t,i)=>cTile(x,i*480,0,450,220,t[0],t[1],t[2],t[3]));
+  cTitle(x,"Health of live jobs",0,300);
+  const segs=[{l:"On track",v:ok,c:"#1f7a4d"},{l:"Stuck (not overdue)",v:stO,c:"#8f2a33"},{l:"Overdue",v:od.size,c:"#d03e48"}];
+  cDonut(x,170,500,140,segs,live,"live jobs");cLegend(x,360,440,segs);
+  const sp={};R.printed.forEach(p=>{sp[p.project]=(sp[p.project]||0)+p.sft});const mk=Object.keys(R.materials||{});
+  if(Object.keys(sp).length){cTitle(x,"SFT printed by project",900,300);cHBars(x,900,330,1000,Object.keys(sp).sort((a,b)=>sp[b]-sp[a]).slice(0,6).map(p=>({l:p,v:Math.round(sp[p]*100)/100,t:Math.round(sp[p]*100)/100})),[{k:"v",c:"#94601f"}])}
+  else if(mk.length){cTitle(x,"Material consumed today",900,300);cHBars(x,900,330,1000,mk.sort((a,b)=>R.materials[b]-R.materials[a]).slice(0,6).map(k=>({l:k,v:R.materials[k],t:Math.round(R.materials[k]*100)/100})),[{k:"v",c:"#94601f"}])}
+  else{cTitle(x,"Stuck and overdue by project",900,300);const bp={};R.stuck.forEach(a=>{(bp[a.project]=bp[a.project]||{l:a.project,s:0,o:0}).s++});R.overdue.forEach(a=>{(bp[a.project]=bp[a.project]||{l:a.project,s:0,o:0}).o++});
+    cHBars(x,900,330,1000,Object.values(bp).sort((a,b)=>(b.s+b.o)-(a.s+a.o)).slice(0,6),[{k:"s",c:"#8f2a33"},{k:"o",c:"#d03e48"}])}
+  cTitle(x,"Jobs by stage now",0,790);
+  cVBars(x,0,810,1900,370,STAGES.filter(s=>s!=="Invoiced").map(s=>({l:s,s:s==="Pre-production check"?"Pre-check":s,v:(R.stages||{})[s]||0})),stCol,false);
+  return cv.toDataURL("image/png")}
+
 /* v39: Right now as ONE precise document for everyone: an action sheet of 1–2 A4 pages.
    Grouped by person; one line per job: small picture, job no and project, stage, status tag, what's wrong, what to do. */
 async function rnThumb(j){const P=(j.docs||[]).filter(isPic);if(!P.length)return null;const im=await loadImg(imgUrl(P[P.length-1].id,300),5000);if(!im)return null;
@@ -2441,13 +2495,12 @@ async function rnPdf(){const L=rnItems(),J=await loadJsPdf();
   const head=()=>{doc.setFillColor(208,62,72);doc.rect(0,0,W,4,"F");
     if(logo)doc.addImage(logo.u,"PNG",W-M-30,8,30,30*logo.r);
     doc.setTextColor(20,20,22);doc.setFont("helvetica","bold");doc.setFontSize(page===1?20:13);doc.text("Right now · "+ds,M,page===1?17:13);
-    if(page===1){const n=k=>L.filter(k).length,K=[[L.length,"to do",[20,20,22]],[n(x=>x.c==="late"),"late / due today",[208,62,72]],[n(x=>x.c==="stuck"),"stuck",[184,50,60]],[n(x=>x.c==="need"),"waiting: check, approve, photo, material",[168,106,0]]];
-      let x=M;doc.setFontSize(10);K.forEach(k=>{doc.setFont("helvetica","bold");doc.setTextColor(...k[2]);doc.text(String(k[0]),x,25);const w1=doc.getTextWidth(String(k[0]));doc.setFont("helvetica","normal");doc.setTextColor(90,90,95);doc.text(k[1],x+w1+1.5,25);x+=w1+doc.getTextWidth(k[1])+8});
-      y=31}else y=20;
+    if(page===1){
+      try{const D=rnDash(L);doc.addImage(D,"PNG",M,30,W-2*M,(W-2*M)*1250/1900)}catch(e){}y=30+(W-2*M)*1250/1900+4}else y=20;
     doc.setFontSize(7.5);doc.setTextColor(120,120,125);doc.setFont("helvetica","bold");["JOB","STAGE","STATUS","WHAT TO DO"].forEach((t,i)=>doc.text(t,[M+16,M+70,M+104,M+128][i],y+3));doc.setDrawColor(20,20,22);doc.setLineWidth(.4);doc.line(M,y+5,W-M,y+5);y+=7};
   const foot=()=>{doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(20,20,22);doc.text("Not approved here = not printed.",M,H-7);doc.setFont("helvetica","normal");doc.setTextColor(120,120,125);doc.text("g8639113459-ui.github.io/job-stages · page "+page,W-M,H-7,{align:"right"})};
   head();
-  const ROW=15,GH=8;
+  const ROW=14,GH=7.5;
   for(const n of names){const it=by[n];
     if(y+GH+ROW>H-14){foot();doc.addPage();page++;head()}
     doc.setFillColor(243,241,236);doc.rect(M,y,W-2*M,GH-1.5,"F");doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(20,20,22);doc.text(n,M+2,y+4.6);
