@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161355">
-<script>(function(){var B="202612161355",busy=false;
+<meta name="tjs-build" content="202612161417">
+<script>(function(){var B="202612161417",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1421,7 +1421,7 @@ function openJob(id){
   <label>Items: size, quantity, material${revTag(j)}</label>${canWrite!==false&&!isLocked(j)?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:(isLocked(j)?`<p class="elk">Locked after approval. Tap Edit in Approval to change.</p>`:"")+elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
   <label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}<input type="hidden" id="eClient" value="${esc(j.client)}">
   <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
-  <label for="eArt">Drive artwork link <small>(needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="https://drive.google.com/…" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>`:""}</div>
+  <label for="eArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="Paste the Google Drive or OneDrive link" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>`:""}</div>
   <label for="eItems">Description</label><textarea class="in" id="eItems" ${canWrite?"":"readonly"}>${esc(j.items)}</textarea>
   <div class="two"><div><label for="eOwner">Owner</label><input class="in" id="eOwner" value="${esc(j.owner)}" ${canWrite?"":"readonly"}></div>
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
@@ -1509,11 +1509,10 @@ function newForm(files){
   <label for="nProj">Project</label>${projPicker("nProj",proj||"")}<input type="hidden" id="nClient">
   <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
   <label>Items</label><div class="elsum" id="nElSum">Filled in automatically from the work order.</div><button type="button" class="linkb" id="nElHand">Type items by hand</button><div id="nElWrap" class="hide"><div class="eled" id="nEls">${elEditor([])}</div></div>
-  <label for="nArt">Drive artwork link <small>(needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="https://drive.google.com/…">
+  <label for="nArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="Paste the Google Drive or OneDrive link">
   <label for="nItems">Description</label><textarea class="in" id="nItems" placeholder="What is being made, material, finish"></textarea>
   <label>Stage now</label><div class="chips" id="nSt">${STAGES.slice(0,3).map((s,i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${s}</button>`).join("")}</div>
   <label for="nOwner">Owner</label><input class="in" id="nOwner" value="${OWNER.Design}">
-  <label for="nLink">Production file link <span style="font-weight:500">(Google Drive, OneDrive, Dropbox…), optional</span></label><input class="in" id="nLink" type="url" inputmode="url" placeholder="drive.google.com/…">
   <div class="row"><button class="btn" id="nSave">Add to the board</button></div><p class="msg" id="eMsg"></p>`);
   $("nSt").addEventListener("click",e=>{const c=e.target.closest("[data-ns]");if(!c)return;
     const prev=$("nSt").querySelector("[aria-pressed=true]").dataset.ns;
@@ -1531,7 +1530,7 @@ async function addJob(){
   const me=await myName(),t=today();
   m.className="msg";m.textContent="Saving…";
   let docs=[],links=[];
-  const lk=$("nLink").value.trim();
+  const lk=($("nArt")?$("nArt").value.trim():"");
   if(lk){const L=linkOf(lk);if(!L){m.className="msg err";m.textContent="The production file link must be a full https link.";return}links=[Object.assign(L,{label:"Print file",at:t,by:me||""})]}
   if(pending.length){m.textContent="Saving the document"+(pending.length>1?"s":"")+"…";docs=await uploadAll(pending.map(x=>x.file),me);}
   const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent="Check the quantities: whole numbers only.";return}
@@ -2295,7 +2294,7 @@ function gateHtml(j){
   }else if(j.stage===PPC){
     const ck=j.check&&j.check.ok;
     body=ck?`<div class="ap-ok">✓ Checked by ${esc(j.check.by||"production")} · ${esc(fmtT(j.check.t))}</div>
-      ${/^https?:\/\//i.test(art)?"":`<p class="ap-warn">Add the Drive artwork link below before approval.</p>`}
+      ${/^https?:\/\//i.test(art)?"":`<p class="ap-warn">Add the artwork link below before approval.</p>`}
       ${canWrite?`<button type="button" class="btn ap-go" id="apApprove">Approve</button><div id="apWho"></div>`:""}`
     :`<p class="ap-note">Production: check the artwork, sizes and material, then mark it.</p>
       ${canWrite?`<div class="ap-two"><button type="button" class="btn ap-go" id="apCheck">✓ Checked</button><button type="button" class="btn ap-back" id="apRet">↩ Returned</button></div><div id="apRetBox"></div>`:""}`;
@@ -2315,7 +2314,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(b.id==="apCheck"){gateCall("checkJob",[j.no,true,"",await myName()],"Marked Checked. Ready for approval.");return}
   if(b.id==="apRet"){$("apRetBox").innerHTML=`<label for="apWhy">Why is it returned? (goes back to Design)</label><textarea class="in" id="apWhy" placeholder="e.g. Size does not match the drawing"></textarea><button type="button" class="btn ap-back" id="apRetGo">Return to Design</button>`;$("apWhy").focus();return}
   if(b.id==="apRetGo"){const r=$("apWhy").value.trim();if(!r){toast("Write why it is returned.");$("apWhy").focus();return}gateCall("checkJob",[j.no,false,r,await myName()],"Returned to Design.");return}
-  if(b.id==="apApprove"){if(!/^https?:\/\//i.test(String(j.art||""))){toast("Add the Drive artwork link before approval.");const a=$("eArt");if(a){a.focus();a.scrollIntoView({behavior:"smooth",block:"center"})}return}
+  if(b.id==="apApprove"){if(!/^https?:\/\//i.test(String(j.art||""))){toast("Add the artwork link before approval.");const a=$("eArt");if(a){a.focus();a.scrollIntoView({behavior:"smooth",block:"center"})}return}
     const L=await loadApprovers(true),me=await myName();
     $("apWho").innerHTML=`<label>Who is approving?</label>${L.length?`<div class="chips">${L.map(n=>`<button type="button" class="chip ap-n" data-apn="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:`<div class="pr-f"><input class="in" id="apName" value="${esc(me||"")}" placeholder="Approver name"><button type="button" class="btn ap-go" id="apNameGo">Approve</button></div>`}`;return}
   if(b.dataset.apn){gateCall("approveJob",[j.no,b.dataset.apn,await myName()],"Approved by "+b.dataset.apn+".");return}
