@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612162116">
-<script>(function(){var B="202612162116",busy=false;
+<meta name="tjs-build" content="202612162123">
+<script>(function(){var B="202612162123",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -854,6 +854,13 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .tk .qtyhi{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px;padding:6px 12px;border-radius:12px;background:var(--redbg);width:max-content;max-width:100%}
 .tk .qtyhi b{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--red);font-variant-numeric:tabular-nums}
 .tk .qtyhi span{font-size:15px;font-weight:700;color:var(--ink);opacity:.75}
+.tk{container-type:inline-size}
+.tk .qtyhi{flex-wrap:wrap;row-gap:2px}
+.tk .qtyhi em{display:inline-flex;align-items:baseline;gap:5px;font-style:normal;white-space:nowrap}
+.tk .qtyhi b{font-size:min(44px,15cqw)}
+.tk .qtyhi span{font-size:min(15px,6.5cqw)}
+.tk .qtyhi i{display:inline-block;width:1px;height:28px;background:var(--line);margin:0 4px;align-self:center}
+.tk .qtyhi b.sfb{color:var(--ink)}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1586,7 +1593,7 @@ async function addJob(){
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
   const project=pr.p;
   try{const NN=$("nNo"),stR=await db.doc("jobs/"+id).set({autoNo:!!(NN&&NN.dataset.auto),no,project,client,art:($("nArt")&&/^https?:\/\//i.test($("nArt").value.trim())?$("nArt").value.trim():""),pdf:pdfN,floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
-    window.__anTry=0;close();const gv=(stR&&stR.given)||no;toast(gv!==no?`Job ${no} was taken, so it was added as job ${gv}`:`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
+    window.__anTry=0;close();const gv=(stR&&stR.given)||no;setTimeout(()=>sizeAuto(gv),2500);toast(gv!==no?`Job ${no} was taken, so it was added as job ${gv}`:`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
   catch(e){const N=$("nNo");if(N&&N.dataset.auto&&e&&/already on the board/.test(e.message||"")&&(window.__anTry=(window.__anTry||0)+1)<10){N.value=bumpNo(N.value);return addJob()}
     window.__anTry=0;m.className="msg err";m.textContent=(e&&e.message)?e.message:"Could not save. Check the connection and try again."}
 }
@@ -1635,7 +1642,7 @@ function elList(a,max){a=cleanEls(a);if(!a.length)return "";const show=max?a.sli
   return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}${!max&&(e.mat||e.lam)?` <small>· ${esc([e.mat,e.lam].filter(Boolean).join(" + "))}</small>`:""}${!max&&(+e.sft||sftOf(e))?` <small>· ${+e.sft||sftOf(e)} SFT</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more item${a.length-max>1?"s":""}</span>`:""}${a.length>1||sf?`<span class="tot"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:""}</span>`}
 function elCard(j){const L=elList(j.elements,3);if(!L)return `<span class="it">${boldQty(j.items)}</span>`;
   const a=cleanEls(j.elements),sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
-  return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum?`<span class="qtyhi" aria-label="Quantity ${sum} pieces"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:"")}
+  return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum||sf?`<span class="qtyhi" aria-label="Quantity ${sum} pieces${sf?", "+sf+" square feet":""}">${sum?`<em><b>${sum}</b><span>pcs</span></em>`:""}${sf?`<i></i><em><b class="sfb">${sf}</b><span>SFT</span></em>`:""}</span>`:"")}
 function elRow(e){const sft=+e.sft||sftOf(e);return `<div class="er" data-size="${esc(e.size||"")}"><div class="er2"><input class="nm" aria-label="Item" value="${esc(e.name||"")}" placeholder="Item, e.g. Hose reel beacon"><button data-rmel aria-label="Remove item">×</button></div>
   <div class="er3"><input class="w" type="number" min="0" step="1" inputmode="numeric" aria-label="Width in mm" value="${e.w||""}" placeholder="W mm${e.size&&!e.w?" ("+esc(e.size)+")":""}"><input class="h" type="number" min="0" step="1" inputmode="numeric" aria-label="Height in mm" value="${e.h||""}" placeholder="H mm"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><span class="sft"><b>${sft||"–"}</b><small>SFT</small></span></div>
   <div class="er4"><input class="emat" aria-label="Material" list="elMats" value="${esc(e.mat||"")}" placeholder="Material"><input class="elam" aria-label="Lamination" list="elLams" value="${esc(e.lam||"")}" placeholder="Lamination"></div></div>`}
@@ -1797,6 +1804,7 @@ async function attach(id,files){
   const cur=jobs.find(x=>x._id===id)||j;
   await write(id,{docs:(cur.docs||[]).concat(docs).slice(-40),updated:new Date().toISOString()},docs.length>1?docs.length+" documents added.":"Document added.");
   const ph=docs.filter(isPic).pop();if(ph&&(cur.stage==="QC"||j.stage==="QC"))setTimeout(()=>aiRun("qc",id,ph.id),2500);
+  setTimeout(()=>sizeAuto(id,docs),2500);
 }
 
 /* reading a work order */
@@ -1840,7 +1848,7 @@ ${c.text?"The work order text:\n"+c.text.slice(0,30000):c.pdf?"The work order is
     if(!$("nNo"))return;
     const put=(id,v)=>{const el=$(id);v=String(v??"").trim();if(el&&v&&!el.value.trim())el.value=v;return!!v};
     let got=[(($("nNo")&&$("nNo").dataset.auto&&r&&r.jobNo)?($("nNo").value="",delete $("nNo").dataset.auto,put("nNo",r.jobNo)):put("nNo",r&&r.jobNo)),put("nClient",r&&r.client),put("nItems",r&&r.items),/^\d{4}-\d{2}-\d{2}$/.test(String(r&&r.due||""))&&put("nDue",r.due)].filter(Boolean).length;
-    const els=Array.isArray(r&&r.elements)?r.elements.map(e=>({qty:Math.round(+e.qty),name:String(e.name||"").trim().slice(0,80),size:String(e.size||"").trim().slice(0,30)})).filter(e=>e.name&&e.qty>0&&e.qty<100000):[];
+    const els=Array.isArray(r&&r.elements)?r.elements.map(e=>Object.assign({qty:Math.round(+e.qty),name:String(e.name||"").trim().slice(0,80),size:String(e.size||"").trim().slice(0,30)},szMm(e.size))).filter(e=>e.name&&e.qty>0&&e.qty<100000):[];
     const box=$("nEls"),cur=readEls("nEls")||[];
     if(els.length&&box&&!cur.length){box.innerHTML=elEditor(els);got++}if(els.length)elSum();else elHand();
     const sum=els.reduce((a,e)=>a+e.qty,0),st=+(r&&r.statedTotal)||0;
@@ -2884,6 +2892,33 @@ function briefDraw(){const rn=document.getElementById("rightNow");if(!rn)return;
   const h=briefHtml();if(el.__h!==h){el.__h=h;el.innerHTML=h}}
 (function(){const r1=apply;apply=function(st){const o=r1.apply(this,arguments);try{briefDraw()}catch(e){}return o}})();
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-brief-st]");if(b&&typeof mySheet==="function")mySheet()});
+
+/* ===== v66: size from the drawing → SFT ===== */
+function szMm(t){const m=/(\d+(?:\.\d+)?)\s*(?:"|in(?:ch(?:es)?)?|mm|cm|ft|')?\s*[x×*]\s*(\d+(?:\.\d+)?)\s*("|in(?:ch(?:es)?)?|mm|cm|ft|feet|')?/i.exec(String(t||""));if(!m)return{};
+  const u=String(m[3]||(/mm/i.test(t)?"mm":/cm/i.test(t)?"cm":/ft|feet|'/i.test(t)?"ft":"in")).toLowerCase(),k=u.startsWith("mm")?1:u.startsWith("cm")?10:(u.startsWith("ft")||u==="feet"||u==="'")?304.8:25.4;
+  const w=Math.round(+m[1]*k*10)/10,h=Math.round(+m[2]*k*10)/10;return w>0&&h>0?{w,h}:{}}
+const SZ_RUN={};
+const GFX=/graphic|vinyl|wall|mural|frost|print|wallpaper|backdrop|banner|g\d/i;
+function sizeAuto(id,newDocs){if(!window.__aiReady)return;const j=jobs.find(x=>x._id===id||String(x.no)===String(id));if(!j||j.appr)return;
+  if(STAGES.indexOf(j.stage)>=STAGES.indexOf("Print"))return;
+  const docs=(newDocs||j.docs||[]).filter(d=>!d.prod&&(isPic(d)||/^PDF$/i.test(String(d.kind||""))||/\.pdf$/i.test(String(d.name||""))));if(!docs.length)return;
+  const txt=[j.items,(j.elements||[]).map(e=>e.name).join(" "),docs.map(d=>d.name).join(" ")].join(" ");
+  if(jobSft(j)>0&&!GFX.test(txt))return;
+  if(jobSft(j)>0&&!newDocs)return;
+  sizeRun(j._id,docs[docs.length-1].id)}
+async function sizeRun(id,docId){const j=jobs.find(x=>x._id===id);if(!j||SZ_RUN[id])return;SZ_RUN[id]=1;if(openId===id){openSig="";openJob(id)}
+  try{const st=await api("sizeRead",j.no,docId,await myName());delete SZ_RUN[id];apply(st);const jj=jobs.find(x=>x._id===id),r=jj&&jj.sizeread;
+    if(r)toast(`Job ${j.no}: Claude read the size · ${r.sft} SFT`+(r.applied?"":" (approved job, not changed)"))}
+  catch(e){delete SZ_RUN[id];toast("Size: "+((e&&e.message)||"could not read it."))}
+  if(openId===id){openSig="";openJob(id)}}
+function sizeHtml(j){if(SZ_RUN[j._id])return `<div class="aibox run"><h4>Size from the drawing</h4><p><i class="spin"></i>Claude is reading the size…</p></div>`;
+  const r=j.sizeread;if(!r)return "";
+  return `<div class="aibox ok"><h4>Size from the drawing</h4><p class="ai-h">${esc(String(r.sft))} SFT</p><ul class="ai-l">${(r.pieces||[]).map(p=>`<li><b>${p.qty} × ${esc(p.name||"piece")}</b> · ${esc(p.size)}${p.note?`<br><span>${esc(p.note)}</span>`:""}</li>`).join("")}</ul>
+    <p class="ai-k">From ${esc(r.file||"")} · ${esc(fmtT(r.t))}${r.applied?" · filled into the items":" · job approved, items not changed"}</p>
+    ${canWrite!==false&&!j.appr?`<button type="button" class="btn ghost" data-szagain="1">Read the size again</button>`:""}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-szagain]");if(!b||!openId)return;const j=jobs.find(x=>x._id===openId);if(!j)return;
+  const d=(j.docs||[]).filter(d=>!d.prod&&(isPic(d)||/pdf/i.test(String(d.kind||d.name)))).pop();if(d)sizeRun(j._id,d.id);else toast("Add the drawing (picture or PDF) to the job first.")});
+(function(){const a0=aiHtml;aiHtml=function(j){return sizeHtml(j)+a0.apply(this,arguments)}})();
 start();
 }
 </script>
