@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161417">
-<script>(function(){var B="202612161417",busy=false;
+<meta name="tjs-build" content="202612161533">
+<script>(function(){var B="202612161533",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1768,7 +1768,7 @@ async function readWorkOrder(f){
   if(f.size>25*1024*1024){rd.className="reading err";rd.textContent=`${f.name} is ${kb(f.size)}: too big to read. Fill in the boxes, and add the production file as a Drive link after adding the job.`;return}
   const say=(cls,html)=>{if($("rd")){$("rd").className="reading "+cls;$("rd").innerHTML=html}};
   if(!sampler){say("","Fill in the boxes from the work order.");$("nNo").focus();return}
-  say("",`<i class="spin"></i>Reading ${esc(f.name)}…`);
+  say("",`<i class="spin"></i>Reading ${esc(f.name)} carefully and checking every line twice… this takes up to a minute. You can keep filling the other boxes.`);
   let c;try{c=await contentOf(f)}catch(e){say("err",esc(e.message==="load"?"Could not load the reader. Check the connection and try again.":e.message||"Could not read the file."));return}
   if(c.images){const lim=await sampler.limits().catch(()=>null);if(!lim||!lim.images){say("err","This file is a picture or a scan, which can't be read here. Fill in the boxes.");return}}
   const prompt=`You read a work order (job sheet) from Tactile Artworks, a signage and environmental graphics factory in Hyderabad, India. Today is ${today()}.
@@ -1793,7 +1793,7 @@ ${c.text?"The work order text:\n"+c.text.slice(0,30000):c.pdf?"The work order is
     const sum=els.reduce((a,e)=>a+e.qty,0),st=+(r&&r.statedTotal)||0;
     let warn=String(r&&r.check||"").trim().slice(0,300);
     if(st&&els.length&&st!==sum)warn=`The sheet says total ${st}, but the elements add up to ${sum}. `+warn;
-    say(got?"ok":"err",got?`Filled from ${esc(f.name)}. Check the boxes and every quantity, then add.`+(warn?`<span class="chk" style="display:block;width:100%">${esc(warn)}</span>`:""):"Nothing found in the file. Fill in the boxes.");
+    say(got?"ok":"err",got?`Filled from ${esc(f.name)}${window.__woChecked==="same"||window.__woChecked==="corrected"?" · checked twice by Claude":""}. Check the boxes and every quantity, then add.`+(warn?`<span class="chk" style="display:block;width:100%">${esc(warn)}</span>`:""):"Nothing found in the file. Fill in the boxes.");
   }catch(e){
     const code=e&&e.code;
     elHand();say("err",code==="nokey"?"Claude reading is not switched on yet (the API key is missing). Fill in the boxes.":code==="cap"?"Today's work-order reads are used up. Fill in the boxes.":"Could not read it. Fill in the boxes.");
@@ -1889,8 +1889,8 @@ const assetsShim={upload:async(f,o)=>{
 
 /* photos for Claude: made smaller first (max 1600 px, JPEG) */
 function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),"image/jpeg",.88)};
+  im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),"image/jpeg",.92)};
   im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u})}
 const samplerShim={limits:async()=>({images:{maxCount:1}}),json:async(prompt,opts)=>{
   const p={prompt};
@@ -1899,6 +1899,7 @@ const samplerShim={limits:async()=>({images:{maxCount:1}}),json:async(prompt,opt
   else p.kind="none";
   const r=await api("readWorkOrder",p);
   if(!r||r.error)throw{code:r?r.error:"api"};
+  window.__woChecked=r.checked||"";
   return r.data}};
 
 async function start(){
