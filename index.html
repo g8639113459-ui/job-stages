@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160841">
-<script>(function(){var B="202612160841",busy=false;
+<meta name="tjs-build" content="202612160850">
+<script>(function(){var B="202612160850",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -706,6 +706,34 @@ footer .btn{height:44px!important;font-size:14px!important}
 .tk .cover img.fit{position:absolute;padding:0;object-fit:fill;max-width:none}
 .tk .cover img.photo{object-fit:cover;padding:0}
 .tk .cover:not(.none)::after{content:"";position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(17,17,20,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center/13px no-repeat;pointer-events:none;opacity:.85}
+/* v35 Right now */
+.rn{margin-top:24px;background:var(--card);border-radius:18px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 1px 2px light-dark(rgba(20,20,22,.05),rgba(0,0,0,.4)),0 8px 24px -12px light-dark(rgba(20,20,22,.18),rgba(0,0,0,.5));overflow:hidden}
+.rn:empty{display:none}
+.rn-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:16px 18px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--red) 9%,var(--card)),var(--card) 70%)}
+.rn-t{font-size:22px;font-weight:800;letter-spacing:-.02em}.rn-t::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent);animation:rnp 2s ease-in-out infinite}
+@keyframes rnp{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--red) 6%,transparent)}}
+.rn-n{font-size:14px;font-weight:700;color:var(--soft)}
+.rn-sc{display:inline-flex;background:var(--tint);border-radius:999px;padding:3px}.rn-sc button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;color:var(--soft);min-height:34px}.rn-sc button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rn-wa{margin-left:auto;border:0;border-radius:999px;background:#1f8f4e;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:0 16px;min-height:38px;display:inline-flex;align-items:center;gap:8px}
+.rn-wa::before{content:"";width:16px;height:16px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.rn-l{list-style:none;margin:0;padding:0 8px 8px;counter-reset:rn}
+.rn-r{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 10px;border-radius:14px}
+.rn-r+.rn-r{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.rn-r:hover{background:var(--tint)}
+.rn-i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:16px}
+.rn-r.late .rn-i{background:var(--red);color:#fff}
+.rn-r.stuck .rn-i{background:var(--redbg);color:var(--red-ink)}
+.rn-r.need .rn-i{background:var(--ambbg);color:var(--amb)}
+.rn-r.soon .rn-i{background:light-dark(#e6ecf6,#1a2233);color:var(--d-studio)}
+.rn-m{display:flex;flex-direction:column;gap:3px;min-width:0;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rn-m b{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rn-m b span{font-weight:600}
+.rn-r.late .rn-m b span{color:var(--red-ink)}
+.rn-m small{font-size:12.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rn-b{min-height:40px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:800;font-size:13.5px;padding:0 14px;white-space:nowrap}
+.rn-b.warn{background:var(--red);color:#fff}.rn-b.why{background:var(--redbg);color:var(--red-ink)}.rn-b.ghost{background:var(--tint);color:var(--ink)}
+.rn-more{display:block;width:calc(100% - 16px);margin:0 8px 10px;min-height:40px;border:1px dashed var(--line);background:none;border-radius:12px;font:inherit;font-weight:700;color:var(--soft)}
+.rn-ok{margin:0;padding:6px 18px 18px;color:var(--grn);font-weight:700}
+@media(max-width:620px){.rn-h{padding:14px 14px 10px}.rn-t{font-size:20px}.rn-wa{margin-left:0}.rn-r{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 6px}.rn-i{width:32px;height:32px;border-radius:10px}.rn-a{grid-column:2}.rn-b{width:100%}.rn-m b{white-space:normal}}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -727,6 +755,7 @@ footer .btn{height:44px!important;font-size:14px!important}
   <span class="sc-team"><small id="scTeam">Team today: 0 of 10 job moves</small><span class="bar10" id="scBarW"><em id="scBar" style="width:0%"></em></span></span>
   <span class="sc-go">Scoreboard ›</span>
 </button></section>
+<section class="wrap" aria-label="Right now"><div class="rn" id="rightNow"></div></section>
 <section class="wrap" aria-label="Your jobs today"><div class="mt" id="myToday"><div class="mt-sk" aria-hidden="true"></div></div></section>
 <section class="wrap" aria-label="Site today"><div class="st-p" id="siteToday"></div></section>
 
@@ -815,12 +844,12 @@ let mats=[],matType="Acrylic",delJobs=[],lastDraw=0;let proj=null;try{proj=local
 let db=null,user=null,jobs=[],stuckDays=2,canWrite=true,canAdmin=false,filter="live",stage=null,openId=null,openSig="",names={},lastMsg=null;
 
 function judge(j){
-  const t=today(),at=j.stageAt&&pd(j.stageAt)?days(j.stageAt,t):null;
+  const t=today(),at=j.stageAt&&pd(j.stageAt)?wdays(j.stageAt,t):null;
   const late=j.due&&pd(j.due)&&days(j.due,t)>0&&!["Install","Invoiced"].includes(j.stage);
   let f="ok";
   if(j.stage==="Invoiced")f="closed";
   else if(!STAGES.includes(j.stage)||at===null)f="unk";
-  else if(at>stuckDays)f="stuck";
+  else if(at>stuckLim(j.stage))f="stuck";
   else if(late)f="over";
   const left=j.due&&pd(j.due)&&j.stage!=="Invoiced"?days(t,j.due):null;
   return{at,late,f,left};
@@ -854,7 +883,7 @@ function render(){
   $("nStuck").textContent=live.filter(x=>x.r.f==="stuck").length;
   $("nOver").textContent=live.filter(x=>x.r.late).length;
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
-  $("rule").textContent="Stuck = more than "+stuckDays+" day"+(stuckDays==1?"":"s")+" at one stage";
+  $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
   $("stops").innerHTML=STAGES.map(s=>{
     const here=all.filter(x=>x.j.stage===s),hot=here.filter(x=>x.r.f==="stuck").length;
     return `<button class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${stage===s}"><span class="ring">${here.length}</span><small>${s}</small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
@@ -1044,7 +1073,7 @@ function scoreSheet(keep){
   <h3 class="sh3">Your latest points</h3>${evs}
   <h3 class="sh3">How to earn points</h3>
   <ul class="rules"><li><span>Move a job to the next stage when your part is done</span><b>+${PTS.move}</b></li>
-  <li><span>Move a job that was stuck (more than ${stuckDays} days at one stage)</span><b>+${PTS.rescue} extra</b></li>
+  <li><span>Move a job that was stuck</span><b>+${PTS.rescue} extra</b></li>
   <li><span>Job reaches Install by its due date: everyone who moved it</span><b>+${PTS.ontime} each</b></li>
   <li><span>Enter the material used at Print or Cut</span><b>+${PTS.mat}</b></li>
   <li><span>Add a new job with its due date and quantities</span><b>+${PTS.add}</b></li>
@@ -1726,6 +1755,7 @@ function apply(st,cached){
   try{gameTick()}catch(e){}
   try{myWorkTick();tvDraw()}catch(e){}
   try{heroTick()}catch(e){}
+  try{rnTick()}catch(e){}
 }
 async function poll(){
   clearTimeout(pollT);if(busy)return;busy=true;
@@ -2086,6 +2116,53 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
 
 /* v34: card pictures sized to the screen (phones and iPad load about a third less) */
 var CARD_W=(()=>{const w=innerWidth<=620?(innerWidth-40)/2:260;return Math.min(1000,Math.max(400,Math.ceil(w*(devicePixelRatio||1)*1.5/100)*100))})();
+/* v35: stuck limit per stage, counted in working days (Sundays off) */
+var STUCK_LIM={Design:3,Approval:3,Print:1,Cut:1,QC:1,Dispatch:1,Install:2};
+function stuckLim(st){return STUCK_LIM[st]||stuckDays}
+function wdays(a,b){const A=pd(a),B=pd(b);if(!A||!B)return null;if(B<=A)return 0;let n=0;const d=new Date(A);while(d<B&&n<1000){d.setDate(d.getDate()+1);if(d.getDay()!==0)n++}return n}
+/* v35: "Right now" — the 5 most important actions, worked out from the board every refresh.
+   Order: late jobs, due today, stuck with no reason given, waiting for a photo or material, due in the next 2 working days.
+   "Share on WhatsApp" sends the list grouped by who owns each job, so every person sees their own lines. */
+var rnAll=false,rnScope="all";
+function rnNext(j){const i=STAGES.indexOf(j.stage);return i>=0&&i<STAGES.length-1?STAGES[i+1]:null}
+function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]),out=[];
+  jobs.forEach(j=>{const r=judge(j);if(r.f==="closed")return;if(rnScope==="mine"&&S.length&&!S.includes(j.stage))return;
+    const nx=rnNext(j),mN=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pN=needPic(j),dl=delayOf(j),who=j.owner||"Team";
+    const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:"Move to "+nx+" →",to:nx}:{k:"open",l:"Open"};
+    const lateBy=j.due&&pd(j.due)?days(j.due,t):0;
+    if(r.late){out.push({j,s:100+lateBy*5,c:"late",txt:`${lateBy} day${lateBy==1?"":"s"} late at ${j.stage}`,hint:mN?"enter the material used":pN?"add the "+j.stage+" photo":j.stage==="Approval"?"get the client's approval":"finish and move it",act,who});return}
+    if(r.left===0&&!["Install","Invoiced"].includes(j.stage)){out.push({j,s:90,c:"late",txt:`due today, still at ${j.stage}`,hint:j.stage==="Approval"?"get the client's approval today":"move it on today",act,who});return}
+    if(r.f==="stuck"&&!dl){out.push({j,s:70+(r.at||0),c:"stuck",txt:`${r.at} working day${r.at==1?"":"s"} at ${j.stage}`,hint:"move it, or tell why it's stuck",act:{k:"why",l:"Why stuck?"},act2:act,who});return}
+    if(mN||pN){out.push({j,s:60,c:"need",txt:`at ${j.stage}`,hint:mN?"material not entered":"photo needed",act,who});return}
+    if(r.left!==null&&r.left>0&&r.left<=2&&STAGES.indexOf(j.stage)<=STAGES.indexOf("QC")){out.push({j,s:50-r.left,c:"soon",txt:`due ${nice(j.due)}, at ${j.stage}`,hint:"keep it moving",act,who})}
+  });
+  return out.sort((a,b)=>b.s-a.s||String(a.j.no).localeCompare(String(b.j.no),void 0,{numeric:true}))}
+function rnTick(){const el=$("rightNow");if(!el)return;const L=rnItems(),S=(typeof myStages==="function"?myStages():[]);
+  if(!jobs.length){el.innerHTML="";return}
+  const show=rnAll?L.slice(0,15):L.slice(0,5);
+  const ic={late:"!",stuck:"⏸",need:"＋",soon:"→"};
+  const btn=(x,a)=>a.k==="move"?`<button type="button" class="rn-b" data-rnq="${esc(x.j._id)}" data-to="${esc(a.to)}">${esc(a.l)}</button>`:a.k==="why"?`<button type="button" class="rn-b why" data-rnw="${esc(x.j._id)}">${esc(a.l)}</button>`:`<button type="button" class="rn-b${a.l==="Open"?" ghost":" warn"}" data-rno="${esc(x.j._id)}">${esc(a.l)}</button>`;
+  el.innerHTML=`<div class="rn-h"><span class="rn-t">Right now</span><span class="rn-n">${L.length?`${L.length} thing${L.length==1?"":"s"} to do`:"All clear"}</span>
+    ${S.length?`<span class="rn-sc"><button type="button" data-rns="all" aria-pressed="${rnScope==="all"}">Everyone</button><button type="button" data-rns="mine" aria-pressed="${rnScope==="mine"}">My stages</button></span>`:""}
+    ${L.length?`<button type="button" class="rn-wa" id="rnWa">Share on WhatsApp</button>`:""}</div>
+  ${L.length?`<ol class="rn-l">${show.map((x,i)=>`<li class="rn-r ${x.c}"><span class="rn-i" aria-hidden="true">${ic[x.c]}</span>
+    <button type="button" class="rn-m" data-rno="${esc(x.j._id)}"><b>Job ${esc(x.j.no)} <span>${esc(x.txt)}</span></b><small>${esc(x.hint)} · ${esc(x.who)} · ${esc(projOf(x.j))}</small></button>
+    <span class="rn-a">${btn(x,x.act)}</span></li>`).join("")}</ol>
+    ${L.length>5?`<button type="button" class="rn-more" id="rnMore">${rnAll?"Show top 5":"See all "+Math.min(L.length,15)+(L.length>15?" of "+L.length:"")}</button>`:""}`
+  :`<p class="rn-ok">Nothing late, nothing stuck without a reason. Keep jobs moving.</p>`}`}
+function rnShare(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
+  const d=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+  let t=`*Right now · ${d}*\n`;Object.keys(by).sort().forEach(w=>{t+=`\n*${w}*\n`+by[w].slice(0,8).map(x=>`• Job ${x.j.no}: ${x.txt}. ${x.hint.charAt(0).toUpperCase()+x.hint.slice(1)}.`).join("\n")+"\n"});
+  t+=`\nBoard: https://g8639113459-ui.github.io/job-stages/`;
+  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")}
+document.addEventListener("click",e=>{const R=e.target.closest&&e.target.closest("#rightNow");if(!R)return;
+  const q=e.target.closest("[data-rnq]");if(q){moveTo(q.dataset.rnq,q.dataset.to);return}
+  const w=e.target.closest("[data-rnw]");if(w){whySheet(w.dataset.rnw);return}
+  const o=e.target.closest("[data-rno]");if(o){openJob(o.dataset.rno);return}
+  const s=e.target.closest("[data-rns]");if(s){rnScope=s.dataset.rns;rnTick();return}
+  if(e.target.closest("#rnMore")){rnAll=!rnAll;rnTick();return}
+  if(e.target.closest("#rnWa")){rnShare();return}});
+
 start();
 }
 </script>
