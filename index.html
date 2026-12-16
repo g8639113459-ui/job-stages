@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160601">
-<script>(function(){var B="202612160601",busy=false;
+<meta name="tjs-build" content="202612160629">
+<script>(function(){var B="202612160629",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -623,6 +623,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 .srow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card,#fff);border:1px solid var(--line,#e3e0da);border-radius:12px;padding:10px 12px;margin:0 0 6px;font:inherit;color:inherit;cursor:pointer;min-height:48px}
 .srow span{flex:1;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow em{font-style:normal;font-size:12.5px;font-weight:700;background:var(--bg2,#f1efe9);border-radius:999px;padding:3px 9px}.srow em.ins{background:#e7f1ff;color:#1d4f91}.srow em.lt{background:#fdecea;color:#b42318}
 .none{color:var(--soft);font-size:13px;margin:0 0 6px}
+.savebar{position:sticky;bottom:-28px;margin:14px -4px 0;padding:10px 4px calc(10px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 16px -10px rgba(0,0,0,.25);z-index:6}.savebar .btn{width:100%;background:var(--ink,#111);color:#fff;border-color:var(--ink,#111)}
 </style>
 </head>
 <body>
@@ -1224,8 +1225,9 @@ function openJob(id){
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
   <label for="eQuote">Quoted value ₹ (whole job, optional)</label><input class="in" id="eQuote" inputmode="numeric" value="${esc(j.quote||"")}" ${canWrite?"":"readonly"} placeholder="e.g. 85000">
   <label for="eNotes">Notes</label><textarea class="in" id="eNotes" ${canWrite?"":"readonly"}>${esc(j.notes)}</textarea>
-  ${canWrite?`<div class="row"><button class="btn ghost" id="eSave">Save changes</button><button class="btn ghost delb" id="eDel" type="button">Delete job</button></div><div class="delc hide" id="eDelC" role="alert"><p>Delete job <b>${esc(j.no)}</b>? It goes off the board for everyone. You can bring it back from <b>Deleted jobs</b> at the bottom of the board.</p><div class="row"><button class="btn delb2" id="eDelYes" type="button">Yes, delete</button><button class="btn ghost" id="eDelNo" type="button">Cancel</button></div></div>`:""}
+  ${canWrite?`<div class="row"><button class="btn ghost delb" id="eDel" type="button">Delete job</button></div><div class="delc hide" id="eDelC" role="alert"><p>Delete job <b>${esc(j.no)}</b>? It goes off the board for everyone. You can bring it back from <b>Deleted jobs</b> at the bottom of the board.</p><div class="row"><button class="btn delb2" id="eDelYes" type="button">Yes, delete</button><button class="btn ghost" id="eDelNo" type="button">Cancel</button></div></div>`:""}
   <p class="msg" id="eMsg"></p>
+  ${canWrite?`<div class="savebar"><button class="btn" id="eSave" type="button">Save changes</button></div>`:""}
   <label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`);
   if(lastMsg&&lastMsg.id===id){$("eMsg").className=lastMsg.cls;$("eMsg").textContent=lastMsg.text}
   wirePicker("eProj");wireMat();
@@ -1234,6 +1236,7 @@ function openJob(id){
 }
 
 async function moveTo(id,st){
+  if(openId===id&&$("mQty")&&+$("mQty").value>0&&["Print","Cut"].includes((jobs.find(x=>x._id===id)||{}).stage)){await addMat()}
   const j=jobs.find(x=>x._id===id);if(!j||j.stage===st)return;
   if(["Print","Cut"].includes(j.stage)&&STAGES.indexOf(st)>STAGES.indexOf(j.stage)&&!matDone(j,j.stage)){
     lastMsg={id,cls:"msg err",text:`Before moving out of ${j.stage}, enter the material used (or tap "No material used at ${j.stage}").`};
@@ -1912,6 +1915,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.id==="monBtn"){showMoney();return}
   const r=b.closest(".srow");if(r&&r.dataset.jopen){openJob(r.dataset.jopen)}});
 
+
+/* v28: Save changes also saves material typed but not yet added */
+document.addEventListener("click",e=>{const b=e.target.closest("#eSave");if(b&&$("mQty")&&+$("mQty").value>0)addMat()},true);
 start();
 }
 </script>
