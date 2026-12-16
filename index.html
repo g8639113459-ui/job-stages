@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160927">
-<script>(function(){var B="202612160927",busy=false;
+<meta name="tjs-build" content="202612160932">
+<script>(function(){var B="202612160932",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2363,7 +2363,8 @@ function rnShareText(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who
   t+=`\n✋ Not approved here = not printed.\n📲 https://g8639113459-ui.github.io/job-stages/`;return t}
 function rnShareSheet(){const n=rnItems().length;
   show(`<button class="x" aria-label="Close">×</button><h2>Share Right now</h2><p class="sub">${n} thing${n==1?"":"s"} to do, grouped by person.</p>
-  <button type="button" class="btn rs-big" id="rsPic"><span>📸</span><b>Pictures, one per person</b><small>Each job with its artwork, stage and what to do. Easiest for the team.</small></button>
+  <button type="button" class="btn rs-big" id="rsDoc"><span>📄</span><b>One document for everyone (PDF)</b><small>Cover with who has what, then a page per person with each job's picture. Send it to the team group.</small></button>
+  <button type="button" class="btn ghost rs-big" id="rsPic"><span>📸</span><b>Pictures, one per person</b><small>Each job with its artwork, stage and what to do. Easiest for the team.</small></button>
   <button type="button" class="btn ghost rs-big" id="rsTxt"><span>💬</span><b>Text message</b><small>Short list with icons.</small></button>
   <p class="msg" id="rsMsg"></p><div id="rsPrev" class="rs-prev"></div>`,"rnshare")}
 function loadImg(src,ms){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";let done=false;const f=v=>{if(!done){done=true;ok(v)}};i.onload=()=>f(i);i.onerror=()=>f(null);setTimeout(()=>f(null),ms||5000);i.src=src})}
@@ -2416,6 +2417,43 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
       else{files.forEach(f=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});m.textContent=files.length+" picture"+(files.length==1?"":"s")+" downloaded. Send them on WhatsApp from your photos or downloads."}}
     catch(x){m.className="msg err";m.textContent="Could not make the pictures. Try the text message."}b.disabled=false;return}
   if(b.id==="rsAgain"&&window.__rsFiles){try{await navigator.share({files:window.__rsFiles})}catch(x){}return}
+},true);
+
+/* v38: Right now as ONE document for everyone (PDF): a cover with the day's numbers and who has what, then one page per person
+   with each job's artwork, stage, status and what to do. Shared straight to WhatsApp as a document, or downloaded. */
+async function rnPdf(){const files=await rnCards(),L=rnItems(),J=await loadJsPdf();
+  const doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,H=297,M=12,d=new Date();
+  const ds=d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});const names=Object.keys(by).sort();
+  const cnt=k=>L.filter(x=>k(x)).length;
+  doc.setFillColor(208,62,72);doc.rect(0,0,W,8,"F");
+  try{const lg=await loadImg("tactile-logo.png",3000);if(lg){const c=document.createElement("canvas");c.width=lg.width;c.height=lg.height;c.getContext("2d").drawImage(lg,0,0);doc.addImage(c.toDataURL("image/png"),"PNG",W-M-44,16,44,44*lg.height/lg.width)}}catch(e){}
+  doc.setTextColor(20,20,22);doc.setFont("helvetica","bold");doc.setFontSize(26);doc.text("Right now",M,32);
+  doc.setFont("helvetica","normal");doc.setFontSize(12);doc.setTextColor(110,110,115);doc.text("Tactile Job Stages · "+ds,M,40);
+  const K=[["Things to do",L.length],["Late or due today",cnt(x=>x.c==="late")],["Stuck",cnt(x=>x.c==="stuck")],["Waiting: check, approve, photo, material",cnt(x=>x.c==="need")]];
+  let y=52;K.forEach((k,i)=>{const x=M+i*((W-2*M)/4),w=(W-2*M)/4-4;doc.setFillColor(i===1||i===2?253:243,i===1||i===2?236:241,i===1||i===2?238:236);doc.roundedRect(x,y,w,26,3,3,"F");
+    doc.setTextColor(i===1||i===2?184:20,i===1||i===2?50:20,i===1||i===2?60:22);doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text(String(k[1]),x+4,y+12);
+    doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(90,90,95);doc.text(doc.splitTextToSize(k[0],w-8),x+4,y+19)});
+  y=92;doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(208,62,72);doc.text("Who has what",M,y);y+=4;
+  names.forEach((n,i)=>{y+=9;if(y>H-30){doc.addPage();y=20}const it=by[n],late=it.filter(x=>x.c==="late").length;
+    doc.setDrawColor(227,224,218);doc.line(M,y+3,W-M,y+3);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(20,20,22);doc.text(n,M,y);
+    doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.setTextColor(90,90,95);doc.text(`${it.length} job${it.length==1?"":"s"}${late?` · ${late} late or due today`:""} · jobs ${it.slice(0,6).map(x=>x.j.no).join(", ")}${it.length>6?"…":""}`,M+62,y)});
+  y+=16;if(y>H-40){doc.addPage();y=20}
+  doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20,20,22);doc.text("How to read the pages",M,y);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(90,90,95);
+  ["LATE / DUE TODAY: finish it today.","CHECK: production marks Checked or Returned (with a reason).","APPROVE: the approver approves on the board. Not approved here = not printed.","PHOTO / MATERIAL: add it on the board, then move the job.","STUCK: move it, or tap Why stuck? and say why.","Open the board: g8639113459-ui.github.io/job-stages"].forEach(t=>{y+=6;doc.text("• "+t,M,y)});
+  doc.setFillColor(20,20,22);doc.roundedRect(M,H-26,W-2*M,14,3,3,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Not approved here = not printed.",M+6,H-17);
+  for(const f of files){const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const im=await loadImg(url,5000);if(!im)continue;
+    doc.addPage();const s=Math.min((W-2*M)/im.width,(H-2*M)/im.height),w=im.width*s,h=im.height*s;doc.addImage(url,"JPEG",(W-w)/2,M,w,h)}
+  const blob=doc.output("blob"),name=`Right now ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
+  return new File([blob],name,{type:"application/pdf"})}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
+  if(b.id==="rsDoc"){e.stopImmediatePropagation();const m=$("rsMsg");m.className="msg";m.textContent="Making the document…";b.disabled=true;
+    try{const f=await rnPdf();window.__rsDoc=f;
+      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Right now",text:"Right now · Tactile Job Stages"});m.textContent="Shared."}
+        catch(x){if(!x||x.name!=="AbortError"){m.innerHTML=`Document ready. <button type="button" class="btn" id="rsDocAgain">Send document</button> <a class="btn ghost" href="${URL.createObjectURL(f)}" download="${esc(f.name)}">Download</a>`}else m.textContent=""}}
+      else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();m.textContent=f.name+" downloaded. Send it on WhatsApp as a document."}}
+    catch(x){m.className="msg err";m.textContent="Could not make the document. Check the connection and try again."}b.disabled=false;return}
+  if(b.id==="rsDocAgain"&&window.__rsDoc){try{await navigator.share({files:[window.__rsDoc]})}catch(x){}return}
 },true);
 
 start();
