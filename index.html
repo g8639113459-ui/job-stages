@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161120">
-<script>(function(){var B="202612161120",busy=false;
+<meta name="tjs-build" content="202612161124">
+<script>(function(){var B="202612161124",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1490,7 +1490,7 @@ function newForm(files){
   pending=[];
   show(`<button class="x" aria-label="Close">×</button><h2>New job</h2><p class="sub">Add it the day the work order is raised.</p>
   <div class="reading" id="rd"></div>
-  <div class="two"><div><label for="nNo">Job no</label><input class="in" id="nNo" inputmode="numeric" placeholder="1052"></div>
+  <div class="two"><div><label for="nNo">Job no <span style="font-weight:500;opacity:.6">(auto)</span></label><input class="in" id="nNo" placeholder="Job no"></div>
   <div><label for="nDue">Due date</label><input class="in" id="nDue" type="date"></div></div>
   <label for="nProj">Project</label>${projPicker("nProj",proj||"")}<input type="hidden" id="nClient">
   <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
@@ -1507,8 +1507,8 @@ function newForm(files){
     const prev=$("nSt").querySelector("[aria-pressed=true]").dataset.ns;
     $("nSt").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",String(x===c)));
     if(!$("nOwner").value.trim()||$("nOwner").value===OWNER[prev])$("nOwner").value=OWNER[c.dataset.ns]});
-  wirePicker("nProj");
-  if(files&&files.length)addPending(files,true);else $("nNo").focus();
+  wirePicker("nProj");autoNo();
+  if(files&&files.length)addPending(files,true);
 }
 async function addJob(){
   const m=$("eMsg"),no=$("nNo").value.trim(),client=$("nClient").value.trim()||clientFor();
@@ -1526,8 +1526,9 @@ async function addJob(){
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
   const project=pr.p;
   try{await db.doc("jobs/"+id).set({no,project,client,art:($("nArt")&&/^https?:\/\//i.test($("nArt").value.trim())?$("nArt").value.trim():""),floor:($("nFloor")?$("nFloor").value.trim():""),elements,items:$("nItems").value.trim(),stage:st,stageAt:t,owner:$("nOwner").value.trim(),due:$("nDue").value,notes:"",docs,links,history:[{stage:st,at:t,by:me||""}],created:new Date().toISOString(),updated:new Date().toISOString(),by:me||""});
-    close();toast(`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
-  catch(e){m.className="msg err";m.textContent=(e&&e.message)?e.message:"Could not save. Check the connection and try again."}
+    window.__anTry=0;close();toast(`Job ${no} added`+(docs.length?` with ${docs.length} document${docs.length>1?"s":""}.`:"."))}
+  catch(e){const N=$("nNo");if(N&&N.dataset.auto&&e&&/already on the board/.test(e.message||"")&&(window.__anTry=(window.__anTry||0)+1)<10){N.value=bumpNo(N.value);return addJob()}
+    window.__anTry=0;m.className="msg err";m.textContent=(e&&e.message)?e.message:"Could not save. Check the connection and try again."}
 }
 
 function loadNames(){}
@@ -1774,7 +1775,7 @@ ${c.text?"The work order text:\n"+c.text.slice(0,30000):c.pdf?"The work order is
     const r=await sampler.json(prompt,c.images?{images:c.images}:c.pdf?{pdf:c.pdf}:{});
     if(!$("nNo"))return;
     const put=(id,v)=>{const el=$(id);v=String(v??"").trim();if(el&&v&&!el.value.trim())el.value=v;return!!v};
-    let got=[put("nNo",r&&r.jobNo),put("nClient",r&&r.client),put("nItems",r&&r.items),/^\d{4}-\d{2}-\d{2}$/.test(String(r&&r.due||""))&&put("nDue",r.due)].filter(Boolean).length;
+    let got=[(($("nNo")&&$("nNo").dataset.auto&&r&&r.jobNo)?($("nNo").value="",delete $("nNo").dataset.auto,put("nNo",r.jobNo)):put("nNo",r&&r.jobNo)),put("nClient",r&&r.client),put("nItems",r&&r.items),/^\d{4}-\d{2}-\d{2}$/.test(String(r&&r.due||""))&&put("nDue",r.due)].filter(Boolean).length;
     const els=Array.isArray(r&&r.elements)?r.elements.map(e=>({qty:Math.round(+e.qty),name:String(e.name||"").trim().slice(0,80),size:String(e.size||"").trim().slice(0,30)})).filter(e=>e.name&&e.qty>0&&e.qty<100000):[];
     const box=$("nEls"),cur=readEls("nEls")||[];
     if(els.length&&box&&!cur.length){box.innerHTML=elEditor(els);got++}
@@ -2654,6 +2655,20 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
   const f=(($("nFloor")||{}).value||"").trim();return (p||"—")+(f?", "+f:"")}
+/* v45: job no fills itself — next number in the chosen project's series (MT-13 -> MT-14, 1051 -> 1052); anyone can still type over it */
+function autoNo(){const el=$("nNo");if(!el||(el.value.trim()&&!el.dataset.auto))return;
+  const sel=$("nProj"),p=sel&&sel.value!=="__new"?(sel.value||""):"";
+  const used=new Set(jobs.map(x=>String(x.no).trim().toUpperCase())),pat=/^(.*?)(\d+)$/;
+  const pick=list=>{const g={};list.forEach(n=>{const m=pat.exec(String(n).trim());if(!m)return;const k=m[1],v=+m[2];g[k]=g[k]||{n:0,max:-1,w:1};g[k].n++;if(v>g[k].max){g[k].max=v;g[k].w=m[2].length}});
+    let b=null;for(const k in g)if(b===null||g[k].n>g[b].n||(g[k].n===g[b].n&&g[k].max>g[b].max))b=k;return b===null?null:{pre:b,next:g[b].max+1,w:g[b].w}};
+  let r=p?pick(jobs.filter(x=>projOf(x)===p).map(x=>x.no)):null;
+  if(!r)r=pick(jobs.map(x=>x.no).filter(n=>/^\d+$/.test(String(n).trim())))||{pre:"",next:1001,w:4};
+  let v,guard=0;do{v=r.pre+String(r.next).padStart(r.w,"0");r.next++}while(used.has(v.toUpperCase())&&++guard<5000);
+  el.value=v;el.dataset.auto="1"}
+function bumpNo(v){const m=/^(.*?)(\d+)$/.exec(v);return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):v+"-2"}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="nNo")delete e.target.dataset.auto;if(e.target&&e.target.id==="nProjNew")autoNo()},true);
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="nProj")autoNo()},true);
+
 start();
 }
 </script>
