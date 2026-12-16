@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170228">
-<script>(function(){var B="202612170228",busy=false;
+<meta name="tjs-build" content="202612170237">
+<script>(function(){var B="202612170237",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -905,6 +905,9 @@ details.fold[open]{padding-bottom:12px}
 .rn-th .rn-i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:8px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .rn-th.nopic img{display:none}.rn-th.nopic .rn-i{position:static;width:100%;height:100%;border-radius:0;font-size:18px}
 @media(max-width:620px){.rn-r{grid-template-columns:60px minmax(0,1fr)!important}.rn-th{width:60px;height:60px}.rn-a{grid-column:2}}
+.dlp,.dlset{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+.dlp b{font-weight:800}.dlp.warn7{background:var(--ambbg);border-color:color-mix(in srgb,var(--amb) 50%,var(--line));color:var(--amb)}
+.dlp.hot3,.dlp.over{background:var(--red);border-color:var(--red);color:#fff}.dlset{color:var(--soft);border-style:dashed}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1086,6 +1089,25 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function rnPic(j,icon){const p=(j.docs||[]).filter(isPic).pop();
   if(!p)return `<span class="rn-i" aria-hidden="true">${icon}</span>`;
   return `<button type="button" class="rn-th" data-rno="${esc(j._id)}" aria-label="Open job ${esc(j.no)}"><img src="${esc(imgUrl(p.id,200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('nopic')"><span class="rn-i">${icon}</span></button>`}
+
+/* v79: project deadlines */
+window.__dl=window.__dl||{};
+function dlOf(p){const d=window.__dl&&window.__dl[p];return d&&d.date||""}
+function dlPill(p,g){const d=dlOf(p);
+  if(!d)return canWrite!==false?`<button type="button" class="shr dlset" data-dl="${esc(p)}">🎯 Set deadline</button>`:"";
+  const left=days(today(),d),notProd=g.filter(x=>["Design","Approval","Pre-production check"].includes(x.j.stage)).length,
+    cls=left<0?"over":left<=3?"hot3":left<=7?"warn7":"";
+  return `<button type="button" class="dlp ${cls}" data-dl="${esc(p)}">🎯 Deadline ${esc(nice(d))} · ${left<0?(-left)+" day"+(left==-1?"":"s")+" past":left==0?"today":left+" day"+(left==1?"":"s")+" left"}${notProd?` · <b>${notProd} not in production yet</b>`:""}</button>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dl]");if(!b)return;e.stopPropagation();const p=b.dataset.dl,d=dlOf(p);
+  show(`<button class="x" aria-label="Close">×</button><h2>Project deadline</h2><p class="sub">${esc(p)}</p>
+  <label for="dlDate">Deadline</label><input class="in" id="dlDate" type="date" value="${esc(d||"")}">
+  <p class="note">Every job of this project with no due date, or a due date after this, gets this date. New jobs get it by default.</p>
+  <div class="row"><button class="btn" id="dlSave" type="button">Save deadline</button>${d?`<button class="btn ghost" id="dlDel" type="button">Remove</button>`:""}</div><p class="msg" id="eMsg"></p>`,"deadline");
+  const go=async v=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{const st=await api("setDeadline",p,v,await myName());apply(st);close();toast(v?`Deadline ${nice(v)} set for ${p}`+(st.deadlineSet?` · ${st.deadlineSet} job due dates set`:""):"Deadline removed")}catch(x){m.className="msg err";m.textContent=(x&&x.message)||"Could not save."}};
+  $("dlSave").onclick=()=>{const v=$("dlDate").value;if(!v){toast("Pick the date.");return}go(v)};if($("dlDel"))$("dlDel").onclick=()=>go("")},true);
+(function(){const a0=apply;apply=function(st){if(st&&st.deadlines)window.__dl=st.deadlines;return a0.apply(this,arguments)}})();
+/* new job: picking a project with a deadline fills the due date */
+document.addEventListener("change",e=>{if(!e.target||e.target.id!=="nProj")return;const d=dlOf(e.target.value),n=$("nDue");if(d&&n&&(!n.value||n.value>d))n.value=d});
 function render(){
   const ALL=jobs.map(j=>({j,r:judge(j)}));
   if(proj&&!ALL.some(x=>projOf(x.j)===proj))setProj(null);
@@ -1145,7 +1167,7 @@ function render(){
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gLast=p=>Math.max(...groups[p].map(x=>updT(x.j))),gnames=Object.keys(groups).sort((a,b)=>gLast(b)-gLast(a)||a.localeCompare(b));
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
-    return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr mg" data-rep="${esc(p)}">Report</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
+    return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}${dlPill(p,g)}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr mg" data-rep="${esc(p)}">Report</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
 }
 
 function matDone(j,stage){const L=j.materials||[];return L.length>0||(j.prints||[]).length>0||!!(j.noMat&&Object.keys(j.noMat).length)}
