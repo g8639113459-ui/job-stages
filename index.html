@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170237">
-<script>(function(){var B="202612170237",busy=false;
+<meta name="tjs-build" content="202612170240">
+<script>(function(){var B="202612170240",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1091,7 +1091,6 @@ function rnPic(j,icon){const p=(j.docs||[]).filter(isPic).pop();
   return `<button type="button" class="rn-th" data-rno="${esc(j._id)}" aria-label="Open job ${esc(j.no)}"><img src="${esc(imgUrl(p.id,200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('nopic')"><span class="rn-i">${icon}</span></button>`}
 
 /* v79: project deadlines */
-window.__dl=window.__dl||{};
 function dlOf(p){const d=window.__dl&&window.__dl[p];return d&&d.date||""}
 function dlPill(p,g){const d=dlOf(p);
   if(!d)return canWrite!==false?`<button type="button" class="shr dlset" data-dl="${esc(p)}">🎯 Set deadline</button>`:"";
@@ -1105,7 +1104,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   <div class="row"><button class="btn" id="dlSave" type="button">Save deadline</button>${d?`<button class="btn ghost" id="dlDel" type="button">Remove</button>`:""}</div><p class="msg" id="eMsg"></p>`,"deadline");
   const go=async v=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{const st=await api("setDeadline",p,v,await myName());apply(st);close();toast(v?`Deadline ${nice(v)} set for ${p}`+(st.deadlineSet?` · ${st.deadlineSet} job due dates set`:""):"Deadline removed")}catch(x){m.className="msg err";m.textContent=(x&&x.message)||"Could not save."}};
   $("dlSave").onclick=()=>{const v=$("dlDate").value;if(!v){toast("Pick the date.");return}go(v)};if($("dlDel"))$("dlDel").onclick=()=>go("")},true);
-(function(){const a0=apply;apply=function(st){if(st&&st.deadlines)window.__dl=st.deadlines;return a0.apply(this,arguments)}})();
+(function(){const a0=apply;apply=function(st){let ch=false;if(st&&st.deadlines){ch=JSON.stringify(st.deadlines)!==JSON.stringify(window.__dl||{});window.__dl=st.deadlines;try{localStorage.setItem("tjs_dl",JSON.stringify(st.deadlines))}catch(e){}}const o=a0.apply(this,arguments);if(ch&&st.same){try{render()}catch(e){}}return o}})();
+try{window.__dl=JSON.parse(localStorage.getItem("tjs_dl")||"{}")}catch(e){}
 /* new job: picking a project with a deadline fills the due date */
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="nProj")return;const d=dlOf(e.target.value),n=$("nDue");if(d&&n&&(!n.value||n.value>d))n.value=d});
 function render(){
