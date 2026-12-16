@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170107">
-<script>(function(){var B="202612170107",busy=false;
+<meta name="tjs-build" content="202612170134">
+<script>(function(){var B="202612170134",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1494,7 +1494,7 @@ function openJob(id){
   ${assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:""}
   ${tellHtml(j)}
   ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
-  ${canWrite?`<label>Or set the stage</label><div class="chips">${STAGES.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${s===j.stage}">${s}</button>`).join("")}</div>`:""}
+  ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Production":"Print","QC & Dispatch":"QC","Install & Invoice":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm?` · ${j.stage==="Pre-production check"?"Pre-check":j.stage}`:""}</button>`}).join("")}</div>`:""}
   ${siteHtml(j)}
   ${ckHtml(j)}
   ${payHtml(j)}
