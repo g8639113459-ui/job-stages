@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612162123">
-<script>(function(){var B="202612162123",busy=false;
+<meta name="tjs-build" content="202612162141">
+<script>(function(){var B="202612162141",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -861,6 +861,8 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .tk .qtyhi span{font-size:min(15px,6.5cqw)}
 .tk .qtyhi i{display:inline-block;width:1px;height:28px;background:var(--line);margin:0 4px;align-self:center}
 .tk .qtyhi b.sfb{color:var(--ink)}
+.tk .qtyhi{box-sizing:border-box;max-width:100%;width:fit-content;overflow:hidden}
+.tk .qtyhi em{min-width:0}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
