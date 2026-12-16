@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170246">
-<script>(function(){var B="202612170246",busy=false;
+<meta name="tjs-build" content="202612170249">
+<script>(function(){var B="202612170249",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -936,7 +936,7 @@ details.fold[open]{padding-bottom:12px}
 @media(prefers-reduced-motion:reduce){.dlb,.dl-dot{animation:none!important}}
 @media(max-width:700px){.dlb{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px}.dl-r{grid-column:1/-1}.dl-n b{font-size:48px}.dl-s{font-size:16px}}
 /* top-of-board alert strip */
-#dlAlert{max-width:var(--maxw,1240px);margin:10px auto 0;padding:0 var(--pad,16px);display:grid;gap:8px}
+#dlAlert{display:grid;gap:8px;margin-top:10px;margin-bottom:10px}
 .dla{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .dla b{font-weight:900;text-transform:uppercase;letter-spacing:.04em}.dla span{margin-left:auto;font-weight:700;opacity:.95}.dla em{font-style:normal;font-variant-numeric:tabular-nums}
 .dla.t-calm{background:#fff7e6;color:#8a4b00}.dla.t-orng{background:#ea580c;color:#fff}.dla.t-red{background:#d0021b;color:#fff;animation:dlGlow 2s ease-in-out infinite}.dla.t-crit{background:#a3000f;color:#fff;animation:dlGlow 1s ease-in-out infinite}.dla.t-miss{background:#0d0d0f;color:#ff3b4a}
@@ -1142,7 +1142,7 @@ function dlPill(p,g){const d=dlOf(p);
 setInterval(()=>{document.querySelectorAll("[data-dlclock]").forEach(e=>{e.textContent=dlClock(e.dataset.dlclock)})},30000);
 function dlAlertDraw(){let el=document.getElementById("dlAlert");const L=Object.keys(window.__dl||{}).map(p=>({p,d:dlOf(p)})).filter(x=>x.d&&days(today(),x.d)<=21&&jobs.some(j=>projOf(j)===x.p&&j.stage!=="Invoiced"));
   if(!L.length){if(el)el.remove();return}
-  if(!el){el=document.createElement("div");el.id="dlAlert";const rn=document.getElementById("rightNow");const sec=rn&&rn.closest("section");if(sec)sec.parentNode.insertBefore(el,sec);else document.body.prepend(el)}
+  if(!el){el=document.createElement("div");el.id="dlAlert";const rn=document.getElementById("rightNow");if(rn)rn.parentNode.insertBefore(el,rn);else document.body.prepend(el)}
   el.innerHTML=L.map(x=>{const left=days(today(),x.d),g=jobs.filter(j=>projOf(j)===x.p&&j.stage!=="Invoiced").map(j=>({j,r:judge(j)})),S=dlStats(g);
     return `<button type="button" class="dla ${dlTier(left)}" data-dlgo="${esc(x.p)}"><i class="dl-dot"></i><b>${left<0?"Deadline missed":left+" day"+(left==1?"":"s")+" left"}</b> · ${esc(x.p)} · ${esc(nice(x.d))}<span>${S.notProd} not in production · <em data-dlclock="${esc(x.d)}">${dlClock(x.d)}</em></span></button>`}).join("")}
 (function(){const r0=render;render=function(){const o=r0.apply(this,arguments);try{dlAlertDraw()}catch(e){}return o}})();
