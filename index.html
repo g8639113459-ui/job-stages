@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612162017">
-<script>(function(){var B="202612162017",busy=false;
+<meta name="tjs-build" content="202612162029">
+<script>(function(){var B="202612162029",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -846,7 +846,7 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .aibox .ai-l em{font-style:normal;font-weight:700}
 .aibox .btn{margin-top:8px;width:100%}
 .aibox.run p{display:flex;gap:8px;align-items:center;margin:0}
-.brief{margin:8px 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.brief{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
 .brief summary{font-weight:800;cursor:pointer;font-size:15px}
 .brief ul{margin:6px 0 4px;padding-left:18px;font-size:14.5px;line-height:1.45}
 .tk,.ph{scroll-margin-top:calc(var(--barH,70px) + 64px)}
@@ -2872,9 +2872,13 @@ function aiAuto(){if(typeof jobs==="undefined"||!window.__aiReady)return;
 function briefHtml(){const B=window.__brief;if(!B)return "";let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}
   const S=myStages(),L=[];S.forEach(s=>(B.stations&&B.stations[s]||[]).forEach(x=>L.push(x)));
   const own=/gowtham/i.test(n)&&(B.owner||[]).length;
-  if(!L.length&&!own)return "";
+  if(!L.length&&!own)return S.length?"":`<details class="brief"><summary>✦ Claude's plan for today</summary><p class="bh" style="text-transform:none;letter-spacing:0;font-size:14px">Pick your stations once to see Claude's plan for your work.</p><button type="button" class="btn ghost" data-brief-st="1" style="width:100%;margin:6px 0 4px">Choose my stations</button></details>`;
   return `<details class="brief" open><summary>✦ Claude's plan for today</summary>${own?`<p class="bh">For you as MD</p><ul>${B.owner.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${L.length?`${own?`<p class="bh">Your stations</p>`:""}<ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</details>`}
-(function(){const t0=myTodayTick;myTodayTick=function(){const o=t0.apply(this,arguments);try{const el=document.getElementById("myToday");if(el){const h=briefHtml(),old=el.querySelector(".brief");if(old)old.remove();if(h){const hd=el.querySelector(".mt-h");if(hd)hd.insertAdjacentHTML("afterend",h);else el.insertAdjacentHTML("afterbegin",h)}}}catch(e){}return o}})();
+function briefDraw(){const rn=document.getElementById("rightNow");if(!rn)return;let el=document.getElementById("briefBox");
+  if(!el){el=document.createElement("section");el.id="briefBox";el.className="wrap";el.setAttribute("aria-label","Claude's plan for today");rn.closest("section").after(el)}
+  const h=briefHtml();if(el.__h!==h){el.__h=h;el.innerHTML=h}}
+(function(){const r1=apply;apply=function(st){const o=r1.apply(this,arguments);try{briefDraw()}catch(e){}return o}})();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-brief-st]");if(b&&typeof mySheet==="function")mySheet()});
 start();
 }
 </script>
