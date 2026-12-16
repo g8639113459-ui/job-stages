@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170215">
-<script>(function(){var B="202612170215",busy=false;
+<meta name="tjs-build" content="202612170228">
+<script>(function(){var B="202612170228",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -898,6 +898,13 @@ details.fold[open]{padding-bottom:12px}
 #selBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px);flex-wrap:wrap}
 #selBar span{font-size:16px;margin-right:4px}#selBar .btn{min-height:46px;padding:0 16px}#selBar .btn.ghost{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.35)}
 #selBar .btn[disabled]{opacity:.45}.qc.selon{background:#1f7a4d;color:#fff;border-color:#1f7a4d}
+.rn-r{grid-template-columns:72px minmax(0,1fr) auto}
+.rn-r>.rn-i{justify-self:center}
+.rn-th{position:relative;width:72px;height:72px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:light-dark(#fff,#0f0f13);padding:0;cursor:pointer}
+.rn-th img{width:100%;height:100%;object-fit:contain;display:block}
+.rn-th .rn-i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:8px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.rn-th.nopic img{display:none}.rn-th.nopic .rn-i{position:static;width:100%;height:100%;border-radius:0;font-size:18px}
+@media(max-width:620px){.rn-r{grid-template-columns:60px minmax(0,1fr)!important}.rn-th{width:60px;height:60px}.rn-a{grid-column:2}}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1074,6 +1081,11 @@ async function quickAppr(id){const j=jobs.find(x=>x._id===id);if(!j||j.appr)retu
   try{apply(await api("quickApprove",j.no,me));if(openId===id){openSig="";openJob(id)}}
   catch(e){Object.assign(j,prev);try{render();if(openId===id){openSig="";openJob(id)}}catch(x){}toast("Could not approve job "+j.no+": "+((e&&e.message)||"try again"))}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#apQuick");if(b&&openId){e.stopPropagation();quickAppr(openId)}},true);
+
+/* v78: a picture of the job in Right now, so people know which job it is at a glance */
+function rnPic(j,icon){const p=(j.docs||[]).filter(isPic).pop();
+  if(!p)return `<span class="rn-i" aria-hidden="true">${icon}</span>`;
+  return `<button type="button" class="rn-th" data-rno="${esc(j._id)}" aria-label="Open job ${esc(j.no)}"><img src="${esc(imgUrl(p.id,200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('nopic')"><span class="rn-i">${icon}</span></button>`}
 function render(){
   const ALL=jobs.map(j=>({j,r:judge(j)}));
   if(proj&&!ALL.some(x=>projOf(x.j)===proj))setProj(null);
@@ -2390,7 +2402,7 @@ function rnTick(){const el=$("rightNow");if(!el)return;const L=rnItems(),S=(type
   el.innerHTML=`<div class="rn-h"><span class="rn-t">Right now</span><span class="rn-n">${L.length?`${L.length} thing${L.length==1?"":"s"} to do`:"All clear"}</span>
     ${S.length?`<span class="rn-sc"><button type="button" data-rns="all" aria-pressed="${rnScope==="all"}">Everyone</button><button type="button" data-rns="mine" aria-pressed="${rnScope==="mine"}">My stages</button></span>`:""}
     ${L.length?`<button type="button" class="rn-wa" id="rnWa">Share on WhatsApp</button>`:""}</div>
-  ${L.length?`<ol class="rn-l">${show.map((x,i)=>`<li class="rn-r ${x.c}"><span class="rn-i" aria-hidden="true">${ic[x.c]}</span>
+  ${L.length?`<ol class="rn-l">${show.map((x,i)=>`<li class="rn-r ${x.c}">${rnPic(x.j,ic[x.c])}
     <button type="button" class="rn-m" data-rno="${esc(x.j._id)}"><b>Job ${esc(x.j.no)} <span>${esc(x.txt)}</span></b><small>${esc(x.hint)} · ${esc(x.who)} · ${esc(projOf(x.j))}</small></button>
     <span class="rn-a">${btn(x,x.act)}</span></li>`).join("")}</ol>
     ${L.length>((typeof CLEAN!=="undefined"&&CLEAN)?3:5)?`<button type="button" class="rn-more" id="rnMore">${rnAll?"Show top 5":"See all "+Math.min(L.length,15)+(L.length>15?" of "+L.length:"")}</button>`:""}`
