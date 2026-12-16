@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161248">
-<script>(function(){var B="202612161248",busy=false;
+<meta name="tjs-build" content="202612161355">
+<script>(function(){var B="202612161355",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -818,6 +818,9 @@ body.clean footer{padding-top:10px}
 .tkdel.arm{background:#d33a43;font-size:13px;letter-spacing:.02em}
 .tk.gone{opacity:0;transform:scale(.96);transition:opacity .2s,transform .2s;pointer-events:none}
 #outPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;max-width:92vw;padding:9px 16px;border-radius:999px;background:#1f6f43;color:#fff;font:600 13px Montserrat,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+/* v52: Right now second line wraps to 2 lines instead of "…"; stage names in the rail stay within 2 lines */
+.rn-m small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+.stop small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -971,7 +974,7 @@ function render(){
   $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
   $("stops").innerHTML=STAGES.map(s=>{
     const here=all.filter(x=>x.j.stage===s),hot=here.filter(x=>x.r.f==="stuck").length;
-    return `<button class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${stage===s}"><span class="ring">${here.length}</span><small>${s}</small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
+    return `<button class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${stage===s}"><span class="ring">${here.length}</span><small>${s==="Pre-production check"?"Pre-check":s}</small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
   document.querySelectorAll(".cnt").forEach(b=>b.setAttribute("aria-pressed",String(!stage&&filter===b.dataset.f&&filter!=="live")));
   const q=$("q").value.trim().toLowerCase();
   const pmap={};liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
