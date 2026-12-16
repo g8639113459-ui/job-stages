@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161211">
-<script>(function(){var B="202612161211",busy=false;
+<meta name="tjs-build" content="202612161232">
+<script>(function(){var B="202612161232",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1862,7 +1862,7 @@ async function poll(){
   clearTimeout(pollT);if(busy)return;busy=true;
   try{apply(await api("getState",ver))}catch(e){sync(false,jobs.length?"Offline · showing the last copy":"Can't reach the board · retrying");
     if(!jobs.length)$("list").innerHTML=`<div class="empty"><b>Can't reach the board yet.</b>Check the connection. It retries by itself.</div>`}
-  busy=false;pollT=setTimeout(poll,document.hidden?60000:12000);
+  busy=false;pollT=setTimeout(poll,document.hidden?60000:(window.__liveOn?45000:12000));
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 
@@ -2720,6 +2720,18 @@ async function flushOut(){if(outBusy||!OUT.length){outTick();return}outBusy=true
 window.addEventListener("online",()=>{outWait=0;flushOut()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&OUT.length){outWait=0;flushOut()}});
 setTimeout(flushOut,1500);
+
+/* v50: live board — Firebase tells every phone the moment anything changes (only a version number travels; job data still comes from the team-only Google server) */
+(function(){
+  const CFG={apiKey:"AIzaSyDNSyt1nzZs6iQsl7tHBEB5AG2w6a1YoUI",authDomain:"tactile-job-stages.firebaseapp.com",projectId:"tactile-job-stages",appId:"1:163584037147:web:888ab4448343e39a3283be"};
+  let started=false;
+  async function live(){if(started||!window.fetch)return;started=true;
+    try{const V="10.12.2",A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+      const app=A.initializeApp(CFG,"tjs-live"),fdb=F.getFirestore(app);
+      F.onSnapshot(F.doc(fdb,"live","board"),s=>{window.__liveOn=true;const d=s.data();if(d&&+d.ver>+ver){clearTimeout(pollT);setTimeout(poll,busy?800:0)}},()=>{window.__liveOn=false;started=false;setTimeout(live,30000)});
+    }catch(e){window.__liveOn=false;started=false;setTimeout(live,60000)}}
+  setTimeout(live,1500);
+})();
 
 start();
 }
