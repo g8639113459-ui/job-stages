@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170138">
-<script>(function(){var B="202612170138",busy=false;
+<meta name="tjs-build" content="202612170151">
+<script>(function(){var B="202612170151",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -882,6 +882,14 @@ details.aibox.mk>summary{list-style:none;cursor:pointer}details.aibox.mk>summary
 .mk-l{margin:0;padding-left:20px}.mk-l li{font-size:15px;margin:0 0 4px}.mk-l span{color:var(--soft)}
 .mk-te{margin:10px 0 6px;font-size:15px}.mk-te summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
 .prog{grid-template-columns:repeat(5,1fr)!important}.tvrail{grid-template-columns:repeat(5,1fr)!important}
+details.fold{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 12px;padding:0 16px}
+details.fold>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(-135deg)}
+details.fold>summary small{font-weight:500;color:var(--soft);font-size:13px}
+details.fold[open]{padding-bottom:12px}
+.fwarn{font-style:normal;color:var(--red-ink,var(--red));font-size:13px;font-weight:800}.fchk{font-style:normal;color:var(--amb);font-size:13px;font-weight:800}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1039,6 +1047,16 @@ function nextOf(st){return NEXT5[st]||null}
 /* v73: step label for a stage, e.g. "Production · Print"; counts per step from a {stage: n} map */
 function stepLbl(st){const i=stepIx(st);if(i<0)return st||"No stage";const nm=STEPS[i][0];return STEPS[i][1].length>1&&st!==nm?nm+" · "+(st==="Pre-production check"?"Pre-check":st):nm}
 function stepCounts(m){return STEPS.map(([nm,L])=>({nm,s:L[0],v:L.reduce((a,x)=>a+((m||{})[x]||0),0)}))}
+
+/* v74: folds keep the job screen short; their open/closed state survives live updates */
+const FOLD={};
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold)FOLD[d.dataset.fold]=d.open},true);
+function fold(k,t,html){return html&&String(html).trim()?`<details class="fold" data-fold="${k}" ${FOLD[k]?"open":""}><summary>${t}</summary>${html}</details>`:""}
+function aiSumm(j){const c=j.aicheck,n=c&&(c.issues||[]).length;return "✦ Claude: artwork check and how to make it"+(c&&c.verdict==="problem"?` <em class="fwarn">${n} problem${n==1?"":"s"}</em>`:c&&c.verdict==="check"?` <em class="fchk">${n} to check</em>`:"")}
+/* anything that sends the user to a field inside a fold opens the fold first */
+(function(){const f0=HTMLElement.prototype.focus,s0=Element.prototype.scrollIntoView;
+  HTMLElement.prototype.focus=function(){try{const d=this.closest&&this.closest("details.fold");if(d&&!d.open){d.open=true;FOLD[d.dataset.fold]=true}}catch(e){}return f0.apply(this,arguments)};
+  Element.prototype.scrollIntoView=function(){try{const d=this.closest&&this.closest("details.fold");if(d&&!d.open){d.open=true;FOLD[d.dataset.fold]=true}}catch(e){}return s0.apply(this,arguments)}})();
 function render(){
   const ALL=jobs.map(j=>({j,r:judge(j)}));
   if(proj&&!ALL.some(x=>projOf(x.j)===proj))setProj(null);
@@ -1489,20 +1507,14 @@ function openJob(id){
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${gateHtml(j)}
-  ${aiHtml(j)}
   ${matHtml(j)}
   ${printHtml(j)}
-  ${costHtml(j)}
-  ${prodHtml(j,canWrite!==false)}
-  ${docsHtml(j.docs||[],canWrite!==false)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>Photo needed at ${esc(j.stage)}.</b> Add a photo of the finished work, then move the job on. It also shows on the client link.<br><button type="button" id="noPic">No photo possible here</button></div>`:""}
-  ${assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:""}
-  ${tellHtml(j)}
   ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Production":"Print","QC & Dispatch":"QC","Install & Invoice":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm?` · ${j.stage==="Pre-production check"?"Pre-check":j.stage}`:""}</button>`}).join("")}</div>`:""}
-  ${siteHtml(j)}
-  ${ckHtml(j)}
-  ${payHtml(j)}
+  <p class="msg" id="eMsg"></p>
+  ${fold("ai",aiSumm(j),aiHtml(j))}
+  <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>✎ Edit details <small>items, due date, links, notes</small></summary>
   <label>Items: size, quantity, material${revTag(j)}</label>${canWrite!==false&&!isLocked(j)?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:(isLocked(j)?`<p class="elk">Locked after approval. Tap Edit in Approval to change.</p>`:"")+elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
   <label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}<input type="hidden" id="eClient" value="${esc(j.client)}">
   <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
@@ -1515,9 +1527,11 @@ function openJob(id){
   <label for="eQuote">Quoted value ₹ (whole job, optional)</label><input class="in" id="eQuote" inputmode="numeric" value="${esc(j.quote||"")}" ${canWrite?"":"readonly"} placeholder="e.g. 85000">
   <label for="eNotes">Notes</label><textarea class="in" id="eNotes" ${canWrite?"":"readonly"}>${esc(j.notes)}</textarea>
   ${canWrite?`<div class="row"><button class="btn ghost delb" id="eDel" type="button">Delete job</button></div><div class="delc hide" id="eDelC" role="alert"><p>Delete job <b>${esc(j.no)}</b>? It goes off the board for everyone. You can bring it back from <b>Deleted jobs</b> at the bottom of the board.</p><div class="row"><button class="btn delb2" id="eDelYes" type="button">Yes, delete</button><button class="btn ghost" id="eDelNo" type="button">Cancel</button></div></div>`:""}
-  <p class="msg" id="eMsg"></p>
   ${canWrite?`<div class="savebar"><button class="btn" id="eSave" type="button">Save changes</button></div>`:""}
-  <label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`);
+  </details>
+  ${fold("files","📎 Files, photos and client update",docsHtml(j.docs||[],canWrite!==false)+(assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:"")+prodHtml(j,canWrite!==false)+tellHtml(j)+costHtml(j))}
+  ${fold("site","🧰 Site, checklist and payment",siteHtml(j)+ckHtml(j)+payHtml(j))}
+  ${fold("hist","🕘 History",`<label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`)}`);
   if(lastMsg&&lastMsg.id===id){$("eMsg").className=lastMsg.cls;$("eMsg").textContent=lastMsg.text}
   wirePicker("eProj");wireMat();
   if(!shareCache)loadShares().then(()=>{if(openId===id){openSig="";openJob(id)}});
@@ -1590,19 +1604,22 @@ $("sheet").addEventListener("click",e=>{
 
 function newForm(files){
   pending=[];
-  show(`<button class="x" aria-label="Close">×</button><h2>New job</h2><p class="sub">Add it the day the work order is raised.</p>
+  show(`<button class="x" aria-label="Close">×</button><h2>New job</h2><p class="sub">Add the work order, or just type what and how many.</p>
   <button class="dz wo1" id="dzNew">📄 Add the work order <span style="font-weight:500;display:block;font-size:13px;opacity:.75">Photo or PDF. Job no, date and items fill in by themselves.</span></button><ul class="docs" id="nDocs"></ul>
   <div class="reading" id="rd"></div>
-  <div class="two"><div><label for="nNo">Job no <span style="font-weight:500;opacity:.6">(auto)</span></label><input class="in" id="nNo" placeholder="Job no"></div>
+  <label for="nItems">What is it?</label><input class="in" id="nItems" placeholder="e.g. Room signs, floor 7">
+  <div class="two"><div><label for="nQty">How many</label><input class="in" id="nQty" inputmode="numeric" placeholder="e.g. 12"></div>
   <div><label for="nDue">Due date</label><input class="in" id="nDue" type="date"></div></div>
   <label for="nProj">Project</label>${projPicker("nProj",proj||"")}<input type="hidden" id="nClient">
+  <details class="fold" data-fold="nmore"><summary>More details <small>job no, floor, sizes, links, stage</small></summary>
+  <label for="nNo">Job no <span style="font-weight:500;opacity:.6">(auto)</span></label><input class="in" id="nNo" placeholder="Job no">
   <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
   <label>Items</label><div class="elsum" id="nElSum">Filled in automatically from the work order.</div><button type="button" class="linkb" id="nElHand">Type items by hand</button><div id="nElWrap" class="hide"><div class="eled" id="nEls">${elEditor([])}</div></div>
   <label for="nArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="Paste the Google Drive or OneDrive link">
   <label for="nPdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><input class="in" id="nPdf" type="url" inputmode="url" placeholder="Paste the PDF link">
-  <label for="nItems">Description</label><textarea class="in" id="nItems" placeholder="What is being made, material, finish"></textarea>
   <label>Stage now</label><div class="chips" id="nSt">${[["Design","Design"],["Pre-production check","Pre-check"]].map(([s,l],i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${l}</button>`).join("")}</div>
   <label for="nOwner">Owner</label><input class="in" id="nOwner" value="${OWNER.Design}">
+  </details>
   <div class="row"><button class="btn" id="nSave">Add to the board</button></div><p class="msg" id="eMsg"></p>`);
   $("nSt").addEventListener("click",e=>{const c=e.target.closest("[data-ns]");if(!c)return;
     const prev=$("nSt").querySelector("[aria-pressed=true]").dataset.ns;
@@ -1614,7 +1631,7 @@ function newForm(files){
 async function addJob(){
   const m=$("eMsg"),no=$("nNo").value.trim(),client=$("nClient").value.trim()||clientFor();
   const st=$("nSt").querySelector("[aria-pressed=true]").dataset.ns;
-  if(!no){m.className="msg err";m.textContent="Type the job no.";return}
+  if(!no){const pr0=readProj("nProj");m.className="msg err";m.textContent=pr0.err||"Type the job no.";if(!pr0.err)$("nNo").focus();return}
   const id=no.replace(/[^A-Za-z0-9_\-~:@+]/g,"-").slice(0,80);
   if(jobs.some(x=>x._id===id)){m.className="msg err";m.textContent=`Job ${no} is already on the board.`;return}
   if(!$("nNo").dataset.auto&&typeof delJobs!=="undefined"&&delJobs.some(x=>x._id===id)){m.className="msg err";m.textContent=`Job ${no} belongs to a deleted job (see ☰ More → Deleted jobs). Use another number.`;return}
@@ -1626,6 +1643,9 @@ async function addJob(){
   if(lk){const L=linkOf(lk);if(!L){m.className="msg err";m.textContent="The production file link must be a full https link.";return}links=[Object.assign(L,{label:"Print file",at:t,by:me||""})]}
   if(pending.length){m.textContent="Saving the document"+(pending.length>1?"s":"")+"…";docs=await uploadAll(pending.map(x=>x.file),me);}
   const elements=readEls("nEls");if(elements===null){m.className="msg err";m.textContent="Check the quantities: whole numbers only.";return}
+  {const qn=+String(($("nQty")||{}).value||"").replace(/[^0-9]/g,"");
+   if(!elements.length){if(!(qn>0)){m.className="msg err";m.textContent="Add how many, or add the work order.";$("nQty").style.borderColor="var(--red)";$("nQty").focus();return}
+     elements.push({qty:qn,name:($("nItems").value.trim()||"Item").slice(0,80)})}}
   if(elements.some(x=>!(+x.qty>0))){m.className="msg err";m.textContent="Every item needs a quantity of 1 or more.";if(typeof elHand==="function")elHand();return}
   if(!$("nDue").value){m.className="msg err";m.textContent="Add the due date.";$("nDue").style.borderColor="var(--red)";$("nDue").focus();return}
   const pr=readProj("nProj");if(pr.err){m.className="msg err";m.textContent=pr.err;return}
@@ -2786,7 +2806,7 @@ document.addEventListener("change",e=>{if(e.target&&e.target.id==="nProj")autoNo
 
 /* v46: items come from the work order — the hand editor stays folded away unless needed */
 function elHand(){const w=$("nElWrap"),s=$("nElSum"),b=$("nElHand");if(w)w.classList.remove("hide");if(s)s.classList.add("hide");if(b)b.classList.add("hide")}
-function elSum(){const s=$("nElSum"),L=readEls("nEls")||[];if(!s||!L.length)return;
+function elSum(){const s=$("nElSum"),L=readEls("nEls")||[];if(!s||!L.length)return;try{const q=$("nQty"),t=L.reduce((a,e)=>a+(+e.qty||0),0);if(q&&t){q.value="";q.placeholder=t+" (from the work order)"}}catch(e){}
   const pcs=L.reduce((a,e)=>a+(+e.qty||0),0);
   s.innerHTML=`<b>From the work order · ${pcs} pcs</b>`+L.map(e=>`<div>${e.qty} × ${esc(e.name)}${e.size?` <span>· ${esc(e.size)}</span>`:""}</div>`).join("");
   const b=$("nElHand");if(b)b.textContent="Change items"}
