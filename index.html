@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160646">
-<script>(function(){var B="202612160646",busy=false;
+<meta name="tjs-build" content="202612160813">
+<script>(function(){var B="202612160813",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -642,6 +642,40 @@ footer .btn{height:44px!important;font-size:14px!important}
 .mywrap{flex-wrap:wrap}
 @media(max-width:620px){#flBtn{flex:1 1 100%;justify-content:center}}
 
+/* v31: compact job cards (about half the size), no empty space under short cards */
+.list{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;align-items:start}
+.tk{padding:8px 8px 8px 12px;gap:5px;border-radius:4px}
+.tk::before{width:5px}
+.tk .top{margin:-8px -8px 0 -12px;padding:6px 8px 5px 12px}
+.tk .cover{margin:-8px -8px 0 -12px;aspect-ratio:2/1}
+.tk .cover+.top{margin-top:0}
+.tk .cover b{font-size:10.5px;padding:2px 7px;right:6px;bottom:6px}
+.tk .no,.tk .no{font-size:20px;letter-spacing:-.02em}
+.tk .flag{font-size:9.5px;padding:2px 7px 2px 6px;gap:4px;letter-spacing:.04em}
+.tk .flag::before{width:6px;height:6px}
+.tk .cl{font-size:12.5px}
+.tk .els{gap:1px;padding:0}
+.tk .el{grid-template-columns:2.1em minmax(0,1fr);gap:6px;font-size:12.5px;line-height:1.25}
+.tk .el b{font-size:14px}
+.tk .el small{font-size:10.5px}
+.tk .els .more{font-size:11px;padding-left:calc(2.1em + 6px)}
+.tk .it{font-size:12.5px}
+.tk .tot{font-size:11.5px;gap:6px;padding-top:3px;grid-template-columns:2.1em auto}.tk .tot b{font-size:16px}
+.tk .meta{font-size:11.5px;gap:3px 9px}
+.tk .meta .due::before,.tk .meta .own::before,.tk .meta .at::before{width:11px;height:11px}
+.tk .pill{font-size:9px;padding:2px 6px;letter-spacing:.06em}
+.tk .nomat,.tk .nopic,.tk .nopf{font-size:10.5px;padding:1px 6px}
+.tk .mcost{font-size:11.5px}
+.prog{gap:2px}.prog i{height:3px}
+.tk .whyb,.tk .whyr{min-height:32px;font-size:11.5px;border-radius:6px;padding:0 8px;border-width:1.2px}
+.qm,.tk .qm{min-height:40px;font-size:13px;border-radius:4px;margin-top:2px}
+.ph{margin-top:16px;padding:8px 0 4px}.ph:first-child{margin-top:0}
+@media(max-width:620px){.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.qm,.tk .qm{min-height:40px;font-size:12.5px}.tk .no{font-size:19px}.tk .flag{font-size:9px}}
+@media(max-width:340px){.list{grid-template-columns:1fr}}
+.tk .el>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .qm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.tk .whyb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 </style>
 </head>
 <body>
@@ -828,7 +862,7 @@ function render(){
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
+      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -1396,7 +1430,7 @@ function cleanEls(a){return (Array.isArray(a)?a:[]).filter(e=>e&&(e.name||e.qty)
 function boldQty(t){return esc(t).replace(/(^|[,;:(]\s*|\band\s+)(\d{1,5})(?=\s+(?!(?:mm|cm|m|in|inch|inches|ft|feet|x|X)\b)[A-Za-z])/g,"$1<b>$2</b>")}
 function elList(a,max){a=cleanEls(a);if(!a.length)return "";const show=max?a.slice(0,max):a,sum=a.reduce((s,e)=>s+qn(e.qty),0);
   return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more element${a.length-max>1?"s":""}</span>`:""}${a.length>1?`<span class="tot"><b>${sum}</b><span>pieces in total</span></span>`:""}</span>`}
-function elCard(j){return elList(j.elements,5)||`<span class="it">${boldQty(j.items)}</span>`}
+function elCard(j){return elList(j.elements,3)||`<span class="it">${boldQty(j.items)}</span>`}
 function elRow(e){return `<div class="er"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><input class="nm" aria-label="Element" value="${esc(e.name||"")}" placeholder="Element, e.g. Hose reel beacon"><input class="sz" aria-label="Size" value="${esc(e.size||"")}" placeholder="Size"><button data-rmel aria-label="Remove element">×</button></div>`}
 function elEditor(a){a=cleanEls(a);const sum=a.reduce((s,e)=>s+qn(e.qty),0);
   return `<div class="rows">${(a.length?a:[{}]).map(elRow).join("")}</div><div class="eadd"><button data-addel>+ Add element</button><span class="etot">Total <b>${sum}</b> pcs</span></div>`}
@@ -1733,7 +1767,7 @@ function myTodayTick(){const el=document.getElementById("myToday");if(!el||typeo
     return `<div class="mt-row${r.f==="stuck"?" stk":""}" data-stage="${esc(j.stage||"")}" data-open="${esc(j._id)}">
       <button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${esc(j.no)}</span>
       <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(j.stage||"No stage")}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span></button>
-      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material, then move":pNeed?"Add photo, then move":"Move to "+esc(nx)+" →"}</button>`:`<span></span>`}</div>`};
+      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":"Move to "+esc(nx)+" →"}</button>`:`<span></span>`}</div>`};
   const top=mine.slice(0,5);
   el.innerHTML=head+top.map(row).join("")+`<div class="mt-f">${mine.length>5?`<button type="button" data-mt="all">See all ${mine.length} of my jobs</button>`:""}<button type="button" class="ln" data-mt="stages">${S.length?"Change my stations":"Choose my stations"}</button></div>`;
 }
