@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612162106">
-<script>(function(){var B="202612162106",busy=false;
+<meta name="tjs-build" content="202612162116">
+<script>(function(){var B="202612162116",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1228,7 +1228,7 @@ $("helpBtn").addEventListener("click",guideSheet);
 try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if($("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
 
 /* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
-const PROOF=["QC","Install"];
+const PROOF=[];  /* v65: Gowtham 16 Dec: no photos required at any stage */
 function picDone(j,stage){const from=j.stageAt||"";return (j.docs||[]).some(d=>isPic(d)&&d.tag!=="before"&&(d.stage?d.stage===stage&&String(d.at||"")>=from:String(d.at||"")>from))||!!(j.noPic&&j.noPic[stage])}
 function needPic(j){return PROOF.includes(j.stage)&&!picDone(j,j.stage)}
 const REASONS=["Waiting for client approval","Waiting for material","Machine down","Waiting for site","Not enough people","Design changes","Other"];
