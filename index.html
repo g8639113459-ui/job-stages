@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612162029">
-<script>(function(){var B="202612162029",busy=false;
+<meta name="tjs-build" content="202612162106">
+<script>(function(){var B="202612162106",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -851,6 +851,9 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .brief ul{margin:6px 0 4px;padding-left:18px;font-size:14.5px;line-height:1.45}
 .tk,.ph{scroll-margin-top:calc(var(--barH,70px) + 64px)}
 .brief .bh{margin:8px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.tk .qtyhi{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px;padding:6px 12px;border-radius:12px;background:var(--redbg);width:max-content;max-width:100%}
+.tk .qtyhi b{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--red);font-variant-numeric:tabular-nums}
+.tk .qtyhi span{font-size:15px;font-weight:700;color:var(--ink);opacity:.75}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1630,7 +1633,9 @@ function boldQty(t){return esc(t).replace(/(^|[,;:(]\s*|\band\s+)(\d{1,5})(?=\s+
 function elList(a,max){a=cleanEls(a);if(!a.length)return "";const show=max?a.slice(0,max):a,sum=a.reduce((s,e)=>s+qn(e.qty),0);
   const sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
   return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}${!max&&(e.mat||e.lam)?` <small>· ${esc([e.mat,e.lam].filter(Boolean).join(" + "))}</small>`:""}${!max&&(+e.sft||sftOf(e))?` <small>· ${+e.sft||sftOf(e)} SFT</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more item${a.length-max>1?"s":""}</span>`:""}${a.length>1||sf?`<span class="tot"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:""}</span>`}
-function elCard(j){return elList(j.elements,3)||`<span class="it">${boldQty(j.items)}</span>`}
+function elCard(j){const L=elList(j.elements,3);if(!L)return `<span class="it">${boldQty(j.items)}</span>`;
+  const a=cleanEls(j.elements),sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
+  return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum?`<span class="qtyhi" aria-label="Quantity ${sum} pieces"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:"")}
 function elRow(e){const sft=+e.sft||sftOf(e);return `<div class="er" data-size="${esc(e.size||"")}"><div class="er2"><input class="nm" aria-label="Item" value="${esc(e.name||"")}" placeholder="Item, e.g. Hose reel beacon"><button data-rmel aria-label="Remove item">×</button></div>
   <div class="er3"><input class="w" type="number" min="0" step="1" inputmode="numeric" aria-label="Width in mm" value="${e.w||""}" placeholder="W mm${e.size&&!e.w?" ("+esc(e.size)+")":""}"><input class="h" type="number" min="0" step="1" inputmode="numeric" aria-label="Height in mm" value="${e.h||""}" placeholder="H mm"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><span class="sft"><b>${sft||"–"}</b><small>SFT</small></span></div>
   <div class="er4"><input class="emat" aria-label="Material" list="elMats" value="${esc(e.mat||"")}" placeholder="Material"><input class="elam" aria-label="Lamination" list="elLams" value="${esc(e.lam||"")}" placeholder="Lamination"></div></div>`}
