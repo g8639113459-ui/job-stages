@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161002">
-<script>(function(){var B="202612161002",busy=false;
+<meta name="tjs-build" content="202612161115">
+<script>(function(){var B="202612161115",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -23,7 +23,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted)check()});})();</s
 <meta name="description" content="Tactile Artworks Job Stages: every factory job, its stage, owner and due date, live for the whole team.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0f">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cardo:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cardo:ital@1&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cardo:ital@1&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: a factory floor board: plain words, big targets, one glance tells what is stuck.
    IDEA: the production line itself: eight stations on one rail, each job a ticket hanging under it.
@@ -808,6 +808,7 @@ body.clean footer{padding-top:10px}
 @media(max-width:620px){body.clean .hd .eyb{display:none}body.clean .hd h1{font-size:22px;white-space:nowrap}body.clean .hbtn,body.clean .langbtn{width:auto;min-width:40px;height:40px;min-height:40px;padding:0 10px}body.clean .langbtn{margin-right:4px}}
 @media(max-width:620px){body.clean .hd{gap:8px}body.clean .hd h1{font-size:19px;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}body.clean .hd .plate img{width:72px;height:auto}body.clean .hd .hi{display:none}}
 .more-g{margin-top:8px}
+#newVer{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;border:0;border-radius:999px;padding:10px 18px;background:#121212;color:#fff;font:700 14px Montserrat,system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -2637,6 +2638,21 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const g=document.querySelector('section[aria-label="Rule"]');if(g)g.insertAdjacentHTML("beforebegin",`<section class="wrap" aria-label="Today numbers"><div class="kstrip" id="kStrip"></div></section>`);
   const obs=new MutationObserver(()=>{cancelAnimationFrame(window.__ckF);window.__ckF=requestAnimationFrame(cleanTick)});["nLive","nStuck","nOver","scPts","scStreak"].forEach(id=>{const e=$(id);if(e)obs.observe(e,{childList:true,characterData:true,subtree:true})});
   setTimeout(cleanTick,0)})();
+
+/* v43 speed: the phone opens its saved copy at once; when a new version arrives the page refreshes itself
+   (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  let pending=false,lastTouch=0;
+  ["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{lastTouch=Date.now()},true));
+  const busy=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+    if(document.querySelector(".veil:not(.hide)"))return true;return Date.now()-lastTouch<4000};
+  const pill=()=>{if(document.getElementById("newVer"))return;const b=document.createElement("button");b.id="newVer";b.type="button";
+    b.textContent="↻ New version · tap";b.onclick=()=>location.reload();document.body.appendChild(b)};
+  const go=()=>{if(!pending)return;if(document.hidden||!busy()){location.reload();return}pill();setTimeout(go,5000)};
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t==="tjs-new"){pending=true;go()}});
+  document.addEventListener("visibilitychange",()=>{if(pending&&document.visibilityState==="visible")location.reload()});
+})();
 
 start();
 }
