@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160813">
-<script>(function(){var B="202612160813",busy=false;
+<meta name="tjs-build" content="202612160820">
+<script>(function(){var B="202612160820",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -642,39 +642,64 @@ footer .btn{height:44px!important;font-size:14px!important}
 .mywrap{flex-wrap:wrap}
 @media(max-width:620px){#flBtn{flex:1 1 100%;justify-content:center}}
 
-/* v31: compact job cards (about half the size), no empty space under short cards */
-.list{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;align-items:start}
-.tk{padding:8px 8px 8px 12px;gap:5px;border-radius:4px}
-.tk::before{width:5px}
-.tk .top{margin:-8px -8px 0 -12px;padding:6px 8px 5px 12px}
-.tk .cover{margin:-8px -8px 0 -12px;aspect-ratio:2/1}
-.tk .cover+.top{margin-top:0}
-.tk .cover b{font-size:10.5px;padding:2px 7px;right:6px;bottom:6px}
-.tk .no,.tk .no{font-size:20px;letter-spacing:-.02em}
-.tk .flag{font-size:9.5px;padding:2px 7px 2px 6px;gap:4px;letter-spacing:.04em}
+/* ===== v32 job cards: 8 px grid (Müller-Brockmann), one clear hierarchy, colour only where it means something =====
+   Hierarchy: 1 picture · 2 job number + status · 3 what it is · 4 stage and time · 5 one action.
+   Colour: red = act now (stuck, late) · amber = waiting on an input · green = on track · stage colour = department. */
+.list{grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:24px 16px;align-items:stretch;padding-bottom:48px}
+.tk{padding:8px 8px 12px;gap:8px;border-radius:18px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:var(--card);
+  box-shadow:0 1px 2px light-dark(rgba(20,20,22,.05),rgba(0,0,0,.4)),0 6px 18px -8px light-dark(rgba(20,20,22,.12),rgba(0,0,0,.5));transition:box-shadow .2s,transform .2s}
+.tk:hover{transform:translateY(-2px);box-shadow:0 2px 4px light-dark(rgba(20,20,22,.06),rgba(0,0,0,.4)),0 14px 30px -10px light-dark(rgba(20,20,22,.2),rgba(0,0,0,.6))}
+.tk::before{display:none}
+.tk>*:not(.cover):not(.top){margin-left:8px;margin-right:8px}
+/* 1 picture: big, rounded, whole artwork visible */
+.tk .cover{display:block;position:relative;margin:0;border-radius:12px;aspect-ratio:4/3;background:light-dark(#fff,#0f0f13);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.tk .cover img{width:100%;height:100%;object-fit:contain;padding:6px;box-sizing:border-box}
+.tk .cover b{right:8px;bottom:8px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(17,17,20,.72);backdrop-filter:blur(4px)}
+.tk .cover.none{display:grid;place-items:center;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--sc,var(--line)) 7%,var(--card)) 0 10px,color-mix(in srgb,var(--sc,var(--line)) 11%,var(--card)) 10px 20px)}
+.tk .cover.none span{font-size:12px;font-weight:700;color:color-mix(in srgb,var(--sc,var(--soft)) 75%,var(--soft));background:var(--card);padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.tk .cover.none span::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/contain no-repeat}
+/* 2 number + status on one line, no band */
+.tk .top,.tk .cover+.top{margin:4px 8px 0;padding:0;background:none;border:0;align-items:center}
+.tk .no{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.tk .flag{font-size:10px;letter-spacing:.06em;padding:4px 9px 4px 7px;border-radius:999px;gap:5px}
 .tk .flag::before{width:6px;height:6px}
-.tk .cl{font-size:12.5px}
-.tk .els{gap:1px;padding:0}
-.tk .el{grid-template-columns:2.1em minmax(0,1fr);gap:6px;font-size:12.5px;line-height:1.25}
+.tk .flag.ok{background:light-dark(#e7f4ec,#14261c);color:var(--grn)}
+.tk .flag.over{background:var(--ambbg);color:var(--amb)}
+.tk .flag.stuck{background:var(--red);color:#fff}
+/* 3 what it is */
+.tk .cl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin-top:-2px}
+.tk .els{gap:2px;padding:0}
+.tk .el{grid-template-columns:2em minmax(0,1fr);gap:6px;font-size:13px;line-height:1.3}
 .tk .el b{font-size:14px}
-.tk .el small{font-size:10.5px}
-.tk .els .more{font-size:11px;padding-left:calc(2.1em + 6px)}
-.tk .it{font-size:12.5px}
-.tk .tot{font-size:11.5px;gap:6px;padding-top:3px;grid-template-columns:2.1em auto}.tk .tot b{font-size:16px}
-.tk .meta{font-size:11.5px;gap:3px 9px}
-.tk .meta .due::before,.tk .meta .own::before,.tk .meta .at::before{width:11px;height:11px}
-.tk .pill{font-size:9px;padding:2px 6px;letter-spacing:.06em}
-.tk .nomat,.tk .nopic,.tk .nopf{font-size:10.5px;padding:1px 6px}
-.tk .mcost{font-size:11.5px}
-.prog{gap:2px}.prog i{height:3px}
-.tk .whyb,.tk .whyr{min-height:32px;font-size:11.5px;border-radius:6px;padding:0 8px;border-width:1.2px}
-.qm,.tk .qm{min-height:40px;font-size:13px;border-radius:4px;margin-top:2px}
-.ph{margin-top:16px;padding:8px 0 4px}.ph:first-child{margin-top:0}
-@media(max-width:620px){.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.qm,.tk .qm{min-height:40px;font-size:12.5px}.tk .no{font-size:19px}.tk .flag{font-size:9px}}
-@media(max-width:340px){.list{grid-template-columns:1fr}}
 .tk .el>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tk .qm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
-.tk .whyb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .el small{font-size:10.5px}
+.tk .els .more{font-size:11px;padding-left:calc(2em + 6px)}
+.tk .it{font-size:13px}
+.tk .tot{grid-template-columns:2em auto;gap:6px;font-size:11.5px;padding-top:6px;margin-top:4px;border-top:1px dashed var(--line)}.tk .tot b{font-size:17px}
+/* 4 stage and time */
+.tk .meta{font-size:11.5px;gap:4px 10px}
+.tk .meta .due::before,.tk .meta .own::before,.tk .meta .at::before{width:12px;height:12px}
+.tk .pill{font-size:9.5px;padding:3px 8px;border-radius:999px;letter-spacing:.07em}
+.prog{gap:3px}.prog i{height:4px;border-radius:999px}
+.tk .nomat,.tk .nopic,.tk .nopf{font-size:10.5px;padding:2px 8px;border-radius:999px}
+.tk .mcost{font-size:11.5px}
+/* 5 one action, always at the bottom so rows line up */
+.tk .whyb,.tk .whyr{min-height:34px;font-size:12px;border:0;border-radius:10px;background:var(--redbg);color:var(--red-ink);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.tk .whyb::before{content:"? ";font-weight:800}
+.qm,.tk .qm{margin-top:auto;min-height:42px;font-size:13.5px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px;letter-spacing:.01em}
+.tk .whyb+.qm,.tk .whyr+.qm{margin-top:0}
+.tk .whyb,.tk .whyr{margin-top:auto}
+/* status frame: red only for stuck, amber for late, nothing for on track */
+.tk.f-stuck{border:1.5px solid var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 12%,transparent),0 6px 18px -8px rgba(208,62,72,.35)}
+.tk.f-over{border:1.5px solid color-mix(in srgb,var(--amb) 70%,var(--card))}
+.tk.f-closed{opacity:.75}
+/* project heading */
+.ph{margin-top:40px;padding:16px 0 8px}.ph:first-child{margin-top:0}
+/* phones: two per row, same rules, smaller steps */
+@media(max-width:620px){.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.tk{border-radius:16px;padding:6px 6px 10px;gap:7px}.tk>*:not(.cover):not(.top){margin-left:6px;margin-right:6px}.tk .top,.tk .cover+.top{margin:2px 6px 0}.tk .cover{border-radius:11px}.tk .no{font-size:21px}.tk .flag{font-size:9px;padding:3px 7px 3px 6px}.qm,.tk .qm{min-height:42px;font-size:12.5px}}
+@media(max-width:340px){.list{grid-template-columns:1fr}}
+.tk .qm,.tk .whyb,.tk .whyr{width:auto;align-self:stretch;box-sizing:border-box}
+@media(max-width:620px){.tk .mvw{display:none}.qm,.tk .qm{font-size:13px}}
 
 </style>
 </head>
@@ -856,13 +881,13 @@ function render(){
     const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
     const cover=pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,560))}" alt="" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"";
     const nx=si>=0&&si<STAGES.length-1?STAGES[si+1]:null;
-    return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
+    return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover||`<span class="cover none"><span>No picture yet</span></span>`}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${r.f}">${FLAG[r.f]}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
       <span class="cl">${esc(cardWhere(j))}</span>
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(j.stage||"No stage")}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck? Tap to tell</button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":"Move to "+esc(nx)+" →"}</button>`:""}</div>`};
+      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx)} →`}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gnames=Object.keys(groups).sort((a,b)=>{const ha=groups[a].filter(x=>x.r.f==="stuck").length,hb=groups[b].filter(x=>x.r.f==="stuck").length;return hb-ha||a.localeCompare(b)});
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
