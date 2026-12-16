@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161843">
-<script>(function(){var B="202612161843",busy=false;
+<meta name="tjs-build" content="202612161918">
+<script>(function(){var B="202612161918",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1464,7 +1464,7 @@ async function moveTo(id,st){
 async function write(id,data,ok){
   const say=(cls,text)=>{lastMsg={id,cls,text};const m=$("eMsg");if(m){m.className=cls;m.textContent=text}};
   const jj=jobs.find(x=>x._id===id);if(jj)Object.assign(jj,data);
-  OUT.push({id,data,t:Date.now()});saveOut();say("msg ok",ok);try{render()}catch(e){}flushOut();
+  {const L=OUT[OUT.length-1];if(L&&L.id===id&&!(outBusy&&OUT.length===1)&&!("stage" in data)&&!("stage" in L.data))Object.assign(L.data,data);else OUT.push({id,data,t:Date.now()})}saveOut();say("msg ok",ok);try{render()}catch(e){}flushOut();
   try{return true}
   catch(e){if(e&&e.code==="invalid_argument"&&canWrite===null){canWrite=false;$("ro").classList.remove("hide")}
     say("msg err",(e&&e.message)?"Could not save: "+e.message:"Could not save. Check the connection and try again.")}
@@ -2710,7 +2710,7 @@ function saveOut(){try{localStorage.setItem("tjs_out",JSON.stringify(OUT))}catch
 function outTick(){let p=document.getElementById("outPill");
   if(!OUT.length){if(p)p.classList.add("hide");return}
   if(!p){p=document.createElement("div");p.id="outPill";p.setAttribute("role","status");document.body.appendChild(p)}
-  p.classList.remove("hide");p.textContent=outWait>2000?`⟳ ${OUT.length} change${OUT.length>1?"s":""} waiting for internet · kept on this phone`:`⟳ Saving ${OUT.length} change${OUT.length>1?"s":""}…`}
+  p.classList.remove("hide");p.textContent=outWait>2000?`⟳ ${OUT.length} change${OUT.length>1?"s":""} waiting for internet · kept on this phone`:`✓ Saved on this phone · sending to Google…`}
 function outReapply(){OUT.forEach(it=>{const j=jobs.find(x=>x._id===it.id);if(j)Object.assign(j,it.data)})}
 async function flushOut(){if(outBusy||!OUT.length){outTick();return}outBusy=true;clearTimeout(outT);outTick();
   while(OUT.length){const it=OUT[0];
