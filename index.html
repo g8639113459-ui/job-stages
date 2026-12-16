@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170240">
-<script>(function(){var B="202612170240",busy=false;
+<meta name="tjs-build" content="202612170246">
+<script>(function(){var B="202612170246",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -908,6 +908,38 @@ details.fold[open]{padding-bottom:12px}
 .dlp,.dlset{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
 .dlp b{font-weight:800}.dlp.warn7{background:var(--ambbg);border-color:color-mix(in srgb,var(--amb) 50%,var(--line));color:var(--amb)}
 .dlp.hot3,.dlp.over{background:var(--red);border-color:var(--red);color:#fff}.dlset{color:var(--soft);border-style:dashed}
+
+/* v80 deadline banner: hierarchy = days left > headline > jobs not started > pace > clock and progress */
+.ph .dlb{flex-basis:100%;order:10}
+.dlb *,.dla *{color:inherit!important}.dlb .dl-bar i{background:currentColor!important}
+.dlb{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(160px,240px);gap:18px;align-items:center;border-radius:18px;padding:16px 20px;margin:12px 0 4px;cursor:pointer;position:relative;overflow:hidden;text-align:left;border:2px solid transparent}
+.dl-n{display:flex;align-items:center;gap:8px;line-height:.85}.dl-n b{font-size:64px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.dl-n span{font-size:13px;font-weight:900;letter-spacing:.1em;line-height:1.1}
+.dl-h{font-size:15px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.dl-s{font-size:18px;margin-top:6px}.dl-s b{font-weight:900}.dl-p{font-size:14px;margin-top:6px;opacity:.95}
+.dl-r{display:flex;flex-direction:column;gap:6px}.dl-c{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.dl-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}.dl-bar i{display:block;height:100%;background:currentColor;border-radius:6px}.dl-r small{font-size:12px;font-weight:700;opacity:.85}
+.dl-dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+/* calm: more than 14 days */
+.dlb.t-calm{background:#fff7e6;color:#8a4b00;border-color:#f2c98a}.t-calm .dl-bar{background:#f6dfb8}
+/* orange: 8 to 14 days — warning */
+.dlb.t-orng{background:linear-gradient(135deg,#c2410c,#ea580c);color:#fff;box-shadow:0 8px 24px rgba(234,88,12,.35)}
+/* red: 7 days or less — danger, pulsing */
+.dlb.t-red{background:linear-gradient(135deg,#7f0014,#d0021b);color:#fff;animation:dlGlow 2s ease-in-out infinite}
+.t-red .dl-dot,.t-crit .dl-dot,.t-miss .dl-dot{animation:dlBlink 1s steps(2,start) infinite}
+/* critical: 3 days or less — hazard stripes, faster pulse */
+.dlb.t-crit{background:linear-gradient(135deg,#3b0008,#a3000f);color:#fff;border:0;animation:dlGlow 1s ease-in-out infinite}
+.dlb.t-crit::before{content:"";position:absolute;inset:0;border:6px solid transparent;border-radius:18px;background:repeating-linear-gradient(45deg,#ffcc00 0 14px,#111 14px 28px) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+/* missed */
+.dlb.t-miss{background:#0d0d0f;color:#ff3b4a;border-color:#ff3b4a}
+@keyframes dlGlow{0%,100%{box-shadow:0 6px 18px rgba(208,2,27,.35)}50%{box-shadow:0 10px 36px rgba(208,2,27,.75)}}
+@keyframes dlBlink{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.dlb,.dl-dot{animation:none!important}}
+@media(max-width:700px){.dlb{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px}.dl-r{grid-column:1/-1}.dl-n b{font-size:48px}.dl-s{font-size:16px}}
+/* top-of-board alert strip */
+#dlAlert{max-width:var(--maxw,1240px);margin:10px auto 0;padding:0 var(--pad,16px);display:grid;gap:8px}
+.dla{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.dla b{font-weight:900;text-transform:uppercase;letter-spacing:.04em}.dla span{margin-left:auto;font-weight:700;opacity:.95}.dla em{font-style:normal;font-variant-numeric:tabular-nums}
+.dla.t-calm{background:#fff7e6;color:#8a4b00}.dla.t-orng{background:#ea580c;color:#fff}.dla.t-red{background:#d0021b;color:#fff;animation:dlGlow 2s ease-in-out infinite}.dla.t-crit{background:#a3000f;color:#fff;animation:dlGlow 1s ease-in-out infinite}.dla.t-miss{background:#0d0d0f;color:#ff3b4a}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1092,11 +1124,30 @@ function rnPic(j,icon){const p=(j.docs||[]).filter(isPic).pop();
 
 /* v79: project deadlines */
 function dlOf(p){const d=window.__dl&&window.__dl[p];return d&&d.date||""}
+function dlLeftMs(d){return new Date(d+"T23:59:59+05:30").getTime()-Date.now()}
+function dlTier(left){return left<0?"t-miss":left<=3?"t-crit":left<=10?"t-red":left<=21?"t-orng":"t-calm"}
+function dlClock(d){const ms=dlLeftMs(d);if(ms<=0)return "TIME UP";const m=Math.floor(ms/6e4),dd=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return `${dd}d ${String(hh).padStart(2,"0")}h ${String(mm).padStart(2,"0")}m`}
+function dlStats(g){const tot=g.length,notProd=g.filter(x=>["Design","Approval","Pre-production check"].includes(x.j.stage)).length,late=g.filter(x=>x.r&&x.r.late).length;return{tot,notProd,late,prog:tot?Math.round((tot-notProd)/tot*100):0}}
 function dlPill(p,g){const d=dlOf(p);
   if(!d)return canWrite!==false?`<button type="button" class="shr dlset" data-dl="${esc(p)}">🎯 Set deadline</button>`:"";
-  const left=days(today(),d),notProd=g.filter(x=>["Design","Approval","Pre-production check"].includes(x.j.stage)).length,
-    cls=left<0?"over":left<=3?"hot3":left<=7?"warn7":"";
-  return `<button type="button" class="dlp ${cls}" data-dl="${esc(p)}">🎯 Deadline ${esc(nice(d))} · ${left<0?(-left)+" day"+(left==-1?"":"s")+" past":left==0?"today":left+" day"+(left==1?"":"s")+" left"}${notProd?` · <b>${notProd} not in production yet</b>`:""}</button>`}
+  const left=days(today(),d),S=dlStats(g),t=dlTier(left),pace=S.notProd?Math.ceil(S.notProd/Math.max(1,left-3)):0;
+  const head=left<0?"DEADLINE MISSED":left===0?"DEADLINE IS TODAY":left<=3?"FINAL DAYS":left<=10?"DEADLINE CLOSING IN":"DEADLINE";
+  return `<div class="dlb ${t}" data-dl="${esc(p)}" role="button" tabindex="0" aria-label="${esc(head)}: ${esc(nice(d))}, ${left} days left">
+    <div class="dl-n"><b>${left<0?"!":left}</b><span>${left<0?"PAST":left===1?"DAY<br>LEFT":"DAYS<br>LEFT"}</span></div>
+    <div class="dl-m"><div class="dl-h"><i class="dl-dot"></i>${head} · ${esc(nice(d))}</div>
+      <div class="dl-s">${S.notProd?`<b>${S.notProd} of ${S.tot} jobs</b> not in production yet`:`All ${S.tot} jobs are in production or beyond`}${S.late?` · <b>${S.late} late</b>`:""}</div>
+      ${pace&&left>=0?`<div class="dl-p">To make it: start production on <b>${pace} job${pace>1?"s":""} every day</b></div>`:""}</div>
+    <div class="dl-r"><div class="dl-c" data-dlclock="${esc(d)}">${dlClock(d)}</div><div class="dl-bar"><i style="width:${S.prog}%"></i></div><small>${S.prog}% in production or beyond</small></div></div>`}
+/* the clock ticks every 30 s; a red strip at the top of the board for any project with 14 days or less */
+setInterval(()=>{document.querySelectorAll("[data-dlclock]").forEach(e=>{e.textContent=dlClock(e.dataset.dlclock)})},30000);
+function dlAlertDraw(){let el=document.getElementById("dlAlert");const L=Object.keys(window.__dl||{}).map(p=>({p,d:dlOf(p)})).filter(x=>x.d&&days(today(),x.d)<=21&&jobs.some(j=>projOf(j)===x.p&&j.stage!=="Invoiced"));
+  if(!L.length){if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="dlAlert";const rn=document.getElementById("rightNow");const sec=rn&&rn.closest("section");if(sec)sec.parentNode.insertBefore(el,sec);else document.body.prepend(el)}
+  el.innerHTML=L.map(x=>{const left=days(today(),x.d),g=jobs.filter(j=>projOf(j)===x.p&&j.stage!=="Invoiced").map(j=>({j,r:judge(j)})),S=dlStats(g);
+    return `<button type="button" class="dla ${dlTier(left)}" data-dlgo="${esc(x.p)}"><i class="dl-dot"></i><b>${left<0?"Deadline missed":left+" day"+(left==1?"":"s")+" left"}</b> · ${esc(x.p)} · ${esc(nice(x.d))}<span>${S.notProd} not in production · <em data-dlclock="${esc(x.d)}">${dlClock(x.d)}</em></span></button>`}).join("")}
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);try{dlAlertDraw()}catch(e){}return o}})();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dlgo]");if(!b)return;setProj(b.dataset.dlgo);render();const ph=document.querySelector(".ph");(ph||$("projs")).scrollIntoView({behavior:"smooth",block:"start"})});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.classList&&e.target.classList.contains("dlb"))e.target.click()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dl]");if(!b)return;e.stopPropagation();const p=b.dataset.dl,d=dlOf(p);
   show(`<button class="x" aria-label="Close">×</button><h2>Project deadline</h2><p class="sub">${esc(p)}</p>
   <label for="dlDate">Deadline</label><input class="in" id="dlDate" type="date" value="${esc(d||"")}">
