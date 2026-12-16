@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161833">
-<script>(function(){var B="202612161833",busy=false;
+<meta name="tjs-build" content="202612161843">
+<script>(function(){var B="202612161843",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -989,7 +989,7 @@ function render(){
   if(!stage&&filter==="unk")rows=rows.filter(x=>x.r.f==="unk");
   if(q)rows=rows.filter(x=>[x.j.no,projOf(x.j),x.j.client,x.j.items,x.j.owner,x.j.stage].join(" ").toLowerCase().includes(q));
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
-  rows.sort((a,b)=>updT(b.j)-updT(a.j)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true}));
+  rows.sort((a,b)=>{const pa=/^\d+$/.test(String(a.j.no).trim()),pb=/^\d+$/.test(String(b.j.no).trim());return (pb-pa)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true})});
   const what=stage?`At ${stage}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Overdue jobs",unk:"Jobs with no stage date"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${what} · ${rows.length}`;
   $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly);
@@ -1012,7 +1012,7 @@ function render(){
       <span class="prog">${prog}</span>
       <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?(j.check&&j.check.ok?"Approve →":"Check job →"):mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx)} →`}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
-  const gnames=Object.keys(groups).sort((a,b)=>updT(groups[b][0].j)-updT(groups[a][0].j)||a.localeCompare(b));
+  const gLast=p=>Math.max(...groups[p].map(x=>updT(x.j))),gnames=Object.keys(groups).sort((a,b)=>gLast(b)-gLast(a)||a.localeCompare(b));
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
     return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr mg" data-rep="${esc(p)}">Report</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
 }
