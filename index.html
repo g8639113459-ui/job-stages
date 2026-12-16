@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160932">
-<script>(function(){var B="202612160932",busy=false;
+<meta name="tjs-build" content="202612160936">
+<script>(function(){var B="202612160936",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2363,7 +2363,7 @@ function rnShareText(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who
   t+=`\n✋ Not approved here = not printed.\n📲 https://g8639113459-ui.github.io/job-stages/`;return t}
 function rnShareSheet(){const n=rnItems().length;
   show(`<button class="x" aria-label="Close">×</button><h2>Share Right now</h2><p class="sub">${n} thing${n==1?"":"s"} to do, grouped by person.</p>
-  <button type="button" class="btn rs-big" id="rsDoc"><span>📄</span><b>One document for everyone (PDF)</b><small>Cover with who has what, then a page per person with each job's picture. Send it to the team group.</small></button>
+  <button type="button" class="btn rs-big" id="rsDoc"><span>📄</span><b>One document for everyone (PDF)</b><small>1–2 pages: every job by person, with its picture, stage and what to do. Send it to the team group.</small></button>
   <button type="button" class="btn ghost rs-big" id="rsPic"><span>📸</span><b>Pictures, one per person</b><small>Each job with its artwork, stage and what to do. Easiest for the team.</small></button>
   <button type="button" class="btn ghost rs-big" id="rsTxt"><span>💬</span><b>Text message</b><small>Short list with icons.</small></button>
   <p class="msg" id="rsMsg"></p><div id="rsPrev" class="rs-prev"></div>`,"rnshare")}
@@ -2419,31 +2419,53 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(b.id==="rsAgain"&&window.__rsFiles){try{await navigator.share({files:window.__rsFiles})}catch(x){}return}
 },true);
 
-/* v38: Right now as ONE document for everyone (PDF): a cover with the day's numbers and who has what, then one page per person
-   with each job's artwork, stage, status and what to do. Shared straight to WhatsApp as a document, or downloaded. */
-async function rnPdf(){const files=await rnCards(),L=rnItems(),J=await loadJsPdf();
-  const doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,H=297,M=12,d=new Date();
-  const ds=d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  const by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});const names=Object.keys(by).sort();
-  const cnt=k=>L.filter(x=>k(x)).length;
-  doc.setFillColor(208,62,72);doc.rect(0,0,W,8,"F");
-  try{const lg=await loadImg("tactile-logo.png",3000);if(lg){const c=document.createElement("canvas");c.width=lg.width;c.height=lg.height;c.getContext("2d").drawImage(lg,0,0);doc.addImage(c.toDataURL("image/png"),"PNG",W-M-44,16,44,44*lg.height/lg.width)}}catch(e){}
-  doc.setTextColor(20,20,22);doc.setFont("helvetica","bold");doc.setFontSize(26);doc.text("Right now",M,32);
-  doc.setFont("helvetica","normal");doc.setFontSize(12);doc.setTextColor(110,110,115);doc.text("Tactile Job Stages · "+ds,M,40);
-  const K=[["Things to do",L.length],["Late or due today",cnt(x=>x.c==="late")],["Stuck",cnt(x=>x.c==="stuck")],["Waiting: check, approve, photo, material",cnt(x=>x.c==="need")]];
-  let y=52;K.forEach((k,i)=>{const x=M+i*((W-2*M)/4),w=(W-2*M)/4-4;doc.setFillColor(i===1||i===2?253:243,i===1||i===2?236:241,i===1||i===2?238:236);doc.roundedRect(x,y,w,26,3,3,"F");
-    doc.setTextColor(i===1||i===2?184:20,i===1||i===2?50:20,i===1||i===2?60:22);doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text(String(k[1]),x+4,y+12);
-    doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(90,90,95);doc.text(doc.splitTextToSize(k[0],w-8),x+4,y+19)});
-  y=92;doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(208,62,72);doc.text("Who has what",M,y);y+=4;
-  names.forEach((n,i)=>{y+=9;if(y>H-30){doc.addPage();y=20}const it=by[n],late=it.filter(x=>x.c==="late").length;
-    doc.setDrawColor(227,224,218);doc.line(M,y+3,W-M,y+3);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(20,20,22);doc.text(n,M,y);
-    doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.setTextColor(90,90,95);doc.text(`${it.length} job${it.length==1?"":"s"}${late?` · ${late} late or due today`:""} · jobs ${it.slice(0,6).map(x=>x.j.no).join(", ")}${it.length>6?"…":""}`,M+62,y)});
-  y+=16;if(y>H-40){doc.addPage();y=20}
-  doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20,20,22);doc.text("How to read the pages",M,y);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(90,90,95);
-  ["LATE / DUE TODAY: finish it today.","CHECK: production marks Checked or Returned (with a reason).","APPROVE: the approver approves on the board. Not approved here = not printed.","PHOTO / MATERIAL: add it on the board, then move the job.","STUCK: move it, or tap Why stuck? and say why.","Open the board: g8639113459-ui.github.io/job-stages"].forEach(t=>{y+=6;doc.text("• "+t,M,y)});
-  doc.setFillColor(20,20,22);doc.roundedRect(M,H-26,W-2*M,14,3,3,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Not approved here = not printed.",M+6,H-17);
-  for(const f of files){const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const im=await loadImg(url,5000);if(!im)continue;
-    doc.addPage();const s=Math.min((W-2*M)/im.width,(H-2*M)/im.height),w=im.width*s,h=im.height*s;doc.addImage(url,"JPEG",(W-w)/2,M,w,h)}
+/* v39: Right now as ONE precise document for everyone: an action sheet of 1–2 A4 pages.
+   Grouped by person; one line per job: small picture, job no and project, stage, status tag, what's wrong, what to do. */
+async function rnThumb(j){const P=(j.docs||[]).filter(isPic);if(!P.length)return null;const im=await loadImg(imgUrl(P[P.length-1].id,300),5000);if(!im)return null;
+  const S=160,cv=document.createElement("canvas");cv.width=S;cv.height=S;const c=cv.getContext("2d"),T=trimRect(im);
+  c.fillStyle=T&&T.bg?T.bg:"#fff";c.fillRect(0,0,S,S);
+  if(T&&T.photo){const s=Math.max(S/im.width,S/im.height);c.drawImage(im,(S-im.width*s)/2,(S-im.height*s)/2,im.width*s,im.height*s)}
+  else{const sx=(T?T.x:0)*im.width,sy=(T?T.y:0)*im.height,sw=(T?T.w:1)*im.width,sh=(T?T.h:1)*im.height,s=Math.min(S/sw,S/sh)*.94;c.drawImage(im,sx,sy,sw,sh,(S-sw*s)/2,(S-sh*s)/2,sw*s,sh*s)}
+  try{return cv.toDataURL("image/jpeg",.82)}catch(e){return null}}
+function hexRgb(h){h=h.replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+async function rnPdf(){const L=rnItems(),J=await loadJsPdf();
+  const doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,H=297,M=10,d=new Date();
+  const ds=d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
+  const names=Object.keys(by).sort((a,b)=>by[b].filter(x=>x.c==="late").length-by[a].filter(x=>x.c==="late").length||a.localeCompare(b));
+  const th={};await Promise.all(L.map(async x=>{th[x.j._id]=await rnThumb(x.j)}));
+  let logo=null;try{const lg=await loadImg("tactile-logo.png",3000);if(lg){const c=document.createElement("canvas");c.width=lg.width;c.height=lg.height;c.getContext("2d").drawImage(lg,0,0);logo={u:c.toDataURL("image/png"),r:lg.height/lg.width}}}catch(e){}
+  const tagOf=x=>x.c==="late"?(/^due today/.test(x.txt)?"DUE TODAY":"LATE"):x.c==="stuck"?"STUCK":x.c==="soon"?"DUE SOON":/material/.test(x.hint)?"MATERIAL":/approv/.test(x.hint)?"APPROVE":/check/.test(x.hint)?"CHECK":"PHOTO";
+  const colOf=x=>x.c==="late"?[208,62,72]:x.c==="stuck"?[184,50,60]:x.c==="soon"?[63,90,134]:[168,106,0];
+  let page=1,y=0;
+  const head=()=>{doc.setFillColor(208,62,72);doc.rect(0,0,W,4,"F");
+    if(logo)doc.addImage(logo.u,"PNG",W-M-30,8,30,30*logo.r);
+    doc.setTextColor(20,20,22);doc.setFont("helvetica","bold");doc.setFontSize(page===1?20:13);doc.text("Right now · "+ds,M,page===1?17:13);
+    if(page===1){const n=k=>L.filter(k).length,K=[[L.length,"to do",[20,20,22]],[n(x=>x.c==="late"),"late / due today",[208,62,72]],[n(x=>x.c==="stuck"),"stuck",[184,50,60]],[n(x=>x.c==="need"),"waiting: check, approve, photo, material",[168,106,0]]];
+      let x=M;doc.setFontSize(10);K.forEach(k=>{doc.setFont("helvetica","bold");doc.setTextColor(...k[2]);doc.text(String(k[0]),x,25);const w1=doc.getTextWidth(String(k[0]));doc.setFont("helvetica","normal");doc.setTextColor(90,90,95);doc.text(k[1],x+w1+1.5,25);x+=w1+doc.getTextWidth(k[1])+8});
+      y=31}else y=20;
+    doc.setFontSize(7.5);doc.setTextColor(120,120,125);doc.setFont("helvetica","bold");["JOB","STAGE","STATUS","WHAT TO DO"].forEach((t,i)=>doc.text(t,[M+16,M+70,M+104,M+128][i],y+3));doc.setDrawColor(20,20,22);doc.setLineWidth(.4);doc.line(M,y+5,W-M,y+5);y+=7};
+  const foot=()=>{doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(20,20,22);doc.text("Not approved here = not printed.",M,H-7);doc.setFont("helvetica","normal");doc.setTextColor(120,120,125);doc.text("g8639113459-ui.github.io/job-stages · page "+page,W-M,H-7,{align:"right"})};
+  head();
+  const ROW=15,GH=8;
+  for(const n of names){const it=by[n];
+    if(y+GH+ROW>H-14){foot();doc.addPage();page++;head()}
+    doc.setFillColor(243,241,236);doc.rect(M,y,W-2*M,GH-1.5,"F");doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(20,20,22);doc.text(n,M+2,y+4.6);
+    doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(110,110,115);doc.text(`${it.length} job${it.length==1?"":"s"}`,W-M-2,y+4.6,{align:"right"});y+=GH;
+    for(const x of it){if(y+ROW>H-14){foot();doc.addPage();page++;head();doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(110,110,115);doc.text(n+" (continued)",M,y+3);y+=5}
+      const j=x.j,t=th[j._id];
+      if(t)doc.addImage(t,"JPEG",M,y+.5,13,13);else{doc.setFillColor(...hexRgb(stCol(j.stage)));doc.setGState&&doc.setGState(new doc.GState({opacity:.15}));doc.rect(M,y+.5,13,13,"F");doc.setGState&&doc.setGState(new doc.GState({opacity:1}));doc.setFontSize(6);doc.setTextColor(...hexRgb(stCol(j.stage)));doc.text("no picture",M+6.5,y+8,{align:"center"})}
+      doc.setDrawColor(227,224,218);doc.setLineWidth(.2);doc.rect(M,y+.5,13,13);
+      doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20,20,22);doc.text(String(j.no),M+16,y+5.5);
+      doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(110,110,115);doc.text(doc.splitTextToSize(projOf(j),50)[0],M+16,y+10);
+      const sc=hexRgb(stCol(j.stage));doc.setFillColor(...sc);doc.setFontSize(7.5);doc.setFont("helvetica","bold");const st=j.stage==="Pre-production check"?"Pre-check":j.stage,sw=doc.getTextWidth(st)+5;doc.roundedRect(M+70,y+2,sw,5,2.5,2.5,"F");doc.setTextColor(255,255,255);doc.text(st,M+72.5,y+5.6);
+      const tg=tagOf(x),tc=colOf(x),tw=doc.getTextWidth(tg)+5;doc.setFillColor(...tc);doc.roundedRect(M+104,y+2,tw,5,2.5,2.5,"F");doc.setTextColor(255,255,255);doc.text(tg,M+106.5,y+5.6);
+      const what=x.hint.charAt(0).toUpperCase()+x.hint.slice(1),why=x.txt.charAt(0).toUpperCase()+x.txt.slice(1);
+      doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(20,20,22);doc.text(doc.splitTextToSize(what,W-M-(M+128))[0],M+128,y+5.6);
+      doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...(x.c==="late"||x.c==="stuck"?[184,50,60]:[110,110,115]));doc.text(doc.splitTextToSize(why,W-M-(M+70))[0],M+70,y+11.5);
+      doc.setDrawColor(235,232,226);doc.line(M+15,y+ROW-.5,W-M,y+ROW-.5);y+=ROW}
+    y+=2}
+  foot();
   const blob=doc.output("blob"),name=`Right now ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.pdf`;
   return new File([blob],name,{type:"application/pdf"})}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
