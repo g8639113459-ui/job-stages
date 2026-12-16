@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612160642">
-<script>(function(){var B="202612160642",busy=false;
+<meta name="tjs-build" content="202612160646">
+<script>(function(){var B="202612160646",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1651,7 +1651,9 @@ let ver=0,pollT=null,busy=false;
 function apply(st,cached){
   if(!st)return;
   stuckDays=+st.stuckDays>=1?+st.stuckDays:2;$("setDays").value=stuckDays;
-  if(st.materials&&st.materials.length)mats=st.materials;
+  const hadM=mats.length;if(st.materials&&st.materials.length)mats=st.materials;
+  if(!mats.length&&!window.__matF){window.__matF=1;api("getState",0).then(f=>{window.__matF=0;if(f&&f.materials&&f.materials.length){mats=f.materials;matReady()}}).catch(()=>{window.__matF=0})}
+  else if(!hadM&&mats.length)setTimeout(matReady,0);
   if(st.game)game=st.game;
   if(st.alerts!==undefined){const a=$("alertsTxt");a.textContent=st.alerts?"Phone alerts: on (Telegram)":"Phone alerts: off";a.classList.toggle("on",!!st.alerts)}
   if(!st.same){ver=st.ver;const all=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}));jobs=all.filter(j=>!j.deleted);delJobs=all.filter(j=>j.deleted);try{const b=$("delBtn");if(b){b.textContent="Deleted jobs ("+delJobs.length+")";b.classList.toggle("hide",!delJobs.length)}}catch(e){}}
@@ -1980,6 +1982,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.id==="flBtn"){showFloors();return}
   if(b.dataset.flp){flProj=b.dataset.flp;showFloors();const sh=$("sheet");if(sh)sh.scrollTop=0}});
 
+/* v30: the material list never stays on "Loading" (fetch it on its own if the board copy had none) */
+function matReady(){try{const f=$("mForm");if(openId&&f&&mats.length&&!$("mItem")){f.innerHTML=matForm();wireMat()}}catch(e){}}
 start();
 }
 </script>
