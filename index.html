@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612161232">
-<script>(function(){var B="202612161232",busy=false;
+<meta name="tjs-build" content="202612161248">
+<script>(function(){var B="202612161248",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2732,6 +2732,11 @@ setTimeout(flushOut,1500);
     }catch(e){window.__liveOn=false;started=false;setTimeout(live,60000)}}
   setTimeout(live,1500);
 })();
+
+/* v51: open one job straight from a link: .../job-stages/#job=7 (used by the iPhone widget) */
+(function(){function go(){const m=/[#&]job=([^&]+)/.exec(location.hash);if(!m)return;const no=decodeURIComponent(m[1]);let n=0;
+  const t=setInterval(()=>{const j=jobs.find(x=>String(x.no)===no);if(j||++n>60){clearInterval(t);if(j){try{openJob(j._id)}catch(e){}}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}},250)}
+  setTimeout(go,300);window.addEventListener("hashchange",go)})();
 
 start();
 }
