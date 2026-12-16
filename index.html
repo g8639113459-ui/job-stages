@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170208">
-<script>(function(){var B="202612170208",busy=false;
+<meta name="tjs-build" content="202612170215">
+<script>(function(){var B="202612170215",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -891,6 +891,13 @@ details.fold>summary small{font-weight:500;color:var(--soft);font-size:13px}
 details.fold[open]{padding-bottom:12px}
 .fwarn{font-style:normal;color:var(--red-ink,var(--red));font-size:13px;font-weight:800}.fchk{font-style:normal;color:var(--amb);font-size:13px;font-weight:800}
 .apq{width:100%;min-height:56px;font-size:18px}.apbox .linkb{margin-top:10px}
+#list.selmode .tk{cursor:pointer;user-select:none}#list.selmode .tk .qm,#list.selmode .tk .whyb{pointer-events:none;opacity:.45}
+#list .tk.sel{outline:4px solid #1f7a4d;outline-offset:-2px}
+#list.selmode .tk::after{content:"";position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:3}
+#list .tk.sel::after{content:"✓";background:#1f7a4d;color:#fff;font-weight:900;display:grid;place-items:center;font-size:17px}
+#selBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px);flex-wrap:wrap}
+#selBar span{font-size:16px;margin-right:4px}#selBar .btn{min-height:46px;padding:0 16px}#selBar .btn.ghost{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.35)}
+#selBar .btn[disabled]{opacity:.45}.qc.selon{background:#1f7a4d;color:#fff;border-color:#1f7a4d}
 </style>
 <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin></head>
 <body>
@@ -1095,13 +1102,14 @@ function render(){
   if(!stage&&filter==="unk")rows=rows.filter(x=>x.r.f==="unk");
   if(!stage&&filter==="today")rows=rows.filter(x=>x.r.left===0);
   if(!stage&&filter==="week")rows=rows.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7);
+  if(!stage&&filter==="done")rows=all.filter(isDone7);
   try{qchipsDraw(stage?all:live)}catch(e){}
   if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))});
     const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
   rows.sort((a,b)=>{const pa=/^\d+$/.test(String(a.j.no).trim()),pb=/^\d+$/.test(String(b.j.no).trim());return (pb-pa)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true})});
   if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
-  const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week"}[filter];
+  const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week",done:"Finished in the last 7 days"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly&&!ptype);
   if(!rows.length){$("list").innerHTML=jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`;return}
@@ -1121,7 +1129,7 @@ function render(){
       ${elCard(j)}
       <span class="meta"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="at">${atTxt}</span></span>
       <span class="prog">${prog}</span>
-      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx)} →`}</button>`:""}</div>`};
+      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx===PPC?"Pre-check":nx)} →`}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gLast=p=>Math.max(...groups[p].map(x=>updT(x.j))),gnames=Object.keys(groups).sort((a,b)=>gLast(b)-gLast(a)||a.localeCompare(b));
   $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
@@ -1520,7 +1528,7 @@ function openJob(id){
   ${matDone(j,j.stage)&&matHtml(j)?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · tap to add more</small>",matHtml(j)):matHtml(j)}
   ${printHtml(j)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>Photo needed at ${esc(j.stage)}.</b> Add a photo of the finished work, then move the job on. It also shows on the client link.<br><button type="button" id="noPic">No photo possible here</button></div>`:""}
-  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">Move to ${next} →</button>`:""}
+  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">Move to ${next===PPC?"Pre-check":next} →</button>`:""}
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Production":"Print","QC & Dispatch":"QC","Install & Invoice":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm?` · ${j.stage==="Pre-production check"?"Pre-check":j.stage}`:""}</button>`}).join("")}</div>`:""}
   <p class="msg" id="eMsg"></p>
   ${fold("ai",aiSumm(j),aiHtml(j))}
@@ -2063,7 +2071,7 @@ function myTodayTick(){const el=document.getElementById("myToday");if(!el||typeo
     return `<div class="mt-row${r.f==="stuck"?" stk":""}" data-stage="${esc(j.stage||"")}" data-open="${esc(j._id)}">
       <button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${esc(j.no)}</span>
       <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(stepLbl(j.stage))}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span></button>
-      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":j.stage===PPC?"✓ Approve →":"Move to "+esc(nx)+" →"}</button>`:`<span></span>`}</div>`};
+      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":j.stage===PPC?"✓ Approve →":"Move to "+esc(nx===PPC?"Pre-check":nx)+" →"}</button>`:`<span></span>`}</div>`};
   const top=mine.slice(0,5);
   el.innerHTML=head+top.map(row).join("")+`<div class="mt-f">${mine.length>5?`<button type="button" data-mt="all">See all ${mine.length} of my jobs</button>`:""}<button type="button" class="ln" data-mt="stages">${S.length?"Change my stations":"Choose my stations"}</button></div>`;
 }
@@ -2364,7 +2372,7 @@ function rnNext(j){return nextOf(j.stage)}
 function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]),out=[];
   jobs.forEach(j=>{const r=judge(j);if(r.f==="closed")return;if(rnScope==="mine"&&S.length&&!S.includes(j.stage))return;
     const nx=rnNext(j),mN=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pN=needPic(j),dl=delayOf(j),who=j.owner||"Team";
-    const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:j.stage===PPC?"✓ Approve →":"Move to "+nx+" →",to:nx}:{k:"open",l:"Open"};
+    const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:j.stage===PPC?"✓ Approve →":"Move to "+(nx===PPC?"Pre-check":nx)+" →",to:nx}:{k:"open",l:"Open"};
     const lateBy=j.due&&pd(j.due)?days(j.due,t):0;
     if(r.late){out.push({j,s:100+lateBy*5,c:"late",txt:`${lateBy} day${lateBy==1?"":"s"} late at ${j.stage}`,hint:mN?"enter the material used":pN?"add the "+j.stage+" photo":j.stage==="Approval"?"get the client's approval":"finish and move it",act,who});return}
     if(r.left===0&&!["Install","Invoiced"].includes(j.stage)){out.push({j,s:90,c:"late",txt:`due today, still at ${j.stage}`,hint:j.stage==="Approval"?"get the client's approval today":"move it on today",act,who});return}
@@ -2703,7 +2711,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
    whole labels are swapped by a dictionary, a few patterns ("Move to Print →", "4 days at Design") are rebuilt; data is never changed. */
 var LANG=(()=>{try{return localStorage.getItem("tjs_lang")||"en"}catch(e){return "en"}})();
 var I18N={
- te:{st:{"Design":"డిజైన్","Approval":"క్లయింట్ ఆమోదం","Pre-production check":"ప్రీ-ప్రొడక్షన్ చెక్","Approved":"ఆమోదించారు","Print":"ప్రింట్","Cut":"కటింగ్","QC":"క్యూసీ","Dispatch":"డిస్పాచ్","Install":"ఇన్‌స్టాలేషన్","Invoiced":"ఇన్వాయిస్"},
+ te:{st:{"Pre-check":"ప్రీ-చెక్","Production":"ప్రొడక్షన్","QC & Dispatch":"QC & డిస్పాచ్","Install & Invoice":"ఇన్‌స్టాల్ & ఇన్‌వాయిస్","Design":"డిజైన్","Approval":"క్లయింట్ ఆమోదం","Pre-production check":"ప్రీ-ప్రొడక్షన్ చెక్","Approved":"ఆమోదించారు","Print":"ప్రింట్","Cut":"కటింగ్","QC":"క్యూసీ","Dispatch":"డిస్పాచ్","Install":"ఇన్‌స్టాలేషన్","Invoiced":"ఇన్వాయిస్"},
   w:{"Why stuck?":"ఎందుకు ఆగింది?","Why stuck? Tap to tell":"ఎందుకు ఆగింది? చెప్పండి","Add photo →":"ఫోటో జోడించండి →","Enter material →":"మెటీరియల్ నమోదు చేయండి →","Check job →":"జాబ్ చెక్ చేయండి →","Approve →":"ఆమోదించండి →",
    "✓ Checked":"✓ చెక్ అయింది","↩ Returned":"↩ వెనక్కి పంపండి","Approve":"ఆమోదించండి","Save changes":"మార్పులు సేవ్ చేయండి","Add material":"మెటీరియల్ జోడించండి","Right now":"ఇప్పుడు చేయాల్సినవి",
    "Not approved here = not printed.":"ఇక్కడ ఆమోదం లేకపోతే = ప్రింట్ లేదు.","Stuck":"ఆగిపోయింది","On track":"సమయానికి","Overdue":"ఆలస్యం","Stuck · overdue":"ఆగిపోయింది · ఆలస్యం","Share on WhatsApp":"వాట్సాప్‌లో పంపండి",
@@ -2711,7 +2719,7 @@ var I18N={
    "Photo needed":"ఫోటో కావాలి","Material not entered":"మెటీరియల్ నమోదు కాలేదు","No picture yet":"ఇంకా ఫోటో లేదు","Material used":"వాడిన మెటీరియల్","SFT printed":"ప్రింట్ అయిన SFT","Approval":"ఆమోదం",
    "Or set the stage":"లేదా స్టేజ్ ఎంచుకోండి","Everyone":"అందరూ","My stages":"నా స్టేషన్లు","Show all jobs":"అన్ని జాబ్‌లు చూపండి","Floor progress":"ఫ్లోర్ ప్రగతి","Scoreboard ›":"స్కోర్‌బోర్డ్ ›"},
   mv:s=>`${s} స్టేజ్‌కి పంపండి →`,days:(n,s)=>`${s} వద్ద ${n} రోజులు`,wdays:(n,s)=>`${s} వద్ద ${n} పని రోజులు`,todo:n=>`${n} పనులు`,lateAt:(n,s)=>`${s} వద్ద ${n} రోజులు ఆలస్యం`,dueToday:s=>`ఈరోజు గడువు, ఇంకా ${s} వద్ద`},
- hi:{st:{"Design":"डिज़ाइन","Approval":"क्लाइंट अप्रूवल","Pre-production check":"प्री-प्रोडक्शन चेक","Approved":"अप्रूव्ड","Print":"प्रिंट","Cut":"कटिंग","QC":"क्यूसी","Dispatch":"डिस्पैच","Install":"इंस्टॉलेशन","Invoiced":"इनवॉइस"},
+ hi:{st:{"Pre-check":"प्री-चेक","Production":"प्रोडक्शन","QC & Dispatch":"QC और डिस्पैच","Install & Invoice":"इंस्टॉल और इनवॉइस","Design":"डिज़ाइन","Approval":"क्लाइंट अप्रूवल","Pre-production check":"प्री-प्रोडक्शन चेक","Approved":"अप्रूव्ड","Print":"प्रिंट","Cut":"कटिंग","QC":"क्यूसी","Dispatch":"डिस्पैच","Install":"इंस्टॉलेशन","Invoiced":"इनवॉइस"},
   w:{"Why stuck?":"क्यों रुका है?","Why stuck? Tap to tell":"क्यों रुका है? बताइए","Add photo →":"फ़ोटो जोड़ें →","Enter material →":"मटीरियल डालें →","Check job →":"जॉब चेक करें →","Approve →":"अप्रूव करें →",
    "✓ Checked":"✓ चेक हो गया","↩ Returned":"↩ वापस भेजें","Approve":"अप्रूव करें","Save changes":"बदलाव सेव करें","Add material":"मटीरियल जोड़ें","Right now":"अभी करना है",
    "Not approved here = not printed.":"यहाँ अप्रूव नहीं = प्रिंट नहीं।","Stuck":"रुका हुआ","On track":"समय पर","Overdue":"देर से","Stuck · overdue":"रुका हुआ · देर से","Share on WhatsApp":"व्हाट्सऐप पर भेजें",
@@ -2880,7 +2888,9 @@ function qchipsDraw(L){const el=document.getElementById("qchips");if(!el)return;
   const n={over:L.filter(x=>x.r.late).length,stuck:L.filter(x=>x.r.f==="stuck").length,today:L.filter(x=>x.r.left===0).length,week:L.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7).length};
   const C=[["over","Late"],["stuck","Stuck"],["today","Due today"],["week","This week"]];
   el.innerHTML=C.map(([f,t])=>`<button type="button" class="qc${f==="over"||f==="stuck"?" hot":""}" data-qf="${f}" aria-pressed="${!stage&&filter===f}">${t} <b>${n[f]}</b></button>`).join("")+
-    `<button type="button" class="qc" data-qf="my" aria-pressed="${!!myOnly}">My work</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)el.scrollLeft=0}
+    `<button type="button" class="qc" data-qf="my" aria-pressed="${!!myOnly}">My work</button>`+
+    `<button type="button" class="qc" data-qf="done" aria-pressed="${!stage&&filter==="done"}">✓ Done <b>${jobs.filter(j=>(!proj||projOf(j)===proj)&&isDone7({j})).length}</b></button>`+
+    `<button type="button" class="qc${selMode?" selon":""}" data-qf="sel" aria-pressed="${selMode}">${selMode?"✓ Selecting":"☐ Select"}</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)el.scrollLeft=0}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qf]");if(!b)return;const f=b.dataset.qf;
   if(f==="clear"){stage=null;filter="live";myOnly=false;if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}return}
   if(f==="my"){const m=$("myBtn");if(m)m.click();else{myOnly=!myOnly;render()}return}
@@ -3020,6 +3030,31 @@ async function makeRun(id,force){const j=jobs.find(x=>x._id===id);if(!j||MK_RUN[
   if(openId===id){openSig="";openJob(id)}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mk]");if(!b||!openId)return;makeRun(openId,b.dataset.mk==="again")});
 (function(){const a0=aiHtml;aiHtml=function(j){return a0.apply(this,arguments)+makeHtml(j)}})();
+
+/* v77: finished jobs stay findable; select many and move them all one step */
+function isDone7(x){const j=x.j||x;return j.stage==="Invoiced"&&!!j.stageAt&&days(j.stageAt,today())<=7}
+let selMode=false;const SEL=new Set();
+function selDraw(){document.querySelectorAll("#list .tk").forEach(t=>t.classList.toggle("sel",SEL.has(t.dataset.id)));
+  const l=document.getElementById("list");if(l)l.classList.toggle("selmode",selMode);
+  let b=document.getElementById("selBar");
+  if(!selMode){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="selBar";document.body.appendChild(b)}
+  const n=SEL.size;b.innerHTML=`<span><b>${n}</b> selected</span><button type="button" class="btn" id="selGo"${n?"":" disabled"}>Move ${n||""} one step →</button><button type="button" class="btn ghost" id="selAll">All shown</button><button type="button" class="btn ghost" id="selX" aria-label="Stop selecting">✕</button>`}
+(function(){const r0=render;render=function(){const o=r0.apply(this,arguments);try{selDraw()}catch(e){}return o}})();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-qf="sel"]');if(!b)return;e.stopPropagation();selMode=!selMode;SEL.clear();render()},true);
+document.getElementById("list").addEventListener("click",e=>{if(!selMode)return;const t=e.target.closest(".tk");if(!t)return;e.preventDefault();e.stopPropagation();
+  const id=t.dataset.id;SEL.has(id)?SEL.delete(id):SEL.add(id);selDraw()},true);
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#selBar button");if(!b)return;
+  if(b.id==="selX"){selMode=false;SEL.clear();render();return}
+  if(b.id==="selAll"){document.querySelectorAll("#list .tk").forEach(t=>SEL.add(t.dataset.id));selDraw();return}
+  if(b.id!=="selGo")return;const ids=[...SEL];let moved=0,mat=0,done=0;const appr=[];
+  for(const id of ids){const j=jobs.find(x=>x._id===id);if(!j)continue;
+    if(j.stage===PPC&&!j.appr){appr.push(quickAppr(id));moved++;continue}
+    const nx=nextOf(j.stage);if(!nx){done++;continue}
+    if(["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)){mat++;continue}
+    await moveTo(id,nx);moved++}
+  await Promise.all(appr);selMode=false;SEL.clear();render();
+  toast(`Moved ${moved} job${moved==1?"":"s"} one step`+(mat?` · ${mat} need material first`:"")+(done?` · ${done} already finished`:""))});
 start();
 }
 </script>
