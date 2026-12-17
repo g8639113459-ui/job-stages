@@ -16,8 +16,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612172025">
-<script>(function(){var B="202612171742",busy=false;
+<meta name="tjs-build" content="202612172035">
+<script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
 function check(){
@@ -872,8 +872,8 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .tk{container-type:inline-size}
 .tk .qtyhi{flex-wrap:wrap;row-gap:2px}
 .tk .qtyhi em{display:inline-flex;align-items:baseline;gap:5px;font-style:normal;white-space:nowrap}
-.tk .qtyhi b{font-size:min(44px,15cqw)}
-.tk .qtyhi span{font-size:min(15px,6.5cqw)}
+.tk .qtyhi b{font-size:28px}
+.tk .qtyhi span{font-size:13px}
 .tk .qtyhi i{display:inline-block;width:1px;height:28px;background:var(--line);margin:0 4px;align-self:center}
 .tk .qtyhi b.sfb{color:var(--ink)}
 .tk .qtyhi{box-sizing:border-box;max-width:100%;width:fit-content;overflow:hidden}
@@ -1375,7 +1375,7 @@ body.md-cards #list .tk .cover b{font-size:10px;right:5px;bottom:5px}
 body.md-cards #list .tk .tkdel{min-width:27px;height:27px;padding:0 7px;top:9px;left:9px;margin:0;font-size:15px;line-height:1.15}
 body.md-cards #list .tk .tkdel.arm{font-size:12px;min-height:32px}
 body.md-cards #list .tk .top{margin:1px 4px 0;gap:3px;align-items:center;flex-wrap:wrap}
-body.md-cards #list .tk .no{font-size:clamp(18px,9.2cqw,22px);line-height:1.12;overflow-wrap:anywhere}
+body.md-cards #list .tk .no{font-size:20px;line-height:1.12;overflow-wrap:anywhere}
 body.md-cards #list .tk .flag{font-size:9.5px;letter-spacing:.025em;font-weight:750;gap:4px;line-height:1.1;padding:4px 6px}
 body.md-cards #list .tk .flag::before{width:5px;height:5px}
 body.md-cards #list .tk .cl{font:700 11.5px/1.25 var(--ov-sans);letter-spacing:.02em;margin-top:-1px}
@@ -1387,8 +1387,8 @@ body.md-cards #list .tk .el b{font-size:14px}
 body.md-cards #list .tk .els .more{font:600 11px/1.12 var(--ov-sans);padding-left:0}
 body.md-cards #list .tk .qtyhi{margin-block:1px;padding:5px 7px;max-width:calc(100% - 8px);gap:3px 6px;border-radius:7px;align-items:center}
 body.md-cards #list .tk .qtyhi em{gap:3px}
-body.md-cards #list .tk .qtyhi b{font-size:clamp(18px,10.7cqw,26px);line-height:1.05;letter-spacing:-.035em}
-body.md-cards #list .tk .qtyhi b.sfb{font-size:clamp(17px,9.6cqw,24px)}
+body.md-cards #list .tk .qtyhi b{font-size:22px;line-height:1.05;letter-spacing:-.035em}
+body.md-cards #list .tk .qtyhi b.sfb{font-size:20px}
 body.md-cards #list .tk .qtyhi span{font-size:11px;font-weight:700;line-height:1}
 body.md-cards #list .tk .qtyhi i{margin:0;height:15px}
 body.md-cards #list .tk .meta{font:500 11.5px/1.18 var(--ov-sans);gap:4px 8px;overflow-wrap:anywhere}
@@ -1416,8 +1416,8 @@ body.md-cards #list .tk .qm .mvw{display:none}
 @media(min-width:701px) and (max-width:880px){
  #ovMode button{padding-inline:8px}
  .hd #ovMode svg{display:none}
- body.md-cards #list .tk .qtyhi b{font-size:clamp(18px,9.8cqw,22px)}
- body.md-cards #list .tk .qtyhi b.sfb{font-size:clamp(16px,8.7cqw,20px)}
+ body.md-cards #list .tk .qtyhi b{font-size:20px}
+ body.md-cards #list .tk .qtyhi b.sfb{font-size:18px}
 }
 @media(max-width:700px){
  body .wrap{padding-inline:10px}
@@ -1432,7 +1432,7 @@ body.md-cards #list .tk .qm .mvw{display:none}
  body.md-cards #list .tk .cl{font-size:10.5px}
  body.md-cards #list .tk .flag{font-size:9px;letter-spacing:0;padding:3px 5px}
  body.md-cards #list .tk .qtyhi{padding:4px 5px;gap:4px}
- body.md-cards #list .tk .qtyhi b,body.md-cards #list .tk .qtyhi b.sfb{font-size:clamp(15px,10cqw,21px)}
+ body.md-cards #list .tk .qtyhi b,body.md-cards #list .tk .qtyhi b.sfb{font-size:18px}
  body.md-cards #list .tk .qtyhi span{font-size:10px}
  body.md-cards #list .tk .meta{font-size:11px;gap:3px 6px}
  body.md-cards #list .tk .meta .pill{font-size:9px;padding:4px 5px}
@@ -1466,7 +1466,7 @@ body.md-cards #list .tk .qtyhi em{max-width:100%;min-width:max-content}
 body.md-cards #list .tk .qtyhi i{display:none}
 body.md-cards #list .tk .qtyhi em+ i +em{border-left:1px solid color-mix(in srgb,var(--ink) 13%,transparent);padding-inline-start:6px}
 body.md-cards #list .tk .qtyhi{overflow:visible}
-body.md-cards #list .tk .qtyhi em:only-child b{font-size:clamp(20px,12cqw,26px)}
+body.md-cards #list .tk .qtyhi em:only-child b{font-size:23px}
 @media(min-width:701px) and (max-width:1079px){
  body.md-cards #list .tk .cl{font-size:11px}
  body.md-cards #list .tk .meta .at{font-size:11px}
@@ -2132,10 +2132,10 @@ body .bar #q::placeholder{color:var(--soft)}
  .job-kinds:has(>:nth-child(5)) b{grid-column:2;grid-row:1;justify-self:start}
 }
 @container (max-width: 609px){
- .job-kinds .kind-pick{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 4px;gap:5px 5px;text-align:center;border-radius:10px;padding:7px 5px;min-height:68px;font:690 clamp(11px,3.35cqw,14px)/1.15 var(--ov-sans)}
+ .job-kinds .kind-pick{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 4px;gap:5px 5px;text-align:center;border-radius:10px;padding:7px 5px;min-height:68px;font:690 12px/1.15 var(--ov-sans)}
  .kind-pick .kind-art{width:26px;justify-self:end;border-radius:7px;grid-row:1}
  .kind-art svg{width:72%;height:72%}
- .kind-pick b{grid-row:1;grid-column:2;justify-self:start;font-size:clamp(17px,4.85cqw,20px)}
+ .kind-pick b{grid-row:1;grid-column:2;justify-self:start;font-size:18px}
  .kind-pick .kind-name{grid-column:1/-1;grid-row:2}
  .kind-gauge{height:4px}
 }
@@ -2337,7 +2337,7 @@ body section[aria-label=Jobs] #clear{min-height:28px;font:680 13px/1.3 var(--des
    consistent order, with separate file and action controls. */
 body #list .jobs-grid .tk{
   --gutter:14px;--radius:16px;--body-text:14px;--num:26px;--badge:11px;--info:13px;
-  --metrics:clamp(22px,9.3cqw,32px);--area:clamp(21px,8.2cqw,30px);
+  --metrics:27px;--area:25px;
   --art-button:32px;
   padding:0 0 var(--gutter);gap:7px;line-height:1.28;min-width:0;
   background:var(--card);border:1px solid var(--desk-edge);border-radius:var(--radius);
@@ -2346,7 +2346,7 @@ body #list .jobs-grid .tk{
 }
 body.md-cards #list .jobs-grid .tk{
   --gutter:11px;--radius:14px;--body-text:13px;--num:21px;--badge:10.5px;--info:12px;
-  --metrics:clamp(18px,8.7cqw,23px);--area:clamp(17px,8.1cqw,22px);
+  --metrics:20px;--area:19px;
   --art-button:29px;gap:6px
 }
 body #list .jobs-grid .tk:is(.f-stuck,.f-over){border-color:var(--desk-edge)}
@@ -2451,7 +2451,7 @@ body #list .jobs-grid .tk .qm:hover{filter:brightness(1.12)}
 @container (max-width:194px){
  body #list .jobs-grid .tk .qtyhi em{flex-direction:column;align-items:center}
  body #list .jobs-grid .tk .qtyhi{padding:6px 1px;gap:3px;align-items:center;flex-direction:row}
- body #list .jobs-grid .tk .qtyhi em b.sfb{font-size:clamp(14px,9.4cqw,18px)}
+ body #list .jobs-grid .tk .qtyhi em b.sfb{font-size:16px}
  body #list .jobs-grid .tk .qtyhi em span{font-size:10.5px}
  body #list .jobs-grid .tk .meta .at{font-size:10.5px}
  body #list .jobs-grid .tk .flag{font-size:9.5px}
@@ -2462,7 +2462,7 @@ body #list .jobs-grid .tk .qm:hover{filter:brightness(1.12)}
 @media(max-width:700px){
  body #list .jobs-grid .tk,body.md-cards #list .jobs-grid .tk{
   --gutter:8px;--num:18px;--radius:12px;--badge:10px;--body-text:12.5px;--info:11.5px;--art-button:27px;
-  --metrics:clamp(16px,9.3cqw,21px);--area:clamp(15px,8.4cqw,20px);gap:5px
+  --metrics:18px;--area:17px;gap:5px
  }
  body #list .jobs-grid .tk .cover,body.md-cards #list .jobs-grid .tk .cover{aspect-ratio:1.22}
  body #list .jobs-grid .tk .qm{font-size:12.5px}
@@ -2581,18 +2581,9 @@ body.clean #list .kind-pick .kind-gauge{display:none}
 body.clean #list .jobs-grid .focus-card{gap:8px;--gutter:14px}
 body.clean.md-cards #list .jobs-grid .focus-card{--gutter:12px;gap:7px}
 body.clean #list .jobs-grid .focus-card .cover{aspect-ratio:1.4}
-/* Let the browser skip layout and paint for distant cards. Keep the grid,
-   tab order, accessible job labels, print and native find-in-page intact. */
-@media screen{
-  body.clean #list .jobs-grid .focus-card{
-    content-visibility:visible; /* v100: "auto" left cards blank on iPad/iPhone Safari */
-    contain-intrinsic-block-size:auto 455px;
-  }
-  body.clean.md-cards #list .jobs-grid .focus-card{contain-intrinsic-block-size:auto 409px}
-}
-@media screen and (max-width:700px){
-  body.clean.md-cards #list .jobs-grid .focus-card{contain-intrinsic-block-size:auto calc(210px + 37vw)}
-}
+/* Keep card text and actions in the normal layout even during fast scrolling.
+   Only the artwork is lazy-loaded. Skipping the card can leave empty rows on iPad. */
+body.clean #list .jobs-grid .focus-card{content-visibility:visible}
 body.clean #list .jobs-grid .focus-card .cover:not(.none)::after{opacity:0}
 body.clean #list .jobs-grid .focus-card .cover:is(:hover,:focus-visible)::after{opacity:1}
 .focus-top,.focus-title,.focus-stage{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -2604,8 +2595,8 @@ body.clean #list .jobs-grid .focus-card .cover:is(:hover,:focus-visible)::after{
 .focus-title>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-width:0}
 .focus-title small{color:var(--desk-dim);font:650 var(--info)/1.4 var(--ov-sans)}
 body.clean #list .jobs-grid .focus-card .qtyhi{padding:7px 4px;margin-block:3px;gap:4px}
-body.clean #list .jobs-grid .focus-card .qtyhi em b{font-size:clamp(16px,7.6cqw,25px)}
-body.clean #list .jobs-grid .focus-card .qtyhi em b.sfb{font-size:clamp(15px,7.3cqw,23px)}
+body.clean #list .jobs-grid .focus-card .qtyhi em b{font-size:20px}
+body.clean #list .jobs-grid .focus-card .qtyhi em b.sfb{font-size:19px}
 body.clean #list .jobs-grid .focus-card .qtyhi small{color:var(--desk-dim);font-size:12px}
 .focus-stage{font:670 var(--info)/1.2 var(--ov-sans);flex-wrap:wrap}
 body.clean #list .focus-stage .fx-risk{font:600 var(--info)/1.2 var(--ov-sans);color:var(--desk-dim)}
@@ -3345,50 +3336,68 @@ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-
 }
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] i{display:none}
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em{
-  --share:41cqi;--chars:var(--pcs-ch);--m-label:2em;--m-ink:var(--pc-fg);--m-unit:var(--pc-unit);
-  --unit-size:clamp(11.5px,5.9cqi,15px);--preferred:clamp(21px,11.6cqi,36px);
-  display:flex;align-items:baseline;justify-content:center;flex-flow:row nowrap;
-  box-sizing:border-box;gap:clamp(3px,1.7cqi,6px);font-size:var(--unit-size);
-  white-space:nowrap;letter-spacing:0;font-style:normal;min-width:0;
-  padding:clamp(7px,3.6cqi,11px) 3px;margin:0;border:0;
+  --figures:var(--pcs-ch);--m-ink:var(--pc-fg);--m-unit:var(--pc-unit);
+  --unit-size:15px;--preferred:30px;
+  /* Ordinary inline text flow reserves the space for both the number and its unit. */
+  --unit-flow:inline;--unit-space:4px;
+  display:block;text-align:center;align-content:center;box-sizing:border-box;
+  font-size:var(--unit-size);line-height:1.06;white-space:nowrap;
+  letter-spacing:0;font-style:normal;min-width:0;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  padding:9px 3px;margin:0;border:0;
   background:var(--pc-bg);color:var(--pc-fg);
 }
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:has(.sfb){
-  --share:59cqi;--chars:var(--sft-ch);--m-label:2.42em;--m-ink:var(--sf-fg);--m-unit:var(--sf-fg);
+  --figures:var(--sft-ch);--m-ink:var(--sf-fg);--m-unit:var(--sf-fg);
   border:0;background:var(--sf-bg);color:var(--sf-fg);
 }
-body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:only-of-type{
-  grid-column:1/-1;--share:100cqi;
-}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:only-of-type{grid-column:1/-1}
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em b{
-  /* Estimate the text width against the available cell, leaving space for the unit. */
-  font-family:var(--co-font);font-variant-numeric:tabular-nums;
-  font-size:min(var(--preferred),calc((var(--share) - var(--m-label) - 12px) / var(--chars) / .60));
-  line-height:1.04;font-weight:850;letter-spacing:-.033em;color:var(--m-ink);
-  -webkit-text-stroke:var(--m-stroke) currentColor;
+  display:inline-block;vertical-align:baseline;font-family:var(--co-font);font-variant-numeric:tabular-nums;
+  font-size:min(var(--preferred),calc(var(--fit-budget,400px) / var(--figures)));line-height:1.06;font-weight:850;letter-spacing:-.033em;color:var(--m-ink);
 }
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em span{
-  font:760 var(--unit-size)/1.06 var(--co-font);letter-spacing:-.012em;opacity:1;color:var(--m-unit);
+  display:var(--unit-flow);vertical-align:baseline;margin:2px 0 0 var(--unit-space);
+  font:760 var(--unit-size)/1.1 var(--co-font);letter-spacing:0;opacity:1;color:var(--m-unit);
 }
-@container job-measures (max-width:192px) {
+/* TJS-P1-001. Use pixel sizes throughout, including before the first fit. */
+@container job-measures (max-width:265px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em{--preferred:27px;--unit-size:14px}
+}
+@container job-measures (max-width:235px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em{--preferred:23px;--unit-size:12px;padding-block:8px}
+}
+@container job-measures (max-width:205px) {
  body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:not(:only-of-type){
-   flex-direction:column;align-items:center;gap:2px;padding:5px 2px;
-   --preferred:clamp(19px,13.6cqi,25px);--unit-size:clamp(11px,6.8cqi,12px);--m-label:-5px;
+   --unit-flow:block;--unit-space:0px;padding:5px 2px;
+   --preferred:21px;--unit-size:11.5px;
  }
 }
+/* Reserve space for grouping separators as well as digits before web fonts load. */
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em{ --preferred:22px;--unit-size:12px;--fit-budget:124px }
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:has(.sfb){ --fit-budget:195px }
 @container job-measures (max-width:300px) {
  body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:not(:only-of-type){
-   flex-direction:column;align-items:center;gap:2px;padding:5px 2px;
-   --m-label:-5px;
+   --unit-flow:block;--unit-space:0px;padding:5px 2px;
+   --preferred:21px;--unit-size:12px;
  }
 }
+@container job-measures (max-width:226px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em{ --fit-budget:92px }
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:has(.sfb){ --fit-budget:134px }
+}
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=rows] em:nth-of-type(n){
-  grid-column:1/-1;--share:100cqi;--m-label:2.42em;align-items:baseline;flex-direction:row;gap:4px;padding:5px 2px
+  grid-column:1/-1;--fit-budget:264px;--preferred:20px;--unit-size:12px;--unit-flow:inline;--unit-space:4px;padding:5px 2px
+}
+@container job-measures (max-width:220px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=rows] em:nth-of-type(n){ --fit-budget:178px }
 }
 @container job-measures (max-width:160px) {
- body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:nth-of-type(n){
-  grid-column:1/-1;--share:100cqi;--m-label:2.42em;align-items:baseline;flex-direction:row;gap:4px;padding:5px 2px
-}
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:not(:only-of-type){ --preferred:18px }
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:nth-of-type(n),
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=rows] em:nth-of-type(n){
+  grid-column:1/-1;--fit-budget:144px;--preferred:18px;--unit-size:11.5px;--unit-flow:block;--unit-space:0px;padding:5px 2px
+ }
 }
 body #list .jobs-grid[data-project-tone] .tk .qtyhi[data-measures]:has(small){
  background:var(--co-pale);color:var(--co-note)
@@ -3580,8 +3589,7 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
   .item-panel .er3 input{padding:0 5px}
 }
 
-/* v100: Safari sized the numbers with container units wrongly, so they overlapped "pcs"/"sq ft".
-   Numbers now get a plain pixel size that a small script fits to each box. */
+/* Keep units attached and avoid thickening the edges of small digits. */
 .qtyhi[data-measures] em b{-webkit-text-stroke:0!important;white-space:nowrap}
 .qtyhi[data-measures] em span{white-space:nowrap;flex:none}
 
@@ -3618,6 +3626,134 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 
 /* v104: a new project's initials tile (no logo yet) stays on one line */
 .co-logo b{white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all;letter-spacing:-.02em}
+/* v107. Use the board's available width, including iPad Split View and desktop zoom. */
+@media screen{
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body.clean .wrap{padding-inline:clamp(10px,3.2vw,56px);max-width:1780px}
+ body.clean #list .jobs-grid .focus-card{min-width:0}
+ body.clean .bar .desk-search,body.clean .bar .desk-search #q{min-width:0;width:100%}
+ body.clean .bar .desk-search #q{font-size:16px}
+ body.clean .dash-projects #projs .focus-project .focus-stat{line-height:1.28;flex-wrap:wrap;gap:2px 4px}
+ body.clean #list .job-kinds .kind-pick{min-width:0;align-content:start}
+ body.clean #list .job-kinds .kind-pick .kind-tot{overflow-wrap:anywhere}
+ body.clean #list .job-kinds .kind-pick .kind-tot .kt-p{white-space:normal}
+ #list .tk,#list .tk :is(button,a),#list .job-kinds button{scroll-margin-top:calc(var(--barH,70px) + 12px)}
+ .veil .sheet{overscroll-behavior:contain;scroll-padding-block:16px calc(82px + env(safe-area-inset-bottom,0px));padding-inline:clamp(16px,4vw,32px)}
+ #sheet:focus{outline:none}
+ #sheet input,#sheet textarea,#sheet select{max-width:100%;min-width:0;scroll-margin-block:6px}
+ .lb{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+@media screen and (min-width:701px){
+ body.clean #stops .stop small{line-height:1.26;overflow:visible}
+ body.clean #stops .stop{grid-template-rows:24px minmax(20px,auto) 5px}
+ body.clean.md-cards #list .jobs-grid{grid-template-columns:repeat(var(--board-cols,3),minmax(0,1fr));gap:16px clamp(12px,1.2vw,20px)}
+ body.clean #list .job-kinds .kind-pick:has(.kind-tot){
+  grid-template-rows:auto 1fr auto;row-gap:5px;align-items:center
+ }
+ body.clean #list .job-kinds .kind-pick .kind-tot{align-self:start;line-height:1.32}
+ body.clean #list .kind-pick .kind-name{white-space:normal;overflow-wrap:anywhere}
+ body.clean #list .job-kinds .kind-pick .kind-tot>span{text-wrap:balance}
+ body.clean #list .job-kinds:has(>:nth-child(6)) .kind-pick{padding-inline:7px;column-gap:4px}
+}
+@media screen and (min-width:980px){body.clean.md-cards{--board-cols:4}}
+@media screen and (min-width:1260px){body.clean.md-cards{--board-cols:5}}
+@media screen and (min-width:1510px){body.clean.md-cards{--board-cols:6}}
+@media screen and (min-width:1740px){body.clean.md-cards{--board-cols:7}}
+@media screen and (min-width:701px) and (max-width:1080px){
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-pick:has(.kind-tot){
+   grid-template-columns:1fr 1fr;grid-template-areas:"art num" "name name" "tot tot" "gauge gauge";
+   grid-template-rows:auto auto 1fr auto;justify-items:center;row-gap:3px;text-align:center;padding:6px 4px
+ }
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-pick>.kind-art{justify-self:end}
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-pick>b{justify-self:start;margin:0}
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-pick .kt-long{display:none}
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-pick .kt-short{display:inline}
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-all .kind-tot{display:none}
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-all:has(.kind-tot){grid-template-rows:1fr 1fr 0 0;row-gap:2px;align-content:center}
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-all :is(.kind-art,b){align-self:end}
+ body.clean #list .job-kinds:has(>:nth-child(5)) + .kind-sum{
+   display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font:600 13px/1.3 var(--ov-sans);
+   padding:0 4px 10px;color:var(--desk-dim)
+ }
+ body.clean #list .kind-sum b{color:var(--desk-ink)}
+}
+@media screen and (max-width:700px){
+ body.clean .wrap{padding-inline:clamp(9px,2.6vw,16px)}
+ body.clean #list .job-kinds .kind-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:22px auto auto;row-gap:3px;column-gap:4px}
+ body.clean #list .job-kinds .kind-pick .kind-art{justify-self:end}
+ body.clean #list .job-kinds .kind-pick>b{justify-self:start}
+ body.clean #list .job-kinds .kind-pick .kind-name{text-align:center;justify-self:stretch;line-height:1.2;font-size:11.5px}
+ body.clean #list .job-kinds .kind-pick .kind-tot{text-align:center;justify-self:stretch}
+ body.clean #list .job-kinds .kind-pick .kind-tot .kt-n{white-space:normal}
+ body.clean #list .job-kinds .kind-pick .kind-tot .kt-p{line-height:1.25}
+ body.clean #list .job-kinds .kind-pick .kind-tot>span:first-child{flex-wrap:wrap}
+ body.clean #list .job-kinds .kind-pick.kind-all{align-content:center;grid-template-rows:22px auto}
+ body.clean #list .kind-sum{padding:7px 10px;gap:2px 9px}
+ body.clean #dashHome .hd{padding-block:5px}
+ body.clean #list .ph .focus-heading .focus-project-name h3{overflow-wrap:anywhere}
+ body.clean #stops .stop small{word-break:normal;overflow-wrap:normal;line-height:1.24}
+ body.clean .dash-projects #projs .focus-project{padding:7px 8px;gap:4px}
+ body.clean .dash-projects #projs .pj .co-tab{gap:3px}
+ body.clean .dash-projects #projs .pj .co-tabmark:has(img){height:25px;width:min(79px,100%)}
+ body.clean #list .ph[data-project-tone] .focus-heading{padding-block:7px}
+ body.clean #list .ph .focus-heading .focus-project-name{row-gap:3px}
+ body.clean #list .ph .focus-heading .focus-project-name h3{font-size:15px}
+ body.clean #list .ph .focus-heading .focus-client{padding-inline:7px}
+ body.clean #stops .stop{padding-inline:1px;min-width:0}
+}
+@media screen and (max-width:374px){
+ body.clean #dashHome .hd{gap:3px}
+ body.clean #dashHome .hd h1{font-size:15px}
+ body.clean #list .job-kinds:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}
+ body.clean #list .job-kinds:has(>:nth-child(5)) .kind-pick{grid-column:span 2!important}
+ body.clean #list .job-kinds:has(>:nth-child(5)):not(:has(>:nth-child(6))) .kind-pick:nth-child(n+4){grid-column:span 3!important}
+ body.clean #list .job-kinds .kind-pick .kind-name{font-size:11px}
+ body.clean #stops .stop:not(.flow-2) small{font-size:10px}
+ body.clean #list .focus-heading .focus-client{font-size:11px;padding-inline:6px}
+}
+@media screen and (any-pointer:coarse),screen and (max-width:1400px){
+ body.clean section[aria-label=Jobs] .bar:has(#dashBack){--ctl:44px}
+ body.clean #dashHome .hd #moreBtn{min-width:44px!important;min-height:44px}
+ body.clean #focusAlerts button,body.clean #list .jobs-grid .focus-card .qm,
+ body.clean #list .ph .focus-heading button,body.clean .bar #qchips .qc,
+ #sheet .focus-size button,#sheet .focus-grid button,#sheet .x{min-height:44px;touch-action:manipulation}
+ body.clean #list .focus-heading button.focus-options,#sheet .x{min-width:44px}
+ #veil #sheet :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select),#who #whoIn{font-size:16px!important}
+}
+@supports (height:100dvh){
+ .veil:not(.hide){top:var(--view-top,0px);bottom:auto;height:var(--view-height,100dvh)}
+ .veil .sheet{max-height:min(94dvh,calc(100% - 12px))}
+ #veil[data-keyboard] #sheet,#who[data-keyboard] .sheet{max-height:100%;animation:none}
+ .lb{max-height:100dvh}
+}
+@media screen and (max-height:540px){
+ .veil .sheet{max-height:100%;padding-top:12px}
+ body.clean section[aria-label=Jobs] .bar:has(#dashBack){padding-block:4px}
+ body.clean .bar #qchips{overflow-x:auto;flex-wrap:nowrap;scroll-padding-inline:6px;margin-top:4px}
+ body.clean .bar #qchips .qc{flex-shrink:0}
+}
+@media screen and (min-width:1050px) and (hover:hover) and (pointer:fine){
+ body.clean .bar .desk-search:has(#q:placeholder-shown):not(:focus-within)::after{
+  content:"/";position:absolute;top:50%;right:14px;transform:translateY(-50%);
+  padding:2px 7px;border:1px solid var(--desk-edge);border-radius:5px;font:600 13px/1.25 var(--ov-sans);color:var(--desk-dim);pointer-events:none
+ }
+}
+@media screen{
+ body :is(#list,#dashHome,#sheet,.bar,#lb) :is(button,a,summary,.tk,select,input,textarea):focus-visible{
+  outline:3px solid #1766d2;outline-offset:2px;box-shadow:0 0 0 2px white
+ }
+ body #list .focus-heading button:focus-visible,body #sheet .focus-grid button:focus-visible{outline-offset:-4px}
+}
+@media(forced-colors:active){
+ body :is(#list,#dashHome,#sheet,.bar,#lb) :focus-visible{outline-color:Highlight!important}
+ body button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+ body #list .tk{border:1px solid CanvasText}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ .sheet,.lb,#list .tk,.focus-meter i,.dash-track i{transition:none!important;animation:none!important}
+}
+
 /* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
 #list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
@@ -3696,7 +3832,7 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
   <div class="bar">
     <button type="button" id="dashBack" aria-label="Back to dashboard and projects" title="Back to projects"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>Projects</span></button>
     <select id="jobSize" aria-label="Job size"><option value="overview">Small</option><option value="medium" selected>Medium</option><option value="cards">Large</option></select>
-    <label class="desk-search"><input id="q" type="search" placeholder="Search jobs, floors, people…" aria-label="Search jobs" enterkeyhint="search" autocomplete="off"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.6"/><path d="m15.2 15.2 5.6 5.6"/></svg></label>
+    <label class="desk-search"><input id="q" type="search" placeholder="Search jobs, floors, people…" aria-label="Search jobs" aria-keyshortcuts="/ Control+k Meta+k" enterkeyhint="search" autocomplete="off"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.6"/><path d="m15.2 15.2 5.6 5.6"/></svg></label>
     <button class="btn ghost wo" id="woBtn" aria-label="Add a job from its work order" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
     <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
     <button class="btn" id="addBtn"><svg class="desk-icon" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg>New job</button>
@@ -3725,7 +3861,7 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 
 
 
-<div class="veil hide" id="veil" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="veil hide" id="veil" role="dialog" aria-label="Job Stages" aria-modal="true"><div class="sheet" id="sheet" tabindex="-1"></div></div>
 
 
 <div class="drop hide" id="drop"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M12 11v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><b id="dropT">Drop the work order here</b><span id="dropS">Claude reads it and fills in the new job.</span></div></div>
@@ -4474,7 +4610,8 @@ function render(){
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   const byProject=ovSummary(liveAll,q);
   if(CLEAN)focusBoard.filters(q);
-  const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n)+projectTypes(p,typeMatches.get(p),typeTotals.get(p));
+  const rollup=kindTotals(jobs,proj);
+  const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n)+projectTypes(p,typeMatches.get(p),typeTotals.get(p),rollup.get(p));
   if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
   const card=({j,r})=>{
     if(CLEAN)return focusBoard.card(j,r);
@@ -5088,7 +5225,7 @@ function heroTick(){const el=$("hero");if(!el)return;const L=jobs.map(j=>({j,r:j
 function close(){$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html,view){const sh=$("sheet"),kp=window.__keepFor&&sh.dataset.job===window.__keepFor?sheetDirty():null;sh.dataset.job=window.__jobFor||"";window.__keepFor=null;window.__jobFor=null;sh.dataset.view=view||"";sh.innerHTML=html;if(kp)sheetRestore(kp);$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&!$("veil").classList.contains("hide")&&$("who").classList.contains("hide")&&$("rv").classList.contains("hide"))close()});
 
 /* v99: a live-sync redraw of the open job keeps what the person has typed or cleared but not saved yet. */
 function sheetDirty(){const sh=$("sheet"),out={v:{},st:sh.scrollTop,items:$("itemPanel")},a=document.activeElement;
@@ -5473,8 +5610,18 @@ const lbGo=n=>{lbAt=(lbAt+n+lbPics.length)%lbPics.length;lbShow()};
 $("lbX").addEventListener("click",()=>$("lb").classList.add("hide"));
 $("lbP").addEventListener("click",()=>lbGo(-1));$("lbF").addEventListener("click",()=>lbGo(1));
 $("lb").addEventListener("click",e=>{if(e.target.id==="lb"||e.target.classList.contains("st"))$("lb").classList.add("hide")});
-let lbX0=null;$("lbI").addEventListener("touchstart",e=>{lbX0=e.touches[0].clientX},{passive:true});
-$("lbI").addEventListener("touchend",e=>{if(lbX0===null)return;const dx=e.changedTouches[0].clientX-lbX0;lbX0=null;if(Math.abs(dx)>50&&lbPics.length>1)lbGo(dx<0?1:-1)});
+// Swipe between photos only for a single horizontal gesture at normal zoom.
+let swipeOrigin=null;
+$("lbI").addEventListener("touchstart",e=>{
+  swipeOrigin=e.touches.length===1&&!(window.visualViewport?.scale>1)?e.touches[0]:null;
+},{passive:true});
+$("lbI").addEventListener("touchcancel",()=>{swipeOrigin=null},{passive:true});
+$("lbI").addEventListener("touchend",e=>{
+  const start=swipeOrigin,end=e.changedTouches[0];swipeOrigin=null;
+  if(!start||e.touches.length||!end||start.identifier!==end.identifier||window.visualViewport?.scale>1)return;
+  const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+  if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.35)&&lbPics.length>1)lbGo(dx<0?1:-1)
+},{passive:true});
 document.addEventListener("keydown",e=>{if($("lb").classList.contains("hide"))return;if(e.key==="ArrowLeft")lbGo(-1);if(e.key==="ArrowRight")lbGo(1);if(e.key==="Escape"){e.stopImmediatePropagation();$("lb").classList.add("hide")}},true);
 /* a photo that can't be shown to this viewer: hide its frame */
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const c=t.closest(".cover");if(c){if(t.crossOrigin&&c.closest(".tk"))return;c.closest(".tk")?.setAttribute("data-retry","");c.classList.add("none");c.innerHTML=c.classList.contains("fx-cover")?"<span>Open file in Drive</span>":"<span>Picture not available</span>"}else if(t.closest(".th"))t.closest(".th").parentElement.classList.add("hide")}},true);
@@ -6093,7 +6240,7 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
 // Bucket by viewport and pixel density so thumbnails can be reused between similar screens.
 function cardWidth(){
   const width=window.innerWidth||390,ratio=window.devicePixelRatio||1;
-  const cols=mdCards?(width<=310?1:width<=700?2:width<1080?3:width<=1210?4:Math.max(4,Math.floor(width*.92/224))):
+  const cols=mdCards?(width<=310?1:width<=700?2:width<980?3:width<1260?4:width<1510?5:width<1740?6:7):
     width<450?1:width<=700?2:Math.max(2,Math.floor(width*.92/315));
   const pixels=width/cols*Math.min(3,ratio);
   return pixels<=390?400:pixels<=620?640:pixels<=850?900:1200;
@@ -6712,7 +6859,11 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const l=$("list");if(l&&l.getBoundingClientRect().top<0)dashJump()});
 /* search: "/" jumps to the box on a computer; Esc clears it */
 document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable);
-  if(e.key==="/"&&!typing&&!document.querySelector(".veil:not(.hide)")){e.preventDefault();$("q").focus()}
+  if(!e.isComposing&&!e.defaultPrevented&&!e.altKey&&
+    ((e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey)||((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^k$/i.test(e.key)&&(!typing||t.id==="q")))&&
+    !document.querySelector(".veil:not(.hide),.lb:not(.hide),#rv:not(.hide),dialog[open]")&&$("q").getClientRects().length){
+    e.preventDefault();$("q").focus();$("q").select()
+  }
   if(e.key==="Escape"&&t&&t.id==="q"&&t.value){t.value="";render()}});
 /* Account for the sticky job toolbar when jumping to a job. */
 (function(){const b=document.querySelector("section[aria-label=\"Jobs\"] .bar");if(!b||!window.ResizeObserver)return;
@@ -6853,22 +7004,35 @@ function typeCounts(rows){
 /* v102: totals on each type chip - pieces (signage, frames, other) or sq ft (graphics, frosting),
    all jobs of the project, and how much has been sent to production (Production step or later). */
 const KT_SQFT=["Graphics","Frosting"];
-function kindTotals(project,t){
-  const o={pcs:0,sf:0,pcsP:0,sfP:0};
-  for(const j of (typeof jobs!=="undefined"?jobs:[])){if(j.deleted||projOf(j)!==project)continue;if(t&&jtype(j)!==t)continue;
-    const p=pieces(j)||0,f=jobSft(j)||0,sent=stepIx(j.stage)>=2;o.pcs+=p;o.sf+=f;if(sent){o.pcsP+=p;o.sfP+=f}}
-  return o}
+// Compute category and project totals in the same pass, independent of search and stage filters.
+function kindTotals(source,selected){
+  const projects=new Map();
+  for(const j of source){
+    if(j.deleted)continue;
+    const name=projOf(j);
+    if(selected&&name!==selected)continue;
+    if(!projects.has(name))projects.set(name,new Map());
+    const totals=projects.get(name),p=pieces(j)||0,f=jobSft(j)||0,sent=stepIx(j.stage)>=2;
+    for(const key of ["",jtype(j)]){
+      if(!totals.has(key))totals.set(key,{pcs:0,sf:0,pcsP:0,sfP:0});
+      const o=totals.get(key);
+      o.pcs+=p;o.sf+=f;
+      if(sent){o.pcsP+=p;o.sfP+=f}
+    }
+  }
+  return projects;
+}
 function ktN(n,sq){n=+n||0;return (sq&&n<100?Math.round(n*10)/10:Math.round(n)).toLocaleString("en-IN")}
-function kindSumHtml(project){const o=kindTotals(project,"");if(!o.pcs&&!o.sf)return "";
+function kindSumHtml(o){if(!o.pcs&&!o.sf)return "";
   return `<div class="kind-sum" role="note"><span><b>${ktN(o.pcs)}</b> pcs · <b>${ktN(o.sf,1)}</b> sq ft</span><span>Sent to production: <b>${ktN(o.pcsP)}</b> pcs · <b>${ktN(o.sfP,1)}</b> sq ft</span></div>`}
-function kindTotHtml(project,t){
-  const o=kindTotals(project,t);
+function kindTotHtml(o,t){
   if(!t){if(!o.pcs&&!o.sf)return "";
     return `<span class="kind-tot"><span><b class="kt-n">${ktN(o.pcs)}</b> pcs · <b class="kt-n">${ktN(o.sf,1)}</b> sq ft</span><span class="kt-p">Sent to production: <b>${ktN(o.pcsP)}</b> pcs · <b>${ktN(o.sfP,1)}</b> sq ft</span></span>`}
   const sq=KT_SQFT.includes(t),tot=sq?o.sf:o.pcs,sent=sq?o.sfP:o.pcsP,u=sq?"sq ft":(tot===1?"pc":"pcs");
   if(!tot)return `<span class="kind-tot"><span class="kt-p">${sq?"Area not set":"Quantity not set"}</span></span>`;
   return `<span class="kind-tot"><span><b class="kt-n">${ktN(tot,sq)}</b> ${u}</span><span class="kt-p"><b>${ktN(sent,sq)}</b> <span class="kt-long">sent to production</span><span class="kt-short">sent</span></span></span>`}
-function projectTypes(project,counts,source){
+function projectTypes(project,counts,source,totals){
+  const empty={pcs:0,sf:0,pcsP:0,sfP:0};
   const total=counts?.total||0;
   const keys=JTYPES.filter(t=>counts?.[t]||source?.[t]||t===ptype);
   if(!keys.length)return "";
@@ -6879,11 +7043,11 @@ function projectTypes(project,counts,source){
     const parts=(t?[t]:keys).filter(k=>counts?.[k]).map(k=>`<i class="kind-${k}" style="width:${100*counts[k]/total}%"></i>`).join("");
     return `<button type="button" class="kind-pick kind-${t||"all"}" data-t="${t}" aria-pressed="${active}" aria-label="${name}, ${note}" title="${esc(project)} · ${name} · ${note}"${t&&!num&&!active?" disabled":""}>
       <span class="kind-art">${kindIcon(t)}</span><span class="kind-name">${name}</span><b>${num}</b>
-      ${kindTotHtml(project,t)}
+      ${kindTotHtml(totals?.get(t)||empty,t)}
       <span class="kind-gauge" aria-hidden="true">${parts}</span>
     </button>`;
   }
-  return `<div class="job-kinds" data-project-tone="${projectTone(project)}" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" data-co-auto="${esc(project)}" style="${brandStyle(project)}--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>${kindSumHtml(project)}`;
+  return `<div class="job-kinds" data-project-tone="${projectTone(project)}" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" data-co-auto="${esc(project)}" style="${brandStyle(project)}--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>${kindSumHtml(totals?.get("")||empty)}`;
 }
 function allTypesPicker(rows,base){
   const el=$("allKinds");
@@ -9671,23 +9835,144 @@ start();
 
 
 <script>
-/* v100: fit the pieces / sq ft numbers inside their box with pixel sizes (works the same on Safari and Chrome). */
+/* Preserve the pixel fit for unusual fonts. Normally the inline layout is enough.
+   Measure only after layout, then batch the fallback writes for overflowing cells. */
 (function(){
-  const MAX=30,MIN=12;let q=0;
-  function fit(){q=0;const ems=[...document.querySelectorAll(".qtyhi[data-measures] em")].filter(e=>e.offsetParent!==null);
-    const bs=ems.map(e=>e.querySelector("b")).filter(Boolean);
-    bs.forEach(b=>{b.style.fontSize=MAX+"px";b.style.lineHeight="1.08"});
-    const sizes=ems.map(e=>{const b=e.querySelector("b");if(!b)return null;
-      const cs=getComputedStyle(e),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
-      const row=cs.flexDirection.indexOf("column")<0,sp=e.querySelector("span"),gap=parseFloat(cs.columnGap)||0;
-      const room=e.clientWidth-pad-(row&&sp?sp.offsetWidth+gap:0)-2,need=b.scrollWidth||b.offsetWidth;
-      if(!room||!need)return null;return Math.max(MIN,Math.min(MAX,Math.floor(MAX*room/need)))});
-    ems.forEach((e,i)=>{const b=e.querySelector("b");if(b&&sizes[i])b.style.fontSize=sizes[i]+"px"})}
+  let q=0;
+  function fit(){
+    q=0;
+    const changes=[];
+    for(const e of document.querySelectorAll(".qtyhi[data-measures] em")){
+      const w=e.clientWidth;
+      if(!w||e.scrollWidth<=w)continue;
+      const b=e.querySelector("b"),sp=e.querySelector("span");
+      if(!b||!sp||!b.offsetWidth)continue;
+      const cs=getComputedStyle(e),unit=getComputedStyle(sp);
+      const room=w-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)
+        -(unit.display==="block"?0:sp.offsetWidth+parseFloat(unit.marginLeft))-2;
+      if(room>0 && room<b.offsetWidth)
+        changes.push([b,Math.max(10,Math.floor(parseFloat(getComputedStyle(b).fontSize)*room/b.offsetWidth))]);
+    }
+    for(const [b,size] of changes)b.style.fontSize=size+"px";
+  }
   const later=()=>{if(q)return;q=requestAnimationFrame(()=>requestAnimationFrame(fit))};
   const start=()=>{const L=document.getElementById("list");if(L)new MutationObserver(later).observe(L,{childList:true,subtree:true});
     const S=document.getElementById("sheet");if(S)new MutationObserver(later).observe(S,{childList:true});
-    addEventListener("resize",later);try{document.fonts&&document.fonts.ready.then(later)}catch(e){}later()};
+    const refit=()=>{
+      for(const b of document.querySelectorAll(".qtyhi[data-measures] em b[style]"))b.style.removeProperty("font-size");
+      later();
+    };
+    addEventListener("resize",refit);try{document.fonts&&document.fonts.ready.then(refit)}catch(e){}later()};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+<script>
+// v107. Keep keyboard navigation local to this board or its topmost panel.
+(function(){
+  if(!window.HTMLElement||!window.MutationObserver)return;
+  const byId=id=>document.getElementById(id);
+  const sheet=byId("sheet"),veil=byId("veil"),photo=byId("lb"),who=byId("who"),board=byId("list");
+  if(!sheet||!board||!veil||!photo||!who)return;
+  const shown=el=>!el.classList.contains("hide");
+  const front=()=>shown(who)?who:shown(photo)?photo:shown(veil)?sheet:null;
+  const other=()=>document.querySelector("dialog[open],#rv:not(.hide)");
+  const focus=el=>el?.focus({preventScroll:true});
+  const targets='a[href],button,input,select,textarea,summary,[tabindex]';
+  function stops(panel){
+    return [...panel.querySelectorAll(targets)].filter(t=>t.tabIndex>=0&&!t.disabled&&t.getClientRects().length&&getComputedStyle(t).visibility!=="hidden");
+  }
+  const origins=new Map();
+  let last=null;
+  function panelChange(){
+    const panel=front();
+    if(panel===last)return;
+    const old=last;
+    last=panel;
+    const origin=origins.get(old);
+    if(old&&!shown(old===sheet?veil:old))origins.delete(old);
+    if(other())return;
+    if(panel&&!origins.has(panel))origins.set(panel,document.activeElement);
+    if(panel?.contains(document.activeElement))return;
+    if(origin?.isConnected&&(!panel||panel.contains(origin))&&origin.getClientRects().length){
+      focus(origin);return;
+    }
+    if(!panel)return;
+    if(panel===sheet){
+      const title=sheet.querySelector("h2");
+      veil.setAttribute("aria-label",title?.textContent.trim()||"Job Stages");
+      focus(sheet);
+    }else focus(panel.querySelector("#lbX,button:not([disabled])"));
+  }
+  const observer=new MutationObserver(panelChange);
+  for(const el of [veil,photo,who])observer.observe(el,{attributes:true,attributeFilter:["class"]});
+  panelChange();
+
+  document.addEventListener("keydown",e=>{
+    if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||!["Tab","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)||other())return;
+    const panel=front();
+    if(panel){
+      if(e.key!=="Tab")return;
+      const buttons=stops(panel),first=buttons[0],end=buttons[buttons.length-1];
+      if(!first){e.preventDefault();focus(panel);return}
+      if(!panel.contains(e.target)||e.target===panel||e.target===(e.shiftKey?first:end)){
+        e.preventDefault();(e.shiftKey?end:first).focus()
+      }
+      return;
+    }
+    if(e.shiftKey||!/^Arrow(Up|Down|Left|Right)$/.test(e.key)||!e.target.matches("#list .tk[data-id]"))return;
+    const current=e.target,grid=current.parentElement;
+    const cards=[...grid.children].filter(el=>el.matches(".tk[data-id]:not(.gone)")&&!el.hidden);
+    const cols=grid.classList.contains("jobs-grid")?getComputedStyle(grid).gridTemplateColumns.split(" ").length:1;
+    const step={ArrowUp:-cols,ArrowDown:cols,ArrowLeft:-1,ArrowRight:1}[e.key];
+    const next=cards[cards.indexOf(current)+step];
+    if(next){
+      e.preventDefault();focus(next);next.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"})
+    }
+  });
+
+  // When render replaces an activated filter, return keyboard focus to the equivalent button.
+  document.addEventListener("click",e=>{
+    if(e.detail!==0||!e.target.closest)return;
+    const btn=e.target.closest("button[data-p],button[data-s],button[data-t],button[data-qf]");
+    if(!btn)return;
+    const key=["data-p","data-s","data-t","data-qf"].find(k=>btn.hasAttribute(k));
+    const project=btn.closest("[data-kind-project]")?.dataset.kindProject;
+    requestAnimationFrame(()=>{
+      if(btn.isConnected||document.activeElement!==document.body||front()||other())return;
+      const replacement=[...document.querySelectorAll("button["+key+"]")].find(el=>
+        el.getAttribute(key)===btn.getAttribute(key)&&el.closest("[data-kind-project]")?.dataset.kindProject===project);
+      focus(replacement||byId("focusFilter"))
+    })
+  },true);
+
+  // The iOS keyboard can cover a fixed bottom sheet without changing layout height.
+  const vv=window.visualViewport;
+  if(!vv)return;
+  let frame=0;
+  function fitViewport(){
+    frame=0;
+    for(const layer of [veil,who]){
+      if(!shown(layer)||Math.abs(vv.scale-1)>.02||vv.height>=window.innerHeight-2){
+        layer.removeAttribute("data-keyboard");layer.style.removeProperty("--view-height");layer.style.removeProperty("--view-top");continue
+      }
+      layer.setAttribute("data-keyboard","");
+      layer.style.setProperty("--view-height",Math.floor(vv.height)+"px");
+      layer.style.setProperty("--view-top",Math.round(vv.offsetTop)+"px");
+      const field=document.activeElement;
+      if(!layer.contains(field)||!field.matches("input,textarea,select"))continue;
+      const container=field.closest(".sheet");
+      if(!container)continue;
+      const rect=field.getBoundingClientRect(),box=container.getBoundingClientRect();
+      const footer=container.querySelector(".savebar")?.getBoundingClientRect();
+      const bottom=(footer?.height?Math.min(footer.top,box.bottom):box.bottom)-10;
+      if(rect.top<box.top+10||rect.bottom>bottom)
+        container.scrollTop+=rect.top-box.top-Math.max(10,(bottom-box.top-rect.height)/2)
+    }
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(fitViewport)}
+  vv.addEventListener("resize",schedule);
+  vv.addEventListener("scroll",()=>{if(front())schedule()});
+  document.addEventListener("focusin",()=>{if(front())schedule()});
 })();
 </script>
 </body>
