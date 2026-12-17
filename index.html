@@ -1,10 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!--
+  !!! P1 TICKET TJS-P1-001 (17 Dec 2026) - READ BEFORE CHANGING THIS FILE !!!
+  This board is used mostly on iPad and iPhone (Safari). On 17 Dec a Chrome-only change blanked cards
+  and made numbers overlap on iPad. Rules (Gowtham: "It should never be repeated"):
+  1. Never use content-visibility:auto on cards (locked below with !important).
+  2. Never size numbers or text with container units (cqi/cqw) - the qty-fit script sets pixel sizes.
+  3. Test every change at iPad size (1180x820) and phone size (390x844) before upload, and re-download
+     the live file first - another chat may have changed it.
+  4. One release at a time: name the commit vNNN and say what changed.
+  Full ticket: Claude project "Factory AI Final" > claude/!! P1 TICKET ....md
+-->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171900">
+<meta name="tjs-build" content="202612171905">
 <script>(function(){var B="202612171742",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
@@ -3572,6 +3584,9 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
    Numbers now get a plain pixel size that a small script fits to each box. */
 .qtyhi[data-measures] em b{-webkit-text-stroke:0!important;white-space:nowrap}
 .qtyhi[data-measures] em span{white-space:nowrap;flex:none}
+
+/* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
+#list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
 </head>
 <body>
