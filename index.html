@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612172015">
+<meta name="tjs-build" content="202612172025">
 <script>(function(){var B="202612171742",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
@@ -3615,6 +3615,9 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 #list .kind-sum b{font-weight:800;font-size:14px}
 #list .kind-sum span+span{color:var(--desk-dim,#5b6475)}
 }
+
+/* v104: a new project's initials tile (no logo yet) stays on one line */
+.co-logo b{white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all;letter-spacing:-.02em}
 /* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
 #list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
