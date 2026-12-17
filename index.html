@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612172330">
+<meta name="tjs-build" content="202612180400">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
@@ -9976,14 +9976,15 @@ start();
 })();
 </script>
 <script>
-/* v108: Firebase data (Firestore, Mumbai), behind a switch while it is tested.
+/* v108/v109: Firebase data (Firestore, Mumbai), default on since v109.
    Turn on for this phone: open the board with ?fs=1 once. Turn off: ?fs=0. Off by default.
    The Google server and Sheet stay the master: every saved change is copied to Firestore (one document per job),
    phones listen and keep their own offline copy, so the board opens instantly and updates in about 0.2 s.
    Saves still go through the Google server, and the 45-second check stays as a backup. */
 (function(){
-  try{const q=new URLSearchParams(location.search);if(q.get("fs")==="1")localStorage.setItem("tjs_fs","1");if(q.get("fs")==="0")localStorage.removeItem("tjs_fs")}catch(e){}
-  let on=false;try{on=localStorage.getItem("tjs_fs")==="1"}catch(e){}
+  /* v109: ON for everyone by default (Gowtham, 18 Dec 03:55 "make it default"). ?fs=0 turns it off on one device, ?fs=1 back on. */
+  try{const q=new URLSearchParams(location.search);if(q.get("fs")==="1")localStorage.removeItem("tjs_fs");if(q.get("fs")==="0")localStorage.setItem("tjs_fs","0")}catch(e){}
+  let on=true;try{on=localStorage.getItem("tjs_fs")!=="0"}catch(e){}
   window.__fsMode=on;if(!on||!window.fetch)return;
   const CFG={apiKey:"AIzaSyDNSyt1nzZs6iQsl7tHBEB5AG2w6a1YoUI",authDomain:"tactile-job-stages.firebaseapp.com",projectId:"tactile-job-stages",appId:"1:163584037147:web:888ab4448343e39a3283be"};
   let meta=null,tm=0,started=false;const docs=new Map();
