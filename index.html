@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170902">
-<script>(function(){var B="202612170902",busy=false;
+<meta name="tjs-build" content="202612170928">
+<script>(function(){var B="202612170928",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2462,6 +2462,257 @@ body #list .jobs-grid .tk .qm:hover{filter:brightness(1.12)}
 @media(prefers-reduced-motion:reduce){body #list .jobs-grid .tk:hover{transform:none;transition:none}}
 
 </style>
+<style>
+/* One board. Keep secondary reports, queues and controls available on demand. */
+body:not(.clean) .focus-only,
+body.clean :is(nav.fx-tools,#ovMode,#langBtn,#helpBtn,#woBtn,#jobSize,.dash-title,.dash-panel .gateban,section[aria-label="Today numbers"]),
+body.clean:not(.focus-day) :is(#extraHead,section[aria-label="Right now"],section[aria-label="Site today"],#briefBox),
+body.clean:not(.focus-filters) :is(#qchips,#ovSummary,#allKinds),
+body.clean:not(.focus-filters):not(.focus-search) .showing{display:none!important}
+body.clean{--fc:light-dark(#172740,#ebf2ff);--fm:light-dark(#536478,#b6c3d7);--fbg:light-dark(#f4f6f9,#101318);--ft:light-dark(#e8edf3,#303946);--focus:light-dark(#086f69,#77d7c7);background:var(--fbg);--red:light-dark(#bb2d40,#ff8495)}
+body.clean #dashHome::before{display:none}
+body.clean #dashHome{border-top:0;box-shadow:none;border-bottom:1px solid var(--dash-border)}
+body.clean #dashHome .hd{gap:12px;padding-block:9px;display:flex;align-items:center}
+body.clean #dashHome .hd h1{display:block!important;min-width:0;font:760 clamp(19px,2.2vw,26px)/1.1 Montserrat,var(--ov-sans);color:var(--fc);letter-spacing:-.04em}
+body.clean #dashHome .hd .eyb{display:none}
+body.clean #dashHome .plate img{height:34px;width:auto}
+body.clean #dashHome #moreBtn,#focusAlerts button,.clean #focusFilter,#extraHead button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;min-width:0;width:auto;height:auto;padding:5px 12px;font:660 14px/1.2 var(--ov-sans);letter-spacing:0;border:1px solid var(--dash-border);border-radius:11px;background:var(--card);color:var(--fc)}
+#focusAlerts{display:flex;align-items:center;gap:5px;margin-left:auto}
+#focusAlerts button{border:1px solid transparent;background:transparent;font-weight:600}
+#focusAlerts b{display:grid;place-items:center;padding:4px 6px;min-width:24px;background:var(--ft);color:var(--fm);border-radius:7px;font-size:13px;line-height:1.15}
+#focusAlerts .nonzero b{color:light-dark(#a6293a,#ffb2b9);background:light-dark(#ffedf0,#51222e)}
+#focusAlerts .nonzero[data-focus-alert=stuck] b{color:light-dark(#955408,#ffc578);background:light-dark(#fff3db,#422e13)}
+#focusAlerts button:hover,body.clean #dashHome #moreBtn:hover,.clean #focusFilter:hover{border-color:var(--fm)}
+#focusAlerts button[aria-pressed=true],body.clean .bar #focusFilter:is([aria-expanded=true],.is-on){background:#1d304b;color:white;border-color:#1d304b}
+body.clean #dashHome #moreBtn{min-height:39px;min-width:40px!important;width:auto!important;padding:0 12px!important}
+body.clean #extraHead{display:flex;justify-content:space-between;align-items:center;margin-block:14px}
+body.clean #extraHead strong{font-size:20px}
+body.clean .dash-projects #projs:not(.md-many){grid-template-columns:repeat(auto-fit,minmax(min(191px,100%),1fr));gap:10px}
+body.clean .dash-projects #projs .focus-project{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 5px auto;gap:7px 6px;align-content:center;padding:10px 14px;min-height:82px;border-radius:14px;
+ font:700 clamp(13px,1.32vw,17px)/1.2 var(--ov-sans);letter-spacing:-.025em;color:var(--fc);box-shadow:0 1px 3px #17274207
+}
+body.clean .dash-projects #projs .focus-project>span:first-child{align-self:center;overflow-wrap:anywhere;color:inherit}
+body.clean .dash-projects #projs .focus-project small{color:inherit;font:770 18px/1 var(--ov-sans);letter-spacing:-.025em}
+body.clean .dash-projects #projs .focus-project small::after{content:none}
+body.clean .dash-projects #projs .focus-project .focus-stat{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:600 12px/1.1 var(--ov-sans);letter-spacing:0;color:var(--fm)}
+body.clean .dash-projects #projs .focus-stat em{font:inherit;color:inherit}
+body.clean .dash-projects #projs .focus-stat strong{color:var(--focus);font-weight:720}
+body.clean .dash-projects #projs .focus-stat strong::after{content:" in production or beyond";font-weight:530}
+body.clean .dash-projects #projs .focus-stat .urgent{color:var(--dash-red)}
+body.clean .dash-projects #projs .focus-project[aria-pressed=true]{background:linear-gradient(108deg,#132239,#203955);border-color:#1b3049;color:#fff;box-shadow:inset 0 1px 0 #ffffff16,0 4px 8px #1d284311}
+body.clean .dash-projects #projs .focus-project[aria-pressed=true] .focus-stat{color:#dce6f6}
+body.clean .dash-projects #projs .focus-project[aria-pressed=true] strong{color:#8de7d8}
+body.clean .dash-projects #projs .focus-project[aria-pressed=true] .urgent{color:#ffb2b9}
+.focus-meter{display:block;grid-column:1/-1;height:5px;background:var(--ft);border-radius:4px;overflow:hidden}
+.focus-meter i{display:block;height:100%;background:#1b9989;border-radius:4px}
+[aria-pressed=true]>.focus-meter{background:#ffffff38}
+[aria-pressed=true]>.focus-meter i{background:#68dbc5}
+.focus-project{container-type:inline-size}
+@container(max-width:255px){body.clean .dash-projects #projs .focus-stat strong::after{content:" started"}}
+@container(max-width:148px){body.clean .dash-projects #projs .focus-stat{flex-wrap:wrap;gap:3px}}
+body.clean .dash-panel{background:var(--card);border-radius:14px;box-shadow:none}
+body.clean .dash-flow{display:grid;grid-template-columns:94px minmax(0,1fr);gap:10px;padding:5px 14px 5px 10px}
+body.clean #dashTotal{position:relative;display:grid;width:74px;height:74px;justify-self:center;aspect-ratio:1;gap:0;padding:0;align-items:center}
+body.clean #dashTotal svg{height:100%;width:100%}
+body.clean #dashTotal span{position:absolute;flex-direction:column;gap:0;font:600 10.5px/1.2 var(--ov-sans);color:var(--fm)}
+body.clean #dashTotal span b{font:770 23px/1.1 var(--ov-sans);color:var(--fc)}
+body.clean #stops.stops.s5{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px}
+body.clean #stops .stop{display:grid;grid-template-columns:20px 1fr;grid-template-rows:26px 19px 5px;gap:4px 6px;align-items:center;padding:5px 11px;min-height:70px;border-radius:10px}
+body.clean #stops .stop>svg:first-child{width:19px;height:19px;grid-area:1/1}
+body.clean #stops .stop small{grid-area:2/1/3/3;display:block;text-align:left;font:620 13px/1.1 var(--ov-sans);letter-spacing:-.01em;color:var(--fm)}
+body.clean #stops .stop .dash-track{grid-area:3/1/4/3;height:5px}
+body.clean #stops.stops.s5 .stop .ring{grid-area:1/2;text-align:left;justify-self:start;font:760 22px/1 var(--ov-sans);color:var(--fc)}
+body.clean #stops .stop em,body.clean #stops .stop>svg:last-child{display:none}
+body.clean section[aria-label=Jobs]{margin-top:2px}
+body.clean section[aria-label=Jobs] .bar:has(#dashBack){
+ background:var(--fbg);grid-template-columns:auto minmax(0,1fr) auto auto!important;
+ grid-template-areas:"top search filters new" "chips chips chips chips";padding-block:10px;gap:0 8px;
+}
+body.clean .bar #dashBack{grid-area:top;width:var(--ctl);padding:0}
+body.clean .bar #dashBack span{display:none}
+body.clean .bar .desk-search{grid-area:search}
+body.clean .bar #focusFilter{grid-area:filters;min-height:var(--ctl)}
+body.clean .bar #addBtn{grid-area:new;background:#182b46;border-color:#182b46;box-shadow:none}
+body.clean .bar #addBtn:hover{background:#2e496e}
+body.clean .bar #qchips{grid-area:chips;margin-top:8px;flex-wrap:wrap;overflow:visible}
+body.clean #ovSummary{scroll-margin-top:calc(var(--barH,95px) + 6px)}
+body.clean .showing{gap:5px}
+body.clean .showing #clear{color:var(--dash-blue)}
+body.clean #list .ph{padding-bottom:8px;margin-top:24px}
+body.clean #list .ph:first-child{margin-top:0}
+.focus-heading{display:flex;align-items:center;gap:10px;color:#fff;background:linear-gradient(110deg,#14233b,#223b5a);border-radius:12px;padding:8px 10px 8px 16px;min-height:54px}
+.focus-project-name{display:flex;align-items:center;gap:6px 15px;flex-wrap:wrap;min-width:0;flex:1}
+body.clean #list .focus-project-name h3{font:730 clamp(17px,1.7vw,22px)/1.18 Montserrat,var(--ov-sans);margin:0;color:white;letter-spacing:-.036em}
+body.clean #list .focus-project-name h3::before{display:none}
+body.clean #list .focus-project-name span{color:#d7e2f1;font:540 13px/1.3 var(--ov-sans)}
+body.clean #list .focus-project-name b{color:#fff;font-weight:760}
+.focus-heading button,.focus-actions button{border:1px solid #ffffff30;background:#ffffff0c;display:inline-flex;gap:6px;align-items:center;justify-content:center;color:inherit;padding:6px 11px;font:640 13px/1.18 var(--ov-sans);border-radius:9px;min-height:36px;flex:none}
+.focus-heading .focus-options{width:39px;padding:0}
+.focus-heading button:hover,.focus-heading button[aria-expanded=true]{background:#ffffff25}
+.focus-heading .focus-deadline span{color:#fff;font:inherit}
+.focus-heading .focus-deadline b{color:#a2eadb}
+.focus-heading .focus-deadline.urgent b{color:#fff}
+.focus-heading .urgent{background:#aa2439}
+.focus-heading button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+body.clean #list .focus-actions:not([hidden]){display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+body.clean #list .focus-actions button{background:var(--card);color:var(--fc);border-color:var(--dash-border);margin:0}
+body.clean #list .focus-actions>span{color:var(--fm);margin-inline-start:auto;font:610 13px/1.25 var(--ov-sans)}
+body.clean #list .focus-calendar .dlb:not(.t-miss):not(.t-crit){background:linear-gradient(115deg,#213858,#14655e);border-color:transparent}
+body.clean #list .job-kinds{margin-bottom:10px;gap:8px}
+body.clean #list .kind-pick{padding:8px 12px;min-height:48px;gap:8px;display:flex;align-items:center;justify-content:start;flex-direction:row;border-radius:10px}
+body.clean #list .kind-pick .kind-name{font-size:14px}
+body.clean #list .kind-pick .kind-art{width:29px;height:29px;border-radius:8px;flex:none}
+body.clean #list .kind-pick .kind-art svg{width:21px;height:21px}
+body.clean #list .kind-pick b{font-size:18px;margin-left:auto}
+body.clean #list .kind-pick .kind-gauge{display:none}
+
+/* Keep the call to action aligned even when the adjacent job has a longer name. */
+body.clean #list .jobs-grid .focus-card{gap:8px;--gutter:14px}
+body.clean.md-cards #list .jobs-grid .focus-card{--gutter:12px;gap:7px}
+body.clean #list .jobs-grid .focus-card .cover{aspect-ratio:1.4}
+body.clean #list .jobs-grid .focus-card .cover:not(.none)::after{opacity:0}
+body.clean #list .jobs-grid .focus-card .cover:is(:hover,:focus-visible)::after{opacity:1}
+.focus-top,.focus-title,.focus-stage{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.focus-top{margin-top:5px;flex-wrap:wrap}
+.focus-top strong{font:770 var(--num)/1.1 Montserrat,var(--ov-sans);letter-spacing:-.04em;overflow-wrap:anywhere}
+.focus-top span{color:var(--desk-dim);font:600 var(--info)/1.15 var(--ov-sans);min-width:0;overflow-wrap:anywhere;margin-right:auto}
+.focus-top .focus-held{color:var(--desk-warm);background:var(--ambbg);font:680 11px/1.2 var(--ov-sans);padding:3px 6px;border-radius:6px}
+.focus-title{font:540 calc(var(--body-text) + 1px)/1.32 var(--ov-sans);align-items:start;margin-bottom:auto}
+.focus-title>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-width:0}
+.focus-title small{color:var(--desk-dim);font:650 var(--info)/1.4 var(--ov-sans)}
+body.clean #list .jobs-grid .focus-card .qtyhi{padding:7px 4px;margin-block:3px;gap:4px}
+body.clean #list .jobs-grid .focus-card .qtyhi em b{font-size:clamp(16px,7.6cqw,25px)}
+body.clean #list .jobs-grid .focus-card .qtyhi em b.sfb{font-size:clamp(15px,7.3cqw,23px)}
+body.clean #list .jobs-grid .focus-card .qtyhi small{color:var(--desk-dim);font-size:12px}
+.focus-stage{font:670 var(--info)/1.2 var(--ov-sans);flex-wrap:wrap}
+body.clean #list .focus-stage .fx-risk{font:600 var(--info)/1.2 var(--ov-sans);color:var(--desk-dim)}
+body.clean #list .focus-stage .fx-risk.urgent{color:var(--desk-red);font-weight:760}
+body.clean #list .focus-stage .fx-risk::before{display:none}
+body.clean #list .jobs-grid .focus-card .prog .d{background:light-dark(#269780,#55c9b5)}
+body.clean #list .jobs-grid .focus-card .prog .c{background:light-dark(#325ca3,#82aef5)}
+body.clean #list .jobs-grid .focus-card .qm{margin-top:4px;background:var(--card);border:1px solid var(--desk-edge);color:var(--desk-ink);display:flex;justify-content:center;align-items:center;gap:6px;padding:6px;min-height:38px;font:680 var(--body-text)/1.2 var(--ov-sans)}
+body.clean #list .jobs-grid .focus-card .qm:hover{background:var(--desk-soft);filter:none}
+.focus-log{font:620 var(--info)/1.2 var(--ov-sans);color:var(--focus)}
+.focus-job{font:500 14px/1.4 var(--ov-sans);padding:12px;background:var(--card);border:1px solid var(--dash-border);border-radius:12px;margin:10px 0;display:grid;gap:8px}
+.focus-job p{margin:0;color:var(--fm)}
+.focus-job>button{background:var(--ambbg);border:none;padding:10px;font:650 14px var(--ov-sans);color:var(--amb);border-radius:8px;text-align:left}
+.focus-job .qtyhi{background:var(--ft);border-radius:8px;padding:6px 10px}
+.focus-job .qtyhi b,.focus-job .qtyhi b.sfb{font-size:21px;color:var(--fc)}
+.focus-job>span:last-child{font-size:12px;color:var(--focus)}
+.focus-job>span:empty{display:none}
+/* Organised menu */
+#sheet[data-view=focusMenu]{font:550 14px/1.3 var(--ov-sans);color:var(--fc);background:var(--fbg);padding:21px 24px;width:min(660px,100%);overscroll-behavior:contain}
+#sheet[data-view=focusMenu] h2{font:780 25px/1.3 Montserrat,var(--ov-sans);letter-spacing:-.04em;margin:5px 0 20px}
+#sheet[data-view=focusMenu] h3{color:var(--fm);font:700 12px/1.3 var(--ov-sans);letter-spacing:.09em;text-transform:uppercase;margin:18px 0 7px}
+.focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--dash-border);border:1px solid var(--dash-border);border-radius:13px;overflow:hidden}
+.focus-grid button,.focus-classic,.focus-size button{background:var(--card);padding:10px 13px;border:0;color:var(--fc);display:flex;align-items:center;gap:9px;text-align:left;font:650 14px/1.22 var(--ov-sans);min-height:45px;border-radius:0}
+.focus-grid button>svg{color:var(--fm)}
+.focus-grid button>svg:last-child,.focus-grid button b{margin-left:auto}
+.focus-grid button b{background:var(--ft);padding:4px 6px;border-radius:5px}
+.focus-grid small{display:block;color:var(--fm);font-size:11px;font-weight:500;margin-top:3px}
+.focus-grid button:hover,.focus-grid button:focus-visible{background:var(--ft)}
+.focus-size{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.focus-size>div{display:flex;gap:3px;border-radius:10px;background:var(--ft);padding:3px}
+.focus-size button{background:none;font-size:13px;border-radius:8px;min-height:35px;padding:4px 11px}
+.focus-size button[aria-pressed=true]{background:#172740;color:white}
+.focus-reviews button{width:100%;min-height:54px;color:var(--fc);background:var(--card);border:1px solid var(--dash-border);padding:10px 14px;text-align:left;display:flex;gap:10px;align-items:center;justify-content:space-between;border-radius:10px;margin-top:6px;font:660 14px/1.3 var(--ov-sans)}
+.focus-reviews button small{display:block;color:var(--fm);font-weight:500;font-size:13px;margin-top:4px}
+.focus-reviews button:hover{border-color:var(--fm)}
+.focus-classic{margin-top:13px;border:1px solid var(--dash-border);border-radius:9px}
+.focus-sync{font-size:12px;color:var(--fm)}
+@media(max-width:970px){
+ body.clean .dash-projects #projs .focus-project{padding:10px;gap:8px 4px;min-height:82px}
+ body.clean .dash-projects #projs:not(.md-many){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ body.clean .dash-projects #projs .focus-project>span:first-child{font-size:13px}
+ body.clean .dash-projects #projs .focus-project small{font-size:15px}
+ body.clean .dash-projects #projs .focus-project .focus-stat{font-size:11.5px}
+ body.clean .dash-flow{grid-template-columns:73px minmax(0,1fr);padding:6px 8px;gap:2px}
+ body.clean #dashTotal{width:70px;height:70px}
+ body.clean #dashTotal span b{font-size:20px}
+ body.clean #stops.stops.s5{gap:2px}
+ body.clean #stops .stop{grid-template-rows:22px 24px 4px;gap:3px 4px;min-height:65px;padding:5px 7px}
+ body.clean #stops .stop small{font-size:12px}
+ body.clean #stops.stops.s5 .stop .ring{font-size:19px}
+ body.clean #list .kind-pick{gap:5px;min-height:46px;padding:6px 8px}
+ body.clean #list .kind-pick .kind-name{font-size:13px}
+ body.clean #list .kind-pick b{font-size:16px}
+ body.clean #list .kind-pick .kind-art{width:24px;height:24px}
+ body.clean #list .kind-pick .kind-art svg{width:18px;height:18px}
+}
+@media(min-width:701px) and (max-width:940px){
+ body.clean #list .job-kinds:has(>:nth-child(6)) .kind-pick{display:grid;grid-template-columns:auto auto;grid-template-rows:22px auto;justify-content:center;gap:2px 6px;padding:5px}
+ body.clean #list .job-kinds:has(>:nth-child(6)) .kind-name{grid-area:2/1/3/3;text-align:center}
+}
+@media(max-width:700px){
+ body.clean #dashHome .hd{gap:7px;padding-block:8px}
+ body.clean #dashHome .hd h1{padding-left:7px;font-size:17px;flex:none}
+ body.clean #dashHome .hd .plate img{height:auto;width:60px}
+ body.clean #dashHome .hd #moreBtn{min-width:35px!important;padding:0 7px!important;min-height:36px}
+ body.clean #dashHome .hd #moreBtn span{display:none}
+ #focusAlerts{gap:2px}
+ #focusAlerts button{padding:3px;font-size:12px;gap:4px}
+ #focusAlerts button b{font-size:11px;min-width:19px;padding:4px}
+ body.clean .dash-projects #projs:not(.md-many),body.clean .dash-projects #projs.md-many{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+ body.clean .dash-projects #projs .focus-project{min-height:69px;padding:9px;gap:6px 5px}
+ body.clean .dash-projects #projs .focus-project .focus-stat{font-size:11px;flex-wrap:wrap;gap:3px}
+ body.clean .dash-projects #projs .focus-project>span:first-child{font-size:12px}
+ body.clean #dashTotal{display:none}
+ body.clean .dash-flow{display:block;padding:3px}
+ body.clean #stops .stop{display:grid;grid-template-columns:1fr;grid-template-rows:23px 28px 4px;min-height:64px;gap:3px;padding:4px}
+ body.clean #stops .stop small{grid-area:2/1;text-align:center;font-size:clamp(10px,2.74vw,12px);overflow-wrap:anywhere}
+ body.clean #stops .stop .dash-track{grid-area:3/1}
+ body.clean #stops.stops.s5 .stop .ring{grid-area:1/1;justify-self:center;font-size:19px}
+ body.clean #stops .stop svg{display:none}
+ body.clean section[aria-label=Jobs] .bar:has(#dashBack){padding-block:7px;gap:0 5px}
+ body.clean .bar #focusFilter{width:var(--ctl);padding:0}
+ body.clean .bar #focusFilter span{display:none}
+ body.clean .bar .desk-search #q{padding-inline:9px 4px}
+ body.clean .bar .desk-search svg{display:none}
+ body.clean .bar #qchips{gap:5px}
+ body.clean .bar #qchips .qc[data-qf=sel]{margin-left:0}
+ .focus-heading{padding:9px 9px 9px 12px;gap:6px;border-radius:11px}
+ body.clean #list .focus-project-name h3{font-size:15px}
+ body.clean #list .focus-project-name span{font-size:11px}
+ .focus-project-name{display:block}
+ .focus-heading button{font-size:11px;padding-inline:6px;gap:3px}
+ .focus-heading .focus-options{width:31px}
+ .focus-heading .focus-deadline>svg:first-child{display:none}
+ .focus-heading .focus-deadline{display:grid;grid-template-columns:1fr 13px;gap:2px}
+ .focus-heading .focus-deadline svg:last-child{grid-area:1/2/3/3}
+ body.clean #list .job-kinds{gap:4px;margin-bottom:7px;display:grid;grid-template-columns:repeat(var(--kind-cols),minmax(0,1fr));flex-wrap:nowrap}
+ body.clean #list .job-kinds .kind-pick{grid-column:auto!important;gap:1px 4px;display:grid;grid-template-columns:auto auto;grid-template-rows:22px 16px;justify-content:center;padding:5px 1px;border-radius:9px;min-height:51px;min-width:0}
+ body.clean #list .kind-pick .kind-name{grid-area:2/1/3/3;font-size:clamp(10px,2.8vw,12px);white-space:normal}
+ body.clean #list .kind-pick .kind-art{grid-area:1/1;width:21px;height:21px}
+ body.clean #list .kind-pick b{grid-area:1/2;margin:0;font-size:15px}
+ body.clean #list .jobs-grid .focus-card,body.clean.md-cards #list .jobs-grid .focus-card{--gutter:8px;gap:6px}
+ body.clean #list .jobs-grid .focus-card .cover{aspect-ratio:1.22}
+ .focus-title{font-size:12.5px}
+ .focus-top{margin-top:2px}
+ .focus-top strong{font-size:17px}
+ body.clean #list .jobs-grid .focus-card .qtyhi{gap:2px;padding-inline:2px}
+ #sheet[data-view=focusMenu]{padding:14px 12px 24px}
+ .focus-grid button{font-size:13px;padding:10px 8px;gap:6px}
+ .focus-grid button>svg:last-child{display:none}
+ .focus-size button{font-size:12px;padding:4px 7px}
+}
+@media(max-width:500px){body.clean #list .job-kinds:has(>:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:405px){
+ body.clean #dashHome .hd .plate{display:none}
+ body.clean #dashHome .hd h1{padding:0;border:0}
+}
+@media(max-width:374px){
+ body.clean #stops .stop{padding-inline:1px}
+ body.clean #stops .flow-2 small{font-size:0}
+ body.clean #stops .flow-2 small::before{content:"Prod.";font-size:10.5px}
+ body.clean #list .kind-pick .kind-name{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.clean .focus-heading button svg,.focus-grid button,.focus-project,.focus-meter i{transition:background-color .16s,transform .16s,width .2s}
+}
+
+
+</style>
 </head>
 <body>
 
@@ -2471,6 +2722,10 @@ body #list .jobs-grid .tk .qm:hover{filter:brightness(1.12)}
 <header id="dashHome"><div class="wrap hd">
   <span class="plate"><img src="data:image/png;base64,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" width="90" height="40" alt="Tactile Artworks"></span>
   <h1><span class="eyb">Tactile Artworks · Factory</span>Job Stages</h1>
+  <div id="focusAlerts" class="focus-only" role="group" aria-label="Jobs needing attention">
+  <button type="button" data-focus-alert="over" aria-pressed="false">Late <b id="focusLate">0</b></button>
+  <button type="button" data-focus-alert="stuck" aria-pressed="false">Stuck <b id="focusStuck">0</b></button>
+  </div>
   <div id="ovMode" role="group" aria-label="View">
     <button type="button" id="ovOverview" aria-pressed="false" title="Small · table overview"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Small</button>
     <button type="button" id="ovMedium" aria-pressed="true" title="Medium cards"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h4v7H0zM6 0h4v7H6zM12 0h4v7h-4zM0 9h4v7H0zM6 9h4v7H6zM12 9h4v7h-4z"/></svg>Medium</button>
@@ -2504,6 +2759,7 @@ body #list .jobs-grid .tk .qm:hover{filter:brightness(1.12)}
     <div class="gateban"><svg class="dash-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2"/></svg>Approval required before printing<small>Pre-check → Approved → Print</small></div>
   </div>
 </section>
+<div class="wrap focus-only" id="extraHead"><strong>Today</strong><button type="button" id="closeDaily">Close ×</button></div>
 <section class="wrap" aria-label="Right now"><div class="rn" id="rightNow"></div></section>
 <section class="wrap" aria-label="Your jobs today"><div class="mt" id="myToday"><div class="mt-sk" aria-hidden="true"></div></div></section>
 <section class="wrap" aria-label="Site today"><div class="st-p" id="siteToday"></div></section>
@@ -2536,6 +2792,7 @@ body #list .jobs-grid .tk .qm:hover{filter:brightness(1.12)}
     <button class="btn ghost wo" id="woBtn" aria-label="Add a job from its work order" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
     <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
     <button class="btn" id="addBtn"><svg class="desk-icon" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg>New job</button>
+    <button type="button" class="focus-only" id="focusFilter" aria-label="Filters" aria-controls="qchips" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h6m4 0h8M3 17h10m4 0h4M9 4h4v4H9zM13 15h4v4h-4z"/></svg><span>Filters</span></button>
     <div class="qchips" id="qchips" role="group" aria-label="Quick filters"></div>
     <input type="file" id="pfile" class="hide" multiple>
     <input type="file" id="file" class="hide" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.docx,.txt,image/*,application/pdf">
@@ -2741,6 +2998,7 @@ function render(){
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
   $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
   dashStages(live);
+  if(CLEAN)focusBoard.summary(live);
   dashQueue();
   document.querySelectorAll(".cnt").forEach(b=>b.setAttribute("aria-pressed",String(!stage&&filter===b.dataset.f&&filter!=="live")));
   const q=$("q").value.trim().toLowerCase();
@@ -2772,9 +3030,11 @@ function render(){
   const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week",done:"Finished in the last 7 days"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   const byProject=ovSummary(liveAll,q);
+  if(CLEAN)focusBoard.filters(q);
   const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n)+projectTypes(p,typeMatches.get(p),typeTotals.get(p));
   if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
   const card=({j,r})=>{
+    if(CLEAN)return focusBoard.card(j,r);
     const si=stepIx(j.stage);
     const prog=STEPS.map((s,i)=>`<i class="${i<si||j.stage==="Invoiced"?"d":i===si?"c":""}"></i>`).join("");
     const atTxt=r.at===null?"":`${r.at} day${r.at==1?"":"s"} at ${esc(j.stage)}`;
@@ -3165,8 +3425,8 @@ function scoreSheet(keep){
     (navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject()).then(()=>toast("Copied. Paste into Excel or Sheets."),()=>toast("Could not copy on this phone."))};
 }
 function guideSheet(){show(`<button class="x" aria-label="Close">×</button><div class="guide"><h2>How Job Stages works</h2><p class="sub">Three things. That's all.</p>
-  <ol><li><span><b>Find your job</b>Tap a stage circle, a project or a count, or type the job number in search.</span></li>
-  <li><span><b>Tap Move on the job card when your part is done</b>At Print and Cut, enter the material used first. At QC and Install, add a photo first. Tap <b style="display:inline">My work</b> to see only your stages.</span></li>
+  <ol><li><span><b>Find your job</b>Tap a project, stage or count, or search by job number. Project percentages show live jobs that have reached production or a later stage.</span></li>
+  <li><span><b>Tap Move on the job card when your part is done</b>Open the job for artwork, files and history. Record materials at Print and Cut. Add a finished-work photo at QC. Choose <b style="display:inline">My work</b> in the filters to see only your stages.</span></li>
   <li><span><b>Earn points every day</b>Points for each job moved on, on-time finishes and rescued stuck jobs. Top scorer of the month wins the prize.</span></li></ol>
   <div class="row"><button class="btn" type="button" id="gGo">Start</button><button class="btn ghost" type="button" id="gScore">See the scoreboard</button></div></div>`,"guide");
   try{localStorage.setItem("tjs_guide","1")}catch(e){}
@@ -3393,6 +3653,7 @@ function openJob(id){
   show(`<button class="x" aria-label="Close">×</button>
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
+  ${CLEAN?focusBoard.jobDetail(j,r):""}
   ${fxLinks(j,true)}${fxStatus(j,true)}${refDetail(j)}
   ${gateHtml(j)}
   ${matDone(j,j.stage)&&matHtml(j)?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · tap to add more</small>",matHtml(j)):matHtml(j)}
@@ -3415,7 +3676,7 @@ function openJob(id){
   <div><label for="eDue">Due date</label><input class="in" id="eDue" type="date" value="${esc(j.due)}" ${canWrite?"":"readonly"}></div></div>
   <label for="eQuote">Quoted value ₹ (whole job, optional)</label><input class="in" id="eQuote" inputmode="numeric" value="${esc(j.quote||"")}" ${canWrite?"":"readonly"} placeholder="e.g. 85000">
   <label for="eNotes">Notes</label><textarea class="in" id="eNotes" ${canWrite?"":"readonly"}>${esc(j.notes)}</textarea>
-  ${canWrite?`<div class="row"><button class="btn ghost delb" id="eDel" type="button">Delete job</button></div><div class="delc hide" id="eDelC" role="alert"><p>Delete job <b>${esc(j.no)}</b>? It goes off the board for everyone. You can bring it back from <b>Deleted jobs</b> at the bottom of the board.</p><div class="row"><button class="btn delb2" id="eDelYes" type="button">Yes, delete</button><button class="btn ghost" id="eDelNo" type="button">Cancel</button></div></div>`:""}
+  ${canWrite?`<div class="row"><button class="btn ghost delb" id="eDel" type="button">Delete job</button></div><div class="delc hide" id="eDelC" role="alert"><p>Delete job <b>${esc(j.no)}</b>? It goes off the board for everyone. You can bring it back from <b>Deleted jobs</b> in the menu.</p><div class="row"><button class="btn delb2" id="eDelYes" type="button">Yes, delete</button><button class="btn ghost" id="eDelNo" type="button">Cancel</button></div></div>`:""}
   ${canWrite?`<div class="savebar"><button class="btn" id="eSave" type="button">Save changes</button></div>`:""}
   </details>
   ${fold("files","📎 Files, photos and client update",docsHtml(j.docs||[],canWrite!==false)+(assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:"")+prodHtml(j,canWrite!==false)+tellHtml(j)+costHtml(j))}
@@ -4662,7 +4923,7 @@ var CLEAN=(()=>{try{return localStorage.getItem("tjs_classic")!=="1"}catch(e){re
 if(CLEAN)document.body.classList.add("clean");
 var MORE=[["scoreBtn","🏆","Scoreboard"],["myEdit","📍","My stations"],["flBtn","▦","Floor progress"],["planBtn","🛠️","Machine plan"],["repBtn","📦","Material report"],["woBtn","📄","Job from work order"],
   ["ownBtn","📊","Owner report"],["schBtn","📅","Schedule"],["monBtn","₹","Payments"],["actBtn","🕘","Activity"],["aprBtn","✅","Approvers"],["rvBtn","🗓️","Weekly review"],["tvBtn","📺","TV mode"],["delBtn","🗑️","Deleted jobs"],["nameBtn","👤","Change my name"],["langBtn","🌐","Language"]];
-function moreSheet(){show(`<button class="x" aria-label="Close">×</button><h2>More</h2>
+function moreSheet(){if(CLEAN)return focusBoard.menu();show(`<button class="x" aria-label="Close">×</button><h2>More</h2>
   <div class="more-g">${MORE.filter(([id])=>{const e=$(id);return e&&!(e.classList.contains("hide")&&id==="delBtn")}).map(([id,ic,l])=>`<button type="button" class="more-t" data-proxy="${id}"><span>${ic}</span>${esc(l)}</button>`).join("")}</div>
   <button type="button" class="btn ghost" id="classicBtn" style="width:100%;margin-top:14px">${CLEAN?"Classic view (long home page)":"Clean view"}</button>`,"more")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
@@ -4719,7 +4980,7 @@ function cleanTick(){
   k.innerHTML=card("live","layers",$("dashTotal").dataset.pieces||"0","Pieces")+card("stuck","pause",v("nStuck"),"Stuck")+card("over","clock",v("nOver"),"Overdue")+card("","cup",v("scPts"),"My pts · "+v("scStreak")+"d streak");
 }
 function dashJump(items=false){
-  const jobGroup=items&&$("list").querySelector(".job-kinds,.jobs-grid,.ov-block,.empty");
+  const jobGroup=items&&!CLEAN&&$("list").querySelector(".job-kinds,.jobs-grid,.ov-block,.empty");
   (jobGroup||$("ovAnchor")).scrollIntoView({block:"start",behavior:"instant"});
 }
 document.addEventListener("click",e=>{
@@ -4732,7 +4993,7 @@ function dashQueue(){
   if(dashQueue.last!==key){dashQueue.last=key;rnAll=false;rnTick()}
 }
 
-(function(){const h=$("helpBtn");if(h)h.insertAdjacentHTML("afterend",`<button class="hbtn more-b" id="moreBtn" type="button" aria-label="More">☰</button>`);
+(function(){const h=$("helpBtn");if(h)h.insertAdjacentHTML("afterend",`<button class="hbtn more-b" id="moreBtn" type="button" aria-label="Menu" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="focus-only">Menu</span></button>`);
   const g=document.querySelector('section[aria-label="Rule"]');if(g)g.insertAdjacentHTML("beforebegin",`<section class="wrap" aria-label="Today numbers"><div class="kstrip" id="kStrip"></div></section>`);
   const obs=new MutationObserver(()=>{cancelAnimationFrame(window.__ckF);window.__ckF=requestAnimationFrame(cleanTick)});["nLive","nStuck","nOver","scPts","scStreak"].forEach(id=>{const e=$(id);if(e)obs.observe(e,{childList:true,characterData:true,subtree:true})});
   setTimeout(cleanTick,0)})();
@@ -7379,6 +7640,7 @@ try{ovLayout(localStorage.getItem(ovPref),false)}catch{}
 const mdTarget=location.hash.startsWith("#medium=");
 let ovTarget=mdTarget||location.hash.startsWith("#overview=")?new URLSearchParams(location.hash.slice(1)).get(mdTarget?"medium":"overview"):null;
 function mdProjects(names,map,total){
+  if(CLEAN)return focusBoard.projects(names,map,total);
   const tab=(p,n,stuck)=>`<button type="button" class="pj" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}"><span>${esc(p||"All projects")}</span><small>${n}</small>${stuck?`<em>${stuck} stuck</em>`:""}</button>`;
   return tab("",total,names.reduce((v,p)=>v+map[p].hot,0))+names.map(p=>tab(p,map[p].n,map[p].hot)).join("");
 }
@@ -7530,6 +7792,7 @@ function deskIcon(name,size=16){
   return `<svg class="desk-icon" width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${line[name]}"/></svg>`;
 }
 function projectHeading(p,all,shown){
+  if(CLEAN)return focusBoard.projectHeader(p,all,shown);
   const c=ovCount(all),name=esc(p),hasDate=all.length&&dlOf(p);
   const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="desk-stuck">${deskIcon("stuck",14)}${c.stuck} stuck</span>`:""}${c.late?`<span class="desk-late">${deskIcon("clock",14)}${c.late} overdue</span>`:""}`;
   return `<div class="ph"><div class="project-ribbon">
@@ -7573,6 +7836,195 @@ document.addEventListener("error",e=>{
     pic.hidden=true;const par=pic.closest(".ov-photo");if(par)par.classList.add("ov-unavailable");
   }
 },true);
+// The board and detailed reports use the same jobs, permissions and stage actions.
+const focusBoard=(()=>{
+  const openProjects=new Set(),openDates=new Set();
+  let quick=false;
+  function dateLabel(d){
+    if(!fxwDate(d))return "";
+    const left=days(today(),d);
+    return left<0?(-left)+"d late":left===0?"Due today":left===1?"Due tomorrow":left+"d left";
+  }
+  function summary(live){
+    const late=live.filter(x=>x.r.late).length,stuck=live.filter(x=>x.r.f==="stuck").length;
+    $("focusLate").textContent=late;$("focusStuck").textContent=stuck;
+    $("focusAlerts").setAttribute("aria-label","Jobs needing attention · "+(proj||"All projects"));
+    for(const [k,count] of [["over",late],["stuck",stuck]]){
+      const el=$("focusAlerts").querySelector('[data-focus-alert="'+k+'"]');
+      el.setAttribute("aria-pressed",String(!stage&&filter===k));
+      el.classList.toggle("nonzero",!!count);
+      el.title=(proj||"All projects")+" · "+count+(k==="over"?" overdue":" stuck");
+    }
+  }
+  function projects(names,map,total){
+    const groups=new Map();for(const j of jobs){
+      if(j.deleted||j.stage==="Invoiced")continue;
+      const k=projOf(j);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(j);
+    }
+    const tab=(p,L,n,hot)=>{
+      const d=p&&dlOf(p),caption=p?dateLabel(d)||"No deadline":hot?hot+" stuck":"Live jobs";
+      const moved=L.filter(j=>stepIx(j.stage)>=2).length,percent=n?Math.round(100*moved/n):0;
+      const detail=moved+" of "+n+" live jobs in production or beyond";
+      return `<button type="button" class="pj focus-project" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}" title="${esc(detail+(p&&hot?" · "+hot+" stuck":"")+(d?" · Due "+nice(d):""))}">
+        <span>${esc(p||"All projects")}</span><small>${n}</small>
+        <i class="focus-meter" aria-hidden="true"><i style="width:${percent}%"></i></i>
+        <span class="focus-stat"><strong aria-label="${esc(detail)}">${percent}%</strong><em class="${d&&days(today(),d)<=0?"urgent":""}">${esc(caption)}</em></span></button>`;
+    };
+    return tab("",[...groups.values()].flat(),total,names.reduce((n,p)=>n+map[p].hot,0))+names.map(p=>tab(p,groups.get(p)||[],map[p].n,map[p].hot)).join("");
+  }
+  function filters(q){
+    const active=!!(q||stage||ptype||myOnly||filter!=="live");
+    document.body.classList.toggle("focus-search",active);
+    document.body.classList.toggle("focus-filters",quick);
+    $("focusFilter").setAttribute("aria-expanded",String(quick));
+    $("focusFilter").classList.toggle("is-on",active||selMode);
+    if(selMode)$("focusFilter").setAttribute("aria-label","Selection filters");
+    else $("focusFilter").setAttribute("aria-label","Filters");
+  }
+  function projectHeader(p,all,shown){
+    const c=ovCount(all),name=esc(p),hasDate=all.length&&fxwDate(dlOf(p)),d=hasDate?dlOf(p):"",left=hasDate?days(today(),d):Infinity;
+    const extra=shown!==all.length||filter==="done";
+    return `<div class="ph">
+      <div class="focus-heading">
+        <div class="focus-project-name"><h3>${name}</h3><span><b>${all.length}</b> job${all.length===1?"":"s"}${c.qty?` · <b>${ovN(c.qty)}</b> ${c.qty===1?"piece":"pieces"}`:""}${extra?` · ${shown} shown`:""}</span></div>
+        ${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:""}
+        <button class="focus-options" type="button" data-toggle-project="${name}" aria-expanded="${openProjects.has(p)}" aria-label="Project actions for ${name}" title="Project actions"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+      </div>
+      <div class="focus-actions"${openProjects.has(p)?"":" hidden"}>
+        ${hasDate&&canWrite?`<button type="button" data-dl="${name}">${deskIcon("date")}Edit deadline</button>`:all.length?dlPill(p,all):""}
+        <button type="button" data-rep="${name}">${deskIcon("report")}Report</button>
+        <button type="button" data-share="${name}">${deskIcon("chain")}Client link</button>
+        <button type="button" data-merge="${name}">${deskIcon("merge")}Merge</button>
+        <span>${c.stuck} stuck · ${c.late} overdue</span>
+      </div>
+      ${hasDate?`<div class="focus-calendar"${openDates.has(p)?"":" hidden"}>${dlPill(p,all)}</div>`:""}
+    </div>`;
+  }
+  function card(j,r){
+    const si=stepIx(j.stage),next=nextOf(j.stage),E=cleanEls(j.elements),floor=ovFloor(j);
+    // Retain the recorded description, even when the first line was entered as a dimension.
+    const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
+    const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
+    const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,CARD_W))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
+    const stageName=j.stage===PPC?"Pre-check":j.stage||"No stage";
+    const when=[j.due,dlOf(projOf(j))].filter(fxwDate).sort()[0]||"";
+    const site=j.stage==="Install",due=site?(siteOf(j).on||when):when;
+    const late=!site&&j.stage!=="Invoiced"&&due&&days(today(),due)<0;
+    const deadline=j.stage==="Invoiced"?"Closed":!fxwDate(due)?"No date":site?(siteOf(j).on?"Site ":"Due ")+nice(due):late?dateLabel(due):days(today(),due)===0?"Due today":"Due "+nice(due);
+    const held=r.f==="stuck";
+    const m=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),photo=needPic(j);
+    const action=m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark invoiced":"Move to "+next;
+    const badge=held?`<em class="focus-held">Stuck</em>`:"";
+    const trail=STEPS.map((x,i)=>`<i class="${j.stage==="Invoiced"||i<si?"d":i===si?"c":""}"></i>`).join("");
+    return `<div class="tk f-${r.f} focus-card" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
+      <span class="focus-top"><strong>${esc(j.no)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}${badge}</span>
+      <span class="focus-title" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</span>
+      <span class="qtyhi">${qty?`<em><b>${ovN(qty)}</b><span>${qty===1?"pc":"pcs"}</span></em>`:""}${sf?`${qty?"<i></i>":""}<em><b class="sfb">${ovN(sf)}</b><span>sq ft</span></em>`:""}${!qty&&!sf?'<small>Quantity not set</small>':""}</span>
+      <span class="focus-stage"><span>${esc(stageName)}</span><span class="fx-risk ${late?"urgent":""}" title="${esc(due?nice(due):deadline)}">${esc(deadline)}</span></span>
+      <span class="prog" aria-label="${esc(stepLbl(j.stage))}">${trail}</span>
+      ${p.tracked?`<span class="focus-log">${ovN(p.done)}${p.total?" / "+ovN(p.total):""} pcs logged</span>`:""}
+      ${next&&canWrite!==false?`<button type="button" class="qm" data-qm="${esc(j._id)}" data-to="${next}">${esc(action)} ${dashIcon("right",15)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",15)}</button>`}</div>`;
+  }
+  function jobDetail(j,r){
+    const delay=delayOf(j),stuck=r.f==="stuck";
+    const meta=[ovFloor(j),jtype(j),j.owner,fxwDate(j.due)?"Due "+nice(j.due):"",updTxt(j)].filter(Boolean);
+    return `<div class="focus-job"><p>${meta.map(esc).join(" · ")}</p>
+      ${stuck?`<button type="button" data-focus-why="${esc(j._id)}">${esc(delay?"Stuck · "+delay.reason:"Why stuck?")}</button>`:""}
+      ${elCard(j)}
+      <span>${siteChip(j)}${toldTxt(j)}${prodCount(j)?' <b>Production files attached</b>':""}</span></div>`;
+  }
+  const sections=[
+    ["Work",[
+      ["daily","tasks","Today’s actions", "WhatsApp, site visits and daily AI plan"],
+      ["fxChecks","check","Production checks"],["woBtn","pen","Job from work order"],["overview","layers","All projects overview"],
+      ["flBtn","layers","Floor progress"],["schBtn","calendar","Schedule"],["fxPlan","machine","Machine plan"],["fxMaterials","box","Material & waste"]
+    ]],
+    ["Management",[
+      ["fxOwner","owner","Owner dashboard"],["ownBtn","calendar","Daily report"],["monBtn","owner","Payments"],
+      ["scoreBtn","cup","Team performance"],["actBtn","clock","Activity"],["rvBtn","layers","Weekly review"],["reviews","check","AI reviews"],["tvBtn","machine","TV mode"]
+    ]],
+    ["Settings & help",[
+      ["myEdit","site","My stations"],["nameBtn","pen","Change my name"],["langBtn","tasks","Language"],["aprBtn","lock","Approvers"],
+      ["delBtn","box","Deleted jobs"],["helpBtn","check","How it works"]
+    ]]
+  ];
+  // Link to saved checks on current revisions. Never request a new check here.
+  function reviews(){
+    const rows=[];
+    for(const j of jobs){
+      if(j.deleted||j.stage==="Invoiced"||(proj&&projOf(j)!==proj))continue;
+      const art=j.aicheck&&(j.aicheck.rev||0)===(j.rev||0)?j.aicheck:null,qc=j.qccheck;
+      if(!art&&!qc&&!j.sizeread&&!j.make)continue;
+      const label=(c,name)=>!c?"":name+(c.verdict==="ok"?" checked":c.verdict==="none"?" unavailable":" to review");
+      const info=[label(art,"Artwork"),label(qc,"QC photo"),j.sizeread?"Sizes":"",j.make?"Production steps":""].filter(Boolean);
+      rows.push(`<button type="button" data-focus-review="${esc(j._id)}"><span>Job ${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))}${proj?"":" · "+esc(projOf(j))}<small>${esc(info.join(" · "))}</small></span>${dashIcon("right",16)}</button>`);
+    }
+    show(`<button class="x" aria-label="Close">×</button><h2>AI reviews</h2><p class="sub">${esc(proj||"All projects")} · Saved results for live jobs</p><div class="focus-reviews">${rows.join("")||"<p>No saved reviews yet. Open a job to see available artwork and QC checks.</p>"}</div>`,"focusMenu");
+    $("sheet").scrollTop=0;
+  }
+  function menu(){
+    const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
+    const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
+    show(`<button class="x" aria-label="Close">×</button><h2>Menu</h2>
+      <div class="focus-size"><strong>Job size</strong><div>${size("Small","overview",ovOn)}${size("Medium","medium",mdCards)}${size("Large","cards",!ovOn&&!mdCards)}</div></div>
+      ${sections.map(([group,links])=>`<h3>${group}</h3><div class="focus-grid">${links.map(item).join("")}</div>`).join("")}
+      <button type="button" id="classicBtn" class="focus-classic">Classic view</button>
+      <p class="focus-sync">${esc($("sync").textContent)} · ${esc($("alertsTxt").textContent)}</p>`,"focusMenu");
+    $("sheet").scrollTop=0;
+  }
+  function toggle(button,panel,names,name){
+    if(!panel)return;
+    panel.hidden=!panel.hidden;
+    if(panel.hidden)names.delete(name);else names.add(name);
+    button.setAttribute("aria-expanded",String(!panel.hidden));
+  }
+  if(CLEAN){
+    $("focusFilter").onclick=()=>{
+      quick=!quick;
+      filters($("q").value.trim());
+    };
+    $("focusAlerts").onclick=e=>{
+      const b=e.target.closest("[data-focus-alert]");if(!b)return;
+      const key=b.dataset.focusAlert,was=!stage&&filter===key;
+      ovReset();filter=was?"live":key;quick=false;render();myWorkTick();dashJump();
+    };
+    $("closeDaily").onclick=()=>{document.body.classList.remove("focus-day");$("dashHome").scrollIntoView({block:"start"})};
+    $("list").addEventListener("click",e=>{
+      const b=e.target.closest("[data-toggle-project],[data-toggle-date]");if(!b)return;
+      const ph=b.closest(".ph");
+      if(b.dataset.toggleProject!=null)toggle(b,ph.querySelector(".focus-actions"),openProjects,b.dataset.toggleProject);
+      else toggle(b,ph.querySelector(".focus-calendar"),openDates,b.dataset.toggleDate);
+    });
+    $("sheet").addEventListener("click",e=>{
+      const b=e.target.closest("[data-focus-open],[data-focus-size],[data-focus-why],[data-focus-review]");if(!b)return;
+      const {focusOpen:key,focusSize:size,focusWhy:id}=b.dataset;
+      if(id){close();whySheet(id);return}
+      close();
+      if(b.dataset.focusReview){
+        openJob(b.dataset.focusReview);
+        const fold=$("sheet").querySelector('details[data-fold="ai"]');
+        if(fold){fold.open=true;fold.scrollIntoView({block:"start"})}
+        return;
+      }
+      if(key==="reviews"){reviews();return}
+      if(size){ovSetMode(size);return}
+      if(key==="overview"){
+        quick=true;ovProject(null);$("ovSummary").scrollIntoView({block:"start"});return;
+      }
+      if(key==="daily"){
+        document.body.classList.add("focus-day");rnTick();siteTodayTick();briefDraw();
+        const brief=$("briefBox")?.querySelector("details");if(brief)brief.open=true;
+        $("extraHead").scrollIntoView({block:"start"});
+      }
+    });
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape"&&quick&&!selMode){quick=false;filters($("q").value.trim())}
+    });
+  }
+  return {projects,summary,filters,card,jobDetail,menu,projectHeader};
+})();
+
+
 ovMode();
 
 start();
