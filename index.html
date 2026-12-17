@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171645">
-<script>(function(){var B="202612171645",busy=false;
+<meta name="tjs-build" content="202612171700">
+<script>(function(){var B="202612171700",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
-function check(){if(busy||!navigator.onLine)return;busy=true;
- fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
-  var m=t.match(/name="tjs-build" content="(\d+)"/);if(m&&m[1]>B){if(idle())location.replace(location.pathname+"?v="+m[1]+location.hash);else setTimeout(check,30000)}}).catch(function(){busy=false})}
-setTimeout(check,2500);setInterval(check,300000);
+var lastCheck=0;
+function check(){
+ if(busy||document.hidden||!navigator.onLine||Date.now()-lastCheck<25000)return;
+ busy=true;lastCheck=Date.now();
+ fetch("./index.html",{cache:"no-cache",priority:"low"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
+  var m=t.match(/name="tjs-build" content="(\d+)"/);if(m&&m[1]>B){if(idle()&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))location.replace(location.pathname+"?v="+m[1]+location.hash);else setTimeout(check,30000)}}).catch(function(){busy=false})}
+setTimeout(check,15000);setInterval(check,300000);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
 window.addEventListener("pageshow",function(e){if(e.persisted)check()});})();</script>
 
@@ -2566,6 +2569,18 @@ body.clean #list .kind-pick .kind-gauge{display:none}
 body.clean #list .jobs-grid .focus-card{gap:8px;--gutter:14px}
 body.clean.md-cards #list .jobs-grid .focus-card{--gutter:12px;gap:7px}
 body.clean #list .jobs-grid .focus-card .cover{aspect-ratio:1.4}
+/* Let the browser skip layout and paint for distant cards. Keep the grid,
+   tab order, accessible job labels, print and native find-in-page intact. */
+@media screen{
+  body.clean #list .jobs-grid .focus-card{
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 455px;
+  }
+  body.clean.md-cards #list .jobs-grid .focus-card{contain-intrinsic-block-size:auto 409px}
+}
+@media screen and (max-width:700px){
+  body.clean.md-cards #list .jobs-grid .focus-card{contain-intrinsic-block-size:auto calc(210px + 37vw)}
+}
 body.clean #list .jobs-grid .focus-card .cover:not(.none)::after{opacity:0}
 body.clean #list .jobs-grid .focus-card .cover:is(:hover,:focus-visible)::after{opacity:1}
 .focus-top,.focus-title,.focus-stage{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -3656,7 +3671,8 @@ function showLocked(){try{localStorage.removeItem("tjs_state");localStorage.remo
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
-const nice=s=>{const d=pd(s);return d?d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}):""};
+const boardDateFormat=new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"});
+const nice=s=>{const d=pd(s);return d?boardDateFormat.format(d):""};
 const h=new Date().getHours();$("hi").textContent=h<12?"Good morning.":h<17?"Good afternoon.":"Good evening.";
 
 let assets=null,sampler=null,pending=[],dragId=null;
@@ -3772,7 +3788,7 @@ function dlPill(p,g){const d=dlOf(p);
     </div></div>`}
 function dlWorkDays(d){let n=0;const L=days(today(),d);for(let i=0;i<=L;i++){if(new Date(pd(today()).getTime()+i*864e5).getDay()!==0)n++}return n}
 /* the clock ticks every 30 s; a red strip at the top of the board for any project with 14 days or less */
-setInterval(()=>{document.querySelectorAll("[data-dlclock]").forEach(e=>{e.textContent=dlClock(e.dataset.dlclock)})},30000);
+setInterval(()=>{if(!document.hidden)document.querySelectorAll("[data-dlclock]").forEach(e=>{const value=dlClock(e.dataset.dlclock);if(e.textContent!==value)e.textContent=value})},30000);
 function dlAlertDraw(){
   let el=$("dlAlert");
   const L=Object.keys(window.__dl||{}).map(p=>({p,d:dlOf(p)})).filter(x=>x.d&&(proj?x.p===proj:days(today(),x.d)<=21)&&jobs.some(j=>projOf(j)===x.p&&j.stage!=="Invoiced")).sort((a,b)=>a.d.localeCompare(b.d));
@@ -3797,7 +3813,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   <div class="row"><button class="btn" id="dlSave" type="button">Save deadline</button>${d?`<button class="btn ghost" id="dlDel" type="button">Remove</button>`:""}</div><p class="msg" id="eMsg"></p>`,"deadline");
   const go=async v=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{const st=await api("setDeadline",p,v,await myName());apply(st);close();toast(v?`Deadline ${nice(v)} set for ${p}`+(st.deadlineSet?` · ${st.deadlineSet} job due dates set`:""):"Deadline removed")}catch(x){m.className="msg err";m.textContent=(x&&x.message)||"Could not save."}};
   $("dlSave").onclick=()=>{const v=$("dlDate").value;if(!v){toast("Pick the date.");return}go(v)};if($("dlDel"))$("dlDel").onclick=()=>go("")},true);
-(function(){const a0=apply;apply=function(st){let ch=false;if(st&&st.deadlines){ch=JSON.stringify(st.deadlines)!==JSON.stringify(window.__dl||{});window.__dl=st.deadlines;try{localStorage.setItem("tjs_dl",JSON.stringify(st.deadlines))}catch(e){}}const o=a0.apply(this,arguments);if(ch&&st.same){try{render()}catch(e){}}return o}})();
+(function(){const a0=apply;apply=function(st){let ch=false;if(st&&st.deadlines){ch=JSON.stringify(st.deadlines)!==JSON.stringify(window.__dl||{});window.__dl=st.deadlines;if(ch)try{localStorage.setItem("tjs_dl",JSON.stringify(st.deadlines))}catch(e){}}const o=a0.apply(this,arguments);if(ch&&st.same){try{render()}catch(e){}}return o}})();
 try{window.__dl=JSON.parse(localStorage.getItem("tjs_dl")||"{}")}catch(e){}
 /* new job: picking a project with a deadline fills the due date */
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="nProj")return;const d=dlOf(e.target.value),n=$("nDue");if(d&&n&&(!n.value||n.value>d))n.value=d});
@@ -4079,8 +4095,12 @@ async function checkedProject(id){
 }
 
 // A change of project switches the interface in a single render. All projects stays neutral.
+let lastIdentity="";
 function selectIdentity(p){
   const el=document.body;
+  const signature=JSON.stringify([p,projectTone(p),p&&companyTone(p),p&&(projectColours.get(p)||autoPair(p))]);
+  if(lastIdentity===signature)return;
+  lastIdentity=signature;
   for(const key of ["--pj-main","--pj-ink","--pj-end","--pj-edge","--pj-mark","--pj-stripe"])el.style.removeProperty(key);
   delete el.dataset.projectTone;delete el.dataset.company;
   if(!p)return;
@@ -4253,7 +4273,77 @@ setInterval(refreshUploadAges,30000);
 document.addEventListener("visibilitychange",refreshUploadAges);
 window.addEventListener("pageshow",refreshUploadAges);
 
+// Compare the markup produced by the existing templates, including permissions,
+// links, translations and deadlines. Keep live nodes only while still on screen.
+const boardMarkup=new WeakMap();
+function changedHTML(el,html){
+  if(boardMarkup.get(el)===html)return;
+  el.innerHTML=html;
+  boardMarkup.set(el,html);
+}
+function boardNodes(html){
+  const template=document.createElement("template");
+  template.innerHTML=html;
+  return Array.from(template.content.children);
+}
+function boardOrder(parent,desired){
+  // Remove obsolete siblings first. Filtering out one row should never move
+  // every card below it (or interrupt an image download on a retained card).
+  const keep=new Set(desired);
+  for(let n=parent.firstElementChild,next;n;n=next){
+    next=n.nextElementSibling;
+    if(!keep.has(n))n.remove();
+  }
+  let at=parent.firstElementChild;
+  for(const el of desired){
+    if(el===at)at=at.nextElementSibling;
+    else parent.insertBefore(el,at);
+  }
+}
+function showGroups(root,groups,heading,card){
+  const existing=new Map();
+  for(const el of root.children||[]){
+    const info=boardMarkup.get(el);
+    if(info?.project!=null)existing.set(info.project,{el,info});
+  }
+  const order=[];
+  for(const [project,group] of groups){
+    const title=heading(project,group.length);
+    const shell=ovOn?`<section class="ov-block" ${brandAttr(project)} data-co-auto="${esc(project)}" aria-label="${esc(project)} jobs">${ovColumns()}</section>`
+      :`<div class="list jobs-grid" ${brandAttr(project)} data-co-auto="${esc(project)}"></div>`;
+    const rows=ovOn?ovOrdered(group):group,draw=ovOn?ovJob:card;
+    const prev=existing.get(project);
+    const same=prev?.info.shell===shell;
+    const header=prev?.info.title===title?prev.info.header:boardNodes(title);
+    const grid=same?prev.el:boardNodes(shell)[0];
+    const columns=same?prev.info.columns:Array.from(grid.children);
+    const pool=new Map(),fresh=[],nodes=[];
+    if(same)for(const node of grid.children){
+      if(node.dataset.id==null||node.matches(".gone,.dragging,[data-retry]")||node.querySelector(".tkdel.arm"))continue;
+      pool.set(node.dataset.id,node);
+    }
+    for(const row of rows){
+      const key=String(row.j._id),old=pool.get(key),html=draw(row);
+      if(old&&boardMarkup.get(old)===html){
+        nodes.push(old);pool.delete(key);
+      }else{
+        fresh.push({index:nodes.length,html});nodes.push(null);
+      }
+    }
+    if(fresh.length){
+      const added=boardNodes(fresh.map(f=>f.html).join(""));
+      fresh.forEach(({index,html},i)=>{nodes[index]=added[i];boardMarkup.set(added[i],html)});
+    }
+    boardOrder(grid,columns.concat(nodes));
+    boardMarkup.set(grid,{project,title,header,shell,columns});
+    order.push(...header,grid);
+  }
+  boardOrder(root,order);
+}
+
+let searchTimer;
 function render(){
+  clearTimeout(searchTimer);
   ovInitialProject();
   assignProjectTones(jobs);
   const ALL=newestUploads(jobs).map(j=>({j,r:judge(j)}));
@@ -4262,7 +4352,8 @@ function render(){
   const all=proj?ALL.filter(x=>projOf(x.j)===proj):ALL;
   const live=all.filter(x=>x.r.f!=="closed"),liveAll=ALL.filter(x=>x.r.f!=="closed");
   $("nLive").textContent=live.length;
-  $("fxNum").textContent=fxAlertList().length;
+  // In the compact view this count is only visible inside Menu.
+  if(!CLEAN)$("fxNum").textContent=fxAlertList().length;
   $("nStuck").textContent=live.filter(x=>x.r.f==="stuck").length;
   $("nOver").textContent=live.filter(x=>x.r.late).length;
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
@@ -4275,7 +4366,7 @@ function render(){
   const pmap={};liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
   const pnames=[...new Set(liveAll.map(({j})=>projOf(j)))];
   $("projs").classList.toggle("md-many",pnames.length>3);
-  $("projs").innerHTML=pnames.length?mdProjects(pnames,pmap,liveAll.length):"";
+  changedHTML($("projs"),pnames.length?mdProjects(pnames,pmap,liveAll.length):"");
 
   let rows=stage?live.filter(x=>inStep(x.j,stage)):live;
   if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
@@ -4309,7 +4400,7 @@ function render(){
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j),dl=delayOf(j);
     const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
-    const cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,CARD_W))}" crossorigin="anonymous" alt="Picture of job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
+    const cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Picture of job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
     const nx=nextOf(j.stage),flag=fxFlag(j,r),where=cardWhere(j),edited=updTxt(j);
     return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" data-work="${esc(jtype(j))}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}${canWrite!==false&&db?`<button class="tkdel" type="button" data-del="${esc(j._id)}" aria-label="Delete job ${esc(j.no)}">×</button>`:""}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${flag.cls}">${flag.text}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
@@ -4326,7 +4417,9 @@ function render(){
     if(!groups.has(p))groups.set(p,[]);
     groups.get(p).push(x);
   }
-  $("list").innerHTML=[...groups].map(([p,g])=>{
+  const root=$("list");
+  if(root.insertBefore){showGroups(root,groups,heading,card);return}
+  root.innerHTML=[...groups].map(([p,g])=>{
     const summary=heading(p,g.length);
     const items=ovOn?`<section class="ov-block" ${brandAttr(p)} data-co-auto="${esc(p)}" aria-label="${esc(p)} jobs">${ovColumns()}${ovOrdered(g).map(ovJob).join("")}</section>`
       :`<div class="list jobs-grid" ${brandAttr(p)} data-co-auto="${esc(p)}">${g.map(card).join("")}</div>`;
@@ -4990,7 +5083,7 @@ async function moveTo(id,st){
   const me=await myName(),t=today();
   const history=(j.history||[]).concat([{stage:st,at:t,by:me||""}]).slice(-60);
   const from=j.stage,prev={stage:j.stage,stageAt:j.stageAt,owner:j.owner};
-  Object.assign(j,{stage:st,stageAt:t,owner:OWNER[st]});try{render();if(openId===id){openSig="";openJob(id)}}catch(e){}
+  Object.assign(j,{stage:st,stageAt:t,owner:OWNER[st]});try{if(openId===id){openSig="";openJob(id)}}catch(e){}
   if(await write(id,{stage:st,stageAt:t,owner:OWNER[st],history,updated:new Date().toISOString(),by:me||""},`Moved to ${st}.`)){undoOffer(id,from,st);return true}
   else{Object.assign(j,prev);try{render();if(openId===id){openSig="";openJob(id)}}catch(e){}toast("Could not move job "+j.no+". Check the connection and try again.")}
 }
@@ -5102,7 +5195,16 @@ $("clear").addEventListener("click",()=>{if(!($("q").value.trim()||stage||filter
 $("list").addEventListener("click",pickJobType);
 $("allKinds").addEventListener("change",e=>{setType(e.target.value||null);render()});
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;ovProject(p,true)});
-$("q").addEventListener("input",render);
+// Coalesce bursts of typing. Clear, Enter and other filters always
+// use the current value immediately.
+$("q").addEventListener("input",e=>{
+  clearTimeout(searchTimer);
+  if(e.isComposing)return;
+  if(!e.target.value||jobs.length<25){render();return}
+  searchTimer=setTimeout(render,75);
+});
+$("q").addEventListener("compositionend",()=>render());
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)render()});
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
 $("list").addEventListener("click",e=>{
   const ovPh=e.target.closest("[data-ov-photo]");
@@ -5238,7 +5340,7 @@ let lbX0=null;$("lbI").addEventListener("touchstart",e=>{lbX0=e.touches[0].clien
 $("lbI").addEventListener("touchend",e=>{if(lbX0===null)return;const dx=e.changedTouches[0].clientX-lbX0;lbX0=null;if(Math.abs(dx)>50&&lbPics.length>1)lbGo(dx<0?1:-1)});
 document.addEventListener("keydown",e=>{if($("lb").classList.contains("hide"))return;if(e.key==="ArrowLeft")lbGo(-1);if(e.key==="ArrowRight")lbGo(1);if(e.key==="Escape"){e.stopImmediatePropagation();$("lb").classList.add("hide")}},true);
 /* a photo that can't be shown to this viewer: hide its frame */
-document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const c=t.closest(".cover");if(c){if(t.crossOrigin&&c.closest(".tk"))return;c.classList.add("none");c.innerHTML=c.classList.contains("fx-cover")?"<span>Open file in Drive</span>":"<span>Picture not available</span>"}else if(t.closest(".th"))t.closest(".th").parentElement.classList.add("hide")}},true);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const c=t.closest(".cover");if(c){if(t.crossOrigin&&c.closest(".tk"))return;c.closest(".tk")?.setAttribute("data-retry","");c.classList.add("none");c.innerHTML=c.classList.contains("fx-cover")?"<span>Open file in Drive</span>":"<span>Picture not available</span>"}else if(t.closest(".th"))t.closest(".th").parentElement.classList.add("hide")}},true);
 
 $("woBtn").addEventListener("click",()=>{if(!db)return;openId=null;$("file").click()});
 $("file").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(f.length)takeFiles(f)});
@@ -5421,12 +5523,13 @@ function apply(st,cached){
   if(!st)return;fxStateFiles(st);if(st.brief!==undefined)window.__brief=st.brief;
   stuckDays=+st.stuckDays>=1?+st.stuckDays:2;$("setDays").value=stuckDays;
   const hadM=mats.length;if(st.materials&&st.materials.length)mats=st.materials;
-  if(!mats.length&&!window.__matF){window.__matF=1;api("getState",0).then(f=>{window.__matF=0;if(f&&f.materials&&f.materials.length){mats=f.materials;matReady()}}).catch(()=>{window.__matF=0})}
+  if(!cached&&!mats.length&&!Array.isArray(st.materials)&&!window.__matF){window.__matF=1;api("getState",0).then(f=>{window.__matF=0;if(f&&f.materials&&f.materials.length){mats=f.materials;matReady()}}).catch(()=>{window.__matF=0})}
   else if(!hadM&&mats.length)setTimeout(matReady,0);
   if(st.game)game=st.game;
   if(st.alerts!==undefined){const a=$("alertsTxt");a.textContent=st.alerts?"Phone alerts: on (Telegram)":"Phone alerts: off";a.classList.toggle("on",!!st.alerts)}
   if(!st.same){ver=st.ver;const all=(st.jobs||[]).map(j=>Object.assign({},j,{_id:String(j.no)}));jobs=all.filter(j=>!j.deleted);delJobs=all.filter(j=>j.deleted);try{if(typeof outReapply==="function")outReapply()}catch(e){}try{const b=$("delBtn");if(b){b.textContent="Deleted jobs ("+delJobs.length+")";b.classList.toggle("hide",!delJobs.length)}}catch(e){}}
-  if(cached)sync(false,"Saved copy · updating…");else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()));if(!st.same){try{localStorage.setItem("tjs_state",JSON.stringify({ver:ver,stuckDays:stuckDays,jobs:jobs}))}catch(e){}}}
+  if(cached)sync(false,"Saved copy · updating…");
+  else{const tm=new Date();sync(true,"Live · updated "+pad(tm.getHours())+":"+pad(tm.getMinutes()))}
   if(!st.same||!lastDraw||Date.now()-lastDraw>300000){lastDraw=Date.now();render();if(openId)openJob(openId);}
   try{gameTick()}catch(e){}
   try{myWorkTick();tvDraw()}catch(e){}
@@ -5480,7 +5583,6 @@ const samplerShim={limits:async()=>({images:{maxCount:6}}),json:async(prompt,opt
 async function start(){
   db=dbShim;assets=assetsShim;sampler=samplerShim;user=null;canWrite=true;canAdmin=true;
   $("setWrap").classList.remove("hide");
-  try{const c=JSON.parse(localStorage.getItem("tjs_state")||"null");if(c&&c.jobs)apply(c,true)}catch(e){}
   fromCache();
   poll();
 }
@@ -5541,9 +5643,37 @@ function undoOffer(id,from,to){
 /* 2. Opens instantly: the last copy of the board is kept on the phone and shown while the live copy loads. */
 const CACHE_K="tjs_cache";
 const apply0=apply;
-apply=function(st){if(st)window.__tjsLoaded=true;apply0(st);try{if(st&&!st.same&&st.jobs)localStorage.setItem(CACHE_K,JSON.stringify({at:Date.now(),st}))}catch(e){}};
-function fromCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_K)||"null");
-  if(c&&c.st&&c.st.jobs&&Date.now()-c.at<7*864e5){window.__tjsLoaded=true;apply0(c.st);sync(false,"Last copy · updating…");return true}}catch(e){}return false}
+apply=function(st){
+  if(st)window.__tjsLoaded=true;
+  apply0(st);
+  if(!st||st.same||!st.jobs)return;
+  // One full response, with pending local edits kept separately in tjs_out.
+  try{
+    const value=JSON.stringify({at:Date.now(),st});
+    try{localStorage.setItem(CACHE_K,value)}
+    catch(e){localStorage.removeItem("tjs_state");localStorage.setItem(CACHE_K,value)}
+    localStorage.removeItem("tjs_state");
+  }catch(e){}
+};
+function fromCache(){
+  let snapshot;
+  try{
+    const c=JSON.parse(localStorage.getItem(CACHE_K)||"null");
+    if(Array.isArray(c?.st?.jobs)&&Date.now()-c.at<7*864e5)snapshot=c.st;
+  }catch(e){}
+  if(!snapshot)try{
+    const legacy=JSON.parse(localStorage.getItem("tjs_state")||"null");
+    if(Array.isArray(legacy?.jobs))snapshot=legacy;
+  }catch(e){}
+  if(!snapshot)return false;
+  try{
+    apply0(snapshot,true);
+    window.__tjsLoaded=true;
+    // A legacy snapshot lacks materials. Do a single full poll in that case.
+    if(!Array.isArray(snapshot.materials))ver=0;
+    return true;
+  }catch(e){ver=0;return false}
+}
 /* 3. Every pop-up is announced by its title to screen readers. */
 const show0=show;
 show=function(html,view){show0(html,view);try{const h=$("sheet").querySelector("h1,h2,h3,h4");$("veil").setAttribute("aria-label",((h&&h.textContent)||"Details").trim().slice(0,80))}catch(e){}};
@@ -5770,7 +5900,7 @@ function trimRect(img){try{const W=img.naturalWidth,H=img.naturalHeight;if(!W||!
     const bg=[0,1,2].map(k=>cs.reduce((s,c)=>s+c[k],0)/4),spread=Math.max(...cs.map(c=>Math.max(...c.map((v,k)=>Math.abs(v-bg[k])))));
     if(spread>18){if(pass===0)return{photo:true,a:W/H};break}
     if(pass===0)bgc=`rgb(${bg.map(Math.round).join(',')})`;
-    const diff=(x,y)=>{const p=px(x,y);return Math.max(Math.abs(p[0]-bg[0]),Math.abs(p[1]-bg[1]),Math.abs(p[2]-bg[2]))>38};
+    const diff=(x,y)=>{const i=(y*w+x)*4;return Math.abs(d[i]-bg[0])>38||Math.abs(d[i+1]-bg[1])>38||Math.abs(d[i+2]-bg[2])>38};
     const rows=[],cols=new Array(w).fill(0);
     for(let y=r.y0;y<r.y1;y++){let n=0;for(let x=r.x0;x<r.x1;x++)if(diff(x,y)){n++;cols[x]++}rows[y]=n}
     let y0=r.y0,y1=r.y1-1,x0=r.x0,x1=r.x1-1;
@@ -5781,24 +5911,67 @@ function trimRect(img){try{const W=img.naturalWidth,H=img.naturalHeight;if(!W||!
   const pw=(r.x1-r.x0)*.03,ph=(r.y1-r.y0)*.03;
   const x0=Math.max(0,r.x0-pw),y0=Math.max(0,r.y0-ph),x1=Math.min(w,r.x1+pw),y1=Math.min(h,r.y1+ph);
   return{x:x0/w,y:y0/h,w:(x1-x0)/w,h:(y1-y0)/h,bg:bgc}}catch(e){return null}}
-function covFit(img,c){const box=img.parentNode;if(!box)return;img.classList.remove("photo","fit");img.removeAttribute("style");box.style.aspectRatio="";box.style.background="";
-  if(!c)return;const cl=a=>Math.max(.8,Math.min(1.6,a));
+function covFit(img,c,A){
+  if(!img.parentNode||!c)return;
   if(c.photo){img.classList.add("photo");return}
-  const iw=img.naturalWidth,ih=img.naturalHeight,ra=iw/ih,A=box.clientWidth/Math.max(1,box.clientHeight)||1;
+  const ra=img.naturalWidth/img.naturalHeight;
   const W=1,H=1/A,cw=c.w,ch=c.h/ra,s=Math.min(W/cw,H/ch)*.96,dw=s,dh=s/ra,left=(W-cw*s)/2-c.x*s,top=(H-ch*s)/2-(c.y/ra)*s;
   img.classList.add("fit");img.style.cssText=`width:${dw/W*100}%;height:${dh/H*100}%;left:${left/W*100}%;top:${top/H*100}%`}
-function covLoad(img){const k=img.currentSrc||img.src;let c=CROP.get(k);if(c===undefined){c=img.crossOrigin?trimRect(img):null;CROP.set(k,c)}covFit(img,c)}
+// Many pictures can arrive in a single frame. Read box sizes together,
+// then apply the crops within a short frame budget. Leave the uncropped
+// image visible while queued. Discard jobs removed by filtering.
+const cropQueue=new Set();
+let cropFrame=0;
+function cropBatch(){
+  cropFrame=0;
+  const batch=[],until=performance.now()+4;
+  for(const img of cropQueue){
+    cropQueue.delete(img);
+    if(!img.isConnected||!img.naturalWidth||!img.naturalHeight)continue;
+    const key=img.currentSrc||img.src;
+    let crop=CROP.get(key);
+    if(crop===undefined){
+      crop=trimRect(img);CROP.set(key,crop);
+      if(CROP.size>400)CROP.delete(CROP.keys().next().value);
+    }
+    if(crop){
+      const box=img.parentNode;
+      batch.push([img,crop,crop.photo?1:box.clientWidth/Math.max(1,box.clientHeight)||1]);
+    }
+    if(batch.length>=6||performance.now()>=until)break;
+  }
+  for(const args of batch)covFit(...args);
+  if(cropQueue.size)cropFrame=requestAnimationFrame(cropBatch);
+}
+function covLoad(img){
+  if(!img.crossOrigin)return;
+  cropQueue.add(img);
+  if(!cropFrame)cropFrame=requestAnimationFrame(cropBatch);
+}
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".tk .cover")&&!t.closest(".fx-cover"))covLoad(t)},true);
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.crossOrigin&&t.closest&&t.closest(".tk .cover")){t.removeAttribute("crossorigin");t.src=t.src}},true);
 document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest(".tk .cover img");if(!im||im.closest(".fx-cover"))return;const tk=im.closest(".tk"),j=tk&&jobs.find(x=>x._id===tk.dataset.id);if(!j)return;
   const P=(j.docs||[]).filter(isPic);if(!P.length)return;e.stopPropagation();e.preventDefault();lightbox(P,P.length-1)},true);
 
-/* v34: card pictures sized to the screen (phones and iPad load about a third less) */
-var CARD_W=(()=>{const w=innerWidth<=620?(innerWidth-40)/2:260;return Math.min(1280,Math.max(680,Math.ceil(Math.max(w,340)*(devicePixelRatio||1)*1.25/100)*100))})();
+// Bucket by viewport and pixel density so thumbnails can be reused between similar screens.
+function cardWidth(){
+  const width=window.innerWidth||390,ratio=window.devicePixelRatio||1;
+  const cols=mdCards?(width<=310?1:width<=700?2:width<1080?3:width<=1210?4:Math.max(4,Math.floor(width*.92/224))):
+    width<450?1:width<=700?2:Math.max(2,Math.floor(width*.92/315));
+  const pixels=width/cols*Math.min(3,ratio);
+  return pixels<=390?400:pixels<=620?640:pixels<=850?900:1200;
+}
 /* v35: stuck limit per stage, counted in working days (Sundays off) */
 var STUCK_LIM={Design:3,Approval:3,"Pre-production check":1,Approved:1,Print:1,Cut:1,QC:1,Dispatch:1,Install:2};
 function stuckLim(st){return STUCK_LIM[st]||stuckDays}
-function wdays(a,b){const A=pd(a),B=pd(b);if(!A||!B)return null;if(B<=A)return 0;let n=0;const d=new Date(A);while(d<B&&n<1000){d.setDate(d.getDate()+1);if(d.getDay()!==0)n++}return n}
+function wdays(a,b){
+  const A=pd(a),B=pd(b);
+  if(!A||!B)return null;
+  const length=Math.round((B-A)/864e5);
+  if(length<=0)return 0;
+  // Sundays in (A, B], with the same cap as the original daily loop.
+  return Math.min(1000,length-Math.floor((length+A.getDay())/7));
+}
 /* v35: "Right now" — the 5 most important actions, worked out from the board every refresh.
    Order: late jobs, due today, stuck with no reason given, waiting for a photo or material, due in the next 2 working days.
    "Share on WhatsApp" sends the list grouped by who owns each job, so every person sees their own lines. */
@@ -5820,7 +5993,7 @@ function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]
 function rnTick(){
   const el=$("rightNow");if(!el)return;
   const L=rnItems(),S=typeof myStages==="function"?myStages():[];
-  if(!jobs.length){el.innerHTML="";return}
+  if(!jobs.length){changedHTML(el,"");return}
   const limit=CLEAN?3:5,show=rnAll?L:L.slice(0,limit);
   const ic={late:"alert",stuck:"pause",need:"check",soon:"clock"};
   const btn=(x,a)=>a.k==="move"?`<button type="button" class="rn-b" data-rnq="${esc(x.j._id)}" data-to="${esc(a.to)}">${esc(a.l)}</button>`:a.k==="why"?`<button type="button" class="rn-b why" data-rnw="${esc(x.j._id)}">${esc(a.l)}</button>`:`<button type="button" class="rn-b${a.l==="Open"?" ghost":" warn"}" data-rno="${esc(x.j._id)}">${esc(a.l)}</button>`;
@@ -5833,12 +6006,12 @@ function rnTick(){
       <button type="button" class="rn-m" data-rno="${esc(j._id)}" title="${hint}"><b>Job ${esc(j.no)} <span>${esc(status)}</span></b><small>${context}</small>${x.c==="need"&&j.stage!==PPC||j.stage==="Approval"||x.hint.includes("artwork")?`<small class="dash-hint">${hint}</small>`:""}</button>
       <span class="rn-a">${btn(x,x.act)}</span></li>`;
   };
-  el.innerHTML=`<div class="rn-h"><span class="rn-t">${dashIcon("tasks",21)}Right now</span><span class="rn-n">${L.length?L.length+" action"+(L.length===1?"":"s"):"All clear"}</span>
+  changedHTML(el,`<div class="rn-h"><span class="rn-t">${dashIcon("tasks",21)}Right now</span><span class="rn-n">${L.length?L.length+" action"+(L.length===1?"":"s"):"All clear"}</span>
     ${S.length?`<span class="rn-sc"><button type="button" data-rns="all" aria-pressed="${rnScope==="all"}">Everyone</button><button type="button" data-rns="mine" aria-pressed="${rnScope==="mine"}">My stages</button></span>`:""}
     ${L.length?`<button type="button" class="rn-wa" id="rnWa" aria-label="Share on WhatsApp"><span>Share on </span>WhatsApp</button>`:""}</div>
     ${L.length?`<ol class="rn-l">${show.map(row).join("")}</ol>
     ${L.length>limit?`<button type="button" class="rn-more" id="rnMore" aria-expanded="${rnAll}">${rnAll?"Show fewer":"View all "+L.length+" actions"} ${dashIcon(rnAll?"less":"more",16)}</button>`:""}`
-    :`<p class="rn-ok">No pending actions for ${rnScope==="mine"&&S.length?"your stages in ":""}${esc(proj||"all projects")}.</p>`}`;
+    :`<p class="rn-ok">No pending actions for ${rnScope==="mine"&&S.length?"your stages in ":""}${esc(proj||"all projects")}.</p>`}`);
 }
 function rnShare(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
   const d=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
@@ -6353,11 +6526,11 @@ function outReapply(){OUT.forEach(it=>{const j=jobs.find(x=>x._id===it.id);if(j)
 async function flushOut(){if(outBusy||!OUT.length){outTick();return}outBusy=true;clearTimeout(outT);outTick();
   while(OUT.length){const it=OUT[0];
     try{const st=await api("patchJob",it.id,Object.assign({},it.data,{byName:await myName()}));
-      OUT.shift();saveOut();outWait=0;if(!OUT.length){apply(st);try{render();if(openId){openSig="";openJob(openId)}}catch(e){}}}
+      OUT.shift();saveOut();outWait=0;if(!OUT.length){apply(st);try{if(st?.same)render();if(openId){openSig="";openJob(openId)}}catch(e){}}}
     catch(e){const msg=(e&&e.message)||"";
       if(/connection|network|did not answer|team link/i.test(msg)){outWait=Math.min(30000,Math.max(2000,outWait*2));outBusy=false;outTick();outT=setTimeout(flushOut,outWait);return}
       OUT.shift();saveOut();toast(`Job ${it.id} not saved: ${msg}`);
-      try{apply(await api("getState",0));render();if(openId){openSig="";openJob(openId)}}catch(x){}}}
+      try{apply(await api("getState",0));if(openId){openSig="";openJob(openId)}}catch(x){}}}
   outBusy=false;outTick()}
 window.addEventListener("online",()=>{outWait=0;flushOut()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&OUT.length){outWait=0;flushOut()}});
@@ -8697,7 +8870,7 @@ function fxCover(j,photos){
   if(photos)return photos;
   const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);
   if(!a)return '<span class="cover none"><span>No preview yet</span></span>';
-  return `<a class="cover fx-cover" href="${esc(a.url)}" rel="noopener noreferrer" target="_blank" draggable="false"><img src="${esc(imgUrl(a.id,900))}" alt="Open ${esc(a.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"><b>Open ${a.type==="other"?"file":a.type.toUpperCase()}</b></a>`;
+  return `<a class="cover fx-cover" href="${esc(a.url)}" rel="noopener noreferrer" target="_blank" draggable="false"><img src="${esc(imgUrl(a.id,cardWidth()))}" alt="Open ${esc(a.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"><b>Open ${a.type==="other"?"file":a.type.toUpperCase()}</b></a>`;
 }
 function fxFlag(j,r){
   if(r.f!=="ok")return {cls:r.f,text:FLAG[r.f]};
@@ -8949,7 +9122,8 @@ function ovInitialProject(){
 }
 const ovSteps=["Design","Pre-check","Production","QC","Install"];
 const ovText=v=>String(v??"").replace(/\s+/g," ").trim();
-const ovN=n=>Number(n||0).toLocaleString("en-IN");
+const boardNum=new Intl.NumberFormat("en-IN");
+const ovN=n=>boardNum.format(Number(n||0));
 function ovMode(){
   document.body.classList.toggle("ov-on",ovOn);
   document.body.classList.toggle("md-cards",mdCards);
@@ -9109,7 +9283,7 @@ function ovSummary(liveAll,q){
   const active=!!(q||stage||filter!=="live"||myOnly||ptype);
   const c=ovCount(liveAll);
   const totals=`<div class="ov-totals"><strong>${liveAll.length} live</strong><span>${ovN(c.qty)} pcs</span><span class="ov-red"><b>${c.late}</b> late</span><span class="ov-red"><b>${c.stuck}</b> stuck</span></div>`;
-  $("ovSummary").innerHTML=proj||active?"":totals+ovProjectMatrix(grouped);
+  changedHTML($("ovSummary"),proj||active?"":totals+ovProjectMatrix(grouped));
   $("clear").classList.toggle("hide",!active&&!proj);
   $("clear").textContent=active?"Clear filters":"View all projects";
   return grouped;
@@ -9132,7 +9306,7 @@ $("list").addEventListener("click",e=>{
 document.addEventListener("error",e=>{
   const pic=e.target;
   if(pic?.classList?.contains("ov-mini")){
-    pic.hidden=true;const par=pic.closest(".ov-photo");if(par)par.classList.add("ov-unavailable");
+    pic.closest(".tk")?.setAttribute("data-retry","");pic.hidden=true;const par=pic.closest(".ov-photo");if(par)par.classList.add("ov-unavailable");
   }
 },true);
 // The board and detailed reports use the same jobs, permissions and stage actions.
@@ -9205,7 +9379,7 @@ const focusBoard=(()=>{
     // Retain the recorded description, even when the first line was entered as a dimension.
     const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
     const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
-    const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,CARD_W))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
+    const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
     const stageName=j.stage===PPC?"Pre-check":j.stage||"No stage";
     const when=[j.due,dlOf(projOf(j))].filter(fxwDate).sort()[0]||"";
     const site=j.stage==="Install",due=site?(siteOf(j).on||when):when;
@@ -9264,6 +9438,7 @@ const focusBoard=(()=>{
     $("sheet").scrollTop=0;
   }
   function menu(){
+    $("fxNum").textContent=fxAlertList().length;
     const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
     const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
     show(`<button class="x" aria-label="Close">×</button><h2>Menu</h2>

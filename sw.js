@@ -9,30 +9,66 @@ self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(P
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith("tjs-page-")&&k!==PAGE)await caches.delete(k);await self.clients.claim()})()));
 const build=t=>{const m=/name="tjs-build" content="(\d+)"/.exec(t||"");return m?m[1]:""};
 const key=u=>{const x=new URL(u);x.search="";x.hash="";if(x.pathname.endsWith("/index.html"))x.pathname=x.pathname.slice(0,-10);return x.href};
-async function fresh(req,c,old){
-  const r=await fetch(req.url.split("?")[0],{cache:"no-store"});if(!r||!r.ok)return null;
-  const t=await r.clone().text();await c.put(key(req.url),r);
-  const nb=build(t);
-  if(old&&nb&&nb!==old){for(const cl of await self.clients.matchAll({type:"window"}))cl.postMessage({t:"tjs-new",build:nb})}
-  return t;
+// Revalidate in the background. The already cached HTML can start parsing
+// immediately, without reading and decoding a clone before returning it.
+async function fresh(req,c,previous){
+  const r=await fetch(req.url.split("?")[0],{cache:"no-cache",priority:"low"});
+  if(!r.ok||r.type!=="basic")return;
+  const etag=r.headers.get("etag");
+  if(etag&&etag===previous.headers.get("etag"))return;
+  const [old,nb]=await Promise.all([previous.text().then(build),r.clone().text().then(build)]);
+  if(!nb||old>nb)return;
+  await c.put(key(req.url),r);
+  if(old&&old!==nb)for(const cl of await self.clients.matchAll({type:"window"}))cl.postMessage({t:"tjs-new",build:nb});
 }
 async function page(e){
-  const req=e.request,c=await caches.open(PAGE),hit=await c.match(key(req.url));
-  if(hit){const old=build(await hit.clone().text());e.waitUntil(fresh(req,c,old).catch(()=>{}));return hit}
-  try{const r=await fetch(req);if(r&&r.ok&&r.type==="basic")c.put(key(req.url),r.clone());return r}
-  catch(err){const any=await c.match(new URL("./",self.registration.scope).href);if(any)return any;throw err}
+  const req=e.request;
+  let c,hit;
+  try{c=await caches.open(PAGE);hit=await c.match(key(req.url))}catch{}
+  if(hit){e.waitUntil(fresh(req,c,hit.clone()).catch(()=>{}));return hit}
+  try{
+    const r=await fetch(req);
+    if(c&&r.ok&&r.type==="basic")e.waitUntil(c.put(key(req.url),r.clone()).catch(()=>{}));
+    return r;
+  }catch(err){
+    const any=c&&await c.match(new URL("./",self.registration.scope).href);
+    if(any)return any;
+    throw err;
+  }
 }
-async function keep(cacheName,req,max){
-  const c=await caches.open(cacheName),hit=await c.match(req.url);if(hit)return hit;
+// One eviction pass for pictures arriving together. Never delay display
+// on a cache write or retry a successful download if storage is full.
+const trims=new Map();
+function trim(name,c,max){
+  if(!trims.has(name)){
+    const work=new Promise(done=>setTimeout(done,250)).then(async()=>{
+      trims.delete(name);
+      const keys=await c.keys();
+      if(keys.length>max)await Promise.all(keys.slice(0,keys.length-max).map(k=>c.delete(k)));
+    });
+    trims.set(name,work);
+  }
+  return trims.get(name);
+}
+async function keep(e,name,max){
+  const req=e.request;
+  let c;
+  try{
+    c=await caches.open(name);
+    const hit=await c.match(req.url);
+    if(hit)return hit;
+  }catch{}
   const r=await fetch(req);
-  if(r&&r.ok&&(r.type==="cors"||r.type==="basic")){await c.put(req.url,r.clone());if(max)c.keys().then(k=>{if(k.length>max)for(const x of k.slice(0,k.length-max))c.delete(x)})}
+  if(c&&r.ok&&(r.type==="cors"||r.type==="basic")){
+    e.waitUntil(c.put(req.url,r.clone()).then(()=>trim(name,c,max)).catch(()=>{}));
+  }
   return r;
 }
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
   if(e.request.method==="GET"&&e.request.mode==="navigate"&&u.origin===location.origin){e.respondWith(page(e));return}
-  if(e.request.method==="GET"&&u.hostname==="lh3.googleusercontent.com"&&e.request.mode==="cors"){e.respondWith(keep(IMG,e.request,400).catch(()=>fetch(e.request)));return}
-  if(e.request.method==="GET"&&(u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com")){e.respondWith(keep(FONT,e.request,60).catch(()=>fetch(e.request)));return}
+  if(e.request.method==="GET"&&u.hostname==="lh3.googleusercontent.com"&&e.request.mode==="cors"){e.respondWith(keep(e,IMG,400));return}
+  if(e.request.method==="GET"&&(u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com")){e.respondWith(keep(e,FONT,60));return}
   if(e.request.method!=="POST"||!u.pathname.endsWith("/share"))return;
   e.respondWith((async()=>{
     try{const fd=await e.request.formData(),f=fd.getAll("file").find(x=>x&&x.size);
