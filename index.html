@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170735">
-<script>(function(){var B="202612170735",busy=false;
+<meta name="tjs-build" content="202612170800">
+<script>(function(){var B="202612170800",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -977,7 +977,7 @@ details.fold[open]{padding-bottom:12px}
 .fx-tools #fxChecks b{background:var(--redbg);color:var(--red-ink);padding:3px 7px;border-radius:8px;font-size:12px}
 .fx-tools button:hover,.fx-links a:hover,.fx-links button:hover,.fx-more summary:hover,.fx-queue button:hover{border-color:currentColor}
 .fx-tools button:focus-visible,.fx-links :focus-visible,.fx-queue button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-#list.list{grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr))}
+#list .jobs-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr))}
 #list .tk .cover{isolation:isolate}
 #list .tk .fx-cover{display:grid;place-items:center;text-decoration:none;cursor:pointer}
 #list .tk .fx-cover img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
@@ -1013,10 +1013,10 @@ details.fold[open]{padding-bottom:12px}
 .fx-queue .fx-status{margin-bottom:0}
 #sheet #fxProof{margin-top:10px;border:0;background:var(--ink);color:var(--card);border-radius:8px;padding:12px 14px;cursor:pointer;font:inherit;font-weight:bold}
 @media(max-width:700px){.fx-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fx-tools button{padding:10px 5px;font-size:12px;min-height:44px}
-#list.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#list .jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tk .fx-links .fx-link,.tk .fx-links button{padding:6px 4px;min-height:40px;font-size:12px}
 }
-@media(max-width:449px){#list.list{grid-template-columns:minmax(0,1fr)}#list .tk .cover{aspect-ratio:1.35}.tk .fx-status{font-size:13px}}
+@media(max-width:449px){#list .jobs-grid{grid-template-columns:minmax(0,1fr)}#list .tk .cover{aspect-ratio:1.35}.tk .fx-status{font-size:13px}}
 @media print{.fx-tools{display:none}}
 
 /* Production in the job, machine plan and material report. */
@@ -1216,71 +1216,35 @@ body.fxQrActive{overflow:hidden}
 <style>
 /* Project overview */
 #ovMode{margin-left:auto;flex:none;display:inline-flex;padding:3px;background:var(--bg);border-radius:9px;border:1px solid var(--line)}
-#ovMode button,#ovFilter,#ovCompact,:is(.ov-on,.md-cards) #ovSummary button,.ov-on #list button{border:0;background:none;color:inherit;font:inherit;margin:0;padding:0;cursor:pointer}
-#ovMode button,#ovFilter,#ovCompact{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:30px;border-radius:6px;padding:0 12px;font:700 13px/1 system-ui,sans-serif;white-space:nowrap}
-#ovMode button[aria-pressed=true],#ovCompact,body.ov-on #ovFilter[aria-pressed=true]{color:var(--card);background:var(--ink)}
-#ovCompact{height:50px}
+#ovMode button,#ovSummary button,.ov-on #list .ov-block button{border:0;background:none;color:inherit;font:inherit;margin:0;padding:0;cursor:pointer}
+#ovMode button{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:30px;border-radius:6px;padding:0 12px;font:700 13px/1 system-ui,sans-serif;white-space:nowrap}
+#ovMode button[aria-pressed=true]{color:var(--card);background:var(--ink)}
 .hd #helpBtn,.hd #langBtn{margin-left:0!important}
-body.clean:not(.ov-on,.md-cards) section[aria-label="Jobs"] .bar{grid-template-columns:auto minmax(0,1fr) auto auto!important}
-body:not(.ov-on,.md-cards) #ovSummary,body:not(.ov-on) #ovPick,body:not(.ov-on) #ovFilter,body.ov-on #ovCompact,#ovSummary:empty{display:none!important}
-body:is(.ov-on,.md-cards){--ov-cols:clamp(46px,6vw,72px) minmax(0,1fr) clamp(70px,9.5vw,125px) clamp(52px,7vw,88px) clamp(95px,12.6vw,145px) clamp(61px,8vw,92px) clamp(84px,11vw,106px);--ov-gap:clamp(6px,1vw,14px);--ov-row:clamp(32px,calc((100svh - 272px)/22),44px);--ov-font:clamp(13px,1.6vw,15px);--ov-wash:color-mix(in srgb,var(--ink) 3%,var(--card));--ov-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
-body:is(.ov-on,.md-cards) :is(section[aria-label="Today"],section[aria-label="Rule"],section[aria-label="Right now"],section[aria-label="Your jobs today"],section[aria-label="Site today"],section[aria-label="Today at a glance"],section[aria-label="Today numbers"],div[aria-label="The production line"],#briefBox,nav.rail,section[aria-label="Jobs"]>.sec,.droptip,.mywrap,#repBtn,.showing,.hd .hi,.hd .eyb,#woBtn span),body.ov-on:not(.ov-expanded) :is(#qchips,#types){display:none!important}
-body.ov-on #projs{display:none!important}
-body:is(.ov-on,.md-cards) .wrap{padding-inline:clamp(10px,2vw,28px);max-width:1410px}
-body:is(.ov-on,.md-cards) header .hd{padding-block:6px;gap:9px}
-body:is(.ov-on,.md-cards) .hd .plate img{width:auto;height:26px}
-body:is(.ov-on,.md-cards) .hd h1{padding-left:10px;font-size:20px;white-space:nowrap}
-body:is(.ov-on,.md-cards) header .hd :is(.hbtn,.langbtn){min-height:34px;height:34px;min-width:34px;width:auto;margin:0;padding:0 8px;font-size:14px;border-width:1px}
-body:is(.ov-on,.md-cards) .fx-tools{display:flex;flex-flow:row nowrap;gap:6px;margin-block:7px 0;overflow-x:auto;scrollbar-width:none}
-body:is(.ov-on,.md-cards) .fx-tools button{white-space:nowrap;flex:none;padding:0 11px;min-height:31px;border-radius:6px;font:600 13px var(--ov-sans)}
-body:is(.ov-on,.md-cards) .fx-tools #fxChecks b{font-size:12px;line-height:1.15;padding:2px 5px}
-body:is(.ov-on,.md-cards) section[aria-label="Jobs"]{margin-top:0!important}
-body.ov-on section[aria-label="Jobs"] .bar{display:grid;grid-template-columns:minmax(210px,1fr) minmax(110px,1.4fr) auto auto auto!important;gap:6px;padding:7px 0 5px;background:var(--bg)}
-body:is(.ov-on,.md-cards) .bar :is(#ovPick,#q,#ovFilter,#woBtn,#addBtn){height:37px;min-height:37px;max-width:100%;border-radius:7px;font:600 14px var(--ov-sans);padding:0 10px}
-body:is(.ov-on,.md-cards) .bar :is(#ovPick,#q,#ovFilter,#woBtn){color:var(--ink);background:var(--card);border:1px solid var(--line)}
-body.ov-on .bar #ovPick{font-size:16px;font-weight:700;width:100%;text-overflow:ellipsis;cursor:pointer}
-body:is(.ov-on,.md-cards) .bar #q{width:100%;font-size:16px;font-weight:400}
-body:is(.ov-on,.md-cards) .bar #q::placeholder{font-size:14px}
-body:is(.ov-on,.md-cards) .bar #woBtn{padding:0;width:37px}
-body:is(.ov-on,.md-cards) .bar .qc,body:is(.ov-on,.md-cards) #types button{font:600 13px var(--ov-sans);min-height:33px;padding:4px 10px}
-body:is(.ov-on,.md-cards) #types{margin:0;padding:3px 0}
-body:is(.ov-on,.md-cards) #ovSummary,body:is(.ov-on,.md-cards) #list.list{font:var(--ov-font)/1.2 var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:0}
-body:is(.ov-on,.md-cards) #ovSummary{margin-bottom:7px}
+body{--ov-cols:clamp(46px,6vw,72px) minmax(0,1fr) clamp(70px,9.5vw,125px) clamp(52px,7vw,88px) clamp(95px,12.6vw,145px) clamp(61px,8vw,92px) clamp(84px,11vw,106px);--ov-gap:clamp(6px,1vw,14px);--ov-row:clamp(32px,calc((100svh - 272px)/22),44px);--ov-font:clamp(13px,1.6vw,15px);--ov-wash:color-mix(in srgb,var(--ink) 3%,var(--card));--ov-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body #ovSummary,body #list .ov-block{font:var(--ov-font)/1.2 var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:0}
+body #ovSummary{margin-bottom:7px}
 .ov-s0{--stage:light-dark(#365ba5,#a2bffb)}
 .ov-s1{--stage:light-dark(#895600,#ffd289)}
 .ov-s2{--stage:light-dark(#6846a1,#cdb2fc)}
 .ov-s3{--stage:light-dark(#146f55,#84dfbe)}
 .ov-s4{--stage:light-dark(#12687b,#79d4ed)}
-body:is(.ov-on,.md-cards) .ov-red{color:var(--red-ink)!important;font-weight:700}
+body .ov-red{color:var(--red-ink)!important;font-weight:700}
 .ov-warm{color:var(--amb);font-weight:600}
 .ov-dim,.ov-dash{color:var(--soft)}
 .ov-totals,.ov-filtered{display:flex;align-items:center;gap:clamp(7px,1.35vw,18px);min-height:35px;flex-wrap:wrap}
 .ov-totals>span{color:var(--soft)}
 .ov-totals strong{font-size:1.16em}
-body:is(.ov-on,.md-cards) #ovSummary .ov-totals button{min-height:32px;font-weight:600;padding:0 5px;border-radius:6px}
-body:is(.ov-on,.md-cards) #ovSummary .ov-dead{margin-left:auto;font-size:.95em;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-body:is(.ov-on,.md-cards) #ovSummary .ov-back{color:var(--soft);padding-left:0!important}
-body:is(.ov-on,.md-cards) #ovSummary .ov-quick[aria-pressed=true]{background:var(--ink);color:var(--card)!important}
-body:is(.ov-on,.md-cards) #ovSummary .ov-filtered{font-size:13px;color:var(--soft);margin:3px 0 -4px}
-body:is(.ov-on,.md-cards) #ovSummary .ov-filtered button{margin-left:auto;font-weight:700;text-decoration:underline;color:var(--ink);padding:6px 2px}
-.ov-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:2px}
-body:is(.ov-on,.md-cards) #ovSummary .ov-rail button{display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;background:var(--card);padding:0 10px 3px;min-height:40px;border-radius:6px;border:1px solid var(--line);font-weight:600;font-size:.96em;line-height:1.08;color:var(--stage)}
-.ov-rail b{font-weight:700;font-size:1.4em;letter-spacing:-.02em}
-.ov-rail i{position:absolute;inset:auto auto 0 0;height:3px;background:currentColor}
-body:is(.ov-on,.md-cards) #ovSummary .ov-rail button[aria-pressed=true]{background:var(--stage);color:var(--card);border-color:var(--stage)}
+body #ovSummary .ov-totals button{min-height:32px;font-weight:600;padding:0 5px;border-radius:6px}
 .ov-matrix,.ov-block{border-radius:9px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}
-body:is(.ov-on,.md-cards) #ovSummary .ov-line{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 6% 9% 10.5% 12% 13% 8% 6% 11%;align-items:center;text-align:center;padding:3px 9px;min-height:42px;border-top:1px solid var(--line);font-size:1em;column-gap:2px}
-body:is(.ov-on,.md-cards) #ovSummary .ov-label{border-top:0;background:var(--ov-wash);min-height:30px;color:var(--soft);border-radius:9px 9px 0 0;font-size:.9em;font-weight:600}
+body #ovSummary .ov-line{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 6% 9% 10.5% 12% 13% 8% 6% 11%;align-items:center;text-align:center;padding:3px 9px;min-height:42px;border-top:1px solid var(--line);font-size:1em;column-gap:2px}
+body #ovSummary .ov-label{border-top:0;background:var(--ov-wash);min-height:30px;color:var(--soft);border-radius:9px 9px 0 0;font-size:.9em;font-weight:600}
 .ov-line>:first-child{text-align:left;overflow-wrap:anywhere}
 .ov-line i{font-style:normal;color:var(--soft);float:right}
 .ov-line>span[class^=ov-s]{color:var(--stage);font-size:.96em;font-weight:650}
 .ov-open>span[class^=ov-s]{padding:6px 0;border-radius:5px;color:var(--soft)}
 .ov-open>span.ov-positive{background:color-mix(in srgb,var(--stage) 10%,var(--card));color:var(--stage)}
-body.ov-on #list.list{display:block;padding:0 0 70px}
-body.ov-on #list .ov-group{display:flex;align-items:center;width:100%;text-align:left;font-size:1.05em;font-weight:700;padding:10px;border-bottom:1px solid var(--line);gap:8px}
-.ov-group>span{margin-left:auto;color:var(--soft);font-size:.92em;font-weight:500}
 body.ov-on #list.list .tk.ov-job,body.ov-on #list .ov-cols{display:grid;grid-template-columns:var(--ov-cols);gap:var(--ov-gap);padding:0 10px;align-items:center;margin:0;border:none;background:var(--card);border-radius:0;min-height:var(--ov-row);box-shadow:none;transform:none;container-type:normal;contain:none;content-visibility:visible;scroll-margin-top:calc(var(--barH,53px) + 33px)}
-body.ov-on #list .ov-cols{position:sticky;top:var(--barH,49px);z-index:3;min-height:30px;background:var(--ov-wash);font-size:.91em;font-weight:600;line-height:1;color:var(--soft);border-radius:9px 9px 0 0}
+body.ov-on #list .ov-cols{position:sticky;top:calc(var(--barH,49px) + var(--projectH,0px));z-index:3;min-height:30px;background:var(--ov-wash);font-size:.91em;font-weight:600;line-height:1;color:var(--soft);border-radius:9px 9px 0 0}
 body.ov-on #list .ov-cols button{padding-block:8px;text-align:left;white-space:nowrap}
 body.ov-on #list .ov-cols button[aria-pressed=true]{color:var(--ink);font-weight:750}
 body.ov-on #list .ov-cols .ov-sort-qty{text-align:right}
@@ -1311,22 +1275,16 @@ body.ov-on #list .ov-photo,.ov-blank{flex:none;display:grid;place-items:center;o
 body.ov-on #list .ov-files :is(a,button){display:grid;place-items:center;flex:1;max-width:54px;min-height:29px;text-decoration:none;font-weight:700;font-size:.84em;color:var(--ink);background:var(--ov-wash);border-radius:5px}
 body.ov-on #list .ov-files .ov-pdf{color:var(--red-ink);background:var(--redbg)}
 body.ov-on #list .ov-files .ov-cdr{color:var(--grn);background:color-mix(in srgb,var(--grn) 10%,var(--card))}
-body.ov-on #list .ov-foot{display:flex;gap:18px;justify-content:flex-end;margin:8px 0;color:var(--soft);font-size:13px;font-weight:600}
-body.ov-on #list .ov-foot button{padding:8px 0}
 body.ov-on #list.selmode .ov-job::after{width:20px;height:20px;top:50%;transform:translateY(-50%);right:32px;font-size:13px;border-width:1px}
 body.ov-on #list.selmode .ov-files{visibility:hidden}
 body.ov-on #list.list .tk.ov-job.sel{outline:2px solid var(--grn);outline-offset:-2px}
-body:is(.ov-on,.md-cards) :is(.ov-job,#list button,#list a,#ovSummary button,#ovPick):focus-visible,#ovMode button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+body :is(.ov-job,#list button,#list a,#ovSummary button,#jobSize):focus-visible,#ovMode button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 @media(hover:hover){
- body:is(.ov-on,.md-cards) #list.list .tk.ov-job:hover,body:is(.ov-on,.md-cards) #ovSummary .ov-open:hover,body:is(.ov-on,.md-cards) #ovSummary .ov-totals button:hover,body:is(.ov-on,.md-cards) #list .ov-group:hover{background:color-mix(in srgb,var(--d-studio) 7%,var(--card))}
- body.ov-on #list :is(button,a):hover{text-decoration:underline}
- body:is(.ov-on,.md-cards) #ovSummary .ov-rail button:hover{border-color:var(--stage)}
+ body #list.list .tk.ov-job:hover,body #ovSummary .ov-open:hover,body #ovSummary .ov-totals button:hover,body #list .ov-group:hover{background:color-mix(in srgb,var(--d-studio) 7%,var(--card))}
+ body.ov-on #list .ov-block :is(button,a):hover{text-decoration:underline}
 }
 @media(max-width:900px){
  .hd #ovMode button{padding:0 9px}
- body:is(.ov-on,.md-cards) #ovSummary .ov-rail button{padding-inline:6px}
- body.ov-on section[aria-label="Jobs"] .bar{grid-template-columns:minmax(230px,1.2fr) minmax(110px,1fr) auto auto auto!important}
- body.ov-on .bar #ovPick{font-size:15px}
  body.ov-on .ov-st{gap:4px}
 }
 @media(max-width:700px){
@@ -1336,25 +1294,11 @@ body:is(.ov-on,.md-cards) :is(.ov-job,#list button,#list a,#ovSummary button,#ov
  body header .hd .plate img{width:70px;height:auto}
  body header .hd h1{font-size:17px;padding-left:5px}
  body header .hd :is(#helpBtn,#moreBtn){width:34px;height:34px;min-height:34px;min-width:34px;padding:0}
- body:not(.ov-on) .bar :is(#ovCompact,#addBtn,#woBtn){font-size:12px;min-height:40px;padding:0 6px}
- body:not(.ov-on) .bar #ovCompact{height:40px}
- body:not(.ov-on) .bar #q{height:40px;font-size:16px;padding:0 6px}
  body.ov-on{--ov-row:38px}
- body.ov-on section[aria-label="Jobs"] .bar{grid-template-columns:minmax(0,1fr) 38px auto!important;gap:5px}
- body.ov-on .bar #ovPick{grid-row:1;grid-column:1/3}
- body.ov-on .bar #addBtn{grid-row:1;grid-column:3}
- body.ov-on .bar #q{grid-row:2;grid-column:1}
- body.ov-on .bar #woBtn{grid-row:2;grid-column:2}
- body.ov-on .bar #ovFilter{grid-row:2;grid-column:3}
- body.ov-on .bar #q::placeholder{font-size:13px}
- body:is(.ov-on,.md-cards) .fx-tools button{padding:0 8px;font-size:12px}
- body.ov-on .ov-totals{gap:5px;font-size:12px}
- body:is(.ov-on,.md-cards) #ovSummary .ov-totals button{padding:0 2px}
- body:is(.ov-on,.md-cards) #ovSummary .ov-rail{gap:3px}
- body:is(.ov-on,.md-cards) #ovSummary .ov-rail button{display:grid;grid-template-rows:24px 1fr;justify-items:center;justify-content:center;font-size:clamp(10px,2.8vw,12px);padding:3px 1px 5px}
- body:is(.ov-on,.md-cards) #ovSummary .ov-rail b{font-size:17px}
- body:is(.ov-on,.md-cards) #ovSummary .ov-line{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px}
- body:is(.ov-on,.md-cards) #ovSummary .ov-label{display:none}
+ body .ov-totals{gap:5px;font-size:12px}
+ body #ovSummary .ov-totals button{padding:0 2px}
+ body #ovSummary .ov-line{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px}
+ body #ovSummary .ov-label{display:none}
  .ov-open strong{grid-column:1/4;font-size:13px}
  .ov-open b:nth-child(2)::after{content:" jobs";font-size:11px;font-weight:500}
  .ov-open b:nth-child(8){grid-column:5;grid-row:1}
@@ -1376,64 +1320,44 @@ body:is(.ov-on,.md-cards) :is(.ov-job,#list button,#list a,#ovSummary button,#ov
 }
 @media(max-width:530px){
  body header .hd h1{display:none!important}
- body:is(.ov-on,.md-cards) .hd .plate img{height:22px}
- body:is(.ov-on,.md-cards) #ovSummary :is(.ov-dead span,.ov-unset){display:none}
  body.ov-on #list.list .tk.ov-job{grid-template-columns:36px minmax(0,1fr) 40px 50px 74px}
  body.ov-on #list .ov-cols{font-size:11px}
 }
 @media(max-width:365px){
  .hd #ovMode button{font-size:11px;padding:0 6px}
  body header .hd{gap:3px!important}
- body:is(.ov-on,.md-cards) .hd .plate img{height:18px}
  body.ov-on #list.list .tk.ov-job{grid-template-columns:33px minmax(0,1fr) 38px 49px 65px}
- body.ov-on .ov-totals>span{display:none}
  body.ov-on .ov-item small{display:none}
 }
 
 .ov-narrow{display:none}
 @media (min-width:701px) and (max-height:935px){body.ov-on{--ov-row:35px}}
 @media (max-width:700px){
- body:is(.ov-on,.md-cards) .ov-narrow{display:inline}
- body:is(.ov-on,.md-cards) .ov-wide{display:none}
- body:is(.ov-on,.md-cards) .fx-tools{gap:4px}
- body:is(.ov-on,.md-cards) .fx-tools button{flex:1;gap:4px;padding:0 4px;font-size:clamp(11px,3vw,13px)}
+ body .ov-narrow{display:inline}
+ body .ov-wide{display:none}
+ body .fx-tools{gap:4px}
+ body .fx-tools button{flex:1;gap:4px;padding:0 4px;font-size:clamp(11px,3vw,13px)}
  body.ov-on #list .ov-cols{grid-template-columns:34px repeat(5, minmax(0,1fr));column-gap:2px;padding:1px 5px}
  body.ov-on #list .ov-cols::before{content:"Sort";font-size:11px;font-weight:500}
  body.ov-on #list .ov-cols button[aria-pressed=true]{background:var(--ink);color:var(--card);border-radius:5px;padding:5px 1px}
  body.ov-on #list .ov-cols button:not([aria-pressed=true]){text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
- body.ov-on .ov-totals{column-gap:clamp(4px,1.65vw,10px)}
+ body .ov-totals{column-gap:clamp(4px,1.65vw,10px)}
  body.ov-on .ov-st{font-size:11px}
 }
 @media (max-width:365px){body.ov-on #fxOwner svg{display:none}}
 
 /* Medium keeps the same artwork cards, quantities and action controls. */
-body.md-cards #ovCompact,body.md-cards #types:empty{display:none!important}
-body.md-cards .wrap{padding-inline:max(4vw,16px);max-width:1460px}
-body.md-cards section[aria-label="Jobs"] .bar{display:grid;grid-template-columns:minmax(0,1fr) 37px auto!important;gap:6px 8px;background:var(--bg);padding:8px 0 3px}
-body.md-cards #qchips{padding:0;gap:6px}
-body.md-cards #qchips .qc{padding-inline:11px}
-body.md-cards #projs{display:grid;grid-template-columns:minmax(0,.8fr) repeat(3,minmax(0,1.35fr));padding:5px 0 6px;gap:6px;overflow:visible;margin:0}
-body.md-cards #projs.md-many{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));position:static}
-body.md-cards #projs .pj{min-height:47px;padding:5px 7px;gap:2px 7px;display:flex;align-items:center;align-content:center;flex-wrap:wrap;justify-content:center;border-radius:6px;font:700 clamp(12px,1.55vw,15px)/1.15 var(--ov-sans);text-align:center}
-body.md-cards #projs .pj span{overflow-wrap:anywhere}
-body.md-cards #projs .pj small,body.md-cards #projs .pj em{font-size:12px;line-height:1.15}
-body.md-cards #projs .pj small::after{content:" jobs";font-weight:500}
-body.md-cards #projs .pj[aria-pressed=true] em{color:light-dark(#ff9da6,#a01024)}
-body.md-cards #types{gap:6px;padding:1px 0 4px}
-body.md-cards #types .ty{min-height:29px;font-size:12px}
-body.md-cards #ovSummary{margin:0 0 10px}
-body.md-cards #ovSummary .ov-totals{min-height:29px;font-size:14px}
-body.md-cards #ovSummary .ov-totals button{min-height:29px}
-body.md-cards #ovSummary .ov-rail button{min-height:37px}
-body.md-cards #ovSummary .ov-rail{margin:3px 0 0}
-body.md-cards #list.list{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 14px;align-items:stretch;justify-content:center;font-family:Montserrat,var(--ov-sans);line-height:1.25}
-body.md-cards #list .ph{margin:12px 0 -5px;padding:9px 0 0;gap:6px 12px;align-items:center;border-top:2px solid var(--line)}
-body.md-cards #list .ph:first-child{margin-top:0;border:0;padding-top:5px}
-body.md-cards #list .ph h3{font-size:18px}
-body.md-cards #list .ph span{font-size:13px}
-body.md-cards #list .ph .shr,body.md-cards #list .ph .ov-dead,body.md-cards #list .ov-foot button{min-height:31px;border:1px solid var(--line);border-radius:6px;background:var(--card);font:600 12px var(--ov-sans);padding:4px 8px;color:var(--ink);margin:0}
-body.md-cards #list .ph .ov-dead{margin-left:auto}
-body.md-cards #list .ov-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+body .wrap{padding-inline:max(4vw,16px);max-width:1460px}
+body #projs{display:grid;grid-template-columns:minmax(0,.8fr) repeat(3,minmax(0,1.35fr));padding:5px 0 6px;gap:6px;overflow:visible;margin:0}
+body #projs.md-many{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));position:static}
+body #projs .pj{min-height:47px;padding:5px 7px;gap:2px 7px;display:flex;align-items:center;align-content:center;flex-wrap:wrap;justify-content:center;border-radius:6px;font:700 clamp(12px,1.55vw,15px)/1.15 var(--ov-sans);text-align:center}
+body #projs .pj span{overflow-wrap:anywhere}
+body #projs .pj small,body #projs .pj em{font-size:12px;line-height:1.15}
+body #projs .pj small::after{content:" jobs";font-weight:500}
+body #projs .pj[aria-pressed=true] em{color:light-dark(#ff9da6,#a01024)}
+body #types{gap:6px;padding:1px 0 4px}
+body #types .ty{min-height:29px;font-size:12px}
+body.md-cards #list .jobs-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 14px;align-items:stretch;justify-content:center;font-family:Montserrat,var(--ov-sans);line-height:1.25}
 body.md-cards #list .tk{padding:5px 5px 7px;gap:4px;border-radius:13px;scroll-margin-top:calc(var(--barH,90px) + 75px);line-height:1.22}
 body.md-cards #list .tk>*:not(.cover):not(.top):not(.tkdel){margin-inline:4px}
 body.md-cards #list .tk .cover{width:100%;aspect-ratio:1.32;flex-shrink:0;border-radius:9px}
@@ -1477,12 +1401,11 @@ body.md-cards #list .tk .whyr{overflow-wrap:anywhere}
 body.md-cards #list .tk .qm .mvw{display:none}
 @media(min-width:701px) and (max-width:1079px){
  /* 60% of the old two-column card width on a portrait tablet. */
- body.md-cards #list.list{grid-template-columns:repeat(3,minmax(0,calc(30% - 4.8px)));column-gap:clamp(16px,2.8vw,31px)}
- body.md-cards #projs .pj span{width:100%}
- body.md-cards #qchips .qc{padding-inline:9px}
+ body.md-cards #list .jobs-grid{grid-template-columns:repeat(3,minmax(0,calc(30% - 4.8px)));column-gap:clamp(16px,2.8vw,31px)}
+ body #projs .pj span{width:100%}
 }
 @media(min-width:1080px) and (max-width:1210px){
- body.md-cards #list.list{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.md-cards #list .jobs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:701px) and (max-width:880px){
  #ovMode button{padding-inline:8px}
@@ -1491,12 +1414,12 @@ body.md-cards #list .tk .qm .mvw{display:none}
  body.md-cards #list .tk .qtyhi b.sfb{font-size:clamp(16px,8.7cqw,20px)}
 }
 @media(max-width:700px){
- body.md-cards .wrap{padding-inline:10px}
- body.md-cards #projs{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px 0 5px}
- body.md-cards #projs .pj{min-height:38px;font-size:12px;line-height:1.1;gap:1px 6px;padding:4px}
- body.md-cards #projs .pj span{width:100%}
- body.md-cards #projs .pj small,body.md-cards #projs .pj em{font-size:11px}
- body.md-cards #list.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 8px}
+ body .wrap{padding-inline:10px}
+ body #projs{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px 0 5px}
+ body #projs .pj{min-height:38px;font-size:12px;line-height:1.1;gap:1px 6px;padding:4px}
+ body #projs .pj span{width:100%}
+ body #projs .pj small,body #projs .pj em{font-size:11px}
+ body.md-cards #list .jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 8px}
  body.md-cards #list .tk{gap:5px;padding:4px 4px 6px}
  body.md-cards #list .tk .cover{aspect-ratio:1.15}
  body.md-cards #list .tk .no{font-size:17px}
@@ -1510,17 +1433,10 @@ body.md-cards #list .tk .qm .mvw{display:none}
  body.md-cards #list .tk .fx-status{font-size:11.5px}
  body.md-cards #list .tk .whyb .mvw{display:none}
  body.md-cards #list .tk .fx-links :is(a,button){font-size:11px}
- body.md-cards #ovSummary .ov-totals{font-size:13px}
- body.md-cards section[aria-label="Jobs"] .bar{gap:4px;padding:5px 0 3px}
- body.md-cards .bar #q::placeholder{font-size:13px}
- body.md-cards #qchips{gap:4px}
- body.md-cards #qchips .qc{font-size:12px;padding:4px 8px}
- body.md-cards #list .ph{gap:4px 8px;padding-block:7px;margin:0}
- body.md-cards #list .ph h3{font-size:16px}
 }
 @media(max-width:580px){
  body header .hd h1{display:none!important}
- body:is(.ov-on,.md-cards) header .hd,.hd{gap:4px}
+ body header .hd,.hd{gap:4px}
  .hd #ovMode button{font-size:12px;padding-inline:6px}
  body header .hd #langBtn{display:none}
  body header .hd #helpBtn,body header .hd #moreBtn{min-width:29px!important;width:29px!important;padding:0!important}
@@ -1534,9 +1450,9 @@ body.md-cards #list .tk .qm .mvw{display:none}
  body.md-cards #list .tk .qtyhi{flex-direction:column;align-items:start}
  body.md-cards #list .tk .qtyhi i{display:none}
 }
-@media(max-width:310px){body.md-cards #list.list{grid-template-columns:1fr}}
+@media(max-width:310px){body.md-cards #list .jobs-grid{grid-template-columns:1fr}}
 
-body.md-cards #projs .pj[aria-pressed=true] small{opacity:.9}
+body #projs .pj[aria-pressed=true] small{opacity:.9}
 body.md-cards #list .tk .meta .at::before{margin-right:2px}
 body.md-cards #list .tk .top .no{max-width:100%}
 body.md-cards #list .tk .qtyhi i:has(+em:last-child):first-child{display:none}
@@ -1552,8 +1468,107 @@ body.md-cards #list .tk .qtyhi em:only-child b{font-size:clamp(20px,12cqw,26px)}
 }
 @media(max-width:700px){
  body.md-cards #list .tk .qtyhi em+ i +em{padding-left:0;border:0}
- body.md-cards .bar #addBtn{font-size:13px;padding-inline:7px}
 }
+
+/* Only the job items change size. Keep every control and project panel aligned. */
+#list.list{display:block;padding-bottom:62px}
+#list .jobs-grid{padding-bottom:0}
+#list .ph{scroll-margin-top:calc(var(--barH,80px) + var(--projectH,0px) + 10px)}
+#list .ph h3{overflow-wrap:anywhere}
+#list .ph .shown-count{color:var(--ink);background:var(--card);border:1px solid var(--line);padding:2px 7px;border-radius:6px}
+#list .ph .dlb{min-width:0;max-width:100%}
+#list .ph .dg-m{min-width:0}
+#list .ph .dg-seg{container-type:inline-size}
+@container (width < 68px){.dg-seg:not(.s3):not(.s4) em{display:none}}
+@container (width < 58px){.dg-seg.s4 em{display:none}}
+@container (width < 38px){.dg-seg.s3 em{display:none}}
+#list .ph .dg-pipe{container-type:normal}
+#list .ph .dg-cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(25px,100%),1fr))}
+#list .ph .dg-cal:has(:nth-child(12)){grid-template-columns:repeat(auto-fit,minmax(min(30px,100%),1fr))}
+#list .ph .dg-cal:has(:nth-child(12)) .dg-day{height:36px}
+#ovMode button{min-height:32px}
+#ovSummary:empty,#types:empty{display:none}
+body .wrap{max-width:1460px;padding-inline:max(4vw,16px)}
+body .hd .hi{display:none}
+body section[aria-label=Jobs] .bar{display:grid;grid-template-columns:99px minmax(0,1fr) auto auto!important;gap:8px}
+.bar #q{min-width:0;width:100%}
+.bar #woBtn span{display:none}
+.bar #repBtn{display:none}
+.bar #jobSize{width:100%;background:var(--ink);color:var(--card);padding:0 7px;cursor:pointer;min-height:48px;border:1px solid transparent;border-radius:6px;font:700 14px/1.15 var(--ov-sans)}
+.bar #jobSize option{color:var(--ink);background:var(--card)}
+.bar #qchips{gap:6px;min-width:0}
+.bar .qc{font:600 14px var(--ov-sans);padding:6px 12px;min-height:38px}
+body #types{gap:8px;margin-block:4px 9px}
+body #types .ty{font-size:14px;min-height:36px}
+body #projs .pj{min-height:48px}
+body #projs .pj:is(:hover,:focus-visible){border-color:var(--ink)}
+body #projs.md-many{position:static}
+body .showing{align-items:center}
+@media(min-width:701px) and (max-width:900px){
+  body header .hd{gap:10px}
+  .hd h1 .eyb{font-size:10px;letter-spacing:.13em}
+  body header .hd .hbtn,body header .hd .langbtn{min-width:40px;height:42px;min-height:42px;padding:0 10px}
+  body .bar .qc{font-size:13px;padding-inline:10px}
+  .fx-tools{gap:6px}
+  .fx-tools button{font-size:13px;padding-inline:10px}
+}
+@media(min-width:701px) and (max-width:769px){
+  body header .hd h1{font-size:21px}
+  body header .hd h1 .eyb{display:none}
+  body header .hd .plate img{width:69px;height:auto}
+}
+@media(max-width:700px){
+  body .wrap{padding-inline:10px}
+  body header .hd{padding-block:8px}
+  body .fx-tools{display:flex;gap:4px;flex-wrap:nowrap;margin:8px auto 0}
+  body .fx-tools button{min-height:36px;white-space:nowrap;min-width:0;padding:0 4px;gap:3px;font:650 clamp(11px,3vw,13px)/1 var(--ov-sans)}
+  body .fx-tools #fxChecks b{padding:2px 4px;font-size:11px}
+  body section[aria-label=Jobs] .bar{grid-template-columns:80px minmax(0,1fr) 37px auto!important;gap:5px;padding:6px 0 4px}
+  .bar #jobSize{min-height:40px;font-size:12px;padding:0 2px}
+  .bar #q,.bar #woBtn,.bar #addBtn{min-height:40px;height:40px;padding-inline:5px;font-size:13px}
+  .bar #q{font-size:16px}
+  .bar #q::placeholder{font-size:13px}
+  .bar #qchips{gap:5px}
+  .bar #qchips .qc{font-size:12px;padding:4px 9px;min-height:34px}
+  body #projs .pj{min-height:38px}
+  body #types{margin-block:2px 6px;gap:5px}
+  body #types .ty{font-size:12px;min-height:33px;padding-inline:9px}
+  .ph{gap:5px 10px}
+  .ph .shr{font-size:13px;padding-inline:9px}
+  .ph h3{width:100%;font-size:20px}
+  .ph .dg-m .dg-h{font-size:13px}
+  .ph .dg-m .dg-s{font-size:17px}
+  .ph .dg-m .dg-day{min-width:0}
+  .ph .dg-n b{font-size:64px}
+  .ph .dg-n span{font-size:17px}
+  .ph .dg-pace span{font-size:11px}
+  .ph .dg-r{gap:12px}
+  .ph .dg-c{font-size:24px}
+}
+@media(max-width:375px){
+  body section[aria-label=Jobs] .bar{grid-template-columns:73px minmax(0,1fr) 34px auto!important;gap:4px}
+  .bar #addBtn{font-size:12px}
+  body #fxOwner svg{display:none}
+  body .fx-tools button{font-size:11px}
+  #ovMode button{padding-inline:5px}
+}
+
+/* Allow the last project to stay in place when a short list becomes a table. */
+#list.list{min-height:calc(100svh - var(--barH,100px) - var(--projectH,60px))}
+#list .ph .dg-day.end i{right:0}
+@media(max-width:540px){
+  #stops.stops.s5{grid-template-columns:repeat(5,minmax(0,1fr))!important;--ring-size:clamp(43px,12.7vw,61px)}
+  #stops.stops.s5::before{top:calc(var(--ring-size)/2 - 2px);height:4px}
+  #stops .stop{min-width:0;padding-inline:0;gap:6px}
+  #stops .ring{width:var(--ring-size);height:var(--ring-size);font-size:clamp(17px,4.8vw,22px);border-width:3px}
+  #stops small{width:100%;text-align:center;font:700 clamp(10px,2.73vw,13px)/1.18 var(--ov-sans);letter-spacing:-.02em;text-transform:none;overflow-wrap:normal}
+  #stops small::before{content:none}
+  #stops .stop em{font:700 11px/1.25 var(--ov-sans)}
+  #stops small .stage-long{display:none}
+  #stops small .stage-short{display:block}
+}
+@media(min-width:541px){#stops small .stage-short{display:none}}
+
 
 </style>
 <style>
@@ -1846,7 +1861,7 @@ body.md-cards #list .tk .qtyhi em:only-child b{font-size:clamp(20px,12cqw,26px)}
   <span class="plate"><img src="data:image/png;base64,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" width="90" height="40" alt="Tactile Artworks"></span>
   <h1><span class="eyb">Tactile Artworks · Factory</span>Job Stages</h1>
   <div id="ovMode" role="group" aria-label="View">
-    <button type="button" id="ovOverview" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Overview</button>
+    <button type="button" id="ovOverview" aria-pressed="false" title="Small · table overview"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Small</button>
     <button type="button" id="ovMedium" aria-pressed="true" title="Medium cards"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h4v7H0zM6 0h4v7H6zM12 0h4v7h-4zM0 9h4v7H0zM6 9h4v7H6zM12 9h4v7h-4z"/></svg>Medium</button>
     <button type="button" id="ovCards" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"/></svg>Large</button>
   </div>
@@ -1894,10 +1909,8 @@ body.md-cards #list .tk .qtyhi em:only-child b{font-size:clamp(20px,12cqw,26px)}
   <div class="sec" role="heading" aria-level="2"><b>03</b><span>Jobs</span><em>Late and stuck first</em></div>
   <div id="ovAnchor"></div>
   <div class="bar">
-    <select id="ovPick" aria-label="Choose project"><option value="">All projects</option></select>
-    <button type="button" id="ovCompact" title="Return to medium cards">Medium</button>
+    <select id="jobSize" aria-label="Job size"><option value="overview">Small</option><option value="medium" selected>Medium</option><option value="cards">Large</option></select>
     <input id="q" type="search" placeholder="Search job no, item, floor, project, person" aria-label="Search jobs" enterkeyhint="search" autocomplete="off">
-    <button id="ovFilter" type="button" aria-expanded="false" aria-controls="qchips types"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 4h6m3 0h7M0 12h9m3 0h4"/><circle cx="7" cy="4" r="2"/><circle cx="10" cy="12" r="2"/></svg>Filters</button>
     <button class="btn ghost wo" id="woBtn" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
     <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
     <button class="btn" id="addBtn">+ New job</button>
@@ -2098,16 +2111,16 @@ function render(){
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
   $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
   $("stops").classList.add("s5");$("stops").innerHTML=STEPS.map(([nm,L])=>{const s=L[0];
-    const here=all.filter(x=>L.includes(x.j.stage)),hot=here.filter(x=>x.r.f==="stuck").length;
-    return `<button class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${!!stage&&stepIx(stage)===stepIx(s)}" title="${L.map(x=>x+" "+all.filter(y=>y.j.stage===x).length).join(" · ")}"><span class="ring">${here.length}</span><small>${nm}</small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
+    const here=live.filter(x=>L.includes(x.j.stage)),hot=here.filter(x=>x.r.f==="stuck").length;
+    return `<button aria-label="${nm}, ${here.length} jobs${hot?", "+hot+" stuck":""}" class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${!!stage&&stepIx(stage)===stepIx(s)}" title="${L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ")}"><span class="ring">${here.length}</span><small><span class="stage-long">${nm}</span><span class="stage-short" aria-hidden="true">${ovSteps[stepIx(s)]}</span></small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
   document.querySelectorAll(".cnt").forEach(b=>b.setAttribute("aria-pressed",String(!stage&&filter===b.dataset.f&&filter!=="live")));
   const q=$("q").value.trim().toLowerCase();
   const pmap={};liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
   const pnames=Object.keys(pmap).sort((a,b)=>pmap[b].hot-pmap[a].hot||a.localeCompare(b));
   $("projs").classList.toggle("md-many",pnames.length>3);
-  $("projs").innerHTML=mdCards&&pnames.length?mdProjects(pnames,pmap,liveAll.length):pnames.length>0?`<button class="pj" data-p="" aria-pressed="${!proj}">All projects <small>${liveAll.length}</small></button>`+pnames.map(p=>`<button class="pj" data-p="${esc(p)}" aria-pressed="${proj===p}">${esc(p)} <small>${pmap[p].n}</small>${pmap[p].hot?`<em>${pmap[p].hot} stuck</em>`:""}</button>`).join(""):"";
+  $("projs").innerHTML=pnames.length?mdProjects(pnames,pmap,liveAll.length):"";
   try{typesDraw(live)}catch(e){}
-  let rows=stage?(ovOn||mdCards?live:all).filter(x=>inStep(x.j,stage)):live;
+  let rows=stage?live.filter(x=>inStep(x.j,stage)):live;
   if(ptype)rows=rows.filter(x=>jtype(x.j)===ptype);
   if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
   $("projList").innerHTML=[...new Set(ALL.map(x=>projOf(x.j)))].sort().map(p=>`<option value="${esc(p)}">`).join("");
@@ -2117,7 +2130,7 @@ function render(){
   if(!stage&&filter==="today")rows=rows.filter(x=>x.r.left===0);
   if(!stage&&filter==="week")rows=rows.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7);
   if(!stage&&filter==="done")rows=all.filter(isDone7);
-  try{qchipsDraw(stage&&!ovOn&&!mdCards?all:live)}catch(e){}
+  try{qchipsDraw(live)}catch(e){}
   if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))});
     const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
@@ -2125,9 +2138,9 @@ function render(){
   if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week",done:"Finished in the last 7 days"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
-  $("clear").classList.toggle("hide",!stage&&filter==="live"&&!proj&&!myOnly&&!ptype);
-  if(ovOn||mdCards)ovSummary(live,liveAll,rows,q,what);
-  if(!rows.length){$("list").innerHTML=jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`;return}
+  const byProject=ovSummary(liveAll,q);
+  const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n);
+  if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
   const card=({j,r})=>{
     const si=stepIx(j.stage);
     const prog=STEPS.map((s,i)=>`<i class="${i<si||j.stage==="Invoiced"?"d":i===si?"c":""}"></i>`).join("");
@@ -2148,10 +2161,15 @@ function render(){
       <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx===PPC?"Pre-check":nx)} →`}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gLast=p=>Math.max(...groups[p].map(x=>updT(x.j))),gnames=Object.keys(groups).sort((a,b)=>gLast(b)-gLast(a)||a.localeCompare(b));
-  if(ovOn){if(q&&rows.length&&String(rows[0].j.no).toLowerCase()===q){const hit=projOf(rows[0].j);gnames.sort((a,b)=>Number(b===hit)-Number(a===hit))}$("list").innerHTML=gnames.map(p=>ovGroup(p,groups[p])).join("")+ovProjectActions();return}
-  if(mdCards&&proj){$("list").innerHTML=rows.map(card).join("")+ovProjectActions();return}
-  $("list").innerHTML=gnames.map(p=>{const g=groups[p],pc=g.reduce((s,x)=>s+pieces(x.j),0),hot=g.filter(x=>x.r.f==="stuck").length,late=g.filter(x=>x.r.late).length;
-    return `<div class="ph"><h3>${esc(p)}</h3><span><b>${g.length}</b> job${g.length>1?"s":""}</span>${pc?`<span><b>${pc}</b> pieces</span>`:""}${hot?`<span class="hot">${hot} stuck</span>`:""}${late?`<span class="hot">${late} overdue</span>`:""}${mdCards?ovDeadline(p):dlPill(p,g)}<button class="shr mg" data-merge="${esc(p)}">Merge</button><button class="shr mg" data-rep="${esc(p)}">Report</button><button class="shr" data-share="${esc(p)}">Client link</button></div>`+g.map(card).join("")}).join("");
+  if(q&&rows.length&&String(rows[0].j.no).toLowerCase()===q){
+    const hit=projOf(rows[0].j);gnames.sort((a,b)=>Number(b===hit)-Number(a===hit));
+  }
+  $("list").innerHTML=gnames.map(p=>{
+    const g=groups[p],summary=heading(p,g.length);
+    const items=ovOn?`<section class="ov-block" aria-label="${esc(p)} jobs">${ovColumns()}${ovOrdered(g).map(ovJob).join("")}</section>`
+      :`<div class="list jobs-grid">${g.map(card).join("")}</div>`;
+    return summary+items;
+  }).join("");
 }
 
 function matDone(j,stage){const L=j.materials||[];return L.length>0||(j.prints||[]).length>0||!!(j.noMat&&Object.keys(j.noMat).length)}
@@ -2903,9 +2921,9 @@ function loadNames(){}
 
 $("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;stage=stage&&stepIx(stage)===stepIx(b.dataset.s)?null:b.dataset.s;filter="live";render()});
 document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.closest(".cnt");if(!b)return;stage=null;filter=filter===b.dataset.f?"live":b.dataset.f;render()});
-$("clear").addEventListener("click",()=>{stage=null;filter="live";myOnly=false;setProj(null);setType(null);$("q").value="";render();myWorkTick()});
+$("clear").addEventListener("click",()=>{if(!($("q").value.trim()||stage||filter!=="live"||myOnly||ptype))setProj(null);ovReset();render();myWorkTick()});
 $("types").addEventListener("click",e=>{const b=e.target.closest(".ty");if(!b)return;const t=b.dataset.t||null;setType(ptype===t?null:t);render()});
-$("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;if(mdCards)return ovProject(proj===p?null:p);setProj(proj===p?null:p);render();$("ovAnchor").scrollIntoView({block:"start",behavior:"instant"})});
+$("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;ovProject(proj===p?null:p)});
 $("q").addEventListener("input",render);
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
 $("list").addEventListener("click",e=>{
@@ -4134,7 +4152,13 @@ document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTA
   if(e.key==="Escape"&&t&&t.id==="q"&&t.value){t.value="";render()}});
 /* project tabs stay in view under the search bar */
 (function(){const b=document.querySelector("section[aria-label=\"Jobs\"] .bar");if(!b||!window.ResizeObserver)return;
-  new ResizeObserver(()=>document.documentElement.style.setProperty("--barH",b.offsetHeight+"px")).observe(b)})();
+  const tabs=$("projs");
+  const update=()=>{
+    const root=document.documentElement.style;
+    root.setProperty("--barH",b.offsetHeight+"px");
+    root.setProperty("--projectH",(getComputedStyle(tabs).position==="sticky"?tabs.offsetHeight:0)+"px");
+  };
+  const sizes=new ResizeObserver(update);sizes.observe(b);sizes.observe(tabs);update()})();
 
 /* v62: fast lane — each saved change also goes through Firebase so every open phone shows it within about a second.
    Google stays the record: the full board from Google replaces this a few seconds later. */
@@ -6581,7 +6605,7 @@ function fxSavedReport(R){
 
 
 // The same job data and actions back all three display sizes.
-let ovOn=false,mdCards=true,ovMore=false,ovBy="job",ovDir=1;
+let ovOn=false,mdCards=true,ovBy="job",ovDir=1;
 const ovPref="tjs_card_view";
 function ovLayout(mode,persist){
   ovOn=mode==="overview";mdCards=!ovOn&&mode!=="cards";
@@ -6598,39 +6622,50 @@ function ovInitialProject(){
   if(ovTarget===null||!jobs.length)return;
   const p=ovTarget;ovTarget=null;
   if(p&&!jobs.some(j=>projOf(j)===p))return;
-  ovLayout(mdTarget?"medium":"overview",false);ovMore=false;ovMode();
+  ovLayout(mdTarget?"medium":"overview",false);ovMode();
   proj=p||null;stage=null;filter="live";myOnly=false;ptype=null;$("q").value="";
   try{history.replaceState(null,"",location.pathname+location.search)}catch{}
 }
-const ovSteps=["Design","Pre-check","Production","QC / Dispatch","Install"];
+const ovSteps=["Design","Pre-check","Production","QC","Install"];
 const ovText=v=>String(v??"").replace(/\s+/g," ").trim();
 const ovN=n=>Number(n||0).toLocaleString("en-IN");
 function ovMode(){
-  $("q").placeholder=ovOn?"Search jobs, floors, people":"Search job no, item, floor, project, person";
   document.body.classList.toggle("ov-on",ovOn);
   document.body.classList.toggle("md-cards",mdCards);
-  $("ovMedium").setAttribute("aria-pressed",String(mdCards));
-  document.body.classList.toggle("ov-expanded",ovOn&&ovMore);
   $("ovOverview").setAttribute("aria-pressed",String(ovOn));
+  $("ovMedium").setAttribute("aria-pressed",String(mdCards));
   $("ovCards").setAttribute("aria-pressed",String(!ovOn&&!mdCards));
-  $("ovFilter").setAttribute("aria-expanded",String(ovOn&&ovMore));
-  $("ovFilter").setAttribute("aria-pressed",String(ovOn&&ovMore));
+  $("jobSize").value=ovOn?"overview":mdCards?"medium":"cards";
 }
 function ovSetMode(mode){
   const unchanged=mode===(ovOn?"overview":mdCards?"medium":"cards");
   ovLayout(mode,true);
   if(unchanged)return;
-  ovMore=false;ovMode();render();
-  if(ovOn||mdCards)window.scrollTo({top:0,behavior:"instant"});
-  else $("ovAnchor").scrollIntoView({block:"start",behavior:"instant"});
+  // Changing density while reading the dashboard must not scroll to the job list.
+  // When the user is already in the list, retain the first visible job.
+  const root=$("list"),tabs=$("projs");
+  const top=tabs.getBoundingClientRect?.().bottom||0;
+  const first=top&&root.getBoundingClientRect().top<top&&
+    [...root.querySelectorAll(".tk")].find(t=>{
+      const r=t.getBoundingClientRect();return r.bottom>top+32&&r.top<innerHeight;
+    });
+  const tabX=tabs.scrollLeft,quickX=$("qchips").scrollLeft;
+  const start=first?first.getBoundingClientRect().top:0;
+  ovMode();render();
+  tabs.scrollLeft=tabX;$("qchips").scrollLeft=quickX;
+  if(first){
+    const t=[...root.querySelectorAll(".tk")].find(x=>x.dataset.id===first.dataset.id);
+    const sticky=ovOn?root.querySelector(".ov-cols")?.offsetHeight||0:0;
+    if(t)window.scrollBy({top:t.getBoundingClientRect().top-Math.max(start,top+sticky+4),behavior:"instant"});
+  }
 }
 function ovReset(){
   stage=null;filter="live";myOnly=false;setType(null);$("q").value="";
 }
 function ovProject(p){
   if(selMode){SEL.clear();selMode=false}
-  setProj(p||null);ovReset();ovMore=false;ovMode();render();myWorkTick();
-  window.scrollTo({top:0,behavior:"instant"});
+  setProj(p||null);ovReset();render();myWorkTick();
+  $("ovAnchor").scrollIntoView({block:"start",behavior:"instant"});
 }
 function ovCount(group){
   const n=[0,0,0,0,0];let late=0,stuck=0,qty=0;
@@ -6703,10 +6738,6 @@ function ovColumns(){
   const sort=(by,label)=>`<button type="button" data-ov-sort="${by}" class="ov-sort-${by}" aria-label="Sort by ${label}${ovBy===by?(ovDir===1?", ascending":", descending"):""}" aria-pressed="${ovBy===by}">${label}${ovBy===by?ovDir===1?" ↑":" ↓":""}</button>`;
   return `<div class="ov-cols">${sort("job","Job")}<span>Artwork &amp; item</span>${sort("floor","Floor")}${sort("qty","Pcs")}${sort("stage","Stage")}${sort("due","Due")}<span>Files</span></div>`;
 }
-function ovDeadline(p){
-  const d=dlOf(p);
-  return `<button type="button" class="ov-dead${d?"":" ov-unset"}${d&&days(today(),d)<=3?" ov-red":""}" data-dl="${esc(p)}">${d?'<span>Due </span>'+esc(nice(d)):"Set deadline"}</button>`;
-}
 function ovProjectMatrix(groups){
   const names=[...groups.keys()].sort((a,b)=>ovCmp(a,b));
   if(!names.length)return "";
@@ -6716,54 +6747,36 @@ function ovProjectMatrix(groups){
     return `<button class="ov-line ov-open" type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${esc(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Pre-check","Production","QC / Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
   }).join("")}</div>`;
 }
-function ovSummary(live,liveAll,rows,q,what){
+// Project totals and the daily pace always use live work, even during a search.
+function projectHeading(p,all,shown){
+  const c=ovCount(all),name=esc(p);
+  const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="hot">${c.stuck} stuck</span>`:""}${c.late?`<span class="hot">${c.late} overdue</span>`:""}`;
+  return `<div class="ph"><h3>${name}</h3>${counts}${shown!==all.length||filter==="done"?`<span class="shown-count">${shown} shown</span>`:""}
+    ${all.length?dlPill(p,all):""}<button class="shr mg" data-merge="${name}">Merge</button><button class="shr mg" data-rep="${name}">Report</button><button class="shr" data-share="${name}">Client link</button></div>`;
+}
+function ovSummary(liveAll,q){
   const grouped=new Map();
   for(const x of liveAll){const p=projOf(x.j);if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(x)}
-  if(proj&&!grouped.has(proj))grouped.set(proj,[]);
-  const names=[...grouped.keys()].sort(ovCmp);
-  const choices=`<option value="">All projects (${liveAll.length})</option>`+names.map(p=>`<option value="${esc(p)}">${esc(p)} (${grouped.get(p).length})</option>`).join("");
-  const pick=$("ovPick");
-  if(pick.dataset.choices!==choices){pick.innerHTML=choices;pick.dataset.choices=choices}
-  pick.value=proj||"";
-  const c=ovCount(live),active=!!(q||stage||filter!=="live"||myOnly||ptype);
-  const flags=[stage?"At "+ovSteps[stepIx(stage)]:filter!=="live"?what:"",myOnly&&!stage?"My work":"",ptype||""].filter(Boolean);
-  const quick=(key,n,txt)=>`<button type="button" class="ov-quick${n?" ov-red":""}" data-ov-quick="${key}" aria-pressed="${!stage&&filter===key}"><b>${n}</b> ${txt}</button>`;
-  const totals=`<div class="ov-totals">${proj&&!mdCards?'<button type="button" class="ov-back" data-ov-project="">‹ Projects</button>':""}<strong>${live.length} live</strong><span>${ovN(c.qty)} pcs</span>${mdCards?"":quick("over",c.late,"late")+quick("stuck",c.stuck,"stuck")}${proj?ovDeadline(proj):""}</div>`;
-  const rail=`<div class="ov-rail" role="group" aria-label="Filter live jobs by stage">${ovSteps.map((label,i)=>{
-    const selected=!!stage&&stepIx(stage)===i;
-    return `<button type="button" class="ov-s${i}" data-ov-stage="${i}" aria-pressed="${selected}"><span>${label}</span><b>${c.n[i]}</b><i style="width:${live.length?100*c.n[i]/live.length:0}%"></i></button>`;
-  }).join("")}</div>`;
-  const filtered=active?`<div class="ov-filtered"><b>${rows.length} shown</b>${flags.length?`<span>${esc(flags.join(" · "))}</span>`:""}<button type="button" data-ov-reset>Clear filters ×</button></div>`:"";
-  $("ovSummary").innerHTML=mdCards?(proj?totals+rail:"")+filtered:totals+(proj?rail:!active?ovProjectMatrix(grouped):"")+filtered;
-  $("ovSummary").classList.toggle("ov-single",!!proj);
+  const active=!!(q||stage||filter!=="live"||myOnly||ptype);
+  const c=ovCount(liveAll);
+  const totals=`<div class="ov-totals"><strong>${liveAll.length} live</strong><span>${ovN(c.qty)} pcs</span><span class="ov-red"><b>${c.late}</b> late</span><span class="ov-red"><b>${c.stuck}</b> stuck</span></div>`;
+  $("ovSummary").innerHTML=proj||active?"":totals+ovProjectMatrix(grouped);
+  $("clear").classList.toggle("hide",!active&&!proj);
+  $("clear").textContent=active?"Clear filters":"Show all live jobs";
+  return grouped;
 }
-function ovGroup(p,g){
-  const summary=proj?"":`<button type="button" class="ov-group" data-ov-project="${esc(p)}">${esc(p)}<span>${g.length} jobs</span> ›</button>`;
-  return `<section class="ov-block" aria-label="${esc(p)} jobs">${summary}${ovColumns()}${ovOrdered(g).map(ovJob).join("")}</section>`;
-}
-function ovProjectActions(){
-  return proj?`<div class="ov-foot"><button type="button" data-rep="${esc(proj)}">Project report</button><button type="button" data-share="${esc(proj)}">Client link</button><button type="button" data-merge="${esc(proj)}">Merge</button></div>`:"";
-}
-$("ovPick").onchange=e=>ovProject(e.target.value);
 $("ovOverview").onclick=()=>ovSetMode("overview");
 $("ovCards").onclick=()=>ovSetMode("cards");
-$("ovCompact").onclick=$("ovMedium").onclick=()=>ovSetMode("medium");
-$("ovFilter").onclick=()=>{ovMore=!ovMore;ovMode()};
+$("ovMedium").onclick=()=>ovSetMode("medium");
+$("jobSize").onchange=e=>ovSetMode(e.target.value);
 $("ovSummary").addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
-  if(b.hasAttribute("data-ov-project"))return ovProject(b.dataset.ovProject);
-  if(b.hasAttribute("data-ov-reset"))ovReset();
-  else if(b.dataset.ovQuick){filter=!stage&&filter===b.dataset.ovQuick?"live":b.dataset.ovQuick;stage=null}
-  else if(b.hasAttribute("data-ov-stage")){
-    const step=+b.dataset.ovStage;stage=stage&&stepIx(stage)===step?null:STEPS[step][1][0];filter="live";
-  }else return;
-  render();myWorkTick();
+  const b=e.target.closest("[data-ov-project]");
+  if(b)ovProject(b.dataset.ovProject);
 });
 $("list").addEventListener("click",e=>{
   if(!ovOn)return;
   const b=e.target.closest("[data-ov-project],[data-ov-sort]");
   if(!b)return;
-  if(b.hasAttribute("data-ov-project"))return ovProject(b.dataset.ovProject);
   const by=b.dataset.ovSort;
   ovDir=ovBy===by?-ovDir:by==="qty"?-1:1;ovBy=by;render();
 });
