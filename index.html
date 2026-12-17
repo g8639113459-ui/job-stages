@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170825">
-<script>(function(){var B="202612170825",busy=false;
+<meta name="tjs-build" content="202612170839">
+<script>(function(){var B="202612170839",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -864,12 +864,6 @@ section[aria-label="Jobs"] .projs{position:sticky;top:var(--barH,70px);z-index:4
 .tk .qtyhi{box-sizing:border-box;max-width:100%;width:fit-content;overflow:hidden}
 .tk .qtyhi em{min-width:0}
 .tk .cover img.photo{object-fit:contain;background:light-dark(#fff,#0f0f13)}
-.tys{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 12px;margin:-2px 0 4px}
-.tys::-webkit-scrollbar{display:none}
-.ty{flex:none;min-height:40px;padding:4px 14px;border-radius:20px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
-.ty small{font-weight:600;color:var(--soft);font-size:13px}
-.ty[aria-pressed=true]{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
-.ty[aria-pressed=true] small{color:var(--bg);opacity:.8}
 .tyt{font-weight:800}
 .stops.s5{grid-template-columns:repeat(5,minmax(96px,1fr))!important;min-width:0!important}
 .stops.s5::before{left:10%!important;right:10%!important;background:linear-gradient(90deg,var(--d-studio) 0 25%,light-dark(#8a5a14,#d9a55a) 25% 50%,var(--d-prod) 50% 75%,var(--d-qc) 75%)!important}
@@ -1355,8 +1349,6 @@ body #projs .pj span{overflow-wrap:anywhere}
 body #projs .pj small,body #projs .pj em{font-size:12px;line-height:1.15}
 body #projs .pj small::after{content:" jobs";font-weight:500}
 body #projs .pj[aria-pressed=true] em{color:light-dark(#ff9da6,#a01024)}
-body #types{gap:6px;padding:1px 0 4px}
-body #types .ty{min-height:29px;font-size:12px}
 body.md-cards #list .jobs-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 14px;align-items:stretch;justify-content:center;font-family:Montserrat,var(--ov-sans);line-height:1.25}
 body.md-cards #list .tk{padding:5px 5px 7px;gap:4px;border-radius:13px;scroll-margin-top:calc(var(--barH,90px) + 75px);line-height:1.22}
 body.md-cards #list .tk>*:not(.cover):not(.top):not(.tkdel){margin-inline:4px}
@@ -1487,7 +1479,7 @@ body.md-cards #list .tk .qtyhi em:only-child b{font-size:clamp(20px,12cqw,26px)}
 #list .ph .dg-cal:has(:nth-child(12)){grid-template-columns:repeat(auto-fit,minmax(min(30px,100%),1fr))}
 #list .ph .dg-cal:has(:nth-child(12)) .dg-day{height:36px}
 #ovMode button{min-height:32px}
-#ovSummary:empty,#types:empty{display:none}
+#ovSummary:empty{display:none}
 body .wrap{max-width:1460px;padding-inline:max(4vw,16px)}
 body .hd .hi{display:none}
 body section[aria-label=Jobs] .bar{display:grid;grid-template-columns:99px minmax(0,1fr) auto auto!important;gap:8px}
@@ -1498,8 +1490,6 @@ body section[aria-label=Jobs] .bar{display:grid;grid-template-columns:99px minma
 .bar #jobSize option{color:var(--ink);background:var(--card)}
 .bar #qchips{gap:6px;min-width:0}
 .bar .qc{font:600 14px var(--ov-sans);padding:6px 12px;min-height:38px}
-body #types{gap:8px;margin-block:4px 9px}
-body #types .ty{font-size:14px;min-height:36px}
 body #projs .pj{min-height:48px}
 body #projs .pj:is(:hover,:focus-visible){border-color:var(--ink)}
 body #projs.md-many{position:static}
@@ -1531,8 +1521,6 @@ body .showing{align-items:center}
   .bar #qchips{gap:5px}
   .bar #qchips .qc{font-size:12px;padding:4px 9px;min-height:34px}
   body #projs .pj{min-height:38px}
-  body #types{margin-block:2px 6px;gap:5px}
-  body #types .ty{font-size:12px;min-height:33px;padding-inline:9px}
   .ph{gap:5px 10px}
   .ph .shr{font-size:13px;padding-inline:9px}
   .ph h3{width:100%;font-size:20px}
@@ -2079,6 +2067,85 @@ body .bar #q::placeholder{color:var(--soft)}
 
 
 </style>
+<style>
+/* Work type navigation. Each project keeps its own mix and counts. */
+#allKinds{margin-left:auto;max-width:100%;color:var(--ink);background:var(--card);border:1px solid var(--dash-border);border-radius:8px;padding:4px 8px;min-height:37px;cursor:pointer;font:650 13px/1.2 var(--ov-sans)}
+#allKinds[hidden]{display:none}
+#list .job-kinds{
+  display:grid;grid-template-columns:repeat(var(--kind-cols),minmax(0,1fr));gap:clamp(7px,1vw,13px);
+  position:relative;isolation:isolate;scroll-margin-top:calc(var(--barH,100px) + 8px);
+  margin:1px 0 clamp(10px,1.1vw,15px);container-type:inline-size;
+}
+.kind-all{--kind-tone:light-dark(#394359,#a4b6cc);--kind-color:#1e2533}
+.kind-Signage{--kind-tone:light-dark(#275ed0,#94baff);--kind-color:#2455bb;--kind-fill:#4983f3}
+.kind-Graphics{--kind-tone:light-dark(#08786f,#67dccc);--kind-color:#086d64;--kind-fill:#18b39d}
+.kind-Frames{--kind-tone:light-dark(#a0520b,#ffc374);--kind-color:#974a0b;--kind-fill:#ee9b38}
+.kind-Frosting{--kind-tone:light-dark(#6e42bf,#c4adff);--kind-color:#6b41b6;--kind-fill:#9f77ee}
+.kind-Other{--kind-tone:light-dark(#545e74,#bcc7d9);--kind-color:#485368;--kind-fill:#8a98ad}
+.job-kinds .kind-pick{
+  --kind-bg:color-mix(in srgb,var(--kind-tone) 11%,var(--card));
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr 5px;gap:8px clamp(7px,1vw,13px);
+  min-width:0;align-items:center;padding:10px clamp(10px,1.25vw,17px) 9px;cursor:pointer;
+  background:var(--card);color:var(--ink);border:1px solid var(--dash-border);border-radius:13px;box-shadow:var(--dash-shadow);
+  font:720 clamp(14px,1.4vw,17px)/1.1 var(--ov-sans);letter-spacing:-.02em;text-align:left;touch-action:manipulation;
+}
+.kind-pick>*{pointer-events:none}
+.kind-pick .kind-art{
+  background:var(--kind-bg);color:var(--kind-tone);display:grid;place-items:center;
+  width:clamp(33px,3.2vw,42px);aspect-ratio:1;border-radius:10px;
+}
+.kind-art svg{width:69%;height:69%}
+.kind-pick b{font:800 clamp(21px,2.18vw,28px)/1 Montserrat,var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:-.045em;color:var(--kind-tone)}
+.kind-gauge{grid-column:1/-1;display:flex;height:5px;border-radius:9px;overflow:hidden;background:var(--dash-track)}
+.kind-gauge i{display:block;height:100%;background:var(--kind-fill)}
+.kind-all .kind-gauge i+i{border-left:2px solid var(--card)}
+.kind-pick[aria-pressed=true]{--kind-bg:#ffffff29;color:white;background:var(--kind-color);border-color:var(--kind-color)}
+.kind-pick[aria-pressed=true] :is(.kind-art,b){color:white}
+.kind-pick[aria-pressed=true] .kind-gauge{background:#ffffff36}
+.kind-pick[aria-pressed=true]:not(.kind-all) .kind-gauge i{background:white;border-radius:inherit}
+.kind-all[aria-pressed=true] .kind-gauge i{border-color:var(--kind-color)}
+.kind-pick:disabled{opacity:.61;cursor:default;box-shadow:none}
+.kind-pick:focus-visible{outline:3px solid var(--dash-blue);outline-offset:2px}
+@media(hover:hover){.kind-pick[aria-pressed=false]:enabled:hover{border-color:var(--kind-tone);background:color-mix(in srgb,var(--kind-tone) 4%,var(--card))}}
+@media(max-width:760px){
+ #list .job-kinds{gap:6px}
+ .job-kinds .kind-pick{gap:6px;padding:8px 9px;border-radius:11px}
+}
+@container (max-width: 940px){
+ .job-kinds:has(>:nth-child(5)) .kind-pick{font-size:13px;gap:7px 6px;padding-inline:9px}
+ .job-kinds:has(>:nth-child(5)) .kind-pick b{font-size:20px}
+ .job-kinds:has(>:nth-child(5)) .kind-art{width:29px}
+}
+@container (max-width: 810px){
+ .job-kinds:has(>:nth-child(5)) .kind-pick{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 4px;gap:5px 4px;text-align:center}
+ .job-kinds:has(>:nth-child(5)) .kind-art{justify-self:end;grid-row:1}
+ .job-kinds:has(>:nth-child(5)) .kind-name{grid-column:1/-1;grid-row:2}
+ .job-kinds:has(>:nth-child(5)) b{grid-column:2;grid-row:1;justify-self:start}
+}
+@container (max-width: 609px){
+ .job-kinds .kind-pick{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 4px;gap:5px 5px;text-align:center;border-radius:10px;padding:7px 5px;min-height:68px;font:690 clamp(11px,3.35cqw,14px)/1.15 var(--ov-sans)}
+ .kind-pick .kind-art{width:26px;justify-self:end;border-radius:7px;grid-row:1}
+ .kind-art svg{width:72%;height:72%}
+ .kind-pick b{grid-row:1;grid-column:2;justify-self:start;font-size:clamp(17px,4.85cqw,20px)}
+ .kind-pick .kind-name{grid-column:1/-1;grid-row:2}
+ .kind-gauge{height:4px}
+}
+@media(max-width:525px){
+ #list .job-kinds{gap:5px;margin-bottom:9px}
+ #list .job-kinds:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}
+ #list .job-kinds:has(>:nth-child(5)) .kind-pick{grid-column:span 2;min-height:58px;gap:3px 5px;padding:4px 5px 6px}
+ #list .job-kinds:has(>:nth-child(5)):not(:has(>:nth-child(6))) .kind-pick:nth-child(n+4){grid-column:span 3}
+}
+@media(max-width:360px){
+ #list .job-kinds{gap:4px}
+ .job-kinds .kind-pick{padding-inline:3px;gap:4px 3px}
+ .kind-pick .kind-art{width:23px}
+ .kind-pick .kind-name{letter-spacing:-.03em}
+}
+@media(max-width:300px){#list .job-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+</style>
 </head>
 <body>
 
@@ -2160,9 +2227,8 @@ body .bar #q::placeholder{color:var(--soft)}
   <p class="droptip" id="dropTip"><span class="desk">Drag a work order (PDF, photo, Excel or Word) anywhere on this page: Claude reads it and fills in the new job. Drag a job card onto a stage to move it.</span><span class="touch">Tap the document button to add a job from its work order (PDF, photo, Excel or Word): Claude reads it and fills in the boxes.</span></p>
   <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button><button class="pj" id="flBtn" type="button">▦ Floor progress</button></div>
 
-  <div class="tys" id="types" role="group" aria-label="Job types"></div>
   <div id="ovSummary"></div>
-  <p class="showing"><span id="showing"></span><button id="clear" class="hide">Show all live jobs</button></p>
+  <p class="showing"><span id="showing"></span><select id="allKinds" aria-label="Job type across all projects" hidden></select><button id="clear" class="hide">Show all live jobs</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
   <main><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 </section>
@@ -2366,9 +2432,8 @@ function render(){
   const pnames=Object.keys(pmap).sort((a,b)=>pmap[b].hot-pmap[a].hot||a.localeCompare(b));
   $("projs").classList.toggle("md-many",pnames.length>3);
   $("projs").innerHTML=pnames.length?mdProjects(pnames,pmap,liveAll.length):"";
-  try{typesDraw(live)}catch(e){}
+
   let rows=stage?live.filter(x=>inStep(x.j,stage)):live;
-  if(ptype)rows=rows.filter(x=>jtype(x.j)===ptype);
   if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
   $("projList").innerHTML=[...new Set(ALL.map(x=>projOf(x.j)))].sort().map(p=>`<option value="${esc(p)}">`).join("");
   if(!stage&&filter==="stuck")rows=rows.filter(x=>x.r.f==="stuck");
@@ -2380,13 +2445,18 @@ function render(){
   try{qchipsDraw(live)}catch(e){}
   if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))});
     const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
+  const typeBase=!stage&&filter==="done"?all.filter(isDone7):live;
+  if(ptype&&!typeBase.some(x=>jtype(x.j)===ptype))setType(null);
+  const typeMatches=typeCounts(rows),typeTotals=typeCounts(typeBase);
+  allTypesPicker(rows,typeBase);
+  if(ptype)rows=rows.filter(x=>jtype(x.j)===ptype);
   const rank={stuck:0,over:1,unk:2,ok:3,closed:4};
   rows.sort((a,b)=>{const pa=/^\d+$/.test(String(a.j.no).trim()),pb=/^\d+$/.test(String(b.j.no).trim());return (pb-pa)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true})});
   if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week",done:"Finished in the last 7 days"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   const byProject=ovSummary(liveAll,q);
-  const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n);
+  const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n)+projectTypes(p,typeMatches.get(p),typeTotals.get(p));
   if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
   const card=({j,r})=>{
     const si=stepIx(j.stage);
@@ -3169,7 +3239,8 @@ function loadNames(){}
 $("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;const next=stage&&stepIx(stage)===stepIx(b.dataset.s)?null:b.dataset.s;ovReset();stage=next;render();myWorkTick();dashJump(true)});
 document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.closest(".cnt");if(!b)return;stage=null;filter=filter===b.dataset.f?"live":b.dataset.f;render()});
 $("clear").addEventListener("click",()=>{if(!($("q").value.trim()||stage||filter!=="live"||myOnly||ptype))setProj(null);ovReset();render();myWorkTick()});
-$("types").addEventListener("click",e=>{const b=e.target.closest(".ty");if(!b)return;const t=b.dataset.t||null;setType(ptype===t?null:t);render()});
+$("list").addEventListener("click",pickJobType);
+$("allKinds").addEventListener("change",e=>{setType(e.target.value||null);render()});
 $("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;ovProject(p,true)});
 $("q").addEventListener("input",render);
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
@@ -4332,7 +4403,7 @@ function cleanTick(){
   k.innerHTML=card("live","layers",$("dashTotal").dataset.pieces||"0","Pieces")+card("stuck","pause",v("nStuck"),"Stuck")+card("over","clock",v("nOver"),"Overdue")+card("","cup",v("scPts"),"My pts · "+v("scStreak")+"d streak");
 }
 function dashJump(items=false){
-  const jobGroup=items&&$("list").querySelector(".jobs-grid,.ov-block,.empty");
+  const jobGroup=items&&$("list").querySelector(".job-kinds,.jobs-grid,.ov-block,.empty");
   (jobGroup||$("ovAnchor")).scrollIntoView({block:"start",behavior:"instant"});
 }
 document.addEventListener("click",e=>{
@@ -4573,9 +4644,69 @@ function jtypeAuto(j){const t=[j.items,(j.elements||[]).map(e=>(e.name||"")+" "+
 function jtype(j){return JTYPES.includes(j.type)?j.type:jtypeAuto(j)}
 let ptype=null;try{ptype=localStorage.getItem("tjs_type")||null}catch(e){}
 function setType(t){ptype=t;try{t?localStorage.setItem("tjs_type",t):localStorage.removeItem("tjs_type")}catch(e){}}
-function typesDraw(live){const el=document.getElementById("types");if(!el)return;const m={};live.forEach(x=>{const t=jtype(x.j);m[t]=(m[t]||0)+1});const ks=JTYPES.filter(t=>m[t]);
-  if(ptype&&!m[ptype])setType(null);
-  el.innerHTML=ks.length>1||ptype?`<button class="ty" data-t="" aria-pressed="${!ptype}">All types <small>${live.length}</small></button>`+ks.map(t=>`<button class="ty" data-t="${t}" aria-pressed="${ptype===t}">${t} <small>${m[t]}</small></button>`).join(""):"";}
+/* Filters between each project's countdown and its jobs. The total and
+   mix are based on matches BEFORE the type filter is applied. */
+function kindIcon(type){
+  const art={
+    "":'<g fill="currentColor" stroke="none"><rect x="3" y="3" width="10" height="10" rx="2.2"/><rect x="16" y="3" width="9" height="10" rx="2.2" opacity=".7"/><rect x="3" y="16" width="10" height="9" rx="2.2" opacity=".7"/><rect x="16" y="16" width="9" height="9" rx="2.2"/></g>',
+    Signage:'<path d="M14 2v3m0 7v3m0 7v4m-4 0h8"/><path d="M4 5h17l4 3.5-4 3.5H4z" fill="currentColor"/><path d="M24 15H7l-4 3.5L7 22h17z" fill="currentColor" fill-opacity=".15"/><path d="M8 8.5h9" stroke="var(--kind-bg)"/><path d="M11 18.5h9"/>',
+    Graphics:'<path d="M5 23c-1 0-2-1-2-2V6c0-1 1-2 2-2h18c1 0 2 1 2 2v15c0 1-1 2-2 2z"/><circle cx="9.2" cy="10.2" r="2.25" fill="currentColor" stroke="none"/><path d="M3 20l6-5 4 3 6-8 6 7v4q0 2-2 2H5q-2 0-2-2z" fill="currentColor" fill-opacity=".3"/><path d="M12 19l2.5 2.5"/>',
+    Frames:'<path d="M9 6l5-4 5 4"/><rect x="3" y="6" width="22" height="19" rx="1.5" fill="currentColor" fill-opacity=".17"/><path d="M7 10h14v11H7z" fill="var(--kind-bg)"/><path d="M7 10 3.5 6.5M21 10l3.5-3.5M7 21l-3.5 3.5M21 21l3.5 3.5" stroke-width="1.4"/>',
+    Frosting:'<rect x="4" y="3" width="20" height="22" rx="2"/><path d="M4 10h20v8H4z" fill="currentColor" fill-opacity=".24"/><path d="m8 8 3-3m4 18 3-3m1 3 3-3M7 14h.5M11 14h.5M15 14h.5M19 14h.5"/>',
+    Other:'<path d="m14 3 11 6-11 6L3 9Z" fill="currentColor" fill-opacity=".2"/><path d="m3 14 11 6 11-6M3 19l11 6 11-6"/>'
+  };
+  return `<svg width="26" height="26" aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">${art[type]}</svg>`;
+}
+function typeCounts(rows){
+  const by=new Map();
+  for(const {j} of rows){
+    const p=projOf(j),t=jtype(j);
+    if(!by.has(p))by.set(p,{total:0});
+    const c=by.get(p);c.total++;c[t]=(c[t]||0)+1;
+  }
+  return by;
+}
+function projectTypes(project,counts,source){
+  const total=counts?.total||0;
+  const keys=JTYPES.filter(t=>counts?.[t]||source?.[t]||t===ptype);
+  if(!keys.length)return "";
+  function item(t){
+    const name=t||"All types",num=t?counts?.[t]||0:total;
+    const active=t===(ptype||"");
+    const note=num+" "+(num===1?"job":"jobs");
+    const parts=(t?[t]:keys).filter(k=>counts?.[k]).map(k=>`<i class="kind-${k}" style="width:${100*counts[k]/total}%"></i>`).join("");
+    return `<button type="button" class="kind-pick kind-${t||"all"}" data-t="${t}" aria-pressed="${active}" aria-label="${name}, ${note}" title="${esc(project)} · ${name} · ${note}"${t&&!num&&!active?" disabled":""}>
+      <span class="kind-art">${kindIcon(t)}</span><span class="kind-name">${name}</span><b>${num}</b>
+      <span class="kind-gauge" aria-hidden="true">${parts}</span>
+    </button>`;
+  }
+  return `<div class="job-kinds" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" style="--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>`;
+}
+function allTypesPicker(rows,base){
+  const el=$("allKinds");
+  if(proj){el.hidden=true;el.innerHTML="";return}
+  const numbers={};for(const {j} of rows){const t=jtype(j);numbers[t]=(numbers[t]||0)+1}
+  const keys=JTYPES.filter(t=>numbers[t]||t===ptype||base.some(x=>jtype(x.j)===t));
+  el.hidden=keys.length<2&&!ptype;
+  el.innerHTML=["",...keys].map(t=>`<option value="${t}"${t===(ptype||"")?" selected":""}>${t||"All types"} (${t?numbers[t]||0:rows.length})</option>`).join("");
+}
+function pickJobType(e){
+  const btn=e.target.closest(".kind-pick");if(!btn||btn.disabled)return;
+  const bar=btn.closest("[data-kind-project]"),p=bar.dataset.kindProject;
+  const t=btn.dataset.t||null,top=bar.getBoundingClientRect().top;
+  const change=proj!==p;
+  if(change){
+    if(selMode){SEL.clear();selMode=false}
+    setProj(p);
+  }
+  setType(!change&&t===ptype?null:t);render();if(change)myWorkTick();
+  const fresh=$("list").querySelector(".job-kinds");if(!fresh)return;
+  const chosen=fresh.querySelector('[aria-pressed="true"]');
+  if(e.detail===0)chosen?.focus({preventScroll:true});
+  const limit=$("qchips").closest(".bar")?.offsetHeight||0;
+  const target=Math.max(limit+6,Math.min(top,innerHeight-fresh.offsetHeight-145));
+  window.scrollBy?.({top:fresh.getBoundingClientRect().top-target,behavior:"instant"});
+}
 
 /* ===== v71: How to make it ===== */
 const MK={},MK_RUN={},MK_ASK={};
