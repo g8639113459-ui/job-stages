@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170725">
-<script>(function(){var B="202612170725",busy=false;
+<meta name="tjs-build" content="202612170735">
+<script>(function(){var B="202612170735",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1556,6 +1556,286 @@ body.md-cards #list .tk .qtyhi em:only-child b{font-size:clamp(20px,12cqw,26px)}
 }
 
 </style>
+<style>
+/* Material report. All styling is scoped to this sheet. */
+#sheet[data-view=materials]{padding:0;width:min(840px,calc(100% - 40px));max-height:93vh;max-height:93dvh;border-radius:22px;background:light-dark(#f6f6f4,#111318);overscroll-behavior:contain;box-shadow:0 22px 85px #10171f38;scroll-padding-top:86px}
+#mrReport{
+ --mr-paper:light-dark(#fff,#1b1e25);--mr-b:light-dark(#e2e4e6,#343944);--mr-fg:light-dark(#1c2431,#f4f6fa);
+ --mr-low:light-dark(#5d6978,#b4bdcc);--mr-track:light-dark(#eaeef1,#323842);--mr-brand:light-dark(#bb303f,#ff9eac);
+ --mr-tint:light-dark(#f2f4f6,#272d37);--mr-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ --mr-pad:clamp(16px,2.6vw,26px);--mr-cols:minmax(0,1fr) 108px 107px 16px;
+ color:var(--mr-fg);font:500 15px/1.3 var(--mr-ui);font-variant-numeric:tabular-nums;letter-spacing:-.008em;
+}
+#mrReport .mr-tone-0{--mr-c:light-dark(#087f7a,#45c5b8)}
+#mrReport .mr-tone-1{--mr-c:light-dark(#5165c9,#93a1ff)}
+#mrReport .mr-tone-2{--mr-c:light-dark(#e09227,#ffbb57)}
+#mrReport .mr-tone-3{--mr-c:light-dark(#d24d65,#fc8d9b)}
+#mrReport .mr-tone-4{--mr-c:light-dark(#8c52b0,#c595ef)}
+#mrReport .mr-tone-5{--mr-c:light-dark(#62758e,#92a9be)}
+#mrReport :is(button,select){appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;padding:0;margin:0;border:0;cursor:pointer;line-height:1.2}
+#mrReport :is(button,select,summary):focus-visible{outline:3px solid var(--mr-brand);outline-offset:1px}
+#mrReport svg{flex:none;vertical-align:middle}
+#mrReport .mr-title{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3;padding:16px var(--mr-pad);background:var(--mr-paper);border-bottom:1px solid var(--mr-b);box-shadow:none}
+#mrReport .mr-mark,#mrReport .mr-meter,#mrReport .mr-desc i{display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--mr-brand);background:color-mix(in srgb,currentColor 10%,var(--mr-paper));border-radius:12px}
+#mrReport h2{font:800 clamp(21px,2.8vw,26px)/1.18 Montserrat,var(--mr-ui);letter-spacing:-.035em;margin:0;color:var(--mr-fg)}
+#mrReport .mr-title>div>span{font-size:13px;color:var(--mr-low);display:block;margin-top:3px}
+#mrReport #rpCopy,#mrReport .mr-empty button{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;font-weight:700;border-radius:10px;min-height:40px;padding:0 14px;background:var(--mr-fg);color:var(--mr-paper);flex:none}
+#mrReport #rpCopy:disabled{cursor:default;opacity:.4}
+#mrReport .mr-title .x{display:grid;place-items:center;float:none;width:40px;height:40px;border-radius:50%;background:var(--mr-tint);color:var(--mr-fg);flex:none}
+#mrReport .mr-content{padding:16px var(--mr-pad) max(20px,env(safe-area-inset-bottom))}
+#mrReport .mr-filters,#mrReport .mr-switch,#mrReport .mr-wtop,#mrReport .mr-hrow,#mrReport .mr-match{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mrReport .mr-filters{margin-bottom:15px}
+#mrReport #rpR,#mrReport .mr-switch>div{display:flex;gap:3px;background:var(--mr-paper);border:1px solid var(--mr-b);padding:3px;border-radius:12px;flex:none}
+#mrReport #rpR button,#mrReport .mr-switch button{font-weight:650;font-size:13.5px;min-height:35px;border-radius:8px;padding:0 13px;color:var(--mr-low);white-space:nowrap}
+#mrReport #rpR [aria-pressed=true]{background:var(--mr-fg);color:var(--mr-paper)}
+#mrReport .mr-project{display:flex;align-items:center;justify-content:space-between;position:relative;flex:1;max-width:330px;min-width:0;border-radius:12px;border:1px solid var(--mr-b);background:var(--mr-paper);padding:0;margin:0;color:var(--mr-low)}
+#mrReport .mr-project>svg{position:absolute;left:13px;pointer-events:none}
+#mrReport .mr-project>svg:last-child{left:auto;right:12px}
+#mrReport #rpP{border-radius:11px;min-width:0;width:100%;min-height:41px;font-weight:650;font-size:15px;padding-inline:39px 33px;color:var(--mr-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mrReport :is(.mr-hero,.mr-waste,.mr-ledger,.mr-empty,.mr-summary){background:var(--mr-paper);border-radius:16px;border:1px solid var(--mr-b)}
+#mrReport .mr-hero{padding:15px 20px 18px;border-bottom:0;border-radius:16px 16px 0 0}
+#mrReport h3{margin:0;font:750 17px/1.25 var(--mr-ui);letter-spacing:-.025em;color:var(--mr-fg);overflow-wrap:anywhere}
+#mrReport h3 small{font-size:12px;letter-spacing:0;font-weight:600;color:var(--mr-low);padding:4px 6px;margin-left:2px;background:var(--mr-tint);border-radius:5px;vertical-align:2px}
+#mrReport .mr-switch>div{background:var(--mr-tint);border-color:transparent;border-radius:10px}
+#mrReport .mr-switch button{font-size:13px;padding:0 14px;min-height:31px}
+#mrReport .mr-switch button[aria-pressed=true]{background:var(--mr-paper);color:var(--mr-fg);box-shadow:0 1px 4px #1d25341a}
+#mrReport .mr-mix{display:grid;align-items:center;grid-template-columns:minmax(180px,32%) minmax(0,1fr);gap:clamp(12px,3vw,34px);margin:13px 0 0}
+#mrReport .mr-donut{position:relative;display:grid;place-items:center;width:min(100%,202px);margin:auto;aspect-ratio:1}
+#mrReport .mr-donut>svg{position:absolute;inset:0;width:100%;height:100%}
+#mrReport circle[data-mr-pick]{cursor:pointer;transition:opacity .2s,stroke-width .2s}
+#mrReport .mr-dim{opacity:.22}
+#mrReport .mr-hub{position:relative;text-align:center;display:grid;justify-items:center;gap:4px;max-width:69%;pointer-events:none}
+#mrReport .mr-hub strong{font-weight:780;letter-spacing:-.04em;line-height:1.05;overflow-wrap:anywhere}
+#mrReport .mr-hub span{font-size:13px;color:var(--mr-low);font-weight:550}
+#mrReport .mr-hub button,#mrReport .mr-hrow button,#mrReport .mr-match button{font-weight:700;color:var(--mr-brand);font-size:13px;min-height:28px;pointer-events:auto;flex:none}
+#mrReport .mr-bands{display:grid;gap:1px}
+#mrReport .mr-band{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto 56px;align-items:center;gap:7px 11px;padding:9px 11px;text-align:left;min-height:47px;border:1px solid transparent;border-radius:10px;font-size:14.5px}
+#mrReport .mr-band[aria-pressed=true]{background:color-mix(in srgb,var(--mr-c) 7%,var(--mr-paper));border-color:color-mix(in srgb,var(--mr-c) 45%,var(--mr-paper))}
+#mrReport .mr-id{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;font-weight:620}
+#mrReport .mr-id i{flex:none;height:10px;width:10px;background:var(--mr-c);border-radius:3px}
+#mrReport .mr-band b{font-size:15px;letter-spacing:-.01em}
+#mrReport .mr-percent{text-align:right;color:var(--mr-low);font-size:13px}
+#mrReport .mr-track{display:block;grid-column:1/-1;border-radius:8px;height:5px;overflow:hidden;background:var(--mr-track)}
+#mrReport .mr-track i{display:block;height:100%;border-radius:8px;background:var(--mr-c)}
+#mrReport .mr-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:11px 2px;border-radius:0 0 16px 16px;border-top-color:var(--mr-track)}
+#mrReport .mr-summary span{display:flex;gap:5px;align-items:center;justify-content:center;color:var(--mr-low);font-size:14px;min-height:24px}
+#mrReport .mr-summary span+span{border-left:1px solid var(--mr-b)}
+#mrReport .mr-summary svg{margin-right:4px}
+#mrReport .mr-summary b{font-size:16px;color:var(--mr-fg)}
+#mrReport .mr-match{padding:10px 5px 0;overflow-wrap:anywhere;font-size:14px}
+#mrReport .mr-waste{margin-top:13px;padding:14px 18px;display:flex;align-items:flex-start;gap:14px;--mr-c:light-dark(#087f7a,#45c5b8)}
+#mrReport .mr-meter{color:var(--mr-c);width:40px;height:40px}
+#mrReport .mr-wbody{flex:1}
+#mrReport .mr-wtop h3{font-size:15px}
+#mrReport .mr-wtop b{font-size:13px;font-weight:700;color:var(--mr-low)}
+#mrReport .mr-wbody .mr-track{margin-top:8px}
+#mrReport .mr-waste p,#mrReport .mr-missing{color:var(--mr-low);font-size:13px;line-height:1.35;margin:7px 0 0}
+#mrReport .mr-wbody summary{cursor:pointer;font-size:14px;color:var(--mr-low);padding:10px 0 4px}
+#mrReport .mr-wbody summary strong{color:var(--mr-fg)}
+#mrReport .mr-ledger{margin-top:13px;padding:0 18px 4px}
+#mrReport .mr-hrow{padding:15px 0 10px}
+#mrReport .mr-cols,#mrReport .mr-item summary{display:grid;grid-template-columns:var(--mr-cols);gap:14px;align-items:center;text-align:right}
+#mrReport .mr-cols{font-size:12px;font-weight:650;color:var(--mr-low);padding-block:3px 9px}
+#mrReport .mr-cols span:first-child{text-align:left}
+#mrReport .mr-item{border-top:1px solid var(--mr-b)}
+#mrReport summary{list-style:none;cursor:pointer}
+#mrReport summary::-webkit-details-marker{display:none}
+#mrReport .mr-item summary{padding:9px 0;min-height:59px}
+#mrReport .mr-item summary>svg,#mrReport .mr-wbody summary>svg{color:var(--mr-low);transition:transform .2s}
+#mrReport details[open]>summary>svg{transform:rotate(180deg)}
+#mrReport .mr-desc{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;overflow-wrap:anywhere;color:var(--mr-low)}
+#mrReport .mr-desc i{height:36px;width:36px;border-radius:9px;color:var(--mr-c)}
+#mrReport .mr-desc strong{color:var(--mr-fg);font-size:14.5px;font-weight:650}
+#mrReport :is(.mr-desc,.mr-entry,.mr-wline) small{display:block;color:var(--mr-low);font-size:12px;line-height:1.3;margin:3px 0 0;font-weight:500}
+#mrReport .mr-qty{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#mrReport .mr-area{font-weight:750;overflow-wrap:anywhere}
+#mrReport .mr-area .mr-track{height:4px;display:flex;justify-content:flex-start;margin-top:5px}
+#mrReport .mr-entries{padding:2px 12px;background:var(--mr-tint);border-radius:10px;margin-bottom:10px}
+#mrReport :is(.mr-entry,.mr-wline){display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;padding:10px 0;overflow-wrap:anywhere}
+#mrReport .mr-entry+.mr-entry,#mrReport .mr-wline{border-top:1px solid var(--mr-b)}
+#mrReport :is(.mr-entry,.mr-wline)>b{text-align:right;flex:none;max-width:40%}
+#mrReport .mr-empty{text-align:center;padding:46px 16px}
+#mrReport .mr-empty svg{color:var(--mr-low);margin-bottom:14px}
+#mrReport .mr-empty p{font-size:14px;color:var(--mr-low);margin:8px 0 16px}
+@media(hover:hover){
+ #mrReport :is(.mr-band,#rpR button,.mr-switch button):not([aria-pressed=true]):hover,#mrReport .mr-item summary:hover{background:var(--mr-tint)}
+ #mrReport circle[data-mr-pick]:hover{stroke-width:27;opacity:1}
+ #mrReport #rpCopy:not(:disabled):hover{opacity:.88}
+}
+@media(max-width:775px){
+ #mrReport{--mr-cols:minmax(0,1fr) 95px 85px 16px}
+ #mrReport #rpR button{padding:0 9px;font-size:13px}
+ #mrReport .mr-hero{padding:12px 14px 16px}
+ #mrReport .mr-mix{gap:12px}
+ #mrReport .mr-band{padding:8px;gap:6px 9px;grid-template-columns:minmax(0,1fr) auto 49px}
+ #mrReport .mr-title{gap:8px}
+ #mrReport .mr-filters{gap:8px}
+}
+@media(max-width:699px){
+ #sheet[data-view=materials]{width:100%;border-radius:18px 18px 0 0;max-height:96dvh}
+ #mrReport{--mr-pad:13px}
+ #mrReport .mr-title{padding-block:11px}
+ #mrReport .mr-filters{display:grid;grid-template-columns:1fr}
+ #mrReport #rpR button{flex:1;padding-inline:6px}
+ #mrReport .mr-project{max-width:none}
+ #mrReport #rpP{font-size:16px;min-height:39px}
+ #mrReport .mr-cols,#mrReport .mr-item summary{column-gap:8px}
+ #mrReport .mr-desc{gap:8px}
+ #mrReport .mr-content{padding-top:10px}
+ #mrReport .mr-filters{margin-bottom:10px}
+}
+@media(max-width:570px){
+ #mrReport{--mr-cols:minmax(0,1fr) 75px 64px 15px;--mr-pad:10px}
+ #mrReport .mr-mark{display:none}
+ #mrReport h2{font-size:20px}
+ #mrReport h3{font-size:16px}
+ #mrReport .mr-title>div>span{font-size:12px}
+ #mrReport #rpCopy{padding:0 10px;gap:5px}
+ #mrReport .mr-filters{gap:6px}
+ #mrReport .mr-hero{padding:10px}
+ #mrReport .mr-switch{gap:4px}
+ #mrReport .mr-switch h3{font-size:14px}
+ #mrReport .mr-switch h3 small{display:none}
+ #mrReport .mr-switch button{font-size:12.5px;padding:0 10px}
+ #mrReport .mr-mix{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+ #mrReport .mr-donut{width:157px}
+ #mrReport .mr-hub strong{max-width:100%;font-size:min(26px,7vw)!important;letter-spacing:-.04em}
+ #mrReport .mr-hub span{font-size:12px}
+ #mrReport .mr-hub button{min-height:23px;font-size:12px}
+ #mrReport .mr-bands{width:100%;gap:0}
+ #mrReport .mr-band{font-size:14px;padding:6px;min-height:42px;row-gap:5px}
+ #mrReport .mr-band b{font-size:14px}
+ #mrReport .mr-track{height:4px}
+ #mrReport .mr-summary{padding-block:9px}
+ #mrReport .mr-summary span{font-size:12px;gap:4px}
+ #mrReport .mr-summary b{font-size:14px}
+ #mrReport .mr-summary svg{display:none}
+ #mrReport .mr-waste{padding:12px;gap:8px;margin-top:9px}
+ #mrReport .mr-meter{display:none}
+ #mrReport .mr-waste p,#mrReport .mr-wtop b{font-size:12px}
+ #mrReport .mr-ledger{padding-inline:12px;margin-top:9px}
+ #mrReport .mr-cols,#mrReport .mr-item summary{column-gap:5px}
+ #mrReport .mr-desc{font-size:12px;gap:6px}
+ #mrReport .mr-desc i{width:4px;height:32px;background:var(--mr-c)}
+ #mrReport .mr-desc svg{display:none}
+ #mrReport .mr-desc strong{font-size:13px}
+ #mrReport .mr-desc small{font-size:11.5px}
+ #mrReport .mr-qty,#mrReport .mr-area{font-size:12px}
+ #mrReport .mr-cols{font-size:11px}
+}
+@media(max-width:450px){
+ #mrReport #rpCopy span span{display:none}
+ #mrReport .mr-switch button{padding:0 8px}
+ #mrReport #rpR button{padding-inline:4px;font-size:12px;min-height:32px}
+}
+@media(max-width:360px){
+ #mrReport{--mr-cols:minmax(0,1fr) 58px 52px 12px}
+ #mrReport #rpCopy>span{display:none}
+ #mrReport #rpR button,#mrReport .mr-switch button{padding:0 5px;font-size:11.5px}
+ #mrReport h2{font-size:18px}
+ #mrReport .mr-title{gap:5px}
+ #mrReport .mr-wtop h3{font-size:14px}
+ #mrReport .mr-summary span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#mrReport *{transition:none!important}}
+#mrReport .mr-details-label{color:var(--mr-low);font-size:13px;flex:none}
+#mrReport .mr-item .mr-entry>b{font-variant-numeric:tabular-nums}
+
+</style>
+<style>
+#sheet[data-view=fxalerts]{padding:0;width:min(850px,calc(100% - 36px));max-height:94vh;max-height:94dvh;border-radius:21px;background:light-dark(#f5f5f3,#111318);overscroll-behavior:contain}
+.rf{--rf-b:light-dark(#dfe3e7,#373c45);--rf-paper:light-dark(#fff,#1b1e25);--rf-tint:light-dark(#f2f5f7,#252b36);--rf-ink:light-dark(#1d2531,#f4f6fa);--rf-muted:light-dark(#5e6979,#b7bfcb);--rf-red:light-dark(#b9283e,#ff9dad);--rf-teal:light-dark(#08736e,#6fe0d5);--rf-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--rf-ink);font:500 14px/1.35 var(--rf-ui);font-variant-numeric:tabular-nums;letter-spacing:-.008em;overflow-wrap:anywhere}
+.rf button{appearance:none;cursor:pointer;font:inherit;padding:0;letter-spacing:inherit;border:0;background:transparent;color:inherit;margin:0}
+.rf :is(button,a,input):focus-visible{outline:3px solid var(--rf-red);outline-offset:2px}
+.rf svg{flex:none}
+.rf [hidden],#rfMiss[hidden],#lbI[hidden]{display:none!important}
+#rfMiss{text-align:center;flex:1;padding:24px;color:white}
+.rf-head{position:sticky;top:0;z-index:2;background:var(--rf-paper);border-bottom:1px solid var(--rf-b);padding:16px 20px 12px}
+.rf-title,.rf-count,.rf-line,.rf-titleline,.rf-file,.rf-entry,.rf-saved>div{display:flex;align-items:center;gap:10px}
+.rf-title i,.rf .x{background:color-mix(in srgb,currentColor 10%,var(--rf-paper));width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none;color:var(--rf-red)}
+.rf .x{margin-left:auto;border-radius:50%;color:var(--rf-ink);background:var(--rf-tint)}
+.rf h2{font:800 clamp(21px,2.8vw,26px)/1.18 Montserrat,var(--rf-ui);letter-spacing:-.035em;margin:0 0 3px}
+.rf-title span,.rf-meta{font-size:13px;color:var(--rf-muted)}
+.rf-count{margin-top:13px;gap:7px}
+.rf-count span,.rf .rf-label{font-size:12px;background:var(--rf-tint);color:var(--rf-muted);padding:5px 11px;border-radius:8px;font-weight:650}
+.rf-count span:first-child,.rf .rf-label.photo{color:var(--rf-teal);background:color-mix(in srgb,currentColor 9%,var(--rf-paper))}
+.rf-count span:last-child{color:light-dark(#895400,#ffcd86);background:color-mix(in srgb,currentColor 10%,var(--rf-paper))}
+.rf-count b{font-size:14px;margin-right:2px}
+.rf-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px 16px 24px}
+.rf-card,.rf-detail{border:1px solid var(--rf-b);background:var(--rf-paper);border-radius:14px;box-shadow:0 2px 4px #16243605;padding:13px}
+.rf-card{display:grid;grid-template-columns:clamp(148px,20vw,176px) minmax(0,1fr);gap:10px 17px}
+.rf-preview{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rf .rf-thumb,.rf-empty{width:100%;flex:1;display:flex;flex-direction:column;overflow:hidden;border-radius:10px;border:1px solid var(--rf-b);background:var(--rf-paper)}
+.rf-empty{justify-content:center;align-items:center;font-size:12px;gap:7px;min-height:115px;color:var(--rf-muted);background:var(--rf-tint);border-style:dashed}
+.rf-img{flex:1;position:relative;display:grid;place-items:center;width:100%;min-height:106px;background:#fff;color:#4a5767}
+.rf-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px}
+.rf-img>span{font-size:12px;padding:16px 5px 2px}
+.rf-img i{position:absolute;top:5px;right:5px;background:#152032ba;border-radius:8px;color:white;display:grid;place-items:center;width:26px;height:26px}
+.rf .rf-label{border-radius:0;font-size:11.5px;width:100%;display:flex;gap:3px;align-items:center;justify-content:center;padding:5px 3px}
+.rf-label b{border-radius:5px;background:var(--rf-paper);padding:0 4px}
+.rf .rf-add,.rf-editor button{color:var(--rf-teal);font-weight:700;font-size:13px;min-height:36px;border-radius:8px}
+.rf .rf-add:hover,.rf .rf-add[aria-expanded=true]{background:var(--rf-tint)}
+.rf .rf-thumb:hover{border-color:var(--rf-teal)}
+.rf .rf-job{text-align:left;align-self:start;min-width:0;width:100%;border-radius:8px;padding:2px 0;display:block}
+.rf-titleline{gap:8px}
+.rf-titleline strong{font-size:17px;letter-spacing:-.02em}
+.rf-titleline>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;font-size:15px}
+.rf-titleline svg{color:var(--rf-muted);margin-left:auto}
+.rf-job:hover .rf-titleline{color:var(--rf-teal)}
+.rf .rf-meta{display:block;margin:4px 0 8px}
+.rf .fx-status{gap:6px;margin:0;font-size:13px;line-height:1.38}
+.rf .fx-warn{margin:1px 0 0;padding:8px 10px 8px 25px;border-radius:9px}
+.rf .fx-warn li+li{margin-top:2px}
+.rf-editor{grid-column:1/-1;border-top:1px solid var(--rf-b);padding:12px 0 1px;scroll-margin:150px 0 25px}
+.rf-entry,.rf-file{margin:8px 0 4px;gap:8px}
+.rf-editor input{border:1px solid var(--rf-b);background:var(--rf-paper);border-radius:8px;padding:8px 10px;flex:1;min-width:0;font:400 16px/1.3 var(--rf-ui);color:inherit}
+.rf-editor small{color:var(--rf-muted);font-size:12.5px;display:block}
+.rf-editor button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:40px;background:var(--rf-tint)}
+.rf-editor [data-rf-link]{background:var(--rf-ink);color:var(--rf-paper)}
+.rf-editor button:disabled{opacity:.6}
+.rf-saved>div{justify-content:space-between;gap:8px;margin-top:6px}
+.rf-saved a,.rf-notice a{color:var(--rf-teal)}
+.rf-editor [data-rf-remove],.rf-notice{color:var(--rf-red)}
+.rf-detail{padding:9px 11px;margin-bottom:12px}
+.rf-detail .rf-thumb{flex:0 0 76px}
+.rf-detail .rf-img{min-height:55px}
+.rf-detail .rf-label{display:none}
+.rf-detail .rf-add{margin-left:auto;padding:0 6px}
+.rf-detail .rf-editor{margin-top:10px}
+@media(max-width:635px){
+ #sheet[data-view=fxalerts]{width:100%;border-radius:17px 17px 0 0}
+ .rf-head{padding:13px 12px 10px}
+ .rf-title{gap:8px}.rf-title i{display:none}
+ .rf-title span,.rf-meta{font-size:12px}
+ .rf-count{gap:5px;margin-top:9px;flex-wrap:wrap}
+ .rf-count span{font-size:11px;padding:4px 7px}
+ .rf-count b{font-size:12px}
+ .rf-list{gap:9px;padding:9px 9px 20px}
+ .rf-card{padding:10px;grid-template-columns:110px minmax(0,1fr);gap:9px;position:relative}
+ .rf-card .rf-preview{grid-column:1;grid-row:1;align-self:start}
+ .rf-card .rf-job{grid-column:1/-1;grid-row:1;display:block;padding:0;min-height:142px}
+ .rf-card .rf-preview{position:relative;z-index:1}
+ .rf-card .rf-img,.rf-empty{min-height:83px}
+ .rf-card .rf-empty{min-height:108px}
+ .rf-card .rf-label{font-size:10.5px;padding:6px 1px}
+ .rf-card .rf-add{font-size:12px}
+ .rf-card .rf-titleline,.rf-card .rf-meta,.rf-card .fx-tally,.rf-card progress{margin-left:121px}
+ .rf-card progress{width:calc(100% - 121px)}
+ .rf-titleline{display:block;min-height:45px}
+ .rf-titleline svg{position:absolute;right:8px;top:16px}
+ .rf-titleline strong{display:block;padding-right:18px}
+ .rf-titleline>span{font-size:14px;display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .rf-card .fx-status{display:block;font-size:12.5px}
+ .rf-card .fx-tally{display:block;min-height:38px}
+ .rf-card .fx-tally b{margin-left:4px}
+ .rf-card .rf-job::before{content:"";float:left;width:1px;height:163px}
+ .rf-card .fx-risk{clear:both;margin:8px 0 4px;padding-top:4px}
+ .rf-file{align-items:flex-start;flex-direction:column}
+ .rf-file button{width:100%}
+ .rf-detail .rf-line{gap:6px;font-size:13px}
+}
+
+</style>
 </head>
 <body>
 
@@ -1652,7 +1932,7 @@ body.md-cards #list .tk .qtyhi em:only-child b{font-size:clamp(20px,12cqw,26px)}
 <div class="drop hide" id="drop"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M12 11v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><b id="dropT">Drop the work order here</b><span id="dropS">Claude reads it and fills in the new job.</span></div></div>
 <div class="toast hide" id="toast" role="status"></div>
 <div class="lb hide" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><div class="tp"><span id="lbN"></span><a id="lbO" target="_blank" rel="noopener">Open full size</a><button id="lbX" aria-label="Close">×</button></div>
-<div class="st"><button class="nv" id="lbP" aria-label="Previous photo">‹</button><img id="lbI" alt=""><button class="nv" id="lbF" aria-label="Next photo">›</button></div></div>
+<div class="st"><button class="nv" id="lbP" aria-label="Previous photo">‹</button><img id="lbI" alt="" referrerpolicy="no-referrer"><span id="rfMiss" hidden>Preview unavailable. Use “Open full size” to view the file in Drive.</span><button class="nv" id="lbF" aria-label="Next photo">›</button></div></div>
 
 <div class="veil hide" id="who" style="z-index:70" role="dialog" aria-modal="true" aria-labelledby="whoT"><div class="sheet"><h2 id="whoT">Your name</h2><p class="sub">So everyone can see who moved a job or added a file. Asked once on this phone.</p>
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
@@ -1903,23 +2183,221 @@ async function addMat(){const it=$("mItem"),q=+$("mQty").value,m=$("eMsg"),opt=i
   catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}}
 function wireMat(){const T=$("mTypes");if(!T)return;T.onclick=e=>{const b=e.target.closest("[data-mt]");if(!b)return;matType=b.dataset.mt;$("mForm").innerHTML=matForm();wireMat()};
   const it=$("mItem");if(it)it.onchange=()=>{const o=it.selectedOptions[0];if($("mCode"))$("mCode").value=o.dataset.code||"";if($("mLam"))$("mLam").value=lamFor(it.value);$("mQty").placeholder=o.dataset.unit==="sheet"?"Sheets":"Sq ft"}}
+// Material use is grouped in square feet. Keep quantities in their original units.
 let repRange="week",repProj="";
-function repRows(){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const from=repRange==="today"?t0:repRange==="week"?new Date(t0.getTime()-6*864e5):repRange==="month"?new Date(now.getFullYear(),now.getMonth(),1):null;
-  const out=[];jobs.forEach(j=>{if(repProj&&projOf(j)!==repProj)return;(j.materials||[]).forEach(m=>{const d=new Date(m.at);if(from&&d<from)return;out.push({j,m})})});return out}
-function repSheet(){const rows=repRows(),by={};rows.forEach(({m})=>{const k=m.item+(m.unit!=="sheet"&&m.spec?" · "+m.spec:"");const o=by[k]=by[k]||{item:m.item,code:m.unit!=="sheet"?m.spec:"",type:m.type,unit:m.unit,qty:0,sqft:0,jobs:new Set()};o.qty+=+m.qty||0;o.sqft+=+m.sqft||0});
-  rows.forEach(({j,m})=>{const k=m.item+(m.unit!=="sheet"&&m.spec?" · "+m.spec:"");by[k].jobs.add(j.no)});
-  const L=Object.values(by).sort((a,b)=>a.type.localeCompare(b.type)||b.sqft-a.sqft),tot=L.reduce((s,o)=>s+o.sqft,0);
-  const R=[["today","Today"],["week","Last 7 days"],["month","This month"],["all","All"]];
-  show(`<button class="x" aria-label="Close">×</button><h2>Material report</h2><p class="sub">${tot.toFixed(1)} sq ft used · ${rows.length} entr${rows.length==1?"y":"ies"}</p>
-  <div class="rp"><div class="mtabs" id="rpR">${R.map(([k,l])=>`<button type="button" data-rr="${k}" aria-pressed="${k===repRange}">${l}</button>`).join("")}</div>
-  <select class="in" id="rpP"><option value="">All projects</option>${projList().map(p=>`<option${p===repProj?" selected":""}>${esc(p)}</option>`).join("")}</select>
-  ${fxWasteHtml()}
-  ${L.length?`<table><thead><tr><th>Material</th><th class="n">Used</th><th class="n">Sq ft</th></tr></thead><tbody>${L.map(o=>`<tr><td>${esc(o.item)}${o.code?` <span style="color:var(--soft)">· ${esc(o.code)}</span>`:""}<br><span style="color:var(--soft);font-size:12px">${esc(o.type)} · job${o.jobs.size>1?"s":""} ${esc([...o.jobs].join(", "))}</span></td><td class="n">${+o.qty.toFixed(2)} ${o.unit==="sheet"?"sh":"sq ft"}</td><td class="n">${o.sqft.toFixed(1)}</td></tr>`).join("")}</tbody></table>
-  <div class="row"><button class="btn ghost" type="button" id="rpCopy">Copy for Excel</button></div>`:`<p class="msg">No material entered for this choice yet.</p>`}</div>`);
-  $("rpR").onclick=e=>{const b=e.target.closest("[data-rr]");if(b){repRange=b.dataset.rr;repSheet()}};$("rpP").onchange=e=>{repProj=e.target.value;repSheet()};
-  const c=$("rpCopy");if(c)c.onclick=()=>{const tsv=[["Date","Job no","Project","Stage","Type","Item","Thickness / code","Qty","Unit","Sq ft","By"].join("\t")].concat(rows.map(({j,m})=>[String(m.at||"").slice(0,10),j.no,projOf(j),m.stage,m.type,m.item,m.spec,m.qty,m.unit,m.sqft,m.by].join("\t"))).join("\n");
-    (navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject()).then(()=>toast("Copied. Paste into Excel or Sheets."),()=>toast("Could not copy on this phone."))}}
+const mrRanges=[["today","Today"],["week","Last 7 days"],["month","This month"],["all","All time"]];
+const mrModes=[["type","Material"],["project","Project"],["job","Job"]];
+const mrPaths={
+  stack:"M12 3 2 8l10 5 10-5L12 3ZM2 12l10 5 10-5M2 16l10 5 10-5",
+  sheet:"M6 3h9l4 4v14H5V3h1ZM14 3v5h5M9 12h6m-6 4h6",
+  board:"M3 6 16 3l5 4v11L8 21l-5-4V6Zm0 0 5 4 13-3M8 10v11M5.5 8v11",
+  vinyl:"M18 3a3 3 0 0 1 3 3v12a3 3 0 0 0-6 0V6a3 3 0 0 1 3-3Zm0 18H4V9h11M6 13h4m-4 4h2M15 18a3 3 0 1 0 6 0",
+  film:"M7 7h14v14H7zM3 13V3h10M7 17l10-10M13 21l8-8",
+  folder:"M3 19V5h7l2 3h9v11H3ZM4 11h16",
+  jobs:"M4 5h16v16H4V5Zm4 0V3h8v2M8 10h8M8 14h8M8 18h5",
+  copy:"M8 8h12v13H8zM15 5V3H4v13h1",
+  down:"m6 9 6 6 6-6",
+  close:"m6 6 12 12M18 6 6 18",
+  meter:"M3 6h18v12H3zM7 6v5m5-5v3m5-3v5",
+  pie:"M10 3a9 9 0 1 0 11 11H10V3ZM14 2v8h8a9 9 0 0 0-8-8Z"
+};
+const mrIcon=(k,size=18)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${mrPaths[k]||mrPaths.stack}"/></svg>`;
+const mrType=m=>String(m.type||"Other");
+const mrUnit=m=>m.unit==="sheet"?(+m.qty===1?"sheet":"sheets"):m.unit&&m.unit!=="sqft"&&m.unit!=="sft"?String(m.unit):"sq ft";
+const mrArea=m=>m.sqft!=null&&String(m.sqft).trim()!==""&&Number.isFinite(+m.sqft)&&+m.sqft>=0?+m.sqft:null;
+const mrSum=rows=>rows.reduce((sum,{m})=>sum+(mrArea(m)??0),0);
+const mrJob=j=>JSON.stringify([projOf(j),String(j.no)]);
+const mrCount=(n,s,p)=>fxpNum(n)+" "+(n===1?s:p||s+"s");
+const mrNames=(rows,key)=>new Set(rows.map(key)).size;
+const mrTypes=["Printing vinyl","Board","Lamination","Acrylic","Cut film"];
+function mrDay(date){
+  if(!date)return null;
+  const d=pd(date)||new Date(date);return Number.isFinite(+d)?d:null;
+}
+function mrSince(){
+  const from=pd(today());if(repRange==="all")return null;
+  if(repRange==="month")from.setDate(1);
+  if(repRange==="week")from.setDate(from.getDate()-6);
+  return from;
+}
+function mrPeriod(){
+  const fmt=(d,y)=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:y?"numeric":undefined});
+  const first=mrSince(),now=pd(today());
+  return first?(+first===+now?"":fmt(first,first.getFullYear()!==now.getFullYear())+" – ")+fmt(now,true):"All recorded dates";
+}
+function repRows(){
+  const from=mrSince(),end=pd(today());end.setDate(end.getDate()+1);
+  const out=[];
+  for(const j of jobs){
+    if(repProj&&projOf(j)!==repProj)continue;
+    for(const m of fxpLines(j)){
+      const d=mrDay(m.at);
+      if(from&&(!d||d<from||d>=end))continue;
+      out.push({j,m});
+    }
+  }
+  return out;
+}
+function mrGroups(rows,mode){
+  const by=new Map();
+  for(const r of rows){
+    const {m,j}=r,type=mrType(m);
+    const key=mode==="job"?mrJob(j):mode==="project"?projOf(j):type;
+    if(!by.has(key))by.set(key,{key,label:mode==="job"?"Job "+j.no:mode==="project"?projOf(j):type,area:0,rows:[]});
+    const g=by.get(key);g.area+=mrArea(m)??0;g.rows.push(r);
+  }
+  const groups=[...by.values()].sort((a,b)=>b.area-a.area||a.label.localeCompare(b.label,"en",{numeric:true}));
+  if(groups.length>6){
+    const other=groups.splice(5),items=other.flatMap(o=>o.rows);
+    groups.push({key:null,label:"Other "+(mode==="job"?"jobs":mode==="project"?"projects":"materials")+" ("+other.length+")",area:mrSum(items),rows:items});
+  }
+  const taken=new Set();
+  if(mode==="type")for(const g of groups){
+    const i=mrTypes.indexOf(g.label);
+    if(i>=0){g.color=i;taken.add(i)}
+  }
+  for(const g of groups)if(g.color==null){
+    let i=0;while(taken.has(i))i++;g.color=i;taken.add(i);
+  }
+  return groups;
+}
+function mrItems(rows){
+  const by=new Map();
+  for(const row of rows){
+    const {j,m}=row,co=m.unit==="sheet"?"":String(m.spec||"");
+    const key=JSON.stringify([mrType(m),m.item,co,m.unit]);
+    if(!by.has(key))by.set(key,{item:String(m.item||"Unnamed material"),type:mrType(m),code:co,unit:m.unit,qty:0,area:0,jobs:new Set(),rows:[]});
+    const o=by.get(key);
+    o.qty+=Number.isFinite(+m.qty)?+m.qty:0;o.area+=mrArea(m)??0;
+    o.jobs.add(String(j.no));o.rows.push(row);
+  }
+  return [...by.values()].sort((a,b)=>b.area-a.area||a.item.localeCompare(b.item));
+}
+function mrMix(groups,total,index,mode){
+  const current=groups[index];
+  let angle=0;
+  const ring=groups.map((g,i)=>{
+    if(!g.area||!total)return "";
+    const angle0=angle,share=g.area/total;
+    angle+=360*share;
+    const gap=share===1?0:Math.min(.52,share*24),part=share*100-gap;
+    return `<circle class="mr-tone-${g.color}${current&&current!==g?" mr-dim":""}" cx="100" cy="100" r="85" fill="none" stroke="var(--mr-c)" stroke-width="23" pathLength="100" stroke-dasharray="${part} ${100-part}" transform="rotate(${angle0-90+gap*1.8} 100 100)" data-mr-pick="${i}"><title>${esc(g.label)} · ${fxpNum(g.area)} sq ft</title></circle>`;
+  }).join("");
+  const shown=current?current.area:total,main=fxpNum(shown);
+  const rows=groups.map((g,i)=>{
+    const pct=total?g.area*100/total:0;
+    const percent=!total?"—":pct>0&&pct<.1?"<0.1%":Math.round(pct*10)/10+"%";
+    return `<button type="button" data-mr-pick="${i}" aria-pressed="${g===current}" class="mr-band mr-tone-${g.color}"><span class="mr-id"><i></i>${esc(g.label)}</span><b>${fxpNum(g.area)}</b><span class="mr-percent">${esc(percent)}</span><span class="mr-track"><i style="width:${Math.min(pct,100)}%"></i></span></button>`;
+  }).join("");
+  return `<section class="mr-hero" aria-label="Material area breakdown">
+    <div class="mr-switch"><h3>Area used <small>sq ft</small></h3><div role="group" aria-label="Group area by">${mrModes.map(([k,l])=>`<button type="button" data-mr-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div></div>
+    <div class="mr-mix"><div class="mr-donut"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="85" fill="none" stroke="var(--mr-track)" stroke-width="23"/>${ring}</svg>
+      <div class="mr-hub"><strong style="font-size:${Math.min(33,194/Math.max(5,main.length))}px">${main}</strong><span>${current?"of "+fxpNum(total)+" sq ft":"sq ft used"}</span>${current?'<button type="button" data-mr-pick="-1">Show all</button>':""}</div></div>
+      <div class="mr-bands" role="group" aria-label="Filter the material details">${rows}</div>
+    </div>
+  </section>`;
+}
+function mrWaste(rows){
+  const {used,waste,measured,rate}=fxpWasteSummary(rows);
+  const n=measured.length,pct=rows.length?n*100/rows.length:0;
+  return `<section class="mr-waste fxp" aria-label="Measured waste">
+     <div class="mr-meter">${mrIcon("meter",22)}</div><div class="mr-wbody">
+     <div class="mr-wtop"><h3>Measured waste</h3><b>${n} of ${mrCount(rows.length,"entry","entries")}</b></div>
+     <div class="mr-track" role="progressbar" aria-label="Entries measured" aria-valuemax="${rows.length}" aria-valuenow="${n}"><i style="width:${pct}%"></i></div>
+     ${n?`<details><summary><strong>${fxpNum(waste)} sq ft · ${fxpNum(rate)}%</strong> of ${fxpNum(used)} sq ft measured ${mrIcon("down",16)}</summary>
+      ${measured.map(({j,m,r})=>`<div class="mr-wline"><span>${esc(m.item)}${m.spec?" · "+esc(m.spec):""}<small>Job ${esc(j.no)} · ${esc(r.by)} · ${esc(r.date)}</small></span><b>${fxpNum(r.qty)} ${fxpUnit(m)}<small>${fxpNum(r.area)} sq ft · ${fxpNum(100*r.qty/m.qty)}%</small></b></div>`).join("")}</details>`:
+    '<p>No measurements yet. Record waste under Production in a job.</p>'}
+    </div></section>`;
+}
+function mrEntry({j,m}){
+  const d=mrDay(m.at),day=d?d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Undated";
+  const info=[day,m.stage,m.by].filter(Boolean).join(" · ");
+  return `<div class="mr-entry"><span><b>Job ${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(info)}</small></span>
+    <b>${fxpNum(m.qty)} ${esc(mrUnit(m))}<small>${mrArea(m)==null?"Area unavailable":fxpNum(mrArea(m))+" sq ft"}</small></b></div>`;
+}
+function mrList(rows,items,total,group){
+  const typeIcons=["vinyl","board","stack","film","sheet"];
+  const unknown=rows.filter(({m})=>mrArea(m)==null).length;
+  return `<section class="mr-ledger" aria-label="Material details">
+    <div class="mr-hrow"><h3>${group?esc(group.label):"Material details"}</h3>${group?'<span class="mr-details-label">Material details</span>':""}</div>
+    ${unknown?`<p class="mr-missing">Area missing for ${mrCount(unknown,"entry","entries")}. Only recorded areas are included in the chart.</p>`:""}
+    <div class="mr-cols"><span>Material</span><span>Quantity</span><span>Area · sq ft</span><span></span></div>
+    ${items.map(o=>{
+      const tone=mrTypes.indexOf(o.type),ids=[...o.jobs].sort((a,b)=>a.localeCompare(b,"en",{numeric:true})),num=ids.length;
+      const jobsText=(num>1?"Jobs ":"Job ")+ids.slice(0,4).join(", ")+(num>4?" +"+(num-4):"");
+      const pct=total?100*o.area/total:0;
+      return `<details class="mr-item mr-tone-${tone<0?5:tone}">
+      <summary><span class="mr-desc"><i>${mrIcon(typeIcons[tone],20)}</i><span><strong>${esc(o.item)}</strong>${o.code?" · "+esc(o.code):""}<small>${esc(o.type)} · ${esc(jobsText)}</small></span></span>
+      <span class="mr-qty">${fxpNum(o.qty)} ${esc(mrUnit(o))}</span>
+      <span class="mr-area">${o.rows.some(({m})=>mrArea(m)!==null)?fxpNum(o.area):"—"}<span class="mr-track"><i style="width:${Math.min(100,pct)}%"></i></span></span>${mrIcon("down",16)}</summary>
+      <div class="mr-entries">${o.rows.map(mrEntry).join("")}</div>
+      </details>`;
+    }).join("")}</section>`;
+}
+
+function mrExport(rows){
+  const columns=["Date","Job no","Project","Stage","Type","Item","Thickness / code","Qty","Unit","Sq ft","By"];
+  const cell=v=>{
+    const s=String(v??"").replace(/[\t\r\n]+/g," ");
+    return typeof v==="string"&&/^\s*[=+\-@]/.test(s)?"'"+s:s;
+  };
+  return [columns,...rows.map(({j,m})=>[String(m.at||"").slice(0,10),j.no,projOf(j),m.stage,m.type,m.item,m.spec,m.qty,m.unit,m.sqft,m.by])].map(a=>a.map(cell).join("\t")).join("\n");
+}
+function repSheet(){
+  let mode="type",index=-1;
+  function draw(focus){
+    const rows=repRows(),groups=mrGroups(rows,mode),selected=groups[index],visible=selected?selected.rows:rows;
+    const items=mrItems(visible),vars=[["stack",items.length,"material","materials"],["jobs",mrNames(visible,({j})=>mrJob(j)),"job","jobs"],["sheet",visible.length,"entry","entries"]];
+    const choices=[...new Set(jobs.map(projOf))].sort((a,b)=>a.localeCompare(b));
+    if(repProj&&!choices.includes(repProj)){repProj="";index=-1;return draw(focus)}
+    show(`<div id="mrReport">
+      <header class="mr-title"><span class="mr-mark">${mrIcon("stack",24)}</span><div><h2>Material report</h2><span>${esc(mrPeriod())}</span></div>
+      <button type="button" id="rpCopy" ${visible.length?"":"disabled"} aria-label="Copy for Excel" title="Copy ${mrCount(visible.length,"entry","entries")} for Excel">${mrIcon("copy",17)}<span>Copy<span> for Excel</span></span></button>
+      <button type="button" class="x" aria-label="Close">${mrIcon("close",20)}</button></header>
+      <div class="mr-content">
+        <div class="mr-filters"><div id="rpR" role="group" aria-label="Reporting period">${mrRanges.map(([k,l])=>`<button type="button" data-rr="${k}" aria-pressed="${k===repRange}">${l}</button>`).join("")}</div>
+        <label class="mr-project">${mrIcon("folder")}<select id="rpP" aria-label="Report project"><option value="">All projects</option>${choices.map(p=>`<option value="${esc(p)}"${p===repProj?" selected":""}>${esc(p)}</option>`).join("")}</select>${mrIcon("down",16)}</label></div>
+        ${visible.length?`${mrMix(groups,mrSum(rows),index,mode)}
+        <div class="mr-summary" aria-live="polite">${vars.map(([icon,n,a,b])=>`<span>${mrIcon(icon,17)}<b>${fxpNum(n)}</b> ${n===1?a:b}</span>`).join("")}</div>
+        ${selected?`<div class="mr-match"><span>Showing <strong>${esc(selected.label)}</strong> · ${fxpNum(selected.area)} sq ft</span><button type="button" data-mr-pick="-1">Clear ×</button></div>`:""}
+        ${mrWaste(visible)}${mrList(visible,items,mrSum(visible),selected)}`:
+        `<div class="mr-empty">${mrIcon("pie",42)}<h3>No material entries</h3><p>There are no recorded entries for this project and period.</p>${repProj||repRange!=="all"?'<button type="button" id="mrReset">Show all projects and dates</button>':""}</div>`}
+      </div></div>`,"materials");
+    const root=$("mrReport"),sheet=$("sheet");
+    sheet.scrollTop=0;
+    $("rpP").onchange=e=>{repProj=e.target.value;index=-1;draw("#rpP")};
+    $("rpCopy").onclick=async()=>{
+      if(!visible.length)return;
+      try{await navigator.clipboard.writeText(mrExport(visible));toast(mrCount(visible.length,"entry","entries")+" copied for Excel.")}
+      catch{toast("Could not copy. Check your browser clipboard permission.")}
+    };
+    root.onclick=e=>{
+      const b=e.target.closest("[data-rr],[data-mr-mode],[data-mr-pick],#mrReset");
+      if(!b)return;
+      if(b.id==="mrReset"){repRange="all";repProj="";index=-1;draw("#rpP");return}
+      if(b.dataset.rr){repRange=b.dataset.rr;index=-1;draw("#rpR [aria-pressed=true]");return}
+      if(b.dataset.mrMode){mode=b.dataset.mrMode;index=-1;draw(".mr-switch [aria-pressed=true]");return}
+      const pick=+b.dataset.mrPick;
+      index=pick===index?-1:pick;
+      draw(index>=0?".mr-band[aria-pressed=true]":".mr-switch [aria-pressed=true]");
+    };
+    if(focus)root.querySelector(focus)?.focus({preventScroll:true});
+  }
+  draw();
+}
+let mrOpenLink=location.hash==="#materials"||location.hash.startsWith("#checks=");
+function mrFromLink(){
+  if(!mrOpenLink)return;
+  mrOpenLink=false;
+  if(!$("veil").classList.contains("hide"))return;
+  if(location.hash.startsWith("#checks=")){
+    const name=decodeURIComponent(location.hash.slice(8));
+    if(!name||jobs.some(j=>projOf(j)===name)){proj=name||null;render();fxAlerts()}
+    else toast("Project not found on this board.");
+  }else repSheet();
+  try{history.replaceState(null,"",location.pathname+location.search)}catch{}
+}
+
 /* ---------- scoreboard: points for real work ----------
    Points are worked out on the phone from the jobs themselves (moves dated by the server, material lines, files),
    so everyone sees the same numbers. A stage's points belong to whoever last moved the job forward into it;
@@ -2256,7 +2734,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
-  const sig=[fxProductionSignature(j),fxwSignature(j),JSON.stringify(fxFileSet(j)),j.due,j.pdf,j.floor||"",j.art||"",JSON.stringify(j.appr||0),JSON.stringify(j.check||0),j.rev||0,(j.prints||[]).length,(j.returns||[]).length,JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
+  const sig=[JSON.stringify(refSaved(j)),fxProductionSignature(j),fxwSignature(j),JSON.stringify(fxFileSet(j)),j.due,j.pdf,j.floor||"",j.art||"",JSON.stringify(j.appr||0),JSON.stringify(j.check||0),j.rev||0,(j.prints||[]).length,(j.returns||[]).length,JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=nextOf(j.stage);
@@ -2264,7 +2742,7 @@ function openJob(id){
   show(`<button class="x" aria-label="Close">×</button>
   <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
-  ${fxLinks(j,true)}${fxStatus(j,true)}
+  ${fxLinks(j,true)}${fxStatus(j,true)}${refDetail(j)}
   ${gateHtml(j)}
   ${matDone(j,j.stage)&&matHtml(j)?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · tap to add more</small>",matHtml(j)):matHtml(j)}
   ${printHtml(j)}
@@ -2545,7 +3023,7 @@ window.addEventListener("drop",e=>{if(!isLink(e)||!openId)return;e.preventDefaul
 
 let lbPics=[],lbAt=0;
 function lightbox(pics,i){lbPics=pics;lbAt=i;lbShow();$("lb").classList.remove("hide")}
-function lbShow(){const d=lbPics[lbAt];if(!d)return;$("lbI").src=imgUrl(d.id,1800);$("lbO").href=viewUrl(d.id);
+function lbShow(){const d=lbPics[lbAt];if(!d)return;$("rfMiss").hidden=true;$("lbI").hidden=false;$("lbI").alt=d.name||"Photo";$("lbI").src=imgUrl(d.id,1800);$("lbO").href=viewUrl(d.id);
   $("lbN").textContent=(lbPics.length>1?(lbAt+1)+" of "+lbPics.length+" · ":"")+(d.name||"Photo");
   $("lbP").classList.toggle("hide",lbPics.length<2);$("lbF").classList.toggle("hide",lbPics.length<2)}
 const lbGo=n=>{lbAt=(lbAt+n+lbPics.length)%lbPics.length;lbShow()};
@@ -2755,6 +3233,7 @@ async function poll(){
   clearTimeout(pollT);if(busy)return;busy=true;
   try{apply(await api("getState",ver))}catch(e){sync(false,jobs.length?"Offline · showing the last copy":"Can't reach the board · retrying");
     if(!jobs.length)$("list").innerHTML=`<div class="empty"><b>Can't reach the board yet.</b>Check the connection. It retries by itself.</div>`}
+  if(mrOpenLink&&window.__tjsLoaded){try{mrFromLink()}catch(e){console.error(e)}}
   busy=false;pollT=setTimeout(poll,document.hidden?60000:(window.__liveOn?45000:12000));
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
@@ -2769,7 +3248,7 @@ function b64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onloa
 function showPct(p){document.querySelectorAll(".pct").forEach(el=>el.textContent=p+"%")}
 const assetsShim={upload:async(f,o)=>{
   if(f.size>MAXUP)throw{code:"too_large"};
-  const no=openId||($("nNo")&&$("nNo").value.trim())||"unsorted";
+  const no=o?.referenceJob||openId||($("nNo")&&$("nNo").value.trim())||"unsorted";
   const s=await api("startUpload",no,f.name||"file",(o&&o.type)||f.type||"application/octet-stream",f.size);
   let off=0,last=null;showPct(0);
   while(off<f.size){const part=f.slice(off,Math.min(off+s.chunk,f.size));let r,tries=0;
@@ -3987,21 +4466,6 @@ function fxpWasteSummary(rows){
   }
   return {used,waste,measured,rate:used?100*waste/used:null};
 }
-function fxWasteHtml(){
-  const rows=repRows();
-  if(!rows.length)return "";
-  const {used,waste,measured,rate}=fxpWasteSummary(rows);
-  return `<section class="fxp fxp-card">
-    <div class="fxp-head"><b>Measured waste</b><span>${measured.length} of ${rows.length} entries</span></div>
-    ${measured.length?`<div class="fxp-figure">${fxpNum(waste)} sq ft <span>· ${fxpNum(rate)}%</span></div>
-      <p class="fxp-note">Based on ${fxpNum(used)} sq ft with a recorded measurement. Unmeasured lines are excluded.</p>
-      <details class="fxp-log"><summary>Waste by material entry</summary>
-      ${measured.map(({j,m,r})=>`<div class="fxp-line"><div><b>${esc(m.item)}${m.spec?" · "+esc(m.spec):""}</b><small>Job ${esc(j.no)} · ${esc(r.by)} · ${esc(r.date)}</small></div>
-        <div class="fxp-right">${fxpNum(r.qty)} ${fxpUnit(m)}<small>${fxpNum(r.area)} sq ft · ${fxpNum(100*r.qty/m.qty)}%</small></div></div>`).join("")}</details>`:
-      `<p class="fxp-note">No measurements yet. Open a job and record waste under Production.</p>`}</section>`;
-}
-
-
 // Plan machine time from remaining output, never from stock issues or lamination.
 function fxRunArea(j){
   const p=fxProgress(j),rev=fxpRev(j),since=fxpStart(j),lines=(j.elements||[]).filter(e=>fxpPos(e?.qty));
@@ -5910,12 +6374,155 @@ function fxAlertList(){
   const list=jobs.filter(j=>!j.deleted&&j.stage!=="Invoiced"&&(!proj||projOf(j)===proj)).map(j=>({j,w:fxWarnings(j),r:fxRisk(j)})).filter(x=>x.w.length||["late","high"].includes(x.r.level));
   return list.sort((a,b)=>(a.r.days??Infinity)-(b.r.days??Infinity)||b.w.length-a.w.length);
 }
+// Reference images are revision-scoped. They never become stage evidence or production files.
+const refField=k=>/^fxRef_[a-zA-Z0-9_-]+$/.test(k);
+function refSaved(j){
+  return Object.keys(j).filter(refField).map(key=>({...j[key],key}))
+    .filter(d=>!d.removed&&/^[\w-]{15,}$/.test(d.id||"")&&Number(d.rev)===Number(j.rev||0))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function refPics(j){
+  const seen=new Set(),pics=[];
+  function add(d,kind,photo=false){
+    if(!d.id||seen.has(d.id)||!/^[\w-]+$/.test(d.id))return;
+    seen.add(d.id);
+    pics.push({id:d.id,kind,photo,key:d.key||"",name:"Job "+j.no+" · "+kind+(d.name&&!/^(pdf|cdr)$/i.test(d.name)?" · "+d.name:"")});
+  }
+  for(const d of refSaved(j))add(d,"Reference photo",true);
+  const docs=(j.docs||[]).filter(d=>d&&isPic(d)&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0))).reverse();
+  for(const d of docs.filter(d=>/^ref(erence)?$/i.test(d.tag||"")))add(d,"Reference photo",true);
+  for(const d of docs)add(d,/^(before|after)$/i.test(d.tag||"")?d.tag+" photo":d.stage==="QC"?"QC photo":"Job photo",true);
+  const {lists}=fxFileSet(j);
+  for(const d of lists.other)if(/\.(?:png|jpe?g|webp|gif)$/i.test(d.name))add(d,"Linked image",true);
+  for(const d of [...lists.pdf,...lists.cdr,...lists.other]){
+    if(d.source==="Drive match")continue;
+    add(d,d.type==="other"?"Linked file":"Artwork · "+d.type.toUpperCase());
+  }
+  return pics;
+}
+const refIcons={
+  photo:"M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z",
+  expand:"M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7",
+  arrow:"m9 5 7 7-7 7", check:"M8 5H4v16h16V5h-4M9 3h6v4H9zM8 14l3 3 5-6"
+};
+function refIcon(k,n=18){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="${refIcons[k]}"/></svg>`}
+function refThumb(j,pics,i=0){
+  const p=pics[i],id=esc(j._id);
+  if(!p)return `<div class="rf-empty">${refIcon("photo",26)}<span>No reference</span></div>`;
+  return `<button type="button" class="rf-thumb" data-rf-see="${id}" data-rf-src="${esc(p.id)}" aria-label="Enlarge ${esc(p.name)}" title="${esc(p.name)}">
+    <span class="rf-img"><img src="${esc(imgUrl(p.id,500))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""><span hidden>Preview unavailable</span><i>${refIcon("expand",16)}</i></span>
+    <span class="rf-label${p.photo?" photo":""}">${esc(p.kind)}${pics.length>1?`<b>+${pics.length-1}</b>`:""}</span></button>`;
+}
+function refControl(j){
+  if(!canWrite||j.stage==="Invoiced")return "";
+  return `<button type="button" class="rf-add" data-rf-add="${esc(j._id)}" aria-expanded="false" aria-label="Add reference to job ${esc(j.no)}">+ Add reference</button>`;
+}
+function refEditor(j){
+  const saved=refSaved(j);
+  return `<div class="rf-editor" data-rf-editor="${esc(j._id)}" hidden>
+    <strong>Reference photo · Job ${esc(j.no)}</strong>
+    <div class="rf-entry"><input type="url" inputmode="url" placeholder="Paste a Google Drive photo link" autocomplete="off" aria-label="Google Drive photo link"><button type="button" data-rf-link>Add link</button></div>
+    <small>Drive links keep their current access. Reference photos don’t count as QC proof.</small>
+    <div class="rf-file"><button type="button" data-rf-pick>${refIcon("photo")} Upload photo</button><small>Anyone with the file link can view a new upload.</small></div>
+    ${saved.length?`<div class="rf-saved">${saved.map(d=>`<div><a target="_blank" rel="noopener noreferrer" href="${esc(viewUrl(d.id))}">${esc(d.name||"Photo")} ↗</a><button type="button" data-rf-remove="${esc(d.key)}">Unlink</button></div>`).join("")}</div>`:""}
+    <span class="rf-notice" role="status"></span></div>`;
+}
+function refDetail(j){
+  const pics=refPics(j).filter(p=>p.key);
+  if(!pics.length&&(!canWrite||j.stage==="Invoiced"))return "";
+  return `<div class="rf-detail rf" data-rf-job="${esc(j._id)}"><div class="rf-line">${pics.length?refThumb(j,pics):refIcon("photo",21)}<b>Reference photos${pics.length?" · "+pics.length:""}</b>${refControl(j)}</div>${refEditor(j)}</div>`;
+}
 function fxAlerts(){
-  const list=fxAlertList();
+  const list=fxAlertList().map(({j})=>({j,pics:refPics(j)}));
   if(openId)close();
-  show(`<button class="x" aria-label="Close">×</button><h2>Production checks</h2><p class="sub">${esc(proj||"All projects")} · ${list.length} jobs to review</p><div class="fx-queue">${list.map(({j})=>`<button type="button" data-fx-open="${esc(j._id)}"><b>${esc(j.no)} · ${esc(projOf(j))}</b><small>${esc([j.floor,j.stage].filter(Boolean).join(" · "))}</small>${fxStatus(j,true)}</button>`).join("")||'<p>No open alerts. File contents still need review before production.</p>'}</div>`,"fxalerts");
+  const photos=list.filter(x=>x.pics[0]?.photo).length,files=list.filter(x=>x.pics.length&&!x.pics[0].photo).length;
+  show(`<div class="rf" id="refChecks"><div class="rf-head">
+    <div class="rf-title"><i>${refIcon("check",24)}</i><div><h2>Production checks</h2><span>${esc(proj||"All projects")} · ${list.length} ${list.length===1?"job":"jobs"} to review</span></div><button class="x" aria-label="Close" type="button">${mrIcon("close",22)}</button></div>
+    ${list.length?`<div class="rf-count"><span><b>${photos}</b> With photo</span><span><b>${files}</b> File only</span><span><b>${list.length-photos-files}</b> No reference</span></div>`:""}</div>
+    <div class="rf-list">${list.map(({j,pics})=>{
+      const item=ovText(cleanEls(j.elements)[0]?.name||j.items||"");
+      const sub=[!proj&&projOf(j),ovFloor(j),j.stage].filter(Boolean).join(" · ");
+      return `<article class="rf-card" data-rf-job="${esc(j._id)}">
+        <div class="rf-preview">${refThumb(j,pics)}${refControl(j)}</div>
+        <button type="button" class="rf-job" data-fx-open="${esc(j._id)}">
+          <span class="rf-titleline"><strong>${esc(j.no)}</strong><span>${esc(item||projOf(j))}</span>${refIcon("arrow",16)}</span>
+          <span class="rf-meta">${esc(sub)}</span>${fxStatus(j,true)}
+        </button>${refEditor(j)}</article>`
+    }).join("")||"<p>No open alerts. Check file contents before production.</p>"}</div></div>`,"fxalerts");
   $("sheet").scrollTop=0;
 }
+document.addEventListener("error",e=>{
+  const t=e.target;
+  if(t?.tagName!=="IMG")return;
+  if(t.closest(".rf-img")){t.hidden=true;t.nextElementSibling.hidden=false}
+  if(t.id==="lbI"){t.hidden=true;$("rfMiss").hidden=false}
+},true);
+async function refSave(id,editor,choice){
+  const j=jobs.find(x=>x._id===id),status=editor.querySelector(".rf-notice"),controls=editor.querySelectorAll("button,input");
+  const say=s=>{status.textContent=s};
+  if(!j||!canWrite||j.stage==="Invoiced"||fxSaving.has(id)||OUT.some(x=>x.id===id))return say("Wait for this job to sync and try again.");
+  const file=choice.file,remove=choice.remove;
+  let photo=choice.link&&fxDriveId(fxHttps(choice.link.trim()));
+  if(!remove&&!file&&!photo)return say("Paste a Google Drive file link for one photo.");
+  if(file&&(!file.size||file.size>MAXUP||!/^image\/(png|jpeg|webp|gif)$/i.test(file.type||typeOf(file))))return say("Choose a JPG, PNG, WebP or GIF within the upload limit.");
+  if(remove&&(!refField(remove)||!j[remove]||!confirm("Unlink this reference from job "+j.no+"? The Drive file will be kept.")))return;
+  const stamp=x=>JSON.stringify([projOf(x),x.rev||0,x.stage,x.stageAt,refSaved(x)]);
+  const same=()=>editor.isConnected&&!editor.hidden&&$("sheet").contains(editor)&&!$("veil").classList.contains("hide");
+  fxSaving.add(id);controls.forEach(b=>b.disabled=true);
+  let uploaded=false;
+  try{
+    const me=await myName();if(!me||!same())return;
+    say("Checking job…");
+    const st=await api("getState",0),cur=st.jobs?.find(x=>String(x.no)===id&&!x.deleted);
+    if(!same())return;
+    if(!cur||stamp(cur)!==stamp(j)||OUT.some(x=>x.id===id)||!canWrite){
+      if(+st.ver>=+ver)apply(st);
+      return say("Job changed. Reopen it and check the latest references.");
+    }
+    if(photo&&refSaved(cur).some(x=>x.id===photo))return say("This reference is already linked.");
+    if(file){
+      status.innerHTML='Uploading photo… <span class="pct">0%</span>';
+      const result=await assets.upload(file,{type:file.type||typeOf(file),referenceJob:id});
+      uploaded=true;photo=result.id;
+      if(!/^[\w-]{15,}$/.test(photo))throw Error("Drive did not return a file ID.");
+    }
+    const key=remove||"fxRef_"+fxpStamp(),at=new Date().toISOString();
+    const ref=remove?{removed:true,at,by:me,rev:j.rev||0}:{id:photo,rev:j.rev||0,name:file?file.name.slice(0,120):"Drive photo · "+photo.slice(-6),at,by:me};
+    say("Saving reference…");
+    const next=await api("patchJob",j.no,{[key]:ref,byName:me});
+    const saved=next.jobs?.find(x=>String(x.no)===id)?.[key];
+    if(!saved||(remove?!saved.removed:saved.id!==photo))throw Error("Save not confirmed.");
+    const reload=same()&&$("sheet").dataset.view==="fxalerts",y=$("sheet").scrollTop;
+    if(+next.ver>=+ver)apply(next);
+    if(reload){fxAlerts();$("sheet").scrollTop=y}
+    toast("Job "+j.no+(remove?" · Reference unlinked":" · Reference added"));
+    return true;
+  }catch(err){
+    const msg=uploaded?"Upload completed. Check the job before retrying.":"Save not confirmed. Check the job and your connection.";
+    say(msg);toast(msg);
+    if(uploaded&&photo){const a=document.createElement("a");a.href=viewUrl(photo);a.target="_blank";a.rel="noopener noreferrer";a.textContent=" Open upload ↗";status.append(a)}
+  }finally{fxSaving.delete(id);controls.forEach(b=>b.disabled=false)}
+}
+$("sheet").addEventListener("click",e=>{
+  const b=e.target.closest("button"),card=b?.closest("[data-rf-job]");
+  if(!card)return;
+  const id=card.dataset.rfJob,j=jobs.find(x=>x._id===id);
+  if(!j)return;
+  const editor=card.querySelector("[data-rf-editor]");
+  if(b.hasAttribute("data-rf-see")){
+    const pics=refPics(j).filter(p=>!card.classList.contains("rf-detail")||p.key),at=pics.findIndex(p=>p.id===b.dataset.rfSrc);
+    if(at>=0)lightbox(pics,at);else toast("Reopen this job to see its latest photos.");
+  }else if(b.hasAttribute("data-rf-add")){
+    editor.hidden=!editor.hidden;b.setAttribute("aria-expanded",String(!editor.hidden));
+    if(!editor.hidden)editor.scrollIntoView({block:"nearest"});
+  }else if(b.hasAttribute("data-rf-link"))refSave(id,editor,{link:editor.querySelector("input").value});
+  else if(b.hasAttribute("data-rf-remove"))refSave(id,editor,{remove:b.dataset.rfRemove});
+  else if(b.hasAttribute("data-rf-pick")){
+    const el=document.createElement("input");el.type="file";el.accept="image/png,image/jpeg,image/webp,image/gif";
+    el.onchange=()=>{if(el.files?.length&&editor.isConnected&&!editor.hidden)refSave(id,editor,{file:el.files[0]})};el.click();
+  }
+});
+
 function fxQcReady(j){
   return j.stage==="QC"&&(j.docs||[]).some(d=>d&&isPic(d)&&String(d.id||"").trim()&&d.stage==="QC"&&String(d.tag||"").trim().toLowerCase()!=="before"&&fxwDate(String(j.stageAt||"").slice(0,10))&&fxwDate(String(d.at||"").slice(0,10))&&String(d.at).slice(0,10)>=String(j.stageAt||"").slice(0,10)&&(d.fxRev==null||+d.fxRev===+(j.rev||0))&&(!d.fxVisit||d.fxVisit===fxVisit(j)));
 }
