@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171345">
-<script>(function(){var B="202612171345",busy=false;
+<meta name="tjs-build" content="202612171355">
+<script>(function(){var B="202612171355",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -3395,6 +3395,97 @@ body[data-company=google] #sheet .fx-links .fx-cdr{background:var(--g-green-bg);
 
 
 </style>
+<style>
+/* Use one brand pairing per project, both in the grid and inside the job. */
+:is(.jobs-grid,.focus-job,.ov-block)[data-project-tone] {
+  --pc-bg:var(--pj-ink); --pc-fg:#fff; --pc-unit:#fff;
+  --sf-bg:color-mix(in srgb,var(--pj-edge) 12%,white); --sf-fg:var(--pj-ink);
+  --m-stroke:.018em;
+}
+:is(.jobs-grid,.focus-job,.ov-block)[data-project-tone=amazon] {
+  --pc-bg:#232f3e; --pc-unit:#ffbd59; --sf-bg:#ffb84d; --sf-fg:#131921;
+}
+:is(.jobs-grid,.focus-job,.ov-block)[data-project-tone=google] {
+  --pc-bg:#0b57d0; --sf-bg:#d6e6ff; --sf-fg:#103e90; --m-stroke:0;
+}
+:is(.jobs-grid,.focus-job,.ov-block)[data-project-tone=experian] {
+  --pc-bg:linear-gradient(108deg,#1d4f91,#672578); --sf-bg:#f9deef; --sf-fg:#77127b;
+}
+:is(.jobs-grid,.focus-job,.ov-block)[data-project-tone=microsoft] {
+  --pc-bg:#005687; --sf-bg:#d8f3ff; --sf-fg:#004069;
+}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures]:has(em){
+  container:job-measures / inline-size;
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);
+  align-items:stretch;align-self:stretch;justify-self:stretch;
+  width:auto;min-width:0;max-width:none;padding:0;gap:0;
+  margin-block:3px;border:0;border-radius:11px;overflow:hidden;
+  background:var(--sf-bg);font-variant-numeric:tabular-nums;
+  print-color-adjust:exact;-webkit-print-color-adjust:exact;
+}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] i{display:none}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em{
+  --share:41cqi;--chars:var(--pcs-ch);--m-label:2em;--m-ink:var(--pc-fg);--m-unit:var(--pc-unit);
+  --unit-size:clamp(11.5px,5.9cqi,15px);--preferred:clamp(21px,11.6cqi,36px);
+  display:flex;align-items:baseline;justify-content:center;flex-flow:row nowrap;
+  box-sizing:border-box;gap:clamp(3px,1.7cqi,6px);font-size:var(--unit-size);
+  white-space:nowrap;letter-spacing:0;font-style:normal;min-width:0;
+  padding:clamp(7px,3.6cqi,11px) 3px;margin:0;border:0;
+  background:var(--pc-bg);color:var(--pc-fg);
+}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:has(.sfb){
+  --share:59cqi;--chars:var(--sft-ch);--m-label:2.42em;--m-ink:var(--sf-fg);--m-unit:var(--sf-fg);
+  border:0;background:var(--sf-bg);color:var(--sf-fg);
+}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:only-of-type{
+  grid-column:1/-1;--share:100cqi;
+}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em b{
+  /* Estimate the text width against the available cell, leaving space for the unit. */
+  font-family:var(--co-font);font-variant-numeric:tabular-nums;
+  font-size:min(var(--preferred),calc((var(--share) - var(--m-label) - 12px) / var(--chars) / .60));
+  line-height:1.04;font-weight:850;letter-spacing:-.033em;color:var(--m-ink);
+  -webkit-text-stroke:var(--m-stroke) currentColor;
+}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em span{
+  font:760 var(--unit-size)/1.06 var(--co-font);letter-spacing:-.012em;opacity:1;color:var(--m-unit);
+}
+@container job-measures (max-width:192px) {
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:not(:only-of-type){
+   flex-direction:column;align-items:center;gap:2px;padding:5px 2px;
+   --preferred:clamp(19px,13.6cqi,25px);--unit-size:clamp(11px,6.8cqi,12px);--m-label:-5px;
+ }
+}
+@container job-measures (max-width:300px) {
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:not(:only-of-type){
+   flex-direction:column;align-items:center;gap:2px;padding:5px 2px;
+   --m-label:-5px;
+ }
+}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=rows] em:nth-of-type(n){
+  grid-column:1/-1;--share:100cqi;--m-label:2.42em;align-items:baseline;flex-direction:row;gap:4px;padding:5px 2px
+}
+@container job-measures (max-width:160px) {
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:nth-of-type(n){
+  grid-column:1/-1;--share:100cqi;--m-label:2.42em;align-items:baseline;flex-direction:row;gap:4px;padding:5px 2px
+}
+}
+body #list .jobs-grid[data-project-tone] .tk .qtyhi[data-measures]:has(small){
+ background:var(--co-pale);color:var(--co-note)
+}
+body #list .ov-block[data-project-tone] .ov-qty:not(.ov-qty-log){
+  font-weight:825;font-size:1.11em;line-height:1.25;
+  background:var(--sf-bg);color:var(--sf-fg);border-radius:6px;padding:3px 4px;
+  font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;
+}
+body #list .ov-block[data-project-tone] .ov-qty:not(.ov-qty-log)::after{color:inherit;font-weight:700}
+body #list .ov-block[data-project-tone] .ov-qty-log{font-weight:780;color:var(--co-head)}
+@media(forced-colors:active){
+ .qtyhi[data-measures] em{border:1px solid CanvasText!important}
+}
+
+
+</style>
 </head>
 <body>
 
@@ -5009,9 +5100,15 @@ function boldQty(t){return esc(t).replace(/(^|[,;:(]\s*|\band\s+)(\d{1,5})(?=\s+
 function elList(a,max){a=cleanEls(a);if(!a.length)return "";const show=max?a.slice(0,max):a,sum=a.reduce((s,e)=>s+qn(e.qty),0);
   const sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
   return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}${!max&&(e.mat||e.lam)?` <small>· ${esc([e.mat,e.lam].filter(Boolean).join(" + "))}</small>`:""}${!max&&(+e.sft||sftOf(e))?` <small>· ${+e.sft||sftOf(e)} SFT</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more item${a.length-max>1?"s":""}</span>`:""}${a.length>1||sf?`<span class="tot"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:""}</span>`}
+// Set space for the text as it is displayed, including any grouping separators.
+function measureLayout(count,area){
+  const length=n=>String(n||"").length,pc=length(count),sf=length(area);
+  const mode=pc>6||sf>9?"rows":pc>3||sf>6?"long":"pair";
+  return `data-measures="${mode}" style="--pcs-ch:${pc||1};--sft-ch:${sf||1}"`;
+}
 function elCard(j){const L=elList(j.elements,3);if(!L)return `<span class="it">${boldQty(j.items)}</span>`;
   const a=cleanEls(j.elements),sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
-  return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum||sf?`<span class="qtyhi" aria-label="Quantity ${sum} pieces${sf?", "+sf+" square feet":""}">${sum?`<em><b>${sum}</b><span>${sum===1?"pc":"pcs"}</span></em>`:""}${sf?`<i></i><em><b class="sfb">${sf}</b><span>sq ft</span></em>`:""}</span>`:"")}
+  return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum||sf?`<span class="qtyhi" ${measureLayout(sum,sf)} aria-label="Quantity ${sum} pieces${sf?", "+sf+" square feet":""}">${sum?`<em><b>${sum}</b><span>${sum===1?"pc":"pcs"}</span></em>`:""}${sf?`<i></i><em><b class="sfb">${sf}</b><span>sq ft</span></em>`:""}</span>`:"")}
 function elRow(e){const sft=+e.sft||sftOf(e);return `<div class="er" data-size="${esc(e.size||"")}"><div class="er2"><input class="nm" aria-label="Item" value="${esc(e.name||"")}" placeholder="Item, e.g. Hose reel beacon"><button data-rmel aria-label="Remove item">×</button></div>
   <div class="er3"><input class="w" type="number" min="0" step="1" inputmode="numeric" aria-label="Width in mm" value="${e.w||""}" placeholder="W mm${e.size&&!e.w?" ("+esc(e.size)+")":""}"><input class="h" type="number" min="0" step="1" inputmode="numeric" aria-label="Height in mm" value="${e.h||""}" placeholder="H mm"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><span class="sft"><b>${sft||"–"}</b><small>SFT</small></span></div>
   <div class="er4"><input class="emat" aria-label="Material" list="elMats" value="${esc(e.mat||"")}" placeholder="Material"><input class="elam" aria-label="Lamination" list="elLams" value="${esc(e.lam||"")}" placeholder="Lamination"></div></div>`}
@@ -9078,7 +9175,7 @@ const focusBoard=(()=>{
       <span class="focus-top"><strong>${googleCategoryIcon(j)}${esc(j.no)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}${badge}</span>
       ${uploadLabel(j)}
       <span class="focus-title" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</span>
-      <span class="qtyhi">${qty?`<em><b>${ovN(qty)}</b><span>${qty===1?"pc":"pcs"}</span></em>`:""}${sf?`${qty?"<i></i>":""}<em><b class="sfb">${ovN(sf)}</b><span>sq ft</span></em>`:""}${!qty&&!sf?'<small>Quantity not set</small>':""}</span>
+      <span class="qtyhi" ${measureLayout(qty?ovN(qty):"",sf?ovN(sf):"")}>${qty?`<em><b>${ovN(qty)}</b><span>${qty===1?"pc":"pcs"}</span></em>`:""}${sf?`${qty?"<i></i>":""}<em><b class="sfb">${ovN(sf)}</b><span>sq ft</span></em>`:""}${!qty&&!sf?'<small>Quantity not set</small>':""}</span>
       <span class="focus-stage"><span>${esc(stageName)}</span><span class="fx-risk ${late?"urgent":""}" title="${esc(due?nice(due):deadline)}">${esc(deadline)}</span></span>
       <span class="prog" aria-label="${esc(stepLbl(j.stage))}">${trail}</span>
       ${p.tracked?`<span class="focus-log">${ovN(p.done)}${p.total?" / "+ovN(p.total):""} pcs logged</span>`:""}
@@ -9087,7 +9184,7 @@ const focusBoard=(()=>{
   function jobDetail(j,r){
     const delay=delayOf(j),stuck=r.f==="stuck";
     const meta=[ovFloor(j),jtype(j),j.owner,fxwDate(j.due)?"Due "+nice(j.due):"",updTxt(j)].filter(Boolean);
-    return `<div class="focus-job"><p>${meta.map(esc).join(" · ")}</p>
+    return `<div class="focus-job" ${brandAttr(projOf(j))} data-co-auto="${esc(projOf(j))}"><p>${meta.map(esc).join(" · ")}</p>
       ${stuck?`<button type="button" data-focus-why="${esc(j._id)}">${esc(delay?"Stuck · "+delay.reason:"Why stuck?")}</button>`:""}
       ${elCard(j)}
       <span>${siteChip(j)}${toldTxt(j)}${prodCount(j)?' <b>Production files attached</b>':""}</span></div>`;
