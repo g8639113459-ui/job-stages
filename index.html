@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171930">
+<meta name="tjs-build" content="202612172015">
 <script>(function(){var B="202612171742",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
@@ -3599,6 +3599,22 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 #list .job-kinds .kind-pick:has(.kind-tot)>.kind-tot{grid-area:tot}
 #list .job-kinds .kind-pick:has(.kind-tot)>.kind-gauge{grid-area:gauge}
 }
+
+/* v103: type-chip totals on phones - short lines, All types total in one strip under the chips (px sizes only, TJS-P1-001) */
+#list .kind-sum{display:none}
+.kind-pick .kt-short{display:none}
+@media (max-width:700px){
+#list .job-kinds .kind-pick{align-content:start}
+#list .job-kinds .kind-pick.kind-all .kind-tot{display:none}
+#list .job-kinds .kind-pick .kind-tot{gap:0;margin-top:2px}
+#list .job-kinds .kind-pick .kind-tot .kt-n{font-size:14px}
+#list .job-kinds .kind-pick .kind-tot>span:first-child{font-size:11px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:3px;line-height:1.2}#list .job-kinds .kind-pick .kind-tot .kt-n{white-space:nowrap}
+#list .job-kinds .kind-pick .kind-tot .kt-p{font-size:11px;white-space:nowrap}
+.kind-pick .kt-long{display:none}.kind-pick .kt-short{display:inline}
+#list .kind-sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--line,#e3e6ec);font:600 13px/1.35 var(--ov-sans,system-ui);color:var(--ink,#1c2230)}
+#list .kind-sum b{font-weight:800;font-size:14px}
+#list .kind-sum span+span{color:var(--desk-dim,#5b6475)}
+}
 /* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
 #list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
@@ -6840,13 +6856,15 @@ function kindTotals(project,t){
     const p=pieces(j)||0,f=jobSft(j)||0,sent=stepIx(j.stage)>=2;o.pcs+=p;o.sf+=f;if(sent){o.pcsP+=p;o.sfP+=f}}
   return o}
 function ktN(n,sq){n=+n||0;return (sq&&n<100?Math.round(n*10)/10:Math.round(n)).toLocaleString("en-IN")}
+function kindSumHtml(project){const o=kindTotals(project,"");if(!o.pcs&&!o.sf)return "";
+  return `<div class="kind-sum" role="note"><span><b>${ktN(o.pcs)}</b> pcs · <b>${ktN(o.sf,1)}</b> sq ft</span><span>Sent to production: <b>${ktN(o.pcsP)}</b> pcs · <b>${ktN(o.sfP,1)}</b> sq ft</span></div>`}
 function kindTotHtml(project,t){
   const o=kindTotals(project,t);
   if(!t){if(!o.pcs&&!o.sf)return "";
     return `<span class="kind-tot"><span><b class="kt-n">${ktN(o.pcs)}</b> pcs · <b class="kt-n">${ktN(o.sf,1)}</b> sq ft</span><span class="kt-p">Sent to production: <b>${ktN(o.pcsP)}</b> pcs · <b>${ktN(o.sfP,1)}</b> sq ft</span></span>`}
-  const sq=KT_SQFT.includes(t),tot=sq?o.sf:o.pcs,sent=sq?o.sfP:o.pcsP,u=sq?"sq ft":"pcs";
+  const sq=KT_SQFT.includes(t),tot=sq?o.sf:o.pcs,sent=sq?o.sfP:o.pcsP,u=sq?"sq ft":(tot===1?"pc":"pcs");
   if(!tot)return `<span class="kind-tot"><span class="kt-p">${sq?"Area not set":"Quantity not set"}</span></span>`;
-  return `<span class="kind-tot"><span><b class="kt-n">${ktN(tot,sq)}</b> ${u}</span><span class="kt-p"><b>${ktN(sent,sq)}</b> sent to production</span></span>`}
+  return `<span class="kind-tot"><span><b class="kt-n">${ktN(tot,sq)}</b> ${u}</span><span class="kt-p"><b>${ktN(sent,sq)}</b> <span class="kt-long">sent to production</span><span class="kt-short">sent</span></span></span>`}
 function projectTypes(project,counts,source){
   const total=counts?.total||0;
   const keys=JTYPES.filter(t=>counts?.[t]||source?.[t]||t===ptype);
@@ -6862,7 +6880,7 @@ function projectTypes(project,counts,source){
       <span class="kind-gauge" aria-hidden="true">${parts}</span>
     </button>`;
   }
-  return `<div class="job-kinds" data-project-tone="${projectTone(project)}" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" data-co-auto="${esc(project)}" style="${brandStyle(project)}--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>`;
+  return `<div class="job-kinds" data-project-tone="${projectTone(project)}" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" data-co-auto="${esc(project)}" style="${brandStyle(project)}--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>${kindSumHtml(project)}`;
 }
 function allTypesPicker(rows,base){
   const el=$("allKinds");
