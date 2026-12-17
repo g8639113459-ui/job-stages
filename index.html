@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171355">
+<meta name="tjs-build" content="202612171600">
 <script>(function(){var B="202612171355",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
@@ -751,7 +751,7 @@ footer .btn{height:44px!important;font-size:14px!important}
 #apRetBox textarea,#apRev input{margin-bottom:8px}
 .ap-revs{margin-top:8px;font-size:13px}.ap-revs ul{margin:6px 0 0;padding-left:18px;color:var(--soft)}
 .pr-r{display:flex;gap:10px;align-items:baseline;font-size:13.5px;padding:3px 0}.pr-r b{font-size:16px;min-width:3em;text-align:right}
-.pr-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.pr-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}.lnkb{display:flex;gap:6px}.lnkb>.btn{display:flex;align-items:center;justify-content:center;margin:0}.lnkx{min-width:44px;font-size:20px;line-height:1;padding-left:0;padding-right:0}
 .er{grid-template-columns:none!important;display:grid!important;gap:6px!important;padding:8px 0;border-bottom:1px dashed var(--line)}
 .er2{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px}
 .er3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(64px,.9fr);gap:6px;align-items:center}
@@ -4873,12 +4873,21 @@ function heroTick(){const el=$("hero");if(!el)return;const L=jobs.map(j=>({j,r:j
   el.innerHTML=`<em>${esc(g)}${n?", "+esc(n):""}.</em>`+(parts.length?parts.join(parts.length>2?", ":" and ").replace(/, ([^,]*)$/," and $1")+". Clear those first.":`<span class="okk">Everything is on track.</span> ${L.length} live job${L.length==1?"":"s"}.`);
   document.querySelectorAll(".counts .cnt b").forEach(b=>b.dataset.z=b.textContent.trim()==="0"?"0":"")}
 function close(){$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
-function show(html,view){$("sheet").dataset.view=view||"";$("sheet").innerHTML=html;$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
+function show(html,view){const sh=$("sheet"),kp=window.__keepFor&&sh.dataset.job===window.__keepFor?sheetDirty():null;sh.dataset.job=window.__jobFor||"";window.__keepFor=null;window.__jobFor=null;sh.dataset.view=view||"";sh.innerHTML=html;if(kp)sheetRestore(kp);$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
+/* v99: a live-sync redraw of the open job keeps what the person has typed or cleared but not saved yet. */
+function sheetDirty(){const sh=$("sheet"),out={v:{},st:sh.scrollTop},a=document.activeElement;
+  sh.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{if(el.type==="file"||el.type==="checkbox"||el.type==="radio")return;
+    if(el.tagName==="SELECT"){const d=[...el.options].findIndex(o=>o.defaultSelected);if(el.selectedIndex!==Math.max(d,0))out.v[el.id]=el.value}
+    else if(el.value!==el.defaultValue)out.v[el.id]=el.value});
+  if(a&&sh.contains(a)&&a.id){out.f=a.id;try{out.s=[a.selectionStart,a.selectionEnd]}catch(e){}}return out}
+function sheetRestore(k){const sh=$("sheet");Object.keys(k.v).forEach(id=>{const el=$(id);if(el&&sh.contains(el)&&!el.readOnly&&!el.disabled)el.value=k.v[id]});
+  sh.scrollTop=k.st||0;if(k.f){const el=$(k.f);if(el&&sh.contains(el)){try{el.focus({preventScroll:true});if(k.s&&k.s[0]!=null)el.setSelectionRange(k.s[0],k.s[1])}catch(e){}}}}
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
+  window.__keepFor=(openId===id&&(openSig!==""||window.__bgOpen)&&!$("veil").classList.contains("hide"))?id:null;window.__jobFor=id;window.__bgOpen=0;
   const sig=[JSON.stringify(refSaved(j)),fxProductionSignature(j),fxwSignature(j),JSON.stringify(fxFileSet(j)),j.due,j.pdf,j.floor||"",j.art||"",JSON.stringify(j.appr||0),JSON.stringify(j.check||0),j.rev||0,(j.prints||[]).length,(j.returns||[]).length,JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
@@ -4903,8 +4912,8 @@ function openJob(id){
   <label>Items: size, quantity, material${revTag(j)}</label>${canWrite!==false&&!isLocked(j)?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:(isLocked(j)?`<p class="elk">Locked after approval. Tap Edit in Approval to change.</p>`:"")+elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
   <label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}<input type="hidden" id="eClient" value="${esc(j.client)}">
   <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
-  <label for="eArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="Paste the Google Drive or OneDrive link" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>`:""}</div>
-  <label for="ePdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="ePdf" type="url" inputmode="url" value="${esc(j.pdf||"")}" placeholder="Paste the PDF link" ${canWrite?"":"readonly"}>${j.pdf?`<a class="btn ghost" href="${esc(j.pdf)}" target="_blank" rel="noopener">Open</a>`:""}</div>
+  <label for="eArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="Paste the Google Drive or OneDrive link" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<span class="lnkb"><a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>${canWrite&&!isLocked(j)?`<button class="btn ghost lnkx" type="button" data-clr="art" aria-label="Remove the artwork link">×</button>`:""}</span>`:""}</div>
+  <label for="ePdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="ePdf" type="url" inputmode="url" value="${esc(j.pdf||"")}" placeholder="Paste the PDF link" ${canWrite?"":"readonly"}>${j.pdf?`<span class="lnkb"><a class="btn ghost" href="${esc(j.pdf)}" target="_blank" rel="noopener">Open</a>${canWrite?`<button class="btn ghost lnkx" type="button" data-clr="pdf" aria-label="Remove the PDF link">×</button>`:""}</span>`:""}</div>
   <label for="eType">Type</label><select class="in" id="eType" ${canWrite?"":"disabled"}><option value="">Auto (${jtypeAuto(j)})</option>${JTYPES.map(t=>`<option${j.type===t?" selected":""}>${t}</option>`).join("")}</select>
   <label for="eItems">Description</label><textarea class="in" id="eItems" ${canWrite?"":"readonly"}>${esc(j.items)}</textarea>
   <div class="two"><div><label for="eOwner">Owner</label><input class="in" id="eOwner" value="${esc(j.owner)}" ${canWrite?"":"readonly"}></div>
@@ -4962,6 +4971,8 @@ $("sheet").addEventListener("click",async e=>{
   if(e.target.closest("#waGo")){markTold(openId);return}
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.useproj){const s=$(b.dataset.for);s.value=b.dataset.useproj;$(b.dataset.for+"New").classList.add("hide");$(b.dataset.for+"Hint").textContent="";$(b.dataset.for+"Identity").hidden=true;return}
+  if(b.dataset.clr){const j=jobs.find(x=>x._id===openId);if(!j)return;const k=b.dataset.clr==="pdf"?"pdf":"art";if(k==="art"&&isLocked(j))return;
+    const inp=$(k==="art"?"eArt":"ePdf");if(inp)inp.value="";write(openId,{[k]:"",byName:await myName()},k==="art"?"Artwork link removed.":"PDF link removed.");openSig="";openJob(openId);return}
   if(b.id==="mgGo")return doMerge();
   if(b.id==="mAdd")return addMat();
   if(b.id==="waMake"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{try{await api("shareLink",projOf(j));await loadShares(true);openSig="";openJob(openId);toast("Client link made. Tap Send client update.")}catch(e){toast("Could not make the link: "+(e&&e.message||"try again"))}})();return}
@@ -6384,7 +6395,7 @@ function liveEditListen(F,fdb){
     const j=jobs.find(x=>x._id===e.id);if(!j)return;Object.assign(j,data);
     try{render()}catch(x){}
     const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#sheet")&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if(openId===e.id&&!typing){try{openSig="";openJob(openId)}catch(x){}}
+    if(openId===e.id&&!typing){try{openSig="";window.__bgOpen=1;openJob(openId)}catch(x){}}
     try{toast(`Job ${j.no} updated${e.by?" by "+e.by:""}`)}catch(x){}
   },()=>{})}
 
