@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171732">
-<script>(function(){var B="202612171732",busy=false;
+<meta name="tjs-build" content="202612171742">
+<script>(function(){var B="202612171742",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
 function check(){
@@ -3540,6 +3540,33 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
   body #list .job-kinds[data-project-tone] .kind-pick[aria-pressed=true]{outline:2px solid ButtonText;outline-offset:-3px}
   body #list .tk[data-work] .prog .d, body #list .tk[data-work] .prog .c{border:1px solid CanvasText}
 }
+/* The edit sheet shows totals until someone chooses to edit line items. */
+.item-panel{margin:4px 0 12px;font-size:14px}
+.item-panel>summary{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  list-style:none;min-height:46px;padding:8px 11px;gap:4px 10px;
+  background:var(--tint);border-radius:10px;cursor:pointer;color:var(--ink);
+  font-weight:700;font-variant-numeric:tabular-nums;
+}
+.item-panel>summary::-webkit-details-marker{display:none}
+.item-panel .item-action{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--work-ink,var(--ink))}
+.item-panel[open] .item-action svg{transform:rotate(90deg)}
+.item-panel .item-count{overflow-wrap:anywhere}
+.item-panel .item-stock{display:flex;gap:8px;align-items:center;margin:0;min-height:40px;cursor:pointer}
+.item-panel .item-stock input{height:17px;width:17px;margin:0;accent-color:var(--ink)}
+.item-panel .eled:has(.item-stock input:not(:checked)) .er4{display:none}
+.item-panel .er3 label{display:grid;gap:3px;min-width:0;margin:0;font-size:12px}
+.item-panel .er3 input{width:100%}
+.item-panel .er3{align-items:end}
+.item-panel .er3 .sft{padding:5px 3px;overflow-wrap:anywhere;white-space:normal}
+.eled .er [aria-invalid=true]{border-color:var(--red)}
+.item-panel .eadd button{color:var(--ink)}
+.item-panel .er input{scroll-margin-block:88px}
+@media(max-width:620px){
+  .item-panel .er3 .sft{padding:0;background:none;text-align:right}
+  .item-panel .er3 .sft small{display:inline;margin-left:4px}
+  .item-panel .er3 input{padding:0 5px}
+}
 </style>
 </head>
 <body>
@@ -5011,12 +5038,18 @@ $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 
 /* v99: a live-sync redraw of the open job keeps what the person has typed or cleared but not saved yet. */
-function sheetDirty(){const sh=$("sheet"),out={v:{},st:sh.scrollTop},a=document.activeElement;
+function sheetDirty(){const sh=$("sheet"),out={v:{},st:sh.scrollTop,items:$("itemPanel")},a=document.activeElement;
   sh.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{if(el.type==="file"||el.type==="checkbox"||el.type==="radio")return;
     if(el.tagName==="SELECT"){const d=[...el.options].findIndex(o=>o.defaultSelected);if(el.selectedIndex!==Math.max(d,0))out.v[el.id]=el.value}
     else if(el.value!==el.defaultValue)out.v[el.id]=el.value});
   if(a&&sh.contains(a)&&a.id){out.f=a.id;try{out.s=[a.selectionStart,a.selectionEnd]}catch(e){}}return out}
-function sheetRestore(k){const sh=$("sheet");Object.keys(k.v).forEach(id=>{const el=$(id);if(el&&sh.contains(el)&&!el.readOnly&&!el.disabled)el.value=k.v[id]});
+function sheetRestore(k){const sh=$("sheet");
+  // On a refresh of this job, keep its draft only while the source items and edit rights still match.
+  if(k.items&&k.items.querySelector&&$("eEls")){
+    const box=k.items.querySelector("#eEls"),j=jobs.find(x=>x._id===openId);
+    if(box&&j&&!isLocked(j)&&canWrite!==false&&box._source===JSON.stringify(j.elements||[]))$("itemPanel").replaceWith(k.items);
+  }
+  Object.keys(k.v).forEach(id=>{const el=$(id);if(el&&sh.contains(el)&&!el.readOnly&&!el.disabled)el.value=k.v[id]});
   sh.scrollTop=k.st||0;if(k.f){const el=$(k.f);if(el&&sh.contains(el)){try{el.focus({preventScroll:true});if(k.s&&k.s[0]!=null)el.setSelectionRange(k.s[0],k.s[1])}catch(e){}}}}
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
@@ -5041,8 +5074,8 @@ function openJob(id){
   ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Production":"Print","QC & Dispatch":"QC","Install & Invoice":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm?` · ${j.stage==="Pre-production check"?"Pre-check":j.stage}`:""}</button>`}).join("")}</div>`:""}
   <p class="msg" id="eMsg"></p>
   ${fold("ai",aiSumm(j),aiHtml(j))}
-  <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>✎ Edit details <small>items, due date, links, notes</small></summary>
-  <label>Items: size, quantity, material${revTag(j)}</label>${canWrite!==false&&!isLocked(j)?`<div class="eled" id="eEls">${elEditor(j.elements||[])}</div>`:(isLocked(j)?`<p class="elk">Locked after approval. Tap Edit in Approval to change.</p>`:"")+elList(j.elements||[])||`<p class="it" style="margin:0">${boldQty(j.items)}</p>`}
+  <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>Edit details</summary>
+  ${itemPanel(j)}
   <label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}<input type="hidden" id="eClient" value="${esc(j.client)}">
   <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
   <label for="eArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="Paste the Google Drive or OneDrive link" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<span class="lnkb"><a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>${canWrite&&!isLocked(j)?`<button class="btn ghost lnkx" type="button" data-clr="art" aria-label="Remove the artwork link">×</button>`:""}</span>`:""}</div>
@@ -5113,7 +5146,7 @@ $("sheet").addEventListener("click",async e=>{
   if(b.id==="mNone"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{apply(await api("addMaterial",j.no,{none:true,stage:j.stage,byName:await myName()}));lastMsg={id:openId,cls:"msg ok",text:`Noted: no material used at ${j.stage}.`};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}})();return}
   if(b.dataset.rmm){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Removing…";try{apply(await api("removeMaterial",j.no,b.dataset.rmm,await myName()));lastMsg={id:openId,cls:"msg ok",text:"Removed. The stock gets the amount back."};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not remove: "+(e&&e.message||"try again")}})();return}
   if(b.id==="nSave")return addJob();
-  if(b.dataset.addel!==undefined){const box=b.closest(".eled");box.querySelector(".rows").insertAdjacentHTML("beforeend",elRow({}));elTotal(box);box.querySelector(".rows .er:last-child input.q").focus();return}
+  if(b.dataset.addel!==undefined){const box=b.closest(".eled");box.querySelector(".rows").insertAdjacentHTML("beforeend",elRow({},box.id==="eEls"));elTotal(box);box.querySelector(".rows .er:last-child input.q").focus();return}
   if(b.dataset.rmel!==undefined){const box=b.closest(".eled");b.closest(".er").remove();elTotal(box);return}
   if(b.id==="dzNew"||b.id==="dzJob")return $("file").click();
   if(b.dataset.rmp!==undefined){pending.splice(+b.dataset.rmp,1);$("nDocs").innerHTML=pendingHtml();return}
@@ -5126,13 +5159,17 @@ $("sheet").addEventListener("click",async e=>{
   if(b.dataset.rmd){const j=jobs.find(x=>x._id===openId);if(j)write(openId,{docs:(j.docs||[]).filter(d=>d.id!==b.dataset.rmd)},"Document removed from this job.");return}
   if(b.id==="mv"||b.dataset.st)moveTo(openId,b.dataset.to||b.dataset.st);
   if(b.id==="eSave"){const j=jobs.find(x=>x._id===openId);
-    const els=readEls("eEls");if(els===null)return;
-    {const em=$("eMsg");if(!isLocked(j)&&els.some(x=>!(+x.qty>0))){em.className="msg err";em.textContent="Every item needs a quantity of 1 or more.";return}
+    if(!j||!canWrite)return;
+    const box=$("eEls"),edited=box&&!isLocked(j)&&box.dataset.edited==="1";
+    // Never reserialize untouched items when saving a due date, link or note.
+    const els=edited?readEls("eEls"):[];
+    if(els===null){showItemError(box);return}
+    {const em=$("eMsg");if(!isLocked(j)&&els.some(x=>!(+x.qty>0))){em.className="msg err";em.textContent="Every item needs a quantity of 1 or more.";showItemError(box);return}
      if(!$("eDue").value){em.className="msg err";em.textContent="Add the due date.";$("eDue").style.borderColor="var(--red)";$("eDue").focus();return}}
     const pr=await checkedProject("eProj");if(!j||j._id!==openId)return;if(pr.err){const m=$("eMsg");m.className="msg err";m.textContent=pr.err;return}
     const pv=pr.p,cv=$("eClient").value.trim()||j.client;
     const artv=$("eArt")?$("eArt").value.trim():"";if(artv&&!/^https?:\/\//i.test(artv)){const m=$("eMsg");m.className="msg err";m.textContent="The artwork link must start with https://";return}const pdfv=$("ePdf")?$("ePdf").value.trim():"";if(pdfv&&!/^https:\/\//i.test(pdfv)){const m=$("eMsg");m.className="msg err";m.textContent="The PDF link must start with https://";return}
-    write(openId,{...(isLocked(j)?{}:{elements:els,art:artv}),pdf:pdfv,type:($("eType")?$("eType").value:(j.type||"")),project:pv,...(pr.extra||brandFieldsFor(pv)),client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
+    write(openId,{...(isLocked(j)?{}:{...(edited?{elements:els}:{}),art:artv}),pdf:pdfv,type:($("eType")?$("eType").value:(j.type||"")),project:pv,...(pr.extra||brandFieldsFor(pv)),client:cv,floor:($("eFloor")?$("eFloor").value.trim():(j.floor||"")),items:$("eItems").value.trim(),owner:$("eOwner").value.trim(),due:$("eDue").value,notes:$("eNotes").value.trim(),quote:(+String($("eQuote").value).replace(/[^0-9.]/g,"")||""),updated:new Date().toISOString()},"Saved.")}
 });
 
 function newForm(files){
@@ -5262,20 +5299,62 @@ function measureLayout(count,area){
 function elCard(j){const L=elList(j.elements,3);if(!L)return `<span class="it">${boldQty(j.items)}</span>`;
   const a=cleanEls(j.elements),sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
   return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum||sf?`<span class="qtyhi" ${measureLayout(sum,sf)} aria-label="Quantity ${sum} pieces${sf?", "+sf+" square feet":""}">${sum?`<em><b>${sum}</b><span>${sum===1?"pc":"pcs"}</span></em>`:""}${sf?`<i></i><em><b class="sfb">${sf}</b><span>sq ft</span></em>`:""}</span>`:"")}
-function elRow(e){const sft=+e.sft||sftOf(e);return `<div class="er" data-size="${esc(e.size||"")}"><div class="er2"><input class="nm" aria-label="Item" value="${esc(e.name||"")}" placeholder="Item, e.g. Hose reel beacon"><button data-rmel aria-label="Remove item">×</button></div>
-  <div class="er3"><input class="w" type="number" min="0" step="1" inputmode="numeric" aria-label="Width in mm" value="${e.w||""}" placeholder="W mm${e.size&&!e.w?" ("+esc(e.size)+")":""}"><input class="h" type="number" min="0" step="1" inputmode="numeric" aria-label="Height in mm" value="${e.h||""}" placeholder="H mm"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><span class="sft"><b>${sft||"–"}</b><small>SFT</small></span></div>
+// Keep the item list out of routine edits. A closed editor still owns its unsaved input.
+function itemTotals(q,sf){
+  return [q?ovN(q)+(q===1?" pc":" pcs"):"",sf?ovN(sf)+" sq ft":""].filter(Boolean).join(" · ");
+}
+function itemPanel(j){
+  const locked=isLocked(j),editable=canWrite!==false&&!locked,rows=cleanEls(j.elements);
+  if(!editable&&!rows.length&&!locked&&!j.items)return "";
+  const label=editable?(rows.length?"Edit items":"Add items"):"View items";
+  const total=itemTotals(pieces(j),jobSft(j));
+  return `<details class="item-panel" id="itemPanel" data-work="${esc(jtype(j))}">
+    <summary><span class="item-count">${total||"Items"}${esc(revTag(j))}</span>
+      <span class="item-action">${label}${dashIcon("right",17)}</span></summary>
+    ${editable?'<div class="eled" id="eEls"></div>':
+      (locked?'<p class="elk">Locked after approval. Tap Edit in Approval to change.</p>':"")+
+      (elList(rows)||`<p class="it">${boldQty(j.items)}</p>`)}
+  </details>`;
+}
+$("sheet").addEventListener("toggle",e=>{
+  const panel=e.target;
+  if(panel.id!=="itemPanel"||!panel.open||panel!==$("itemPanel"))return;
+  const box=panel.querySelector("#eEls"),job=jobs.find(x=>x._id===openId);
+  if(!box||box.firstElementChild||!job||isLocked(job)||canWrite===false)return;
+  box.innerHTML=elEditor(job.elements||[],true);
+  box._source=JSON.stringify(job.elements||[]);
+},true);
+function showItemError(box){
+  const panel=box.closest(".item-panel");if(!panel)return;
+  panel.open=true;
+  const field=box.querySelector('[aria-invalid="true"]')||Array.from(box.querySelectorAll(".er .q")).find(q=>!(+q.value>0));
+  if(field){field.focus();field.scrollIntoView({block:"center"})}
+}
+
+function elRow(e,editing=false){const sft=+e.sft||sftOf(e);return `<div class="er" data-size="${esc(e.size||"")}"><div class="er2"><input class="nm" aria-label="Item" value="${esc(e.name||"")}" placeholder="Item, e.g. Hose reel beacon"><button data-rmel aria-label="Remove item">×</button></div>
+  <div class="er3">${editing?"<label>W (mm)":""}<input class="w" type="number" min="0" step="1" inputmode="numeric" aria-label="Width in mm" value="${e.w||""}" placeholder="W mm${e.size&&!e.w?" ("+esc(e.size)+")":""}">${editing?"</label><label>H (mm)":""}<input class="h" type="number" min="0" step="1" inputmode="numeric" aria-label="Height in mm" value="${e.h||""}" placeholder="H mm">${editing?"</label><label>Qty":""}<input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty">${editing?"</label>":""}<span class="sft"><b>${sft||"–"}</b><small>SFT</small></span></div>
   <div class="er4"><input class="emat" aria-label="Material" list="elMats" value="${esc(e.mat||"")}" placeholder="Material"><input class="elam" aria-label="Lamination" list="elLams" value="${esc(e.lam||"")}" placeholder="Lamination"></div></div>`}
-function elEditor(a){a=cleanEls(a);const sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
+function elEditor(a,editing=false){a=cleanEls(a);const sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
   const M=(typeof mats!=="undefined"?mats:[]).filter(m=>m.type!=="Lamination").map(m=>m.name),Lm=(typeof mats!=="undefined"?mats:[]).filter(m=>m.type==="Lamination").map(m=>m.name).concat(["No lamination"]);
-  return `<datalist id="elMats">${M.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><datalist id="elLams">${Lm.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><div class="rows">${(a.length?a:[{}]).map(elRow).join("")}</div><div class="eadd"><button data-addel>+ Add item</button><span class="etot">Total <b>${sum}</b> pcs · <b class="sf">${sf}</b> SFT</span></div><p class="lg" style="margin:4px 0 0;font-size:11.5px;color:var(--soft)">SFT = W × H (mm) ÷ 92,903 × Qty</p>`}
+  return `<datalist id="elMats">${M.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><datalist id="elLams">${Lm.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+    ${editing?`<label class="item-stock"><input type="checkbox" ${a.some(e=>e.mat||e.lam)?"checked":""}>Show material &amp; lamination</label>`:""}
+    <div class="rows">${(a.length?a:[{}]).map(e=>elRow(e,editing)).join("")}</div>
+    <div class="eadd"><button type="button" data-addel>+ Add item</button>${editing?"":`<span class="etot">Total <b>${sum}</b> pcs · <b class="sf">${sf}</b> SFT</span>`}</div>${editing?"":`<p class="lg" style="margin:4px 0 0;font-size:11.5px;color:var(--soft)">SFT = W × H (mm) ÷ 92,903 × Qty</p>`}`}
 function elTotal(box){if(!box)return;let s=0,sf=0;box.querySelectorAll(".er").forEach(r=>{const q=qn(r.querySelector(".q").value),e={w:+r.querySelector(".w").value,h:+r.querySelector(".h").value,qty:q},v=sftOf(e);s+=q;sf+=v;const o=r.querySelector(".sft b");if(o)o.textContent=v||"–"});
+  if(box.id==="eEls"){
+    box.dataset.edited="1";
+    const panel=box.closest(".item-panel");
+    panel.querySelector(".item-count").textContent=(itemTotals(s,Math.round(sf*100)/100)||"Items")+revTag(jobs.find(x=>x._id===openId));
+    return;
+  }
   const b=box.querySelector(".etot b");if(b)b.textContent=s;const f=box.querySelector(".etot .sf");if(f)f.textContent=Math.round(sf*100)/100}
 function readEls(id){const box=$(id);if(!box)return [];const out=[];let bad=false,msg="";
+  box.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));
   box.querySelectorAll(".er").forEach(r=>{const g=c=>(r.querySelector(c)||{value:""}).value.trim(),q=g(".q"),nm=g(".nm"),w=g(".w"),h=g(".h"),mt=g(".emat"),lm=g(".elam"),sz=r.dataset.size||"";
     if(!q&&!nm&&!w&&!h&&!mt&&!lm)return;
-    if(q&&!/^\d{1,5}$/.test(q)){bad=true;msg="Quantities must be whole numbers.";r.querySelector(".q").style.borderColor="var(--red)";return}
-    if((w&&!/^\d{1,5}(\.\d+)?$/.test(w))||(h&&!/^\d{1,5}(\.\d+)?$/.test(h))){bad=true;msg="Width and height are numbers in mm.";return}
-    if(!nm||/^[\d\s.,x×*-]+$/.test(nm)){bad=true;msg="Write what each item is, e.g. Blade sign. Put the number in the Qty box.";r.querySelector(".nm").style.borderColor="var(--red)";return}
+    if(q&&!/^\d{1,5}$/.test(q)){bad=true;msg="Quantities must be whole numbers.";r.querySelector(".q").setAttribute("aria-invalid","true");return}
+    if((w&&!/^\d{1,5}(\.\d+)?$/.test(w))||(h&&!/^\d{1,5}(\.\d+)?$/.test(h))){bad=true;msg="Width and height are numbers in mm.";r.querySelector(w&&!/^\d{1,5}(\.\d+)?$/.test(w)?".w":".h").setAttribute("aria-invalid","true");return}
+    if(!nm||/^[\d\s.,x×*-]+$/.test(nm)){bad=true;msg="Write what each item is, e.g. Blade sign. Put the number in the Qty box.";r.querySelector(".nm").setAttribute("aria-invalid","true");return}
     const e={qty:q?+q:0,name:nm.slice(0,80)};if(w)e.w=+w;if(h)e.h=+h;if(mt)e.mat=mt.slice(0,60);if(lm)e.lam=lm.slice(0,60);
     if(e.w&&e.h)e.size=e.w+"x"+e.h+" mm";else if(sz)e.size=sz.slice(0,30);const v=sftOf(e);if(v)e.sft=v;out.push(e)});
   if(bad){toast(msg);return null}return out}
