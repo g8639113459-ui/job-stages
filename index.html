@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170928">
-<script>(function(){var B="202612170928",busy=false;
+<meta name="tjs-build" content="202612170942">
+<script>(function(){var B="202612170942",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2713,6 +2713,29 @@ body.clean #list .jobs-grid .focus-card .qm:hover{background:var(--desk-soft);fi
 
 
 </style>
+<style>
+/* Leave each project's own sharing action visible in every job size. */
+body.clean #list .focus-heading .focus-client{
+  background:#fff;color:#192e4b;border-color:#fff;white-space:nowrap;min-height:38px;
+  font-weight:700;cursor:pointer;gap:6px;box-shadow:0 1px 3px #0001
+}
+body.clean #list .focus-heading .focus-client:hover{background:#e4efff}
+body.clean #list .focus-heading .focus-client:focus-visible{outline:3px solid #7de4ce;outline-offset:2px}
+body.clean #list .focus-project-name{overflow-wrap:anywhere}
+@media(max-width:700px){
+ body.clean #list .focus-heading .focus-client{font-size:12px;padding:6px 9px;gap:4px}
+ body.clean #list .focus-heading .focus-options{width:36px;min-height:38px}
+}
+@media(max-width:560px){
+ body.clean #list .focus-heading:has(.focus-deadline){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 6px}
+ body.clean #list .focus-heading:has(.focus-deadline) .focus-project-name{grid-area:1/1/3/2}
+ body.clean #list .focus-heading .focus-deadline{grid-area:2/2/3/4;display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px}
+}
+@media(max-width:359px){
+ body.clean #list .focus-heading .focus-client svg{display:none}
+ body.clean #list .focus-heading .focus-client{padding-inline:7px}
+}
+</style>
 </head>
 <body>
 
@@ -3842,7 +3865,9 @@ async function shareSheet(p){
   show(`<button class="x" aria-label="Close">×</button><h2>Client link</h2><p class="sub">${esc(p)}</p>
   <p style="margin:0 0 6px">The client sees <b>only this project</b>: job numbers, items and quantities, stage, dates and photos. No notes, names, files or other projects. It updates live.</p>
   <div id="shIn"><p class="msg">Making the link…</p></div>`);
+  const panel=$("shIn");
   try{const r=await api("shareLink",p);const url=CLIENT_BASE+r.token;
+    if($("shIn")!==panel)return;
     $("shIn").innerHTML=`<div class="shbox"><input class="in" id="shUrl" readonly value="${esc(url)}"><button class="btn" id="shCopy">Copy</button></div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" target="_blank" rel="noopener" href="https:${SL2}wa.me/?text=${encodeURIComponent("Live status of your project "+p+" from Tactile Artworks: "+url)}">Send on WhatsApp</a>
     <a class="btn ghost" target="_blank" rel="noopener" href="${esc(url)}">Open as the client</a></div>
@@ -3850,7 +3875,7 @@ async function shareSheet(p){
     <button class="btn ghost" id="shStop" style="color:var(--red);border-color:var(--red)">Stop this link</button><p class="msg" id="shMsg"></p>`;
     $("shCopy").onclick=()=>{const i=$("shUrl");i.select();(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast("Client link copied."),()=>{try{document.execCommand("copy");toast("Client link copied.")}catch(e){toast("Press and hold the link to copy it.")}})};
     $("shStop").onclick=async()=>{$("shMsg").textContent="Stopping…";try{await api("stopShare",r.token);$("shMsg").className="msg ok";$("shMsg").textContent="Stopped. The old link no longer opens."}catch(e){$("shMsg").className="msg err";$("shMsg").textContent="Could not stop it: "+(e&&e.message||"try again")}};
-  }catch(e){$("shIn").innerHTML=`<p class="msg err">Could not make the link: ${esc(e&&e.message||"try again")}</p>`}
+  }catch(e){if($("shIn")!==panel)return;panel.innerHTML=`<p class="msg err">Could not make the link: ${esc(e&&e.message||"try again")}</p>`}
 }
 $("repBtn").onclick=()=>repSheet();
 $("addBtn").addEventListener("click",()=>{if(!db)return;newForm()});
@@ -7888,12 +7913,12 @@ const focusBoard=(()=>{
       <div class="focus-heading">
         <div class="focus-project-name"><h3>${name}</h3><span><b>${all.length}</b> job${all.length===1?"":"s"}${c.qty?` · <b>${ovN(c.qty)}</b> ${c.qty===1?"piece":"pieces"}`:""}${extra?` · ${shown} shown`:""}</span></div>
         ${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:""}
+        <button type="button" class="focus-client" data-share="${name}" aria-label="Client link for ${name}" aria-haspopup="dialog">${deskIcon("chain",17)}Client link</button>
         <button class="focus-options" type="button" data-toggle-project="${name}" aria-expanded="${openProjects.has(p)}" aria-label="Project actions for ${name}" title="Project actions"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
       </div>
       <div class="focus-actions"${openProjects.has(p)?"":" hidden"}>
         ${hasDate&&canWrite?`<button type="button" data-dl="${name}">${deskIcon("date")}Edit deadline</button>`:all.length?dlPill(p,all):""}
         <button type="button" data-rep="${name}">${deskIcon("report")}Report</button>
-        <button type="button" data-share="${name}">${deskIcon("chain")}Client link</button>
         <button type="button" data-merge="${name}">${deskIcon("merge")}Merge</button>
         <span>${c.stuck} stuck · ${c.late} overdue</span>
       </div>
