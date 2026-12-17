@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170807">
-<script>(function(){var B="202612170807",busy=false;
+<meta name="tjs-build" content="202612170825">
+<script>(function(){var B="202612170825",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1865,13 +1865,227 @@ body .showing{align-items:center}
 }
 
 </style>
+<style>
+/* Project dashboard */
+body{--dash-track:light-dark(#edf0f4,#2f343d);--dash-border:light-dark(#e0e3e8,#333640);--dash-blue:light-dark(#2d61bd,#8cb6ff);--dash-red:light-dark(#bc253c,#ff8797);--dash-shadow:0 2px 4px #19243b06,0 6px 22px #19243b04;--paper:light-dark(#f5f6f8,#101115)}
+.dash-icon{flex:none;vertical-align:middle;pointer-events:none}
+#dashHome .hd{padding-block:12px}
+body nav.fx-tools{display:grid;grid-template-columns:1.13fr 1.34fr 1fr 1.1fr;gap:8px;margin-block:12px 0}
+body nav.fx-tools button{font:700 clamp(12px,1.5vw,15px)/1.15 var(--ov-sans);border-radius:10px;padding:5px 6px;min-height:44px;gap:7px;white-space:normal;border-color:var(--dash-border)}
+#fxChecks .dash-icon{color:var(--dash-red)}
+#fxMaterials .dash-icon{color:light-dark(#087972,#63d8ca)}
+#fxPlan .dash-icon{color:var(--dash-blue)}
+body .dash-projects #projs{padding:0;margin:12px 0 0;gap:8px;grid-template-columns:minmax(0,.94fr) repeat(3,minmax(0,1.32fr))}
+body .dash-projects #projs.md-many{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+body .dash-projects #projs .pj{padding:9px 12px;border-radius:11px;gap:5px 9px;text-align:left;justify-content:flex-start;white-space:normal;min-width:0;background:var(--card);border:1px solid var(--dash-border);min-height:60px;font:720 clamp(13px,1.64vw,16px)/1.18 var(--ov-sans)}
+body .dash-projects #projs .pj span{width:100%;color:var(--ink)}
+body .dash-projects #projs .pj small,body .dash-projects #projs .pj em{font:650 12px/1.1 var(--ov-sans);opacity:1;color:var(--soft);margin:0}
+body .dash-projects #projs .pj em{color:var(--dash-red);font-weight:700}
+body .dash-projects #projs .pj[aria-pressed=true]{background:light-dark(#1e2533,#363e50);border-color:light-dark(#1e2533,#9da7b4);box-shadow:inset 4px 0 #ea495a}
+body .dash-projects #projs .pj[aria-pressed=true] span{color:white}
+body .dash-projects #projs .pj[aria-pressed=true] small{color:#e0e5ee}
+body .dash-projects #projs .pj[aria-pressed=true] em{color:#ffadb6}
+body .dash-projects #projs .pj:hover,#kStrip .kc:hover{border-color:var(--soft)}
+#kStrip{gap:8px;margin-top:10px}
+#kStrip .kc{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;text-align:left;justify-content:start;align-items:center;align-content:center;gap:2px 12px;padding:10px clamp(12px,2vw,24px);border:1px solid var(--dash-border);border-radius:12px;min-width:0;box-shadow:var(--dash-shadow);color:var(--ink)}
+#kStrip .kc i{grid-row:1/3;display:grid;place-items:center;width:36px;aspect-ratio:1;border-radius:11px;background:color-mix(in srgb,var(--accent) 10%,var(--card));color:var(--accent)}
+#kStrip .kc b{font-size:clamp(21px,2.9vw,28px);letter-spacing:-.04em}
+#kStrip .kc span{font:650 12px/1.2 var(--ov-sans)}
+.dash-layers{--accent:var(--dash-blue)}
+.dash-clock{--accent:var(--dash-red)}
+.dash-pause{--accent:light-dark(#a65a08,#f6b452)}
+.dash-cup{--accent:light-dark(#6746b8,#b9a0ff)}
+.dash-clock b,.dash-pause b{color:var(--accent)}
+.dash-panel{background:var(--card);margin:10px 0 0;border:1px solid var(--dash-border);border-radius:16px;box-shadow:var(--dash-shadow);overflow:hidden}
+.dash-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 16px 0}
+.dash-title h2{font-size:clamp(17px,2.28vw,22px);line-height:1.15;font-weight:800;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere}
+.dash-title button,#rightNow .rn-more,.dash-missing button{color:var(--dash-blue);cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;background:transparent;font:700 13px/1.2 var(--ov-sans);border:none;min-height:36px;white-space:nowrap}
+.dash-flow{display:grid;align-items:center;grid-template-columns:clamp(165px,25%,265px) minmax(0,1fr);gap:clamp(14px,2vw,24px);padding:1px 13px 10px}
+.flow-0{--flow:light-dark(#416bce,#7fa9ff)}
+.flow-1{--flow:light-dark(#ec9926,#f7ae45)}
+.flow-2{--flow:light-dark(#8362cf,#bca1ff)}
+.flow-3{--flow:light-dark(#139361,#42cc91)}
+.flow-4{--flow:light-dark(#107f93,#49c3d7)}
+#dashTotal{display:grid;place-items:center;position:relative;padding:0;justify-self:center;width:clamp(148px,19vw,174px);border:0;border-radius:100%;background:none;color:var(--ink);aspect-ratio:1;cursor:pointer}
+#dashTotal svg{display:block;width:100%;transform:rotate(-90deg)}
+#dashTotal span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font:650 13px/1.2 var(--ov-sans);color:var(--soft)}
+#dashTotal span b{color:var(--ink);font:800 clamp(32px,4.6vw,42px)/1 Montserrat,var(--ov-sans);letter-spacing:-.055em}
+#dashTotal:hover span b{color:var(--dash-blue)}
+#stops.stops.s5{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:0;min-width:0!important;margin:0;padding:0;align-items:center}
+#stops.stops::before,#stops .stop small::before,.dash-panel .gateban::before{content:none}
+#stops .stop{display:grid;grid-template-columns:20px clamp(116px,15vw,152px) 1fr 34px 65px 16px;grid-template-rows:auto;align-items:center;gap:8px;min-width:0;min-height:37px;color:var(--ink);padding:2px 6px;cursor:pointer;border-radius:8px;scroll-snap-align:none;text-align:left}
+#stops .stop:is(:hover,:focus-visible,.over,[aria-pressed=true]){background:color-mix(in srgb,var(--flow) 10%,var(--card))}
+#stops .stop:is(.over,[aria-pressed=true]){box-shadow:inset 0 0 0 1px var(--flow)}
+#stops .stop small{text-transform:none;letter-spacing:-.01em;font:650 clamp(13px,1.62vw,16px)/1.2 var(--ov-sans);text-align:left;color:var(--ink)}
+#stops .stop svg:first-child{color:color-mix(in srgb,var(--flow) 85%,var(--ink))}
+#stops .stop svg:last-child{color:var(--soft)}
+#stops .stop .dash-track{display:block;height:9px;background:var(--dash-track);border-radius:8px;overflow:hidden}
+#stops .dash-track i{display:block;height:100%;background:var(--flow);border-radius:inherit}
+#stops.stops.s5 .stop .ring{width:auto;height:auto;border:none;color:var(--ink);font-size:17px;letter-spacing:-.03em;font-weight:800;line-height:1.1;background:none;transform:none;box-shadow:none}
+#stops .stop em{color:var(--dash-red);background:color-mix(in srgb,var(--dash-red) 9%,var(--card));border-radius:6px;font:700 12px/1.2 var(--ov-sans);padding:4px 0;white-space:nowrap;text-align:center;min-height:0}
+#stops .stop em:empty{background:transparent}
+body .dash-panel .gateban{background:color-mix(in srgb,var(--dash-blue) 4%,var(--card));color:var(--soft);margin:0;border-radius:0;border-top:1px solid var(--dash-border);padding:8px 18px;font:630 12px/1.3 var(--ov-sans);gap:7px;letter-spacing:0}
+body .dash-panel .gateban small{opacity:1;font:inherit}
+#dlAlert{margin-block:10px}
+#dlAlert .dla{display:grid;grid-template-columns:auto 1fr auto auto 17px;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font:600 clamp(12px,1.61vw,15px)/1.22 var(--ov-sans);animation:none;box-shadow:none}
+#dlAlert .t-red,#dlAlert .t-crit,#dlAlert .t-miss{background:linear-gradient(112deg,#ae102b,#d3223e);color:#fff}
+#dlAlert .t-orng{background:#ab480f;color:#fff}
+#dlAlert .dla strong,.dash-missing{display:flex;align-items:center;gap:7px}
+#dlAlert .dla strong{font-size:1.14em;letter-spacing:-.015em;font-weight:800}
+#dlAlert .dla b{text-transform:none;letter-spacing:0;font-weight:650}
+#dlAlert .dla span{margin:0;opacity:1;font-weight:550;overflow-wrap:anywhere}
+#dlAlert .dla em{background:#0002;padding:5px 8px;border-radius:6px;font-weight:700}
+.dash-missing{padding:5px 14px;min-height:40px;background:var(--card);border:1px solid var(--dash-border);border-radius:11px;font:650 13px var(--ov-sans);color:var(--soft)}
+.dash-missing button{margin-left:auto}
+body #rightNow.rn{margin:10px 0 0;border-radius:16px;border:1px solid var(--dash-border);box-shadow:var(--dash-shadow);overflow:hidden}
+#rightNow .rn-h{background:var(--card);border-bottom:1px solid var(--dash-border);padding:9px 16px;gap:6px 10px}
+#rightNow .rn-t{display:flex;align-items:center;gap:8px;font-size:18px}
+#rightNow .rn-t svg{color:var(--dash-red)}
+#rightNow .rn-t::before{display:none}
+#rightNow .rn-n{background:var(--dash-track);color:var(--ink);border-radius:20px;padding:4px 9px;font:670 12px/1.1 var(--ov-sans)}
+#rightNow .rn-wa{margin-left:auto;gap:0;min-height:35px;font:680 13px/1 var(--ov-sans);color:light-dark(#107744,#6de6a7);background:light-dark(#e6f7ee,#163e2b);border-radius:9px;padding:6px 11px}
+#rightNow .rn-wa::before{background:currentColor;margin-right:7px}
+#rightNow .rn-wa span{white-space:pre}
+#rightNow .rn-l{padding:0 12px}
+#rightNow .rn-r{grid-template-columns:50px minmax(0,1fr) auto;gap:12px;padding:9px 5px;border-radius:0}
+#rightNow .rn-th{width:50px;height:50px;border-radius:9px}
+#rightNow .rn-th:not(.nopic) .rn-i{display:none}
+#rightNow .rn-i{background:var(--dash-track);color:var(--soft)}
+#rightNow .late .rn-i{color:var(--dash-red);background:var(--redbg)}
+#rightNow .rn-m{justify-self:stretch;cursor:pointer;gap:4px}
+#rightNow .rn-m b{white-space:normal;display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.2}
+#rightNow .rn-m b span{font:680 12px/1.25 var(--ov-sans);color:var(--dash-blue);background:color-mix(in srgb,var(--dash-blue) 9%,var(--card));padding:3px 7px;border-radius:6px}
+#rightNow .late .rn-m b span{background:var(--redbg);color:var(--dash-red)}
+#rightNow :is(.stuck,.soon) .rn-m b span{background:var(--ambbg);color:var(--amb)}
+#rightNow .rn-m small{font:500 13px/1.3 var(--ov-sans);overflow-wrap:anywhere}
+#rightNow .rn-m small.dash-hint{font-weight:680}
+#rightNow .rn-b{min-height:38px;border-radius:9px;padding:6px 14px;font:720 13px/1.2 var(--ov-sans)}
+#rightNow .rn-b.warn{background:light-dark(#be2b40,#9e2034);color:white}
+#rightNow .rn-more{width:100%;margin:0;border-radius:0;border-top:1px solid var(--dash-border);min-height:39px}
+#rightNow .rn-more:hover,.dash-title button:hover{text-decoration:underline}
+#briefBox .brief{margin:8px 0;padding:10px 14px;border-color:var(--dash-border)}
+#briefBox .brief summary{font:660 14px var(--ov-sans)}
+body section[aria-label=Jobs] .bar:has(#dashBack){grid-template-columns:auto 92px minmax(0,1fr) auto auto!important;padding-block:8px}
+.bar #dashBack{display:flex;justify-content:center;align-items:center;padding:0 12px;min-height:44px;border-radius:8px;border:1px solid var(--dash-border);color:var(--ink);font:670 13px var(--ov-sans);background:var(--card);gap:5px}
+#dashBack svg{width:17px}
+#dashBack:hover{border-color:currentColor}
+@media(max-width:925px){
+ .bar #dashBack span{display:none}
+ body .dash-projects #projs .pj{padding-inline:9px}
+ body section[aria-label=Jobs] .bar:has(#dashBack){grid-template-columns:40px 95px minmax(0,1fr) auto auto!important;gap:6px}
+ #dlAlert .dla{gap:9px}
+}
+@media(max-width:760px){
+ #dlAlert .dla{grid-template-columns:auto 1fr 16px;gap:4px 12px;padding:10px 14px}
+ #dlAlert .dla span{grid-column:1;grid-row:2;font-size:12px}
+ #dlAlert .dla b,#dlAlert .dla em{grid-column:2;justify-self:end;text-align:right}
+ #dlAlert .dla em{padding:0;background:none}
+ #dlAlert .dla>svg{grid-column:3;grid-row:1/3}
+ #kStrip .kc{gap:2px 7px;padding:9px 10px}
+ #kStrip .kc i{width:29px}
+ #kStrip .kc svg{width:18px}
+ #stops .stop{grid-template-columns:18px 111px 1fr 26px 55px 14px;gap:6px}
+ .dash-flow{grid-template-columns:146px minmax(0,1fr);gap:8px}
+ #dashTotal{width:139px}
+ #stops .stop em{font-size:11px}
+}
+@media(max-width:700px){
+ body nav.fx-tools{gap:5px;margin-block:9px 0;grid-template-columns:1fr 1.22fr 1.04fr 1.04fr}
+ body nav.fx-tools button{gap:4px;padding:4px 2px;font-size:12px}
+ body nav.fx-tools .ov-narrow{display:inline}
+ body nav.fx-tools .ov-wide{display:none}
+ body .dash-projects #projs,body .dash-projects #projs.md-many{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+ body .dash-projects #projs .pj{min-height:49px;font-size:13px;gap:3px 8px;padding:7px 9px}
+ body .dash-projects #projs .pj small,body .dash-projects #projs .pj em{font-size:11px}
+ body section[aria-label=Jobs] .bar:has(#dashBack){grid-template-columns:36px 78px minmax(0,1fr) 36px auto!important;gap:4px}
+ .bar #dashBack{min-height:38px;padding:0}
+ .bar #jobSize{padding-inline:3px}
+ #kStrip{gap:5px;margin-top:7px}
+ #kStrip .kc{text-align:center;grid-template-columns:1fr;justify-items:center;grid-template-rows:auto auto;min-height:58px;padding:6px 1px}
+ #kStrip .kc i{display:none}
+ #kStrip .kc b{font-size:clamp(17px,4.8vw,22px)}
+ #kStrip .kc span{font-size:clamp(10.5px,2.85vw,12px)}
+ .dash-title{margin:4px 11px 0}
+ .dash-title button{padding-inline:0}
+ #rightNow .rn-h{padding:9px 11px;gap:6px}
+ #rightNow .rn-wa span{display:none}
+ #rightNow .rn-wa{font-size:12px;padding:7px}
+ #rightNow .rn-sc{order:3;flex-basis:100%}
+ #rightNow .rn-r{grid-template-columns:42px minmax(0,1fr) auto!important;gap:8px;padding:8px 0}
+ #rightNow .rn-l{padding:0 10px}
+ #rightNow .rn-a{grid-column:3}
+ #rightNow .rn-b{max-width:96px;padding:6px 9px;font-size:12px;white-space:normal}
+ #rightNow .rn-th{width:42px;height:42px}
+ #rightNow .rn-m b{font-size:13px}
+ #rightNow .rn-m small{font-size:12px}
+ #rightNow .rn-t{font-size:16px;gap:4px}
+ #rightNow .rn-n{font-size:11px;padding:4px 6px}
+}
+@media(max-width:575px){
+ body nav.fx-tools button{position:relative;flex-direction:column;gap:4px;min-height:53px;font-size:clamp(10.5px,2.95vw,13px)}
+ body nav.fx-tools #fxChecks b{position:absolute;top:3px;right:3px;font-size:10px}
+ .dash-flow{display:block;position:relative;padding:5px 8px 7px}
+ #dashTotal{width:100%;aspect-ratio:auto;display:flex;gap:10px;border-radius:8px;padding:1px 5px}
+ #dashTotal svg{width:56px;height:56px;flex-shrink:0}
+ #dashTotal span{position:static;flex-direction:row;gap:6px}
+ #dashTotal span b{font-size:25px}
+ #stops .stop{grid-template-columns:17px minmax(98px,1.15fr) 1fr 21px 49px 11px;gap:4px;min-height:36px;padding-inline:4px}
+ #stops .stop small{font-size:12px;letter-spacing:-.02em}
+ #stops .stop .dash-track{height:7px}
+ #stops.stops.s5 .stop .ring{font-size:15px}
+ #stops .stop em{font-size:10.5px}
+ .dash-panel{margin-top:7px}
+ .dash-title h2{font-size:16px}
+ .dash-title button{font-size:12px;gap:3px}
+ body .dash-panel .gateban{justify-content:center;padding:8px;font-size:11.5px}
+ #dlAlert .dla{font-size:12px;gap:5px 7px;padding:10px}
+ #dlAlert .dla b{max-width:126px}
+ #dlAlert .dla strong{font-size:14px}
+ #dlAlert .dla span{font-size:11.5px}
+ .dash-missing,.dash-missing button{font-size:12px;padding-inline:7px}
+}
+@media(max-width:365px){
+ #rightNow .rn-t svg{display:none}
+ #rightNow .rn-wa::before{margin-right:3px}
+ #rightNow .rn-r{grid-template-columns:36px minmax(0,1fr) 75px!important;gap:5px}
+ #rightNow .rn-th{width:36px;height:36px}
+ #rightNow .rn-b{padding:5px;font-size:11px;max-width:75px}
+ body section[aria-label=Jobs] .bar:has(#dashBack){grid-template-columns:30px 72px minmax(0,1fr) 32px auto!important}
+ #kStrip .kc b{font-size:16px}
+ #stops .stop{grid-template-columns:16px 96px 1fr 22px 45px 10px;gap:3px}
+ #stops .stop small{font-size:11.5px}
+}
+@media print{body nav.fx-tools,#dashBack{display:none!important}}
+#list :is(.jobs-grid,.ov-block,.empty){scroll-margin-top:calc(var(--barH,100px) + 9px)}
+.bar #jobSize{padding:0 4px;font-size:14px}
+body .bar #q::placeholder{color:var(--soft)}
+@media(max-width:700px){
+ .bar #jobSize{padding:0 1px;font-size:12px}
+ #dashHome .hd{padding-block:7px}
+ #kStrip .kc span{font-size:clamp(10px,2.66vw,12px)}
+ body nav.fx-tools #fxOwner svg{display:inline}
+}
+@media(max-width:390px){
+ #dashHome .hd .plate{display:block}
+ #dashHome .hd .plate img{width:clamp(42px,16vw,62px);height:auto}
+ #dashHome .hd #ovMode{margin-inline:auto}
+ #dashHome .hd #ovMode button{font-size:11px;padding-inline:4px}
+}
+@media(max-width:365px){
+ .bar #jobSize{font-size:11px}
+ #kStrip .kc span{font-size:10px;line-height:1.2}
+}
+@media (pointer:coarse) and (min-width:576px){#stops .stop{min-height:41px}}
+
+
+</style>
 </head>
 <body>
 
 
 
 
-<header><div class="wrap hd">
+<header id="dashHome"><div class="wrap hd">
   <span class="plate"><img src="data:image/png;base64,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" width="90" height="40" alt="Tactile Artworks"></span>
   <h1><span class="eyb">Tactile Artworks · Factory</span>Job Stages</h1>
   <div id="ovMode" role="group" aria-label="View">
@@ -1891,12 +2105,22 @@ body .showing{align-items:center}
   <span class="sc-go">Scoreboard ›</span>
 </button></section>
 <nav class="wrap fx-tools" aria-label="Production tools">
-<button type="button" id="fxOwner"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 15V8M8 15V2M14 15V5M0 16H18"/></svg><span class="ov-wide">Owner dashboard</span><span class="ov-narrow">Owner</span></button>
-<button type="button" id="fxChecks"><span class="ov-wide">Production checks</span><span class="ov-narrow">Checks</span> <b id="fxNum">–</b></button>
-<button type="button" id="fxPlan"><span class="ov-wide">Machine plan</span><span class="ov-narrow">Machines</span></button>
-<button type="button" id="fxMaterials"><span class="ov-wide">Material &amp; waste</span><span class="ov-narrow">Materials</span></button>
+<button type="button" id="fxOwner"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z"/></svg><span class="ov-wide">Owner dashboard</span><span class="ov-narrow">Owner</span></button>
+<button type="button" id="fxChecks"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3 M8 3h8v4H8z M8 14l3 3 5-6"/></svg><span class="ov-wide">Production checks</span><span class="ov-narrow">Checks</span> <b id="fxNum">–</b></button>
+<button type="button" id="fxPlan"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18v9H3z M6 15v5h12v-5 M7 10h2 M14 10h3 M12 15v2 M6 6V3h12v3"/></svg><span class="ov-wide">Machine plan</span><span class="ov-narrow">Machines</span></button>
+<button type="button" id="fxMaterials"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg><span class="ov-wide">Material &amp; waste</span><span class="ov-narrow">Materials</span></button>
 </nav>
-<section class="wrap" aria-label="Rule"><div class="gateban">Not approved here = not printed.<small>Pre-production check → Approved → Print</small></div></section>
+<nav class="wrap dash-projects" aria-label="Projects"><div class="projs" id="projs" role="group" aria-label="Projects"></div></nav>
+<section class="wrap" aria-label="Rule">
+  <div class="dash-panel">
+    <div class="dash-title"><h2 id="dashProject">All projects</h2><button type="button" data-kf="live">View jobs <svg class="dash-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></button></div>
+    <nav aria-label="Stages" class="dash-flow">
+      <button type="button" id="dashTotal" data-kf="live"></button>
+      <div class="stops" id="stops"></div>
+    </nav>
+    <div class="gateban"><svg class="dash-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2"/></svg>Approval required before printing<small>Pre-check → Approved → Print</small></div>
+  </div>
+</section>
 <section class="wrap" aria-label="Right now"><div class="rn" id="rightNow"></div></section>
 <section class="wrap" aria-label="Your jobs today"><div class="mt" id="myToday"><div class="mt-sk" aria-hidden="true"></div></div></section>
 <section class="wrap" aria-label="Site today"><div class="st-p" id="siteToday"></div></section>
@@ -1916,15 +2140,16 @@ body .showing{align-items:center}
 
 
 <div class="wrap" role="region" aria-label="The production line"><div class="sec" role="heading" aria-level="2"><b>02</b><span>The production line</span><em>Tap a station to see its jobs</em></div></div>
-<nav class="wrap rail" aria-label="Stages"><div class="stops" id="stops"></div><p class="legend"><span><i style="background:var(--d-studio)"></i>Studio</span><span><i style="background:var(--d-prod)"></i>Production</span><span><i style="background:var(--d-qc)"></i>Quality</span><span><i style="background:var(--d-site)"></i>Site</span><span><i style="background:var(--d-acc)"></i>Accounts</span><span><i style="background:var(--red)"></i>Needs action</span></p></nav>
+
 
 
 <section class="wrap" aria-label="Jobs">
   <div class="sec" role="heading" aria-level="2"><b>03</b><span>Jobs</span><em>Late and stuck first</em></div>
   <div id="ovAnchor"></div>
   <div class="bar">
+    <button type="button" id="dashBack" aria-label="Back to dashboard and projects" title="Back to projects"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>Projects</span></button>
     <select id="jobSize" aria-label="Job size"><option value="overview">Small</option><option value="medium" selected>Medium</option><option value="cards">Large</option></select>
-    <input id="q" type="search" placeholder="Search job no, item, floor, project, person" aria-label="Search jobs" enterkeyhint="search" autocomplete="off">
+    <input id="q" type="search" placeholder="Search jobs, floors, people…" aria-label="Search jobs" enterkeyhint="search" autocomplete="off">
     <button class="btn ghost wo" id="woBtn" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
     <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
     <button class="btn" id="addBtn">+ New job</button>
@@ -1934,7 +2159,7 @@ body .showing{align-items:center}
   </div>
   <p class="droptip" id="dropTip"><span class="desk">Drag a work order (PDF, photo, Excel or Word) anywhere on this page: Claude reads it and fills in the new job. Drag a job card onto a stage to move it.</span><span class="touch">Tap the document button to add a job from its work order (PDF, photo, Excel or Word): Claude reads it and fills in the boxes.</span></p>
   <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button><button class="pj" id="flBtn" type="button">▦ Floor progress</button></div>
-  <div class="projs" id="projs" aria-label="Projects"></div>
+
   <div class="tys" id="types" role="group" aria-label="Job types"></div>
   <div id="ovSummary"></div>
   <p class="showing"><span id="showing"></span><button id="clear" class="hide">Show all live jobs</button></p>
@@ -2056,7 +2281,7 @@ async function quickAppr(id){const j=jobs.find(x=>x._id===id);if(!j||j.appr)retu
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#apQuick");if(b&&openId){e.stopPropagation();quickAppr(openId)}},true);
 
 /* v78: a picture of the job in Right now, so people know which job it is at a glance */
-function rnPic(j,icon){const p=(j.docs||[]).filter(isPic).pop();
+function rnPic(j,icon){const p=refPics(j)[0];
   if(!p)return `<span class="rn-i" aria-hidden="true">${icon}</span>`;
   return `<button type="button" class="rn-th" data-rno="${esc(j._id)}" aria-label="Open job ${esc(j.no)}"><img src="${esc(imgUrl(p.id,200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('nopic')"><span class="rn-i">${icon}</span></button>`}
 
@@ -2093,13 +2318,22 @@ function dlPill(p,g){const d=dlOf(p);
 function dlWorkDays(d){let n=0;const L=days(today(),d);for(let i=0;i<=L;i++){if(new Date(pd(today()).getTime()+i*864e5).getDay()!==0)n++}return n}
 /* the clock ticks every 30 s; a red strip at the top of the board for any project with 14 days or less */
 setInterval(()=>{document.querySelectorAll("[data-dlclock]").forEach(e=>{e.textContent=dlClock(e.dataset.dlclock)})},30000);
-function dlAlertDraw(){let el=document.getElementById("dlAlert");const L=Object.keys(window.__dl||{}).map(p=>({p,d:dlOf(p)})).filter(x=>x.d&&days(today(),x.d)<=21&&jobs.some(j=>projOf(j)===x.p&&j.stage!=="Invoiced"));
-  if(!L.length){if(el)el.remove();return}
-  if(!el){el=document.createElement("div");el.id="dlAlert";const rn=document.getElementById("rightNow");if(rn)rn.parentNode.insertBefore(el,rn);else document.body.prepend(el)}
-  el.innerHTML=L.map(x=>{const left=days(today(),x.d),g=jobs.filter(j=>projOf(j)===x.p&&j.stage!=="Invoiced").map(j=>({j,r:judge(j)})),S=dlStats(g);
-    return `<button type="button" class="dla ${dlTier(left)}" data-dlgo="${esc(x.p)}"><i class="dl-dot"></i><b>${left<0?"Deadline missed":left+" day"+(left==1?"":"s")+" left"}</b> · ${esc(x.p)} · ${esc(nice(x.d))}<span>${S.notProd} not in production · <em data-dlclock="${esc(x.d)}">${dlClock(x.d)}</em></span></button>`}).join("")}
+function dlAlertDraw(){
+  let el=$("dlAlert");
+  const L=Object.keys(window.__dl||{}).map(p=>({p,d:dlOf(p)})).filter(x=>x.d&&(proj?x.p===proj:days(today(),x.d)<=21)&&jobs.some(j=>projOf(j)===x.p&&j.stage!=="Invoiced")).sort((a,b)=>a.d.localeCompare(b.d));
+  if(!L.length&&(!proj||dlOf(proj))){if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="dlAlert";const rn=$("rightNow");if(rn)rn.parentNode.insertBefore(el,rn);else document.body.prepend(el)}
+  if(!L.length){
+    el.innerHTML=`<div class="dash-missing">${dashIcon("calendar",18)} No project deadline set ${canWrite?`<button type="button" data-dl="${esc(proj)}">Set deadline</button>`:""}</div>`;return;
+  }
+  el.innerHTML=L.map(x=>{
+    const left=days(today(),x.d),g=jobs.filter(j=>projOf(j)===x.p&&j.stage!=="Invoiced").map(j=>({j,r:judge(j)})),S=dlStats(g);
+    const when=left===0?"Due today":Math.abs(left)+" day"+(Math.abs(left)===1?"":"s")+(left<0?" overdue":" left");
+    return `<button type="button" class="dla ${dlTier(left)}" data-dlgo="${esc(x.p)}"><strong>${dashIcon("calendar",18)}${when}</strong><span>${esc(x.p)} · ${esc(nice(x.d))}</span><b>${S.notProd} awaiting production</b><em data-dlclock="${esc(x.d)}">${dlClock(x.d)}</em>${dashIcon("right",17)}</button>`;
+  }).join("");
+}
 (function(){const r0=render;render=function(){const o=r0.apply(this,arguments);try{dlAlertDraw()}catch(e){}return o}})();
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dlgo]");if(!b)return;setProj(b.dataset.dlgo);render();const ph=document.querySelector(".ph");(ph||$("projs")).scrollIntoView({behavior:"smooth",block:"start"})});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dlgo]");if(!b)return;setProj(b.dataset.dlgo);ovReset();render();myWorkTick();const ph=document.querySelector(".ph");(ph||$("projs")).scrollIntoView({behavior:"smooth",block:"start"})});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.classList&&e.target.classList.contains("dlb"))e.target.click()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dl]");if(!b)return;e.stopPropagation();const p=b.dataset.dl,d=dlOf(p);
   show(`<button class="x" aria-label="Close">×</button><h2>Project deadline</h2><p class="sub">${esc(p)}</p>
@@ -2124,9 +2358,8 @@ function render(){
   $("nOver").textContent=live.filter(x=>x.r.late).length;
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
   $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
-  $("stops").classList.add("s5");$("stops").innerHTML=STEPS.map(([nm,L])=>{const s=L[0];
-    const here=live.filter(x=>L.includes(x.j.stage)),hot=here.filter(x=>x.r.f==="stuck").length;
-    return `<button aria-label="${nm}, ${here.length} jobs${hot?", "+hot+" stuck":""}" class="stop${here.length?" has":""}${hot?" hot":""}" data-s="${s}" aria-pressed="${!!stage&&stepIx(stage)===stepIx(s)}" title="${L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ")}"><span class="ring">${here.length}</span><small><span class="stage-long">${nm}</span><span class="stage-short" aria-hidden="true">${ovSteps[stepIx(s)]}</span></small><em>${hot?hot+" stuck":""}</em></button>`}).join("");
+  dashStages(live);
+  dashQueue();
   document.querySelectorAll(".cnt").forEach(b=>b.setAttribute("aria-pressed",String(!stage&&filter===b.dataset.f&&filter!=="live")));
   const q=$("q").value.trim().toLowerCase();
   const pmap={};liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
@@ -2933,11 +3166,11 @@ async function addJob(){
 
 function loadNames(){}
 
-$("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;stage=stage&&stepIx(stage)===stepIx(b.dataset.s)?null:b.dataset.s;filter="live";render()});
+$("stops").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b)return;const next=stage&&stepIx(stage)===stepIx(b.dataset.s)?null:b.dataset.s;ovReset();stage=next;render();myWorkTick();dashJump(true)});
 document.querySelector(".counts").addEventListener("click",e=>{const b=e.target.closest(".cnt");if(!b)return;stage=null;filter=filter===b.dataset.f?"live":b.dataset.f;render()});
 $("clear").addEventListener("click",()=>{if(!($("q").value.trim()||stage||filter!=="live"||myOnly||ptype))setProj(null);ovReset();render();myWorkTick()});
 $("types").addEventListener("click",e=>{const b=e.target.closest(".ty");if(!b)return;const t=b.dataset.t||null;setType(ptype===t?null:t);render()});
-$("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;ovProject(proj===p?null:p)});
+$("projs").addEventListener("click",e=>{const b=e.target.closest(".pj");if(!b)return;const p=b.dataset.p||null;ovProject(p,true)});
 $("q").addEventListener("input",render);
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
 $("list").addEventListener("click",e=>{
@@ -3342,7 +3575,7 @@ document.getElementById("myToday").addEventListener("click",e=>{
   const a=e.target.closest("[data-mt]");if(a){const k=a.dataset.mt;
     if(k==="name")myName(true).then(()=>{render()});
     else if(k==="stages")mySheet();
-    else if(k==="all"){const S=myStages();if(S.length){if(!myOnly){myOnly=true;render();myWorkTick()}}else{let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}$("q").value=n.split(" ")[0];render()}$("projs").scrollIntoView({behavior:"smooth",block:"start"})}
+    else if(k==="all"){const S=myStages();if(S.length){if(!myOnly){myOnly=true;render();myWorkTick()}}else{let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}$("q").value=n.split(" ")[0];render()}dashJump()}
     return}
   const q=e.target.closest("[data-qm]");if(q){e.stopPropagation();moveTo(q.dataset.qm,q.dataset.to);return}
   const r=e.target.closest("[data-open]");if(r)openJob(r.dataset.open)});
@@ -3633,7 +3866,7 @@ function wdays(a,b){const A=pd(a),B=pd(b);if(!A||!B)return null;if(B<=A)return 0
 var rnAll=false,rnScope="all";
 function rnNext(j){return nextOf(j.stage)}
 function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]),out=[];
-  jobs.forEach(j=>{const r=judge(j);if(r.f==="closed")return;if(rnScope==="mine"&&S.length&&!S.includes(j.stage))return;
+  jobs.forEach(j=>{const r=judge(j);if(r.f==="closed"||(proj&&projOf(j)!==proj))return;if(rnScope==="mine"&&S.length&&!S.includes(j.stage))return;
     const nx=rnNext(j),mN=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pN=needPic(j),dl=delayOf(j),who=j.owner||"Team";
     const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:j.stage===PPC?"✓ Approve →":"Move to "+(nx===PPC?"Pre-check":nx)+" →",to:nx}:{k:"open",l:"Open"};
     const lateBy=j.due&&pd(j.due)?days(j.due,t):0;
@@ -3645,30 +3878,40 @@ function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]
     if(r.left!==null&&r.left>0&&r.left<=2&&STAGES.indexOf(j.stage)<=STAGES.indexOf("QC")){out.push({j,s:50-r.left,c:"soon",txt:`due ${nice(j.due)}, at ${j.stage}`,hint:"keep it moving",act,who})}
   });
   return out.sort((a,b)=>b.s-a.s||String(a.j.no).localeCompare(String(b.j.no),void 0,{numeric:true}))}
-function rnTick(){const el=$("rightNow");if(!el)return;const L=rnItems(),S=(typeof myStages==="function"?myStages():[]);
+function rnTick(){
+  const el=$("rightNow");if(!el)return;
+  const L=rnItems(),S=typeof myStages==="function"?myStages():[];
   if(!jobs.length){el.innerHTML="";return}
-  const show=rnAll?L.slice(0,15):L.slice(0,(typeof CLEAN!=="undefined"&&CLEAN)?3:5);
-  const ic={late:"!",stuck:"⏸",need:"＋",soon:"→"};
+  const limit=CLEAN?3:5,show=rnAll?L:L.slice(0,limit);
+  const ic={late:"alert",stuck:"pause",need:"check",soon:"clock"};
   const btn=(x,a)=>a.k==="move"?`<button type="button" class="rn-b" data-rnq="${esc(x.j._id)}" data-to="${esc(a.to)}">${esc(a.l)}</button>`:a.k==="why"?`<button type="button" class="rn-b why" data-rnw="${esc(x.j._id)}">${esc(a.l)}</button>`:`<button type="button" class="rn-b${a.l==="Open"?" ghost":" warn"}" data-rno="${esc(x.j._id)}">${esc(a.l)}</button>`;
-  el.innerHTML=`<div class="rn-h"><span class="rn-t">Right now</span><span class="rn-n">${L.length?`${L.length} thing${L.length==1?"":"s"} to do`:"All clear"}</span>
+  const row=x=>{
+    const j=x.j,item=(j.elements||[]).find(e=>e&&e.name)?.name||j.items||jtype(j);
+    const context=[proj?item:projOf(j),x.who].filter(Boolean).map(esc).join(" · ");
+    const hint=esc(x.hint.charAt(0).toUpperCase()+x.hint.slice(1));
+    const status=x.txt.replace("waiting for pre-production check","Pre-check pending").replace("checked, waiting for approval","Awaiting approval").replace("due today, still at ","Due today · ").replace(" late at "," late · ").replace(/^at /,"");
+    return `<li class="rn-r ${x.c}">${rnPic(j,dashIcon(ic[x.c],16))}
+      <button type="button" class="rn-m" data-rno="${esc(j._id)}" title="${hint}"><b>Job ${esc(j.no)} <span>${esc(status)}</span></b><small>${context}</small>${x.c==="need"&&j.stage!==PPC||j.stage==="Approval"||x.hint.includes("artwork")?`<small class="dash-hint">${hint}</small>`:""}</button>
+      <span class="rn-a">${btn(x,x.act)}</span></li>`;
+  };
+  el.innerHTML=`<div class="rn-h"><span class="rn-t">${dashIcon("tasks",21)}Right now</span><span class="rn-n">${L.length?L.length+" action"+(L.length===1?"":"s"):"All clear"}</span>
     ${S.length?`<span class="rn-sc"><button type="button" data-rns="all" aria-pressed="${rnScope==="all"}">Everyone</button><button type="button" data-rns="mine" aria-pressed="${rnScope==="mine"}">My stages</button></span>`:""}
-    ${L.length?`<button type="button" class="rn-wa" id="rnWa">Share on WhatsApp</button>`:""}</div>
-  ${L.length?`<ol class="rn-l">${show.map((x,i)=>`<li class="rn-r ${x.c}">${rnPic(x.j,ic[x.c])}
-    <button type="button" class="rn-m" data-rno="${esc(x.j._id)}"><b>Job ${esc(x.j.no)} <span>${esc(x.txt)}</span></b><small>${esc(x.hint)} · ${esc(x.who)} · ${esc(projOf(x.j))}</small></button>
-    <span class="rn-a">${btn(x,x.act)}</span></li>`).join("")}</ol>
-    ${L.length>((typeof CLEAN!=="undefined"&&CLEAN)?3:5)?`<button type="button" class="rn-more" id="rnMore">${rnAll?"Show top 5":"See all "+Math.min(L.length,15)+(L.length>15?" of "+L.length:"")}</button>`:""}`
-  :`<p class="rn-ok">Nothing late, nothing stuck without a reason. Keep jobs moving.</p>`}`}
+    ${L.length?`<button type="button" class="rn-wa" id="rnWa" aria-label="Share on WhatsApp"><span>Share on </span>WhatsApp</button>`:""}</div>
+    ${L.length?`<ol class="rn-l">${show.map(row).join("")}</ol>
+    ${L.length>limit?`<button type="button" class="rn-more" id="rnMore" aria-expanded="${rnAll}">${rnAll?"Show fewer":"View all "+L.length+" actions"} ${dashIcon(rnAll?"less":"more",16)}</button>`:""}`
+    :`<p class="rn-ok">No pending actions for ${rnScope==="mine"&&S.length?"your stages in ":""}${esc(proj||"all projects")}.</p>`}`;
+}
 function rnShare(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
   const d=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
-  let t=`*Right now · ${d}*\n`;Object.keys(by).sort().forEach(w=>{t+=`\n*${w}*\n`+by[w].slice(0,8).map(x=>`• Job ${x.j.no}: ${x.txt}. ${x.hint.charAt(0).toUpperCase()+x.hint.slice(1)}.`).join("\n")+"\n"});
+  let t=`*Right now · ${proj||'All projects'} · ${d}*\n`;Object.keys(by).sort().forEach(w=>{t+=`\n*${w}*\n`+by[w].map(x=>`• Job ${x.j.no}: ${x.txt}. ${x.hint.charAt(0).toUpperCase()+x.hint.slice(1)}.`).join("\n")+"\n"});
   t+=`\nBoard: https://g8639113459-ui.github.io/job-stages/`;
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")}
 document.addEventListener("click",e=>{const R=e.target.closest&&e.target.closest("#rightNow");if(!R)return;
   const q=e.target.closest("[data-rnq]");if(q){moveTo(q.dataset.rnq,q.dataset.to);return}
   const w=e.target.closest("[data-rnw]");if(w){whySheet(w.dataset.rnw);return}
   const o=e.target.closest("[data-rno]");if(o){openJob(o.dataset.rno);return}
-  const s=e.target.closest("[data-rns]");if(s){rnScope=s.dataset.rns;rnTick();return}
-  if(e.target.closest("#rnMore")){rnAll=!rnAll;rnTick();return}
+  const s=e.target.closest("[data-rns]");if(s){rnScope=s.dataset.rns;dashQueue();return}
+  if(e.target.closest("#rnMore")){rnAll=!rnAll;rnTick();if(!rnAll)$("rightNow").scrollIntoView({block:"start"});return}
   if(e.target.closest("#rnWa")){rnShare();return}});
 
 /* ===== v36 approval gate (16 Dec 2026) =====
@@ -3799,14 +4042,14 @@ var ST_IC={"Design":"🎨","Approval":"🤝","Pre-production check":"🔍","Appr
 function rnIcon(x){return x.c==="need"?(/material/.test(x.hint)?"📦":/approv/.test(x.hint)?"✋":/check/.test(x.hint)?"🔍":"📷"):RN_IC[x.c]||"•"}
 function rnShareText(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
   const d=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
-  let t=`*Right now · ${d}*\n🔴 late · ✋ approve · 🔍 check · 📷 photo · 📦 material · ⏸️ stuck · 📅 due soon\n`;
-  Object.keys(by).sort().forEach(w=>{t+=`\n👤 *${w}*\n`+by[w].slice(0,8).map(x=>`${rnIcon(x)} *Job ${x.j.no}* ${ST_IC[x.j.stage]||""} ${x.txt}\n   👉 ${x.hint.charAt(0).toUpperCase()+x.hint.slice(1)}`).join("\n")+"\n"});
+  let t=`*Right now · ${proj||'All projects'} · ${d}*\n🔴 late · ✋ approve · 🔍 check · 📷 photo · 📦 material · ⏸️ stuck · 📅 due soon\n`;
+  Object.keys(by).sort().forEach(w=>{t+=`\n👤 *${w}*\n`+by[w].map(x=>`${rnIcon(x)} *Job ${x.j.no}* ${ST_IC[x.j.stage]||""} ${x.txt}\n   👉 ${x.hint.charAt(0).toUpperCase()+x.hint.slice(1)}`).join("\n")+"\n"});
   t+=`\n✋ Not approved here = not printed.\n📲 https://g8639113459-ui.github.io/job-stages/`;return t}
 function rnShareSheet(){const n=rnItems().length;
-  show(`<button class="x" aria-label="Close">×</button><h2>Share Right now</h2><p class="sub">${n} thing${n==1?"":"s"} to do, grouped by person.</p>
-  <button type="button" class="btn rs-big" id="rsDoc"><span>📄</span><b>One document for everyone (PDF)</b><small>1–2 pages: every job by person, with its picture, stage and what to do. Send it to the team group.</small></button>
+  show(`<button class="x" aria-label="Close">×</button><h2>Share Right now</h2><p class="sub">${esc(proj||"All projects")} · ${n} thing${n==1?"":"s"} to do, grouped by person.</p>
+  <button type="button" class="btn rs-big" id="rsDoc"><span>📄</span><b>One document for everyone (PDF)</b><small>Actions grouped by person, with pictures and production stages. Send it to the team group.</small></button>
   <button type="button" class="btn ghost rs-big" id="rsPic"><span>📸</span><b>Pictures, one per person</b><small>Each job with its artwork, stage and what to do. Easiest for the team.</small></button>
-  <button type="button" class="btn ghost rs-big" id="rsTxt"><span>💬</span><b>Text message</b><small>Short list with icons.</small></button>
+  <button type="button" class="btn ghost rs-big" id="rsTxt"><span>💬</span><b>Text message</b><small>All actions grouped by person.</small></button>
   <p class="msg" id="rsMsg"></p><div id="rsPrev" class="rs-prev"></div>`,"rnshare")}
 function loadImg(src,ms){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";let done=false;const f=v=>{if(!done){done=true;ok(v)}};i.onload=()=>f(i);i.onerror=()=>f(null);setTimeout(()=>f(null),ms||5000);i.src=src})}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -3879,8 +4122,8 @@ function cVBars(x,X,Y,W,H,cols,colorOf,hot){const n=cols.length,gw=W/n,max=Math.
   cols.forEach((c,i)=>{const bw=gw*.62,bx=X+i*gw+(gw-bw)/2,bh=c.v/max*(H-90);rr(x,bx,Y+H-60-Math.max(bh,4),bw,Math.max(bh,4),12);x.fillStyle=c.v?colorOf(c.l):"#e3e0da";x.fill();
     if(hot&&c.h){const hh=c.h/max*(H-90);rr(x,bx,Y+H-60-hh,bw,Math.max(hh,4),12);x.fillStyle="#d03e48";x.fill()}
     x.textAlign="center";x.fillStyle="#141416";x.font=`800 30px ${CF}`;x.fillText(String(c.v),bx+bw/2,Y+H-70-Math.max(bh,4));x.fillStyle="#55555a";x.font=`600 21px ${CF}`;x.fillText(fitText(x,c.s||c.l,gw-6),bx+bw/2,Y+H-26);x.textAlign="left"})}
-function rnDash(L){const [cv,x]=cvs(1900,1250);
-  const live=jobs.filter(j=>judge(j).f!=="closed"),lateN=L.filter(a=>a.c==="late").length,stuckN=L.filter(a=>a.c==="stuck").length,needN=L.filter(a=>a.c==="need").length,soonN=L.filter(a=>a.c==="soon").length;
+function rnDash(L,project){const [cv,x]=cvs(1900,1250);
+  const live=jobs.filter(j=>(!project||projOf(j)===project)&&judge(j).f!=="closed"),lateN=L.filter(a=>a.c==="late").length,stuckN=L.filter(a=>a.c==="stuck").length,needN=L.filter(a=>a.c==="need").length,soonN=L.filter(a=>a.c==="soon").length;
   const onTime=live.length?Math.round(100*live.filter(j=>!judge(j).late).length/live.length):100;
   const T=[[L.length,"things to do today","#141416","#f3f1ec"],[lateN,"late or due today","#b8323c","#fdecee"],[stuckN,"stuck, no reason given","#b8323c","#fdecee"],[onTime+"%","of live jobs on time","#1f7a4d","#e7f4ec"]];
   T.forEach((t,i)=>cTile(x,i*480,0,450,220,t[0],t[1],t[2],t[3]));
@@ -3922,7 +4165,7 @@ async function rnThumb(j){const P=(j.docs||[]).filter(isPic);if(!P.length)return
   else{const sx=(T?T.x:0)*im.width,sy=(T?T.y:0)*im.height,sw=(T?T.w:1)*im.width,sh=(T?T.h:1)*im.height,s=Math.min(S/sw,S/sh)*.94;c.drawImage(im,sx,sy,sw,sh,(S-sw*s)/2,(S-sh*s)/2,sw*s,sh*s)}
   try{return cv.toDataURL("image/jpeg",.82)}catch(e){return null}}
 function hexRgb(h){h=h.replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
-async function rnPdf(){const L=rnItems(),J=await loadJsPdf();
+async function rnPdf(){const project=proj,L=rnItems(),J=await loadJsPdf();
   const doc=new J.jsPDF({unit:"mm",format:"a4"}),W=210,H=297,M=10,d=new Date();
   const ds=d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   const by={};L.forEach(x=>{(by[x.who]=by[x.who]||[]).push(x)});
@@ -3936,7 +4179,7 @@ async function rnPdf(){const L=rnItems(),J=await loadJsPdf();
     if(logo)doc.addImage(logo.u,"PNG",W-M-30,8,30,30*logo.r);
     doc.setTextColor(20,20,22);doc.setFont("helvetica","bold");doc.setFontSize(page===1?20:13);doc.text("Right now · "+ds,M,page===1?17:13);
     if(page===1){
-      try{const D=rnDash(L);doc.addImage(D,"PNG",M,30,W-2*M,(W-2*M)*1250/1900)}catch(e){}y=30+(W-2*M)*1250/1900+4}else y=20;
+      doc.setFontSize(10);doc.text(project||"All projects",M,24,{maxWidth:148});try{const D=rnDash(L,project);doc.addImage(D,"PNG",M,30,W-2*M,(W-2*M)*1250/1900)}catch(e){}y=30+(W-2*M)*1250/1900+4}else y=20;
     doc.setFontSize(7.5);doc.setTextColor(120,120,125);doc.setFont("helvetica","bold");["JOB","STAGE","STATUS","WHAT TO DO"].forEach((t,i)=>doc.text(t,[M+16,M+70,M+104,M+128][i],y+3));doc.setDrawColor(20,20,22);doc.setLineWidth(.4);doc.line(M,y+5,W-M,y+5);y+=7};
   const foot=()=>{doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(20,20,22);doc.text("Not approved here = not printed.",M,H-7);doc.setFont("helvetica","normal");doc.setTextColor(120,120,125);doc.text("g8639113459-ui.github.io/job-stages · page "+page,W-M,H-7,{align:"right"})};
   head();
@@ -4040,10 +4283,68 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.proxy){const t=$(b.dataset.proxy);close();if(t)setTimeout(()=>t.click(),60);return}
   if(b.id==="classicBtn"){try{localStorage.setItem("tjs_classic",CLEAN?"1":"0")}catch(x){}location.reload();return}
   if(b.id==="kScore"){const t=$("scoreBtn");if(t)t.click();return}});
-function cleanTick(){if(!CLEAN)return;const k=$("kStrip");if(!k)return;
-  const v=id=>($(id)||{}).textContent||"–";
-  k.innerHTML=`<button type="button" class="kc" data-kf="live"><b>${v("nLive")}</b><span>live</span></button><button type="button" class="kc red" data-kf="stuck"><b>${v("nStuck")}</b><span>stuck</span></button><button type="button" class="kc red" data-kf="over"><b>${v("nOver")}</b><span>overdue</span></button><button type="button" class="kc gold" id="kScore"><b>${v("scPts")}</b><span>pts · 🔥${v("scStreak")}</span></button>`}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-kf]");if(!b)return;const c=document.querySelector(`.cnt[data-f="${b.dataset.kf}"]`);if(c){c.click();const l=$("list");if(l)setTimeout(()=>l.scrollIntoView({behavior:"smooth",block:"start"}),80)}});
+/* Project dashboard. Only the job list changes density. */
+function dashIcon(key,size=20){
+  const paths={
+    owner:"M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z",
+    check:"M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3 M8 3h8v4H8z M8 14l3 3 5-6",
+    machine:"M3 6h18v9H3z M6 15v5h12v-5 M7 10h2 M14 10h3 M12 15v2 M6 6V3h12v3",
+    layers:"m12 3 10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5",
+    pause:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M10 9v6 M14 9v6",
+    clock:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2",
+    cup:"M7 3h10v6a5 5 0 0 1-10 0z M7 5H3v2a5 5 0 0 0 5 5 M17 5h4v2a5 5 0 0 1-5 5 M12 14v6 M8 21h8",
+    pen:"m4 15 12-12 5 5L9 20l-6 1z M13 6l5 5 M4 15l5 5",
+    box:"M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5V13",
+    site:"M3 4h12v13H8m-5 0V4 M15 9h4l3 4v4h-2 M15 17h1 M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M6 10l2 2 4-4",
+    lock:"M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2",
+    calendar:"M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M8 14h2 M14 14h2 M8 17h2",
+    right:"m9 6 6 6-6 6", down:"M12 4v16m-6-6 6 6 6-6", up:"M12 20V4m-6 6 6-6 6 6",
+    more:"m6 9 6 6 6-6",less:"m6 15 6-6 6 6",alert:"M12 6v8m0 4v.3",
+    tasks:"m3 6 2 2 4-5 M12 6h9 M3 13l2 2 4-5 M12 13h9 M3 20h6 M12 20h9"
+  };
+  return `<svg class="dash-icon" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+}
+function dashStages(live){
+  const {n,qty}=ovCount(live),total=live.length;
+  const icons=["pen","check","machine","box","site"];
+  let offset=0;
+  const arcs=n.map((v,i)=>{
+    if(!v)return "";
+    const part=v*100/total,gap=part===100?0:Math.min(.48,part*.15),at=offset;
+    offset+=part;
+    return `<circle class="flow-${i}" cx="60" cy="60" r="50" pathLength="100" stroke="var(--flow)" stroke-dasharray="${part-gap} 100" stroke-dashoffset="-${at}" />`;
+  }).join("");
+  $("dashTotal").innerHTML=`<svg aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke-width="12"><circle cx="60" cy="60" r="50" stroke="var(--dash-track)"/>${arcs}</svg><span><b>${total}</b>Live job${total===1?"":"s"}</span>`;
+  $("dashTotal").setAttribute("aria-label","View "+total+" live jobs in "+(proj||"all projects"));
+  $("dashTotal").dataset.pieces=qty.toLocaleString("en-IN");
+  $("dashProject").textContent=proj||"All projects";
+  $("stops").classList.add("s5");
+  $("stops").innerHTML=STEPS.map(([nm,L],i)=>{
+    const s=L[0],hot=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;
+    return `<button type="button" aria-label="${nm}, ${n[i]} jobs${hot?", "+hot+" stuck":""}" class="stop flow-${i}${n[i]?" has":""}" data-s="${s}" aria-pressed="${!!stage&&stepIx(stage)===i}" title="${L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ")}">
+      ${dashIcon(icons[i],18)}<small>${nm}</small><span class="dash-track"><i style="width:${total?100*n[i]/total:0}%"></i></span><span class="ring">${n[i]}</span><em>${hot?hot+" stuck":""}</em>${dashIcon("right",15)}</button>`;
+  }).join("");
+}
+function cleanTick(){
+  if(!CLEAN)return;const k=$("kStrip");if(!k)return;
+  const v=id=>esc(($(id)||{}).textContent||"0");
+  const card=(f,icon,num,label)=>`<button type="button" class="kc dash-${icon}" ${f?'data-kf="'+f+'"':'id="kScore"'} title="${f==="live"?"View all live jobs":f?"View "+label+" jobs":"My points today and current day streak"}"><i>${dashIcon(icon,21)}</i><b>${num}</b><span>${label}</span></button>`;
+  k.innerHTML=card("live","layers",$("dashTotal").dataset.pieces||"0","Pieces")+card("stuck","pause",v("nStuck"),"Stuck")+card("over","clock",v("nOver"),"Overdue")+card("","cup",v("scPts"),"My pts · "+v("scStreak")+"d streak");
+}
+function dashJump(items=false){
+  const jobGroup=items&&$("list").querySelector(".jobs-grid,.ov-block,.empty");
+  (jobGroup||$("ovAnchor")).scrollIntoView({block:"start",behavior:"instant"});
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-kf],#dashBack");if(!b)return;
+  if(b.id==="dashBack"){$("dashHome").scrollIntoView({block:"start",behavior:"instant"});return}
+  ovReset();filter=b.dataset.kf;render();myWorkTick();dashJump(true);
+});
+function dashQueue(){
+  const key=JSON.stringify([proj,rnScope]);
+  if(dashQueue.last!==key){dashQueue.last=key;rnAll=false;rnTick()}
+}
+
 (function(){const h=$("helpBtn");if(h)h.insertAdjacentHTML("afterend",`<button class="hbtn more-b" id="moreBtn" type="button" aria-label="More">☰</button>`);
   const g=document.querySelector('section[aria-label="Rule"]');if(g)g.insertAdjacentHTML("beforebegin",`<section class="wrap" aria-label="Today numbers"><div class="kstrip" id="kStrip"></div></section>`);
   const obs=new MutationObserver(()=>{cancelAnimationFrame(window.__ckF);window.__ckF=requestAnimationFrame(cleanTick)});["nLive","nStuck","nOver","scPts","scStreak"].forEach(id=>{const e=$(id);if(e)obs.observe(e,{childList:true,characterData:true,subtree:true})});
@@ -4151,20 +4452,20 @@ function updTxt(j){const t=updT(j);if(!t)return"";const m=Math.max(0,Math.round(
 function qchipsDraw(L){const el=document.getElementById("qchips");if(!el)return;
   const n={over:L.filter(x=>x.r.late).length,stuck:L.filter(x=>x.r.f==="stuck").length,today:L.filter(x=>x.r.left===0).length,week:L.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7).length};
   const C=[["over","Late"],["stuck","Stuck"],["today","Due today"],["week","This week"]];
-  el.innerHTML=C.map(([f,t])=>`<button type="button" class="qc${f==="over"||f==="stuck"?" hot":""}" data-qf="${f}" aria-pressed="${!stage&&filter===f}">${t} <b>${n[f]}</b></button>`).join("")+
+  el.innerHTML=(stage?`<button type="button" class="qc" data-qf="clear" aria-pressed="true" aria-label="Clear ${esc(stepName(stage))} filter">${esc(stepName(stage))} · ${L.filter(x=>inStep(x.j,stage)).length} ×</button>`:"")+C.map(([f,t])=>`<button type="button" class="qc${f==="over"||f==="stuck"?" hot":""}" data-qf="${f}" aria-pressed="${!stage&&filter===f}">${t} <b>${n[f]}</b></button>`).join("")+
     `<button type="button" class="qc" data-qf="my" aria-pressed="${!!myOnly}">My work</button>`+
     `<button type="button" class="qc" data-qf="done" aria-pressed="${!stage&&filter==="done"}">✓ Done <b>${jobs.filter(j=>(!proj||projOf(j)===proj)&&isDone7({j})).length}</b></button>`+
     `<button type="button" class="qc${selMode?" selon":""}" data-qf="sel" aria-pressed="${selMode}">${selMode?"✓ Selecting":"☐ Select"}</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)el.scrollLeft=0}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qf]");if(!b)return;const f=b.dataset.qf;
-  if(f==="clear"){stage=null;filter="live";myOnly=false;if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}return}
+  if(f==="clear"){stage=null;filter="live";myOnly=false;if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}dashJump();return}
   if(f==="my"){const m=$("myBtn");if(m)m.click();else{myOnly=!myOnly;render()}return}
   stage=null;filter=filter===f?"live":f;render();
-  const l=$("list");if(l&&l.getBoundingClientRect().top<0)window.scrollTo({top:$("projs").getBoundingClientRect().top+scrollY-(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--barH"))||70)-8,behavior:"smooth"})});
+  const l=$("list");if(l&&l.getBoundingClientRect().top<0)dashJump()});
 /* search: "/" jumps to the box on a computer; Esc clears it */
 document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable);
   if(e.key==="/"&&!typing&&!document.querySelector(".veil:not(.hide)")){e.preventDefault();$("q").focus()}
   if(e.key==="Escape"&&t&&t.id==="q"&&t.value){t.value="";render()}});
-/* project tabs stay in view under the search bar */
+/* Account for the sticky job toolbar when jumping to a job. */
 (function(){const b=document.querySelector("section[aria-label=\"Jobs\"] .bar");if(!b||!window.ResizeObserver)return;
   const tabs=$("projs");
   const update=()=>{
@@ -4230,8 +4531,8 @@ function aiAuto(){if(typeof jobs==="undefined"||!window.__aiReady)return;
 function briefHtml(){const B=window.__brief;if(!B)return "";let n="";try{n=localStorage.getItem("tjs_name")||""}catch(e){}
   const S=myStages(),L=[];S.forEach(s=>(B.stations&&B.stations[s]||[]).forEach(x=>L.push(x)));
   const own=/gowtham/i.test(n)&&(B.owner||[]).length;
-  if(!L.length&&!own)return S.length?"":`<details class="brief"><summary>✦ Claude's plan for today</summary><p class="bh" style="text-transform:none;letter-spacing:0;font-size:14px">Pick your stations once to see Claude's plan for your work.</p><button type="button" class="btn ghost" data-brief-st="1" style="width:100%;margin:6px 0 4px">Choose my stations</button></details>`;
-  return `<details class="brief" open><summary>✦ Claude's plan for today</summary>${own?`<p class="bh">For you as MD</p><ul>${B.owner.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${L.length?`${own?`<p class="bh">Your stations</p>`:""}<ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</details>`}
+  if(!L.length&&!own)return S.length?"":`<details class="brief"><summary>✦ Claude's plan for today · All projects</summary><p class="bh" style="text-transform:none;letter-spacing:0;font-size:14px">Pick your stations once to see Claude's plan for your work.</p><button type="button" class="btn ghost" data-brief-st="1" style="width:100%;margin:6px 0 4px">Choose my stations</button></details>`;
+  return `<details class="brief"><summary>✦ Claude's plan for today · All projects</summary>${own?`<p class="bh">For you as MD</p><ul>${B.owner.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${L.length?`${own?`<p class="bh">Your stations</p>`:""}<ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</details>`}
 function briefDraw(){const rn=document.getElementById("rightNow");if(!rn)return;let el=document.getElementById("briefBox");
   if(!el){el=document.createElement("section");el.id="briefBox";el.className="wrap";el.setAttribute("aria-label","Claude's plan for today");rn.closest("section").after(el)}
   const h=briefHtml();if(el.__h!==h){el.__h=h;el.innerHTML=h}}
@@ -6630,7 +6931,7 @@ const mdTarget=location.hash.startsWith("#medium=");
 let ovTarget=mdTarget||location.hash.startsWith("#overview=")?new URLSearchParams(location.hash.slice(1)).get(mdTarget?"medium":"overview"):null;
 function mdProjects(names,map,total){
   const tab=(p,n,stuck)=>`<button type="button" class="pj" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}"><span>${esc(p||"All projects")}</span><small>${n}</small>${stuck?`<em>${stuck} stuck</em>`:""}</button>`;
-  return tab("",total,0)+names.map(p=>tab(p,map[p].n,map[p].hot)).join("");
+  return tab("",total,names.reduce((v,p)=>v+map[p].hot,0))+names.map(p=>tab(p,map[p].n,map[p].hot)).join("");
 }
 function ovInitialProject(){
   if(ovTarget===null||!jobs.length)return;
@@ -6658,7 +6959,7 @@ function ovSetMode(mode){
   // Changing density while reading the dashboard must not scroll to the job list.
   // When the user is already in the list, retain the first visible job.
   const root=$("list"),tabs=$("projs");
-  const top=tabs.getBoundingClientRect?.().bottom||0;
+  const top=$("qchips").closest(".bar")?.getBoundingClientRect?.().bottom||0;
   const first=top&&root.getBoundingClientRect().top<top&&
     [...root.querySelectorAll(".tk")].find(t=>{
       const r=t.getBoundingClientRect();return r.bottom>top+32&&r.top<innerHeight;
@@ -6676,10 +6977,10 @@ function ovSetMode(mode){
 function ovReset(){
   stage=null;filter="live";myOnly=false;setType(null);$("q").value="";
 }
-function ovProject(p){
+function ovProject(p,home=false){
   if(selMode){SEL.clear();selMode=false}
   setProj(p||null);ovReset();render();myWorkTick();
-  $("ovAnchor").scrollIntoView({block:"start",behavior:"instant"});
+  if(home)$("dashHome").scrollIntoView({block:"start",behavior:"instant"});else dashJump();
 }
 function ovCount(group){
   const n=[0,0,0,0,0];let late=0,stuck=0,qty=0;
