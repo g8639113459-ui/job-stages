@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612172035">
+<meta name="tjs-build" content="202612172330">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
@@ -9973,6 +9973,39 @@ start();
   vv.addEventListener("resize",schedule);
   vv.addEventListener("scroll",()=>{if(front())schedule()});
   document.addEventListener("focusin",()=>{if(front())schedule()});
+})();
+</script>
+<script>
+/* v108: Firebase data (Firestore, Mumbai), behind a switch while it is tested.
+   Turn on for this phone: open the board with ?fs=1 once. Turn off: ?fs=0. Off by default.
+   The Google server and Sheet stay the master: every saved change is copied to Firestore (one document per job),
+   phones listen and keep their own offline copy, so the board opens instantly and updates in about 0.2 s.
+   Saves still go through the Google server, and the 45-second check stays as a backup. */
+(function(){
+  try{const q=new URLSearchParams(location.search);if(q.get("fs")==="1")localStorage.setItem("tjs_fs","1");if(q.get("fs")==="0")localStorage.removeItem("tjs_fs")}catch(e){}
+  let on=false;try{on=localStorage.getItem("tjs_fs")==="1"}catch(e){}
+  window.__fsMode=on;if(!on||!window.fetch)return;
+  const CFG={apiKey:"AIzaSyDNSyt1nzZs6iQsl7tHBEB5AG2w6a1YoUI",authDomain:"tactile-job-stages.firebaseapp.com",projectId:"tactile-job-stages",appId:"1:163584037147:web:888ab4448343e39a3283be"};
+  let meta=null,tm=0,started=false;const docs=new Map();
+  function pad2(n){return String(n).padStart(2,"0")}
+  function build(){
+    if(!meta||!docs.size)return;
+    if(typeof ver!=="undefined"&&+meta.ver<+ver)return;           /* older than what the phone already shows */
+    const left=new Map(docs),arr=[];
+    (meta.order||[]).forEach(no=>{const j=left.get(String(no));if(j){arr.push(j);left.delete(String(no))}});
+    left.forEach(j=>arr.push(j));
+    const st=Object.assign({},meta,{jobs:arr});delete st.order;
+    try{apply(st);window.__fsAt=Date.now();const t=new Date();if(typeof sync==="function")sync(true,"⚡ Live · updated "+pad2(t.getHours())+":"+pad2(t.getMinutes()))}catch(e){}
+  }
+  function soon(){clearTimeout(tm);tm=setTimeout(build,80)}
+  async function go(){if(started)return;started=true;
+    try{const V="10.12.2",A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+      const app=A.initializeApp(CFG,"tjs-data");let db;
+      try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+      F.onSnapshot(F.doc(db,"meta","state"),s=>{const d=s.data();if(!d||!d.data)return;try{meta=JSON.parse(d.data)}catch(e){return}soon()},()=>{started=false;setTimeout(go,30000)});
+      F.onSnapshot(F.collection(db,"jobs"),qs=>{qs.docChanges().forEach(c=>{if(c.type==="removed"){docs.delete(decodeURIComponent(c.doc.id))}else{try{const j=JSON.parse(c.doc.data().data);docs.set(String(j.no),j)}catch(e){}}});soon()},()=>{started=false;setTimeout(go,30000)});
+    }catch(e){started=false;setTimeout(go,60000)}}
+  setTimeout(go,30);
 })();
 </script>
 </body>
