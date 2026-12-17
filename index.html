@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171600">
-<script>(function(){var B="202612171355",busy=false;
+<meta name="tjs-build" content="202612171625">
+<script>(function(){var B="202612171625",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -3208,7 +3208,7 @@ body.ov-on #list .ov-block[data-project-tone] .ov-cols button[aria-pressed=true]
 <style>
 /* Google MTech. Category and stage colours share the Google palette.
    Keep error/success/approval semantics and all attached artwork untouched. */
-body[data-company=google], #list [data-project-tone=google], #crep [data-project-tone=google] {
+body[data-company=google], #list [data-project-tone=google], #sheet .focus-job[data-project-tone=google], #crep [data-project-tone=google] {
   --g-font:"Google Sans Flex","Google Sans",Roboto,Arial,sans-serif;
   --g-blue:#4285f4; --g-red:#ea4335; --g-yellow:#fbbc05; --g-green:#34a853;
   --g-blue-text:light-dark(#174ea6,#aecbfa); --g-red-text:light-dark(#a50e0e,#ffb4ab);
@@ -3286,10 +3286,14 @@ body[data-company=google] .bar #qchips .qc[data-qf=stuck][aria-pressed=true] b{c
 
 
 /* Use the exact logo colours for the symbols, with darker ink for reading. */
-#list .job-kinds[data-project-tone=google] :is(.kind-Signage,.kind-all),.g-mark[data-category=Signage]{--g-paint:var(--g-blue);--g-ink:var(--g-blue-text);--g-wash:var(--g-blue-bg);--g-symbol:#fff;--g-fill:#1967d2}
-#list .job-kinds[data-project-tone=google] .kind-Graphics,.g-mark[data-category=Graphics]{--g-paint:var(--g-red);--g-ink:var(--g-red-text);--g-wash:var(--g-red-bg);--g-symbol:#fff;--g-fill:#c5221f}
-#list .job-kinds[data-project-tone=google] .kind-Frosting,.g-mark[data-category=Frosting]{--g-paint:var(--g-yellow);--g-ink:var(--g-yellow-text);--g-wash:var(--g-yellow-bg);--g-symbol:#473100;--g-fill:#fbbc05}
-#list .job-kinds[data-project-tone=google] :is(.kind-Frames,.kind-Other),.g-mark:is([data-category=Frames],[data-category=Other]){--g-paint:var(--g-green);--g-ink:var(--g-green-text);--g-wash:var(--g-green-bg);--g-symbol:#fff;--g-fill:#137333}
+#list .job-kinds[data-project-tone=google] :is(.kind-Signage,.kind-all),.g-mark[data-category=Signage],
+:is(#list [data-project-tone=google] .tk,#sheet .focus-job[data-project-tone=google])[data-work=Signage]{--g-paint:var(--g-blue);--g-ink:var(--g-blue-text);--g-wash:var(--g-blue-bg);--g-symbol:#fff;--g-fill:#1967d2}
+#list .job-kinds[data-project-tone=google] .kind-Graphics,.g-mark[data-category=Graphics],
+:is(#list [data-project-tone=google] .tk,#sheet .focus-job[data-project-tone=google])[data-work=Graphics]{--g-paint:var(--g-red);--g-ink:var(--g-red-text);--g-wash:var(--g-red-bg);--g-symbol:#fff;--g-fill:#c5221f}
+#list .job-kinds[data-project-tone=google] .kind-Frosting,.g-mark[data-category=Frosting],
+:is(#list [data-project-tone=google] .tk,#sheet .focus-job[data-project-tone=google])[data-work=Frosting]{--g-paint:var(--g-yellow);--g-ink:var(--g-yellow-text);--g-wash:var(--g-yellow-bg);--g-symbol:#473100;--g-fill:#fbbc05}
+#list .job-kinds[data-project-tone=google] :is(.kind-Frames,.kind-Other),.g-mark:is([data-category=Frames],[data-category=Other]),
+:is(#list [data-project-tone=google] .tk,#sheet .focus-job[data-project-tone=google]):is([data-work=Frames],[data-work=Other]){--g-paint:var(--g-green);--g-ink:var(--g-green-text);--g-wash:var(--g-green-bg);--g-symbol:#fff;--g-fill:#137333}
 body #list .job-kinds[data-project-tone=google] .kind-pick[data-t]{
  --kind-bg:var(--g-paint);--kind-tone:var(--g-ink);--kind-color:var(--g-fill);
  border-radius:15px;box-shadow:none;letter-spacing:-.012em;
@@ -3484,6 +3488,81 @@ body #list .ov-block[data-project-tone] .ov-qty-log{font-weight:780;color:var(--
  .qtyhi[data-measures] em{border:1px solid CanvasText!important}
 }
 
+
+</style>
+<style>
+/* Google project. Keep solid colour on the selected filter and quantity.
+   The stage key and any late or stuck warnings remain independent of job type. */
+body[data-company=google],body[data-company=google] section[aria-label=Jobs]{
+ --fbg:light-dark(#f6f7f9,#131416);--bg:var(--fbg);
+ --g-edge:light-dark(#dfe2e7,#383b41);--g-surface:light-dark(white,#202124);
+ --g-soft:light-dark(#f1f3f4,#292b30);--ft:light-dark(#eceff2,#303239);
+ --g-note:light-dark(#535862,#bdc1c6);
+}
+body[data-company=google] #dashHome .hd h1,
+body[data-company=google] #focusAlerts button[aria-pressed=false],
+body[data-company=google] .bar :is(#dashBack,#focusFilter:not(.is-on)[aria-expanded=false],.desk-search svg),
+body[data-company=google] .dash-projects #projs [data-project-tone=all][aria-pressed=false] :is(strong,small){
+ color:var(--g-strong)
+}
+body.clean .dash-projects #projs .pj[data-project-tone=google][aria-pressed=true]{
+ background:light-dark(#242629,#35383c);border-color:light-dark(#242629,#aeb4be);box-shadow:0 2px 6px #20212418;
+}
+body.clean .dash-projects #projs .focus-project[data-project-tone=google][aria-pressed=true] .focus-meter i{
+ background:#fdd663;
+}
+#list .ph[data-project-tone=google] :is(.focus-heading,.project-ribbon){
+ background:linear-gradient(108deg,#202124,#2c3036 69%,#222429);box-shadow:0 3px 8px #20212414;
+}
+#list .ph[data-project-tone=google] :is(.focus-heading,.project-ribbon)::after{display:none}
+#list .ph[data-project-tone=google] .focus-heading::before{
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%2080%22%20preserveAspectRatio%3D%22none%22%3E%0A%3Cpath%20d%3D%22M10%2080a55%2055%200%200%201%20110%200H86a21%2021%200%200%200-42%200Z%22%20fill%3D%22%234285F4%22%2F%3E%0A%3Cpath%20d%3D%22M65%200h93a46.5%2046.5%200%200%201-93%200Z%22%20fill%3D%22%23EA4335%22%2F%3E%0A%3Cpath%20d%3D%22M120%2080a35%2035%200%200%201%2070%200Z%22%20fill%3D%22%23FBBC05%22%2F%3E%0A%3Cpath%20d%3D%22M168%200h62v62A62%2062%200%200%201%20168%200Z%22%20fill%3D%22%2334A853%22%2F%3E%0A%3Cpath%20d%3D%22M1%2080A64%2064%200%200%201%2065%2016M111%2080a44%2044%200%200%201%2044-44M158%200a72%2072%200%200%200%2072%2072%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.35%22%20fill%3D%22none%22%2F%3E%0A%3Ccircle%20cx%3D%2233%22%20cy%3D%2224.6%22%20r%3D%224%22%20fill%3D%22%23d2e3fc%22%2F%3E%0A%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+ max-width:220px;mask-image:none;opacity:1;
+}
+body.clean #list .ph[data-project-tone=google] .focus-heading .focus-project-name span{color:#dfe2e6}
+body.clean #list .ph[data-project-tone=google] .focus-heading .focus-client{color:#202124;background:#fff}
+body.clean #list .ph[data-project-tone=google] .focus-heading .focus-client:hover{background:#e8f0fe;color:#174ea6}
+body.clean #list .job-kinds[data-project-tone=google] .kind-pick[data-t]{
+ border-radius:12px;
+}
+body.clean #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=false]{
+ background:color-mix(in srgb,var(--g-paint) 5%,var(--g-surface));
+ border-color:color-mix(in srgb,var(--g-paint) 24%,var(--g-surface));
+}
+body.clean #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=false]:is(:focus-visible,:hover){
+ background:var(--g-wash);border-color:var(--g-paint)
+}
+body #list .job-kinds[data-project-tone=google] .kind-pick.kind-all[data-t][aria-pressed=true]{
+ background:light-dark(#292c31,#e8eaed);--tab-on:light-dark(white,#202124)
+}
+:is(#list [data-project-tone=google] .tk,#sheet .focus-job[data-project-tone=google])[data-work]{
+ --pc-bg:var(--g-fill);--pc-fg:var(--g-symbol);--pc-unit:var(--g-symbol);
+ --sf-bg:var(--g-wash);--sf-fg:var(--g-ink);
+}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card{
+ border-radius:15px;
+}
+body #list :is(.jobs-grid,.ov-block)[data-project-tone=google] .tk[data-work] :is(.focus-top strong,.ov-id,.top .no){
+ color:var(--g-ink)
+}
+body #list .jobs-grid[data-project-tone=google] .tk[data-work] .focus-stage>span:first-child{
+ color:var(--g-strong)
+}
+body.clean #list .jobs-grid[data-project-tone=google] .tk[data-work] .qtyhi[data-measures]:has(em),
+body #sheet .focus-job[data-project-tone=google] .qtyhi[data-measures]:has(em){border-radius:9px}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card .qm{
+ border-radius:10px;background:var(--g-surface);color:var(--g-strong);border:1px solid var(--g-edge);
+ font-weight:635;
+}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card .qm svg{color:var(--g-ink)}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card[data-work] .qm:is(:hover,:focus-visible){
+ color:var(--g-ink);border-color:var(--g-paint);background:var(--g-wash)
+}
+body #list .ov-block[data-project-tone=google] .ov-cols{background:var(--g-soft);color:var(--g-strong)}
+body #list .ov-block[data-project-tone=google] .tk[data-work] .ov-qty-log{color:var(--g-ink)}
+@media (forced-colors:active){
+ body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=true]{outline:2px solid ButtonText}
+}
 
 </style>
 </head>
@@ -4276,7 +4355,7 @@ function render(){
     const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
     const cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,CARD_W))}" crossorigin="anonymous" alt="Picture of job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
     const nx=nextOf(j.stage),flag=fxFlag(j,r),where=cardWhere(j),edited=updTxt(j);
-    return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}${canWrite!==false&&db?`<button class="tkdel" type="button" data-del="${esc(j._id)}" aria-label="Delete job ${esc(j.no)}">×</button>`:""}
+    return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" data-work="${esc(jtype(j))}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}${canWrite!==false&&db?`<button class="tkdel" type="button" data-del="${esc(j._id)}" aria-label="Delete job ${esc(j.no)}">×</button>`:""}
       <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${flag.cls}">${flag.text}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
       <span class="cl" title="${esc(where)}">${where?`<span class="card-loc">${esc(where)}</span>`:""}<span class="tyt">${jtype(j)}</span></span>
       ${uploadLabel(j)}
@@ -9001,7 +9080,7 @@ function ovJob({j,r}){
   const title=[j.no,desc,more>0?"+"+more+" more":"",floor,state,date].filter(Boolean).join(" · ");
   const qty=p.tracked?ovN(p.done)+" / "+ovN(p.total):p.total?ovN(p.total):"—";
   const qtyLabel=p.tracked?"Completed / planned pieces":"Planned pieces";
-  return `<div class="tk ov-job${delayed?" ov-late":""}${stuck?" ov-held":""}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}">
+  return `<div class="tk ov-job${delayed?" ov-late":""}${stuck?" ov-held":""}" data-stage="${esc(j.stage||"")}" data-work="${esc(jtype(j))}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}">
   <span class="ov-id" title="${esc(j.no)}">${esc(j.no)}</span>
   <span class="ov-item"><span class="ov-artwork">${ovThumbnail(j,f)}<span class="ov-name" title="${esc(title)}">${esc(desc)}</span>${more>0?`<small>+${more}</small>`:""}</span>${uploadLabel(j,"mini")}</span>
   <span class="ov-floor" title="${esc(j.floor||areaOf(j))}">${esc(floor||"—")}</span>
@@ -9182,7 +9261,7 @@ const focusBoard=(()=>{
     const action=m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark invoiced":"Move to "+next;
     const badge=held?`<em class="focus-held">Stuck</em>`:"";
     const trail=STEPS.map((x,i)=>`<i class="${j.stage==="Invoiced"||i<si?"d":i===si?"c":""}"></i>`).join("");
-    return `<div class="tk f-${r.f} focus-card" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
+    return `<div class="tk f-${r.f} focus-card" data-stage="${esc(j.stage||"")}" data-work="${esc(jtype(j))}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
       <span class="focus-top"><strong>${googleCategoryIcon(j)}${esc(j.no)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}${badge}</span>
       ${uploadLabel(j)}
       <span class="focus-title" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</span>
@@ -9195,7 +9274,7 @@ const focusBoard=(()=>{
   function jobDetail(j,r){
     const delay=delayOf(j),stuck=r.f==="stuck";
     const meta=[ovFloor(j),jtype(j),j.owner,fxwDate(j.due)?"Due "+nice(j.due):"",updTxt(j)].filter(Boolean);
-    return `<div class="focus-job" ${brandAttr(projOf(j))} data-co-auto="${esc(projOf(j))}"><p>${meta.map(esc).join(" · ")}</p>
+    return `<div class="focus-job" data-work="${esc(jtype(j))}" ${brandAttr(projOf(j))} data-co-auto="${esc(projOf(j))}"><p>${meta.map(esc).join(" · ")}</p>
       ${stuck?`<button type="button" data-focus-why="${esc(j._id)}">${esc(delay?"Stuck · "+delay.reason:"Why stuck?")}</button>`:""}
       ${elCard(j)}
       <span>${siteChip(j)}${toldTxt(j)}${prodCount(j)?' <b>Production files attached</b>':""}</span></div>`;
