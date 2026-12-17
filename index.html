@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171118">
-<script>(function(){var B="202612171118",busy=false;
+<meta name="tjs-build" content="202612171234">
+<script>(function(){var B="202612171234",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2747,10 +2747,33 @@ body.clean #list .focus-project-name{overflow-wrap:anywhere}
 [data-project-tone=moss]  {--pj-ink:#485e21;--pj-end:#242e12;--pj-edge:#b6df7c;--pj-mark:#607c22}
 [data-project-tone=cyan]  {--pj-ink:#095971;--pj-end:#102f42;--pj-edge:#62d7f4;--pj-mark:#067d9f}
 [data-project-tone=berry] {--pj-ink:#822c56;--pj-end:#3d1b34;--pj-edge:#ffa9d4;--pj-mark:#ad4374}
-[data-project-tone]:not([data-project-tone=all]){
- --pj-line:light-dark(var(--pj-mark),var(--pj-edge));
- --pj-band:linear-gradient(110deg,var(--pj-ink) 0%,var(--pj-end) 96%);
+[data-project-tone=google]{
+ --pj-ink:#174ea6;--pj-end:#155ec5;--pj-main:#4285F4;--pj-edge:#FBBC05;--pj-mark:#1a64cd;
+ --pj-stripe:linear-gradient(90deg,#4285F4 0 25%,#EA4335 25% 50%,#FBBC05 50% 75%,#34A853 75%);
+ --pj-rail:linear-gradient(#4285F4 0 25%,#EA4335 25% 50%,#FBBC05 50% 75%,#34A853 75%);
+ --pj-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20390%20140%22%20fill%3D%22none%22%3E%0A%3Cpath%20fill%3D%22%234285F4%22%20d%3D%22M0%200h145v140H0z%22%20opacity%3D%22.25%22%2F%3E%0A%3Ccircle%20cx%3D%22105%22%20cy%3D%22141%22%20r%3D%2289%22%20fill%3D%22%234285F4%22%2F%3E%0A%3Cpath%20d%3D%22M145%200h83a83%2083%200%200%201-83%2083z%22%20fill%3D%22%23EA4335%22%2F%3E%0A%3Ccircle%20cx%3D%22253%22%20cy%3D%22117%22%20r%3D%2261%22%20fill%3D%22%23FBBC05%22%2F%3E%0A%3Cpath%20d%3D%22M288%20-15h106V91A106%20106%200%200%201%20288%20-15%22%20fill%3D%22%2334A853%22%2F%3E%0A%3Ccircle%20cx%3D%2270%22%20cy%3D%2226%22%20r%3D%229%22%20fill%3D%22%23fff%22%20opacity%3D%22.84%22%2F%3E%0A%3Cpath%20d%3D%22M198%20138a136%20136%200%200%201%20136-136M15%20122A104%20104%200%200%201%20119%2018%22%20stroke%3D%22white%22%20opacity%3D%22.35%22%20stroke-width%3D%221.4%22%2F%3E%0A%3C%2Fsvg%3E");
 }
+[data-project-tone=amazon]{
+ --pj-ink:#232F3E;--pj-end:#131921;--pj-main:#232F3E;--pj-edge:#FF9900;--pj-mark:#FF9900;
+ --pj-stripe:linear-gradient(90deg,#FF9900 0 77%,#232F3E 77%);--pj-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20390%20140%22%20fill%3D%22none%22%3E%0A%3Cpath%20d%3D%22M8%205%20146%20119%20348%202%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%2246%22%2F%3E%0A%3Cpath%20d%3D%22M0%2012Q175%20213%20404%20-42%22%20stroke%3D%22%23FF9900%22%20stroke-width%3D%2219%22%2F%3E%0A%3Cpath%20d%3D%22M8%20-29%20Q180%20159%20404%20-66%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20opacity%3D%22.52%22%2F%3E%0A%3Cpath%20d%3D%22M-12%2030Q175%20238%20414%20-12%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.79%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2035Q175%20243%20414%20-7%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.75%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2040Q175%20248%20414%20-2%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.7100000000000001%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2045Q175%20253%20414%203%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.67%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2050Q175%20258%20414%208%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.63%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2055Q175%20263%20414%2013%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.5900000000000001%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2060Q175%20268%20414%2018%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2065Q175%20273%20414%2023%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.51%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2070Q175%20278%20414%2028%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.47000000000000003%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2075Q175%20283%20414%2033%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.43000000000000005%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2080Q175%20288%20414%2038%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.39%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2085Q175%20293%20414%2043%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.35000000000000003%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2090Q175%20298%20414%2048%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.31000000000000005%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%2095Q175%20303%20414%2053%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.27%22%20stroke-width%3D%221.35%22%2F%3E%3Cpath%20d%3D%22M-12%20100Q175%20308%20414%2058%22%20stroke%3D%22%23FF9900%22%20stroke-opacity%3D%220.22999999999999998%22%20stroke-width%3D%221.35%22%2F%3E%3C%2Fsvg%3E");
+}
+[data-project-tone=experian]{
+ --pj-ink:#1D4F91;--pj-end:#77127B;--pj-main:#1D4F91;--pj-edge:#E80070;--pj-mark:#C1188B;
+ --pj-stripe:linear-gradient(90deg,#1D4F91 0 20%,#426DA9 20% 40%,#77127B 40% 60%,#C1188B 60% 80%,#E80070 80%);
+ --pj-rail:linear-gradient(#426da9,#c1188b,#e80070);
+ --pj-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20390%20140%22%20fill%3D%22none%22%3E%3Crect%20x%3D%2212%22%20y%3D%2290%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%226.46%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20opacity%3D%220.26%22%2F%3E%3Crect%20x%3D%2262%22%20y%3D%2240%22%20width%3D%2247%22%20height%3D%2247%22%20rx%3D%228.93%22%20fill%3D%22%23426DA9%22%20opacity%3D%221%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%22-25%22%20width%3D%2252%22%20height%3D%2252%22%20rx%3D%229.88%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20opacity%3D%220.4%22%2F%3E%3Crect%20x%3D%22125%22%20y%3D%2293%22%20width%3D%2265%22%20height%3D%2265%22%20rx%3D%2212.35%22%20fill%3D%22%2377127B%22%20opacity%3D%221%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2213%22%20width%3D%2256%22%20height%3D%2256%22%20rx%3D%2210.64%22%20fill%3D%22%23C1188B%22%20opacity%3D%221%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%2235%22%20width%3D%2255%22%20height%3D%2255%22%20rx%3D%2210.45%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20opacity%3D%220.56%22%2F%3E%3Crect%20x%3D%22241%22%20y%3D%2274%22%20width%3D%2230%22%20height%3D%2230%22%20rx%3D%225.7%22%20fill%3D%22%23E80070%22%20opacity%3D%221%22%2F%3E%3Crect%20x%3D%22231%22%20y%3D%22-22%22%20width%3D%2250%22%20height%3D%2250%22%20rx%3D%229.5%22%20fill%3D%22%23426DA9%22%20opacity%3D%221%22%2F%3E%3Crect%20x%3D%22300%22%20y%3D%2225%22%20width%3D%2291%22%20height%3D%2291%22%20rx%3D%2217.29%22%20fill%3D%22%23E80070%22%20opacity%3D%220.87%22%2F%3E%3Crect%20x%3D%22269%22%20y%3D%2299%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2211.02%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20opacity%3D%220.7%22%2F%3E%3Crect%20x%3D%22322%22%20y%3D%22-22%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226.08%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20opacity%3D%220.4%22%2F%3E%3Crect%20x%3D%2243%22%20y%3D%2275%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%223.23%22%20fill%3D%22%23fff%22%20opacity%3D%220.66%22%2F%3E%3Crect%20x%3D%22207%22%20y%3D%22115%22%20width%3D%2213%22%20height%3D%2213%22%20rx%3D%222.47%22%20fill%3D%22%23fff%22%20opacity%3D%220.83%22%2F%3E%3C%2Fsvg%3E");
+}
+[data-project-tone]:not([data-project-tone=all]){
+ --pj-line:var(--pj-mark);
+ --pj-band:linear-gradient(110deg,var(--pj-ink) 0%,var(--pj-end) 96%);
+ --pj-soft:color-mix(in srgb,var(--pj-ink) 7%,white);
+ --pj-contrast:color-mix(in srgb,var(--pj-edge) 51%,white);
+ --pj-key:var(--pj-stripe,linear-gradient(90deg,var(--pj-ink) 0 68%,var(--pj-edge) 68%));
+ --pj-motif:var(--pj-art,repeating-radial-gradient(ellipse at 60% 170%,transparent 0 9px,var(--pj-edge) 10px 11px));
+}
+[data-project-tone=google]{--pj-contrast:#b7d4ff}
+[data-project-tone=amazon]{--pj-contrast:#ffb13d}
+[data-project-tone=experian]{--pj-contrast:#ffb6de}
 /* Keep rows close within a project, with a clear break before the next group. */
 #list.list{--pj-gap:64px}
 #list.list .ov-block:has(+.ph){margin-bottom:0}
@@ -2768,12 +2791,6 @@ body #list.list .ph[data-project-tone]:not(:first-child){
 }
 #list .ph[data-project-tone] .focus-heading{
  padding:13px 16px 13px 20px;gap:13px;
-}
-#list .ph[data-project-tone] .focus-heading::before{
- content:"";position:absolute;inset:0 19% 0 24%;z-index:-1;pointer-events:none;
- background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22100%22%20preserveAspectRatio%3D%22none%22%20viewBox%3D%220%200%20500%20100%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M-55%20115%20C152%20100%20133%20-33%20385%20-14%22%2F%3E%3Cpath%20d%3D%22M-47%20115%20C156%20100%20138%20-33%20392%20-14%22%2F%3E%3Cpath%20d%3D%22M-39%20115%20C160%20100%20143%20-33%20399%20-14%22%2F%3E%3Cpath%20d%3D%22M-31%20115%20C164%20100%20148%20-33%20406%20-14%22%2F%3E%3Cpath%20d%3D%22M-23%20115%20C168%20100%20153%20-33%20413%20-14%22%2F%3E%3Cpath%20d%3D%22M-15%20115%20C172%20100%20158%20-33%20420%20-14%22%2F%3E%3Cpath%20d%3D%22M-7%20115%20C176%20100%20163%20-33%20427%20-14%22%2F%3E%3Cpath%20d%3D%22M1%20115%20C180%20100%20168%20-33%20434%20-14%22%2F%3E%3Cpath%20d%3D%22M9%20115%20C184%20100%20173%20-33%20441%20-14%22%2F%3E%3Cpath%20d%3D%22M17%20115%20C188%20100%20178%20-33%20448%20-14%22%2F%3E%3Cpath%20d%3D%22M25%20115%20C192%20100%20183%20-33%20455%20-14%22%2F%3E%3Cpath%20d%3D%22M33%20115%20C196%20100%20188%20-33%20462%20-14%22%2F%3E%3Cpath%20d%3D%22M41%20115%20C200%20100%20193%20-33%20469%20-14%22%2F%3E%3Cpath%20d%3D%22M49%20115%20C204%20100%20198%20-33%20476%20-14%22%2F%3E%3Cpath%20d%3D%22M57%20115%20C208%20100%20203%20-33%20483%20-14%22%2F%3E%3Cpath%20d%3D%22M65%20115%20C212%20100%20208%20-33%20490%20-14%22%2F%3E%3Cpath%20d%3D%22M73%20115%20C216%20100%20213%20-33%20497%20-14%22%2F%3E%3Cpath%20d%3D%22M81%20115%20C220%20100%20218%20-33%20504%20-14%22%2F%3E%3Cpath%20d%3D%22M89%20115%20C224%20100%20223%20-33%20511%20-14%22%2F%3E%3Cpath%20d%3D%22M97%20115%20C228%20100%20228%20-33%20518%20-14%22%2F%3E%3Cpath%20d%3D%22M105%20115%20C232%20100%20233%20-33%20525%20-14%22%2F%3E%3Cpath%20d%3D%22M113%20115%20C236%20100%20238%20-33%20532%20-14%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
- mask-image:linear-gradient(90deg,transparent,#000 45%,transparent 96%);
- opacity:.16;
 }
 body.clean #list .ph .focus-project-name{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
 body.clean #list .ph .focus-project-name h3{
@@ -2814,6 +2831,77 @@ body #ovSummary .ov-open[data-project-tone] strong{border-inline-start:4px solid
  #list .ph[data-project-tone]:not(:first-child)::before{border-top:1px solid CanvasText}
  #list .ph[data-project-tone] .focus-heading{outline:2px solid CanvasText}
 }
+
+</style>
+<style>
+/* Keep the brand out of the job artwork, urgent indicators and stage colour key. */
+body.clean .dash-projects #projs .pj[data-project-tone]:not([data-project-tone=all]){
+ position:relative;border-inline-start:1px solid var(--dash-border);overflow:hidden;padding-inline-start:16px
+}
+body.clean .dash-projects #projs .pj[data-project-tone]:not([data-project-tone=all])::before,
+#list .ph[data-project-tone] :is(.focus-heading,.project-ribbon)::after,#brandSample::after{
+ content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--pj-rail,var(--pj-edge));pointer-events:none
+}
+body.clean .dash-projects #projs .pj[data-project-tone]:not([data-project-tone=all])::before{width:5px;background:var(--pj-rail,var(--pj-edge))}
+body.clean .dash-projects #projs .focus-project:not([data-project-tone=all])[aria-pressed=false] .focus-meter i{background:var(--pj-mark)}
+body.clean .dash-projects #projs .focus-project:not([data-project-tone=all])[aria-pressed=false] .focus-stat strong{color:light-dark(var(--pj-ink),var(--pj-contrast))}
+body.clean .dash-projects #projs .focus-project:not([data-project-tone=all])[aria-pressed=true] .focus-stat,
+body.clean .dash-projects #projs .focus-project:not([data-project-tone=all])[aria-pressed=true] strong{color:white}
+body.clean .dash-projects #projs .focus-project:not([data-project-tone=all])[aria-pressed=true] .focus-meter i{background:var(--pj-contrast)}
+body.clean .dash-projects #projs .focus-project[data-project-tone=amazon][aria-pressed=true] .focus-meter i{background:#ff9900}
+body.clean .dash-projects #projs .focus-project:not([data-project-tone=all])[aria-pressed=true] .urgent{background:#fff;color:#a01b30;border-radius:4px;padding:1px 4px}
+#list .ph[data-project-tone] :is(.focus-heading,.project-ribbon){overflow:hidden;border-inline-start:0}
+body.clean #list .ph[data-project-tone] .focus-project-name span{color:#fff}
+#list .ph[data-project-tone] .focus-heading .focus-client{color:var(--pj-ink)}
+#list .ph[data-project-tone] .focus-heading .focus-client:hover{background:var(--pj-soft)}
+#list .ph[data-project-tone=amazon] .focus-heading .focus-client{background:#ff9900;color:#131921;border-color:#ff9900}
+#list .ph[data-project-tone=amazon] .focus-heading .focus-client:hover{background:#ffb441}
+#list .ph[data-project-tone=experian] .focus-heading .focus-client{color:#77127B}
+#list .job-kinds[data-project-tone] .kind-pick.kind-all[aria-pressed=true]{background:var(--pj-band)}
+#list .job-kinds[data-project-tone=amazon] .kind-pick.kind-all[aria-pressed=true] .kind-art{background:#ff9900;color:#131921}
+#list .job-kinds[data-project-tone=experian] .kind-pick.kind-all[aria-pressed=true] .kind-art{background:#C1188B}
+#list .job-kinds[data-project-tone=google] .kind-pick.kind-all[aria-pressed=true] .kind-art{background:#ffffff24}
+#list .job-kinds[data-project-tone=google] .kind-all[aria-pressed=true] .kind-art svg{color:white}
+#list .ph[data-project-tone] .focus-heading .focus-project-name{padding-inline-start:4px}
+@media(min-width:761px){
+ #list .ph[data-project-tone] .focus-heading{--band-pad:13px}
+ #list .ph[data-project-tone] .focus-heading .focus-project-name{flex:0 1 auto;flex-basis:max-content;order:-1}
+ #list .ph[data-project-tone] .focus-heading::before{
+  content:"";align-self:stretch;margin:calc(-1 * var(--band-pad)) auto;min-width:0;flex:1 0 0;max-width:280px;
+  background:var(--pj-motif) center / cover no-repeat;opacity:.94;pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent);
+ }
+ #list .ph[data-project-tone]:not(:is([data-project-tone=google],[data-project-tone=amazon],[data-project-tone=experian])) .focus-heading::before{opacity:.23;background-size:100% 100%}
+}
+@media(min-width:761px) and (max-width:1100px){#list .ph[data-project-tone] .focus-heading{--band-pad:11px}}
+@media(min-width:761px) and (max-width:990px){
+ #list .ph[data-project-tone] .focus-heading:has(.focus-deadline) .focus-project-name{min-width:min(42%,265px)}
+ #list .ph[data-project-tone] .focus-heading:has(.focus-deadline)::before{background-size:100% auto}
+}
+@media(max-width:700px){
+ body.clean .dash-projects #projs .pj[data-project-tone]:not([data-project-tone=all]){padding-inline-start:11px}
+ #list .ph[data-project-tone] .focus-heading .focus-project-name{padding-inline-start:5px}
+}
+#brandSample,.brandShare{isolation:isolate;position:relative;overflow:hidden;color:white;background:var(--pj-band);border-radius:13px;margin:12px 0 16px;padding:18px 21px;font-size:18px;overflow-wrap:anywhere}
+#brandSample:before,.brandShare:before{content:"";position:absolute;inset:auto 0 0;height:5px;background:var(--pj-key)}
+#brandSample strong,.brandShare b{color:white;font-weight:750}
+.brandFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.brandFields>div,.brandInput{min-width:0}
+.brandInput{display:flex;align-items:center;padding:5px;border-radius:10px;gap:7px;border:1px solid var(--line);background:var(--card)}
+.brandInput input[type=color]{cursor:pointer;min-width:36px;width:40px;height:40px;padding:0;border:0;background:transparent}
+.brandInput input[type=text]{flex:1;width:0;min-width:0;padding:0;border:0;font:600 16px/1.4 var(--ov-sans);color:var(--ink);background:none}
+#sheet[data-view=brand] .note{line-height:1.55;margin:14px 0}
+#sheet[data-view=brand] .row{flex-wrap:wrap}
+@media(max-width:395px){.brandFields{grid-template-columns:1fr}}
+#crep .crdoc{color-scheme:light;color:#192432;background:#fff}
+#crep .crtop{border-color:var(--pj-ink);position:relative;padding-bottom:18px;border-width:0;flex-wrap:wrap;gap:12px}
+#crep .crtop::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:var(--pj-key);border-radius:3px}
+#crep .crtop h1{overflow-wrap:anywhere;line-height:1.15;letter-spacing:-.025em}
+#crep .crtop h1,#crep .crtiles b,#crep .crh b{color:var(--pj-ink)}
+#crep .crtop>div{min-width:min(240px,100%);flex:1}
+#crep .crs{background:var(--pj-soft);color:var(--pj-ink)}
+#crep .crft{overflow-wrap:anywhere;border-top:2px solid var(--pj-ink);padding-top:12px}
+#crep :is(.crdoc,.crtop,.crs){-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 </style>
 </head>
@@ -3088,31 +3176,108 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 try{window.__dl=JSON.parse(localStorage.getItem("tjs_dl")||"{}")}catch(e){}
 /* new job: picking a project with a deadline fills the due date */
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="nProj")return;const d=dlOf(e.target.value),n=$("nDue");if(d&&n&&(!n.value||n.value>d))n.value=d});
-// Stable colours for the project switcher, project headers and overview.
-// Assign against the whole board, so filtering or sorting does not reassign colours.
-const projectTones=new Map();
-function assignProjectTones(all){
-  const pinned=new Map([
-    ["google mtech hyderabad","blue"],["amazon gar hyderabad","amber"],["experian hyderabad","violet"]
-  ]);
-  const pool=["teal","plum","indigo","moss","cyan","berry","blue","amber","violet"];
-  const used=new Set(),names=[...new Set(all.map(projOf))].sort();
-  projectTones.clear();
-  for(const name of names){
-    const tone=pinned.get(name.toLowerCase().replace(/\s+/g," "));
-    if(tone&&!used.has(tone)){projectTones.set(name,tone);used.add(tone)}
+// A palette can only be selected from these swatches or a validated pair of RGB hex codes.
+// Company names can appear anywhere in a project title. Don't infer a brand from ambiguous data.
+const houseTones=["teal","plum","indigo","moss","cyan","berry","blue","amber","violet"];
+function companyTone(project,records=[]){
+  const match=s=>Array.from(String(s||"").toLowerCase().normalize("NFKC").matchAll(/\b(google|amazon|experian)(?=mtech\b|gar\b|\b)/g),m=>m[1]);
+  const brands=new Set(match(project));
+  if(!brands.size)for(const j of records)for(const tag of match(String(j.client||"").split(",")[0]))brands.add(tag);
+  return brands.size===1?[...brands][0]:"";
+}
+function toneIndex(name){
+  let hash=0;
+  for(const ch of String(name))hash=(Math.imul(hash,31)+ch.codePointAt(0))>>>0;
+  return hash%houseTones.length;
+}
+function validSwatch(s){return typeof s==="string"&&/^[0-9a-f]{6}\.[0-9a-f]{6}$/i.test(s)}
+function swatchVars(pair){
+  if(!validSwatch(pair))return {};
+  const [main,detail]=pair.split(".").map(c=>"#"+c);
+  const rgb=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+  const shade=(hex,n)=>"#"+rgb(hex).map(v=>Math.round(v*n).toString(16).padStart(2,"0")).join("");
+  function lum(hex){
+    const [r,g,b]=rgb(hex).map(c=>c/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    return .2126*r+.7152*g+.0722*b;
   }
-  for(const name of names){
-    if(projectTones.has(name))continue;
-    let hash=0;
-    for(const ch of name)hash=(Math.imul(hash,31)+ch.codePointAt(0))>>>0;
-    const start=hash%pool.length;
-    const tone=pool.slice(start).concat(pool.slice(0,start)).find(k=>!used.has(k))||pool[start];
-    projectTones.set(name,tone);used.add(tone);
+  // Retain the exact colours on the stripe. Use a deeper shade behind white text.
+  let ink=main;
+  while(lum(ink)>.125)ink=shade(ink,.93);
+  return {"--pj-main":main,"--pj-ink":ink,"--pj-end":shade(ink,.63),"--pj-edge":detail,
+    "--pj-mark":ink,"--pj-stripe":"linear-gradient(90deg,"+main+" 65%,"+detail+" 65%)"};
+}
+
+const projectTones=new Map(),projectColours=new Map();
+function brandKey(p){return "tjs_brand_v1_"+p}
+function assignProjectTones(all){
+  const groups=new Map();
+  for(const j of all){
+    if(j.deleted)continue;
+    const p=projOf(j);
+    if(!groups.has(p))groups.set(p,[]);
+    groups.get(p).push(j);
+  }
+  projectTones.clear();projectColours.clear();
+  const used=new Set();
+  for(const p of [...groups.keys()].sort()){
+    let pair;
+    try{pair=localStorage.getItem(brandKey(p))}catch{}
+    if(validSwatch(pair))projectColours.set(p,pair);
+    const brand=companyTone(p,groups.get(p));
+    if(brand){projectTones.set(p,brand);continue}
+    const i=toneIndex(p),pool=houseTones;
+    const tone=pool.slice(i).concat(pool.slice(0,i)).find(k=>!used.has(k))||pool[i];
+    projectTones.set(p,tone);used.add(tone);
   }
 }
-function projectTone(name){return name?(projectTones.get(name)||"teal"):"all"}
-
+function projectTone(p){return !p?"all":projectColours.has(p)?"custom":projectTones.get(p)||companyTone(p)||houseTones[toneIndex(p)]}
+function brandStyle(p){return Object.entries(swatchVars(projectColours.get(p))).map(([k,v])=>k+":"+v+";").join("")}
+function brandAttr(p){
+  const vars=brandStyle(p);
+  return 'data-project-tone="'+projectTone(p)+'"'+(vars?' style="'+vars+'"':'');
+}
+function clientHref(p,token){
+  const tone=projectTone(p),pair=projectColours.get(p);
+  // The existing link works without any extra parameters for clients with recognised names.
+  const palette=pair||(houseTones.includes(tone)&&tone!==houseTones[toneIndex(p)]?tone:"");
+  return CLIENT_BASE+token+(palette?"&palette="+palette:"");
+}
+function editBrand(p){
+  const exact=projectColours.get(p);
+  const samples={google:["4285f4","fbbc05"],amazon:["232f3e","ff9900"],experian:["1d4f91","e80070"]};
+  const start=exact?exact.split("."):samples[projectTone(p)]||["19385d","60cfcd"];
+  show(`<button class="x" type="button" aria-label="Close">×</button><h2>Brand colours</h2>
+    <div id="brandSample" ${brandAttr(p)}><strong>${esc(p)}</strong></div>
+    <div class="brandFields">${["Primary","Accent"].map((label,i)=>`<div><label for="brandHex${i}">${label}</label><div class="brandInput"><input id="brandPick${i}" type="color" aria-label="Choose ${label.toLowerCase()} colour" value="#${start[i]}"><input id="brandHex${i}" type="text" value="#${start[i].toUpperCase()}" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false"></div></div>`).join("")}</div>
+    <p class="note">These colours apply on this device and to links you copy here. Existing links keep their colours. Light colours darken behind white text.</p>
+    <div class="row"><button type="button" class="btn" id="brandSave" disabled>Save colours</button><button type="button" class="btn ghost" id="brandAuto">Use automatic colours</button></div><p id="brandHelp" class="msg" role="status"></p>`,"brand");
+  const sample=$("brandSample"),save=$("brandSave"),help=$("brandHelp");
+  function read(){return [0,1].map(i=>$("brandHex"+i).value.trim().replace(/^#/,"").toLowerCase()).join(".")}
+  function update(){
+    const pair=read(),valid=validSwatch(pair);
+    save.disabled=!valid;
+    help.textContent=valid?"":"Enter six hexadecimal digits per colour.";
+    if(!valid)return;
+    sample.dataset.projectTone="custom";
+    for(const [key,val] of Object.entries(swatchVars(pair)))sample.style.setProperty(key,val);
+  }
+  for(const i of [0,1]){
+    const pick=$("brandPick"+i),hex=$("brandHex"+i);
+    pick.oninput=()=>{hex.value=pick.value.toUpperCase();update()};
+    hex.oninput=()=>{if(/^#?[0-9a-f]{6}$/i.test(hex.value))pick.value="#"+hex.value.slice(-6);update()};
+  }
+  function applyChoice(pair){
+    try{if(pair)localStorage.setItem(brandKey(p),pair);else localStorage.removeItem(brandKey(p))}
+    catch{help.textContent="This browser could not save a preference.";return}
+    close();render();toast(pair?"Brand colours saved on this device.":"Automatic colours restored.");
+  }
+  save.onclick=()=>{if(validSwatch(read()))applyChoice(read())};
+  $("brandAuto").onclick=()=>applyChoice("");
+}
+$("list").addEventListener("click",e=>{
+  const control=e.target.closest("[data-brand-edit]");
+  if(control){e.stopPropagation();editBrand(control.dataset.brandEdit)}
+});
 
 function render(){
   ovInitialProject();
@@ -3670,7 +3835,7 @@ function waText(j,link){const p=projOf(j),what=(j.elements||[]).filter(e=>e.name
   return `Hello, an update from Tactile Artworks.\n\n${p}${j.client&&j.client!==p?" · "+j.client:""}\nJob ${j.no}${what?": "+what:""}\nStatus: ${TELL[j.stage]||j.stage}.\n\nPhotos and live status: ${link}\n\nThank you.`}
 function tellHtml(j){const s=(shareCache||[]).find(x=>x.project===projOf(j));
   if(!shareCache)return `<div class="tell" id="tellBox"><span class="note">Loading the client link…</span></div>`;
-  return `<div class="tell" id="tellBox">${s?`<a class="btn wa" id="waGo" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(j,CLIENT_BASE+s.token))}">Send client update on WhatsApp</a>`:`<button class="btn ghost" type="button" id="waMake">Make a client link for ${esc(projOf(j))}</button>`}${toldTxt(j)}<p class="note">Opens WhatsApp with the message ready: pick the client's chat and send. The link shows only this project's jobs and photos.</p></div>`}
+  return `<div class="tell" id="tellBox">${s?`<a class="btn wa" id="waGo" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(j,clientHref(projOf(j),s.token)))}">Send client update on WhatsApp</a>`:`<button class="btn ghost" type="button" id="waMake">Make a client link for ${esc(projOf(j))}</button>`}${toldTxt(j)}<p class="note">Opens WhatsApp with the message ready: pick the client's chat and send. The link shows only this project's jobs and photos.</p></div>`}
 async function markTold(id){const j=jobs.find(x=>x._id===id);if(!j)return;try{const me=await myName();apply(await api("patchJob",j.no,{told:{stage:j.stage,at:today(),by:me},byName:me}))}catch(e){}}
 function toldTxt(j){const t=j.told;return t&&t.stage===j.stage?`<span class="told">Client told ✓</span>`:""}
 /* weekly review: full screen, tap right for next, left for back */
@@ -3719,11 +3884,11 @@ function clientReport(p){
     ${j.signoff?`<p class="crt"><b>Installed and accepted by ${esc(j.signoff.name)}</b> · ${esc(fmtAt(j.signoff.at))}</p>`:(j.site&&j.site.on?`<p class="crt">Installation planned ${esc(nice(j.site.on))}</p>`:"")}
     ${pics.length?`<div class="crp">${pics.map(d=>`<img src="${esc(imgUrl(d.id,500))}" alt="Photo of job ${esc(j.no)}" loading="eager">`).join("")}</div>`:""}</section>`}).join("");
   $("crep").innerHTML=`<div class="crbar noprint"><button class="btn" type="button" id="crPrint">Print / Save as PDF</button><button class="btn ghost" type="button" id="crClose">Close</button><span>On iPhone: Print, then pinch the preview out and Share to save the PDF.</span></div>
-  <div class="crdoc"><div class="crtop">${logo?`<img src="${logo}" alt="Tactile Artworks">`:""}<div><h1>${esc(p)}</h1><p>Progress report · ${esc(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}))}</p></div></div>
+  <div class="crdoc" ${brandAttr(p)}><div class="crtop">${logo?`<img src="${logo}" alt="Tactile Artworks">`:""}<div><h1>${esc(p)}</h1><p>Progress report · ${esc(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}))}</p></div></div>
   <div class="crtiles"><div><b>${L.length}</b><span>jobs</span></div><div><b>${pcs||"–"}</b><span>pieces</span></div><div><b>${done}</b><span>installed or completed</span></div><div><b>${L.length?Math.round(100*done/L.length):0}%</b><span>done</span></div></div>
   <p class="crsum">${Object.entries(by).map(([w,n])=>`${n} ${esc(w.toLowerCase())}`).join(" · ")}</p>
   ${rows||"<p>No jobs in this project yet.</p>"}
-  <p class="crft">Tactile Artworks · live status: ${esc((shareCache||[]).find(s=>s.project===p)?CLIENT_BASE+(shareCache||[]).find(s=>s.project===p).token:"ask us for your project link")}</p></div>`;
+  <p class="crft">Tactile Artworks · live status: ${esc((shareCache||[]).find(s=>s.project===p)?clientHref(p,(shareCache||[]).find(s=>s.project===p).token):"ask us for your project link")}</p></div>`;
   $("crep").classList.remove("hide");document.body.classList.add("crOn");
   $("crPrint").onclick=()=>window.print();$("crClose").onclick=()=>{$("crep").classList.add("hide");document.body.classList.remove("crOn")};
   if(!shareCache)loadShares().then(()=>{if(!$("crep").classList.contains("hide"))clientReport(p)});
@@ -3969,11 +4134,11 @@ async function doMerge(){const to=$("mgTo").value,list=jobs.filter(j=>projOf(j)=
   for(const j of list){m.textContent=`Moving ${done+1} of ${list.length}…`;try{apply(await api("patchJob",j.no,{project:to,byName:me}));done++}catch(e){m.className="msg err";m.textContent="Stopped: "+(e&&e.message||"try again");return}}
   setProj(to);close();toast(`${done} job${done==1?"":"s"} moved into ${to}.`);render()}
 async function shareSheet(p){
-  show(`<button class="x" aria-label="Close">×</button><h2>Client link</h2><p class="sub">${esc(p)}</p>
+  show(`<button class="x" aria-label="Close">×</button><h2>Client link</h2><div class="brandShare" ${brandAttr(p)}><b>${esc(p)}</b></div>
   <p style="margin:0 0 6px">The client sees <b>only this project</b>: job numbers, items and quantities, stage, dates and photos. No notes, names, files or other projects. It updates live.</p>
   <div id="shIn"><p class="msg">Making the link…</p></div>`);
   const panel=$("shIn");
-  try{const r=await api("shareLink",p);const url=CLIENT_BASE+r.token;
+  try{const r=await api("shareLink",p);const url=clientHref(p,r.token);
     if($("shIn")!==panel)return;
     $("shIn").innerHTML=`<div class="shbox"><input class="in" id="shUrl" readonly value="${esc(url)}"><button class="btn" id="shCopy">Copy</button></div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" target="_blank" rel="noopener" href="https:${SL2}wa.me/?text=${encodeURIComponent("Live status of your project "+p+" from Tactile Artworks: "+url)}">Send on WhatsApp</a>
@@ -5391,7 +5556,7 @@ function projectTypes(project,counts,source){
       <span class="kind-gauge" aria-hidden="true">${parts}</span>
     </button>`;
   }
-  return `<div class="job-kinds" data-project-tone="${projectTone(project)}" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" style="--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>`;
+  return `<div class="job-kinds" data-project-tone="${projectTone(project)}" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" style="${brandStyle(project)}--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>`;
 }
 function allTypesPicker(rows,base){
   const el=$("allKinds");
@@ -7773,7 +7938,7 @@ const mdTarget=location.hash.startsWith("#medium=");
 let ovTarget=mdTarget||location.hash.startsWith("#overview=")?new URLSearchParams(location.hash.slice(1)).get(mdTarget?"medium":"overview"):null;
 function mdProjects(names,map,total){
   if(CLEAN)return focusBoard.projects(names,map,total);
-  const tab=(p,n,stuck)=>`<button type="button" class="pj" data-project-tone="${projectTone(p)}" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}"><span>${esc(p||"All projects")}</span><small>${n}</small>${stuck?`<em>${stuck} stuck</em>`:""}</button>`;
+  const tab=(p,n,stuck)=>`<button type="button" class="pj" ${brandAttr(p)} data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}"><span>${esc(p||"All projects")}</span><small>${n}</small>${stuck?`<em>${stuck} stuck</em>`:""}</button>`;
   return tab("",total,names.reduce((v,p)=>v+map[p].hot,0))+names.map(p=>tab(p,map[p].n,map[p].hot)).join("");
 }
 function ovInitialProject(){
@@ -7902,7 +8067,7 @@ function ovProjectMatrix(groups){
   const labs=["Design","Pre-check","Production","QC / Dispatch","Install"];
   return `<div class="ov-matrix"><div class="ov-line ov-label"><span>Project</span><span>Jobs</span>${labs.map((s,i)=>`<span class="ov-s${i}">${s}</span>`).join("")}<span>Late</span><span>Deadline</span></div>${names.map(p=>{
     const g=groups.get(p),c=ovCount(g),d=dlOf(p);
-    return `<button class="ov-line ov-open" data-project-tone="${projectTone(p)}" type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${esc(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Pre-check","Production","QC / Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
+    return `<button class="ov-line ov-open" ${brandAttr(p)} type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${esc(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Pre-check","Production","QC / Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
   }).join("")}</div>`;
 }
 // Project totals and the daily pace always use live work, even during a search.
@@ -7927,12 +8092,13 @@ function projectHeading(p,all,shown){
   if(CLEAN)return focusBoard.projectHeader(p,all,shown);
   const c=ovCount(all),name=esc(p),hasDate=all.length&&dlOf(p);
   const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="desk-stuck">${deskIcon("stuck",14)}${c.stuck} stuck</span>`:""}${c.late?`<span class="desk-late">${deskIcon("clock",14)}${c.late} overdue</span>`:""}`;
-  return `<div class="ph" data-project-tone="${projectTone(p)}"><div class="project-ribbon">
+  return `<div class="ph" ${brandAttr(p)}><div class="project-ribbon">
     <div class="project-caption"><h3>${name}</h3><div class="desk-metrics">${counts}${shown!==all.length||filter==="done"?`<span class="shown-count">${shown} shown</span>`:""}</div></div>
     <div class="desk-tools" role="group" aria-label="${name} actions">
       ${all.length&&!hasDate?dlPill(p,all):""}
       <button type="button" class="shr mg" data-merge="${name}">${deskIcon("merge")}Merge</button>
       <button type="button" class="shr mg" data-rep="${name}">${deskIcon("report")}Report</button>
+        <button type="button" class="shr mg" data-brand-edit="${name}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.5-3.5A2.2 2.2 0 0 1 16 14h2c2 0 3-1 3-3 0-4-4-8-9-8Z"/><circle cx="8" cy="9" r="1"/><circle cx="13" cy="7" r="1"/><circle cx="17" cy="10" r="1"/><circle cx="6.5" cy="14" r="1"/></svg>Brand colours</button>
       <button type="button" class="shr" data-share="${name}">${deskIcon("chain")}Client link</button>
     </div></div>${hasDate?dlPill(p,all):""}</div>`;
 }
@@ -7997,7 +8163,7 @@ const focusBoard=(()=>{
       const d=p&&dlOf(p),caption=p?dateLabel(d)||"No deadline":hot?hot+" stuck":"Live jobs";
       const moved=L.filter(j=>stepIx(j.stage)>=2).length,percent=n?Math.round(100*moved/n):0;
       const detail=moved+" of "+n+" live jobs in production or beyond";
-      return `<button type="button" class="pj focus-project" data-project-tone="${projectTone(p)}" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}" title="${esc(detail+(p&&hot?" · "+hot+" stuck":"")+(d?" · Due "+nice(d):""))}">
+      return `<button type="button" class="pj focus-project" ${brandAttr(p)} data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}" title="${esc(detail+(p&&hot?" · "+hot+" stuck":"")+(d?" · Due "+nice(d):""))}">
         <span>${esc(p||"All projects")}</span><small>${n}</small>
         <i class="focus-meter" aria-hidden="true"><i style="width:${percent}%"></i></i>
         <span class="focus-stat"><strong aria-label="${esc(detail)}">${percent}%</strong><em class="${d&&days(today(),d)<=0?"urgent":""}">${esc(caption)}</em></span></button>`;
@@ -8016,7 +8182,7 @@ const focusBoard=(()=>{
   function projectHeader(p,all,shown){
     const c=ovCount(all),name=esc(p),hasDate=all.length&&fxwDate(dlOf(p)),d=hasDate?dlOf(p):"",left=hasDate?days(today(),d):Infinity;
     const extra=shown!==all.length||filter==="done";
-    return `<div class="ph" data-project-tone="${projectTone(p)}">
+    return `<div class="ph" ${brandAttr(p)}>
       <div class="focus-heading">
         <div class="focus-project-name"><h3>${name}</h3><span><b>${all.length}</b> job${all.length===1?"":"s"}${c.qty?` · <b>${ovN(c.qty)}</b> ${c.qty===1?"piece":"pieces"}`:""}${extra?` · ${shown} shown`:""}</span></div>
         ${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:""}
@@ -8026,6 +8192,7 @@ const focusBoard=(()=>{
       <div class="focus-actions"${openProjects.has(p)?"":" hidden"}>
         ${hasDate&&canWrite?`<button type="button" data-dl="${name}">${deskIcon("date")}Edit deadline</button>`:all.length?dlPill(p,all):""}
         <button type="button" data-rep="${name}">${deskIcon("report")}Report</button>
+        <button type="button" data-brand-edit="${name}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.5-3.5A2.2 2.2 0 0 1 16 14h2c2 0 3-1 3-3 0-4-4-8-9-8Z"/><circle cx="8" cy="9" r="1"/><circle cx="13" cy="7" r="1"/><circle cx="17" cy="10" r="1"/><circle cx="6.5" cy="14" r="1"/></svg>Brand colours</button>
         <button type="button" data-merge="${name}">${deskIcon("merge")}Merge</button>
         <span>${c.stuck} stuck · ${c.late} overdue</span>
       </div>
