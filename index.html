@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170839">
-<script>(function(){var B="202612170839",busy=false;
+<meta name="tjs-build" content="202612170902">
+<script>(function(){var B="202612170902",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -1351,7 +1351,6 @@ body #projs .pj small::after{content:" jobs";font-weight:500}
 body #projs .pj[aria-pressed=true] em{color:light-dark(#ff9da6,#a01024)}
 body.md-cards #list .jobs-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 14px;align-items:stretch;justify-content:center;font-family:Montserrat,var(--ov-sans);line-height:1.25}
 body.md-cards #list .tk{padding:5px 5px 7px;gap:4px;border-radius:13px;scroll-margin-top:calc(var(--barH,90px) + 75px);line-height:1.22}
-body.md-cards #list .tk>*:not(.cover):not(.top):not(.tkdel){margin-inline:4px}
 body.md-cards #list .tk .cover{width:100%;aspect-ratio:1.32;flex-shrink:0;border-radius:9px}
 body.md-cards #list .tk .cover img{padding:2px}
 body.md-cards #list .tk .cover img.fit{padding:0}
@@ -2146,6 +2145,323 @@ body .bar #q::placeholder{color:var(--soft)}
 
 
 </style>
+<style>
+/* Job board */
+section[aria-label="Jobs"]{
+ --desk-bg:light-dark(#f5f6f8,#101115);--desk-edge:light-dark(#dfe4eb,#343b46);--desk-ink:light-dark(#162137,#f1f5fc);
+ --desk-dim:light-dark(#59677c,#b5bfd1);--desk-soft:light-dark(#f2f5f9,#242a35);--desk-red:light-dark(#ba2840,#ff9aab);
+ --desk-warm:light-dark(#945215,#ffd091);--desk-raised:0 1px 2px #14223707,0 4px 12px #14223704;
+ --desk-ui:var(--ov-sans);--desk-display:Montserrat,var(--ov-sans);
+}
+.desk-icon{pointer-events:none;flex-shrink:0;vertical-align:middle}
+body section[aria-label=Jobs] .bar:has(#dashBack){
+ --ctl:44px;--round:11px;column-gap:8px;row-gap:9px;padding:9px 0 8px;
+ background:var(--desk-bg);align-items:center;isolation:isolate;
+}
+body .bar :is(#dashBack,#jobSize,#q,#woBtn,#addBtn){
+ min-height:var(--ctl);height:var(--ctl);border-radius:var(--round);font:670 14px/1.2 var(--desk-ui);
+ letter-spacing:-.008em;border:1px solid var(--desk-edge);box-shadow:var(--desk-raised);margin:0;min-width:0;
+ padding-block:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;
+}
+body .bar :is(#dashBack,#woBtn,#q){background:var(--card);color:var(--desk-ink)}
+body .bar #woBtn{width:var(--ctl);padding:0}
+body .bar #dashBack{gap:6px}
+body .bar #jobSize{
+ appearance:none;-webkit-appearance:none;display:block;background:#212e45 url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%221.9%22%3E%3Cpath%20d=%22M6%209l6%206%206-6%22/%3E%3C/svg%3E") right 7px center / 15px no-repeat;
+ border-color:#212e45;color:white;padding:0 21px 0 11px;text-align:left;font-size:13px;
+}
+body .bar #addBtn{gap:5px;background:#c32f46;color:white;border-color:#b9293e;padding:0 16px;font-weight:700;box-shadow:0 3px 8px #9a2b3c21}
+body .bar #addBtn:hover{background:#ae2339}
+body .bar .desk-search{display:block;position:relative;margin:0;padding:0;min-width:0}
+body .bar .desk-search svg{position:absolute;width:19px;height:19px;left:14px;top:50%;transform:translateY(-50%);color:var(--desk-dim);pointer-events:none}
+body .bar .desk-search #q{font:450 16px var(--desk-ui);padding:0 10px 0 43px;display:block;letter-spacing:0}
+body .bar .desk-search #q::placeholder{font-size:15px;color:var(--desk-dim);opacity:.95}
+body .bar .desk-search #q:focus{outline:2px solid var(--dash-blue);outline-offset:1px}
+body .bar #qchips{gap:7px;padding:0;scroll-padding:4px}
+body .bar #qchips .qc{
+ color:var(--desk-ink);border-radius:10px;display:inline-flex;align-items:center;gap:6px;
+ background:var(--card);border:1px solid var(--desk-edge);padding:4px 11px;min-height:36px;
+ font:620 13px/1.2 var(--desk-ui);white-space:nowrap;letter-spacing:0;
+}
+body .bar #qchips .qc svg{color:var(--desk-dim)}
+body .bar #qchips .qc b{
+ font:740 12px/1 var(--desk-ui);font-variant-numeric:tabular-nums;margin:0;
+ background:var(--desk-soft);border-radius:6px;min-width:21px;padding:4px 5px;text-align:center
+}
+body .bar #qchips .qc[data-qf=over] b{background:var(--redbg);color:var(--desk-red)}
+body .bar #qchips .qc[data-qf=over] svg{color:var(--desk-red)}
+body .bar #qchips .qc[data-qf=stuck] b{background:var(--ambbg);color:var(--desk-warm)}
+body .bar #qchips .qc[data-qf=stuck] svg{color:var(--desk-warm)}
+body .bar #qchips .qc[data-qf=sel]{margin-left:auto}
+body .bar #qchips .qc[aria-pressed=true]{background:var(--desk-ink);border-color:var(--desk-ink);color:var(--card)}
+body .bar #qchips .qc[aria-pressed=true] svg{color:inherit}
+body .bar #qchips .qc:is(:hover,:focus-visible),body .bar :is(#woBtn,#dashBack):hover{border-color:var(--desk-dim)}
+body .bar #qchips .qc:focus-visible{outline:2px solid var(--dash-blue);outline-offset:-2px}
+body section[aria-label=Jobs] .showing{margin:0 1px 8px;font:550 13px/1.35 var(--desk-ui);color:var(--desk-dim)}
+body section[aria-label=Jobs] #clear{min-height:28px;font:680 13px/1.3 var(--desk-ui);color:var(--desk-red)}
+/* Project identity and actions */
+#list .ph{display:block;border:0;margin:32px 0 0;padding:0 0 11px;background:none}
+#list .ph:first-child{margin-top:0}
+#list .project-ribbon{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:flex;align-items:center;justify-content:space-between;gap:13px 20px;
+ padding:clamp(16px,1.6vw,22px) clamp(18px,1.95vw,30px);border-radius:17px;color:#fff;
+ background:linear-gradient(111deg,#111c30 5%,#1b304b 59%,#16263d 100%);
+ box-shadow:inset 0 0 0 1px #ffffff10,0 3px 9px #13284212;
+}
+#list .project-ribbon::before{
+ content:"";position:absolute;inset:0 12% 0 22%;z-index:-1;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%20610%20144%22%20preserveAspectRatio=%22none%22%20fill=%22none%22%20stroke-width=%22.95%22%20stroke=%22%2389b3d6%22%3E%3Cpath%20d=%22M-96%20156%20Q85%20161%20181%2056.0%20T475%20-18%20M-89%20156%20Q92%20159%20188%2054.4%20T482%20-15%20M-82%20156%20Q99%20157%20195%2052.8%20T489%20-12%20M-75%20156%20Q106%20155%20202%2051.2%20T496%20-9%20M-68%20156%20Q113%20153%20209%2049.6%20T503%20-6%20M-61%20156%20Q120%20151%20216%2048.0%20T510%20-3%20M-54%20156%20Q127%20149%20223%2046.4%20T517%200%20M-47%20156%20Q134%20147%20230%2044.8%20T524%203%20M-40%20156%20Q141%20145%20237%2043.2%20T531%206%20M-33%20156%20Q148%20143%20244%2041.6%20T538%209%20M-26%20156%20Q155%20141%20251%2040.0%20T545%2012%20M-19%20156%20Q162%20139%20258%2038.4%20T552%2015%20M-12%20156%20Q169%20137%20265%2036.8%20T559%2018%20M-5%20156%20Q176%20135%20272%2035.2%20T566%2021%20M2%20156%20Q183%20133%20279%2033.6%20T573%2024%20M9%20156%20Q190%20131%20286%2032.0%20T580%2027%20M16%20156%20Q197%20129%20293%2030.4%20T587%2030%20M23%20156%20Q204%20127%20300%2028.8%20T594%2033%20M30%20156%20Q211%20125%20307%2027.2%20T601%2036%20M37%20156%20Q218%20123%20314%2025.6%20T608%2039%20M44%20156%20Q225%20121%20321%2024.0%20T615%2042%20M51%20156%20Q232%20119%20328%2022.4%20T622%2045%20M58%20156%20Q239%20117%20335%2020.8%20T629%2048%20M65%20156%20Q246%20115%20342%2019.2%20T636%2051%20M72%20156%20Q253%20113%20349%2017.6%20T643%2054%20M79%20156%20Q260%20111%20356%2016.0%20T650%2057%20M86%20156%20Q267%20109%20363%2014.4%20T657%2060%20M93%20156%20Q274%20107%20370%2012.8%20T664%2063%20M100%20156%20Q281%20105%20377%2011.2%20T671%2066%20M107%20156%20Q288%20103%20384%209.6%20T678%2069%20M114%20156%20Q295%20101%20391%208.0%20T685%2072%20M121%20156%20Q302%2099%20398%206.4%20T692%2075%20M128%20156%20Q309%2097%20405%204.8%20T699%2078%20M135%20156%20Q316%2095%20412%203.2%20T706%2081%20M142%20156%20Q323%2093%20419%201.6%20T713%2084%20M149%20156%20Q330%2091%20426%200.0%20T720%2087%20M156%20156%20Q337%2089%20433%20-1.6%20T727%2090%20M163%20156%20Q344%2087%20440%20-3.2%20T734%2093%20M170%20156%20Q351%2085%20447%20-4.8%20T741%2096%20M177%20156%20Q358%2083%20454%20-6.4%20T748%2099%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;opacity:.32;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 47%,transparent 96%);
+ mask-image:linear-gradient(90deg,transparent,#000 47%,transparent 96%);
+}
+#list .project-caption{min-width:0}
+#list .project-caption h3{
+ display:flex;align-items:center;gap:11px;position:relative;margin:0;font:740 clamp(21px,2.18vw,31px)/1.13 var(--desk-display);
+ color:white;letter-spacing:-.038em;overflow-wrap:anywhere;
+}
+#list .project-caption h3::before{
+ content:"";width:5px;height:1em;margin:0 2px 0 4px;flex:none;border-radius:1.5px;background:#ff6174;transform:skewX(-17deg)
+}
+#list .desk-metrics{display:flex;align-items:center;gap:6px 0;flex-wrap:wrap;margin-top:10px;font:550 13px/1.15 var(--desk-ui)}
+#list .desk-metrics span{display:inline-flex;align-items:center;gap:5px;color:#d3ddec;font:inherit;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+#list .desk-metrics span+span{margin-left:13px}
+#list .desk-metrics span+span:not(.shown-count)::before{content:"";width:1px;height:13px;background:#8295b36b;margin-right:8px}
+#list .desk-metrics span b{color:#fff;font-weight:750;font-size:14px}
+#list .desk-metrics .desk-stuck{color:#ffce8e;font-weight:680}
+#list .desk-metrics .desk-late{color:#ffabba;font-weight:680}
+#list .desk-metrics .shown-count{background:#ffffff21;color:white;border:0;border-radius:6px;font-size:12px;font-weight:680;padding:4px 7px}
+#list .desk-tools{display:flex;gap:7px;flex:none;align-items:center;flex-wrap:wrap}
+#list .desk-tools .shr{
+ display:inline-flex;justify-content:center;align-items:center;gap:7px;
+ font:650 13px/1.25 var(--desk-ui);letter-spacing:0;border-radius:10px;margin:0;min-height:39px;
+ padding:7px 12px;border:1px solid #b4c7e33d;white-space:nowrap;background:#ffffff0f;color:#fbfcff;
+}
+#list .desk-tools .shr[data-share]{background:#fff;color:#1a2a43;border-color:#fff;box-shadow:0 2px 5px #0001}
+#list .desk-tools .shr:hover{background:#ffffff26}
+#list .desk-tools .shr[data-share]:hover{background:#dfeaff}
+#list .desk-tools .shr:focus-visible{outline:2px solid white;outline-offset:2px}
+#list .ph .dlb.dg{margin:10px 0 0;box-shadow:0 2px 8px #a900201a;animation:none}
+#list .job-kinds{margin-top:0;gap:clamp(7px,.9vw,13px)}
+#list .kind-pick{box-shadow:var(--desk-raised);border-color:var(--desk-edge);border-radius:13px}
+#list .kind-pick[aria-pressed=true]{border-color:var(--kind-color)}
+#list .kind-pick[aria-pressed=false]:enabled:hover{border-color:var(--kind-tone)}
+#list .kind-pick.kind-all{--kind-color:#18273e}
+#list .kind-pick .kind-gauge{height:4px}
+#list .kind-pick b{font-weight:760}
+#list .kind-pick .kind-name{font-weight:680;letter-spacing:-.02em}
+@media(min-width:926px) and (max-width:1079px){
+ #list .desk-tools .shr{padding:7px 9px;font-size:12px;gap:5px}
+ #list .desk-tools{gap:5px}
+ #list .project-ribbon{gap:10px;padding-inline:16px}
+}
+@media(max-width:925px){
+ body .bar #qchips .qc{gap:4px;padding-inline:8px;font-size:12.5px}
+ body .bar #qchips{gap:5px}
+ body .bar #qchips .qc svg{width:15px}
+ #list .desk-tools .shr{font-size:12px;min-height:37px;padding:6px 9px;gap:5px}
+ #list .desk-tools{gap:5px}
+ #list .desk-metrics{font-size:12px}
+ #list .desk-metrics span+span{margin-left:8px}
+ #list .desk-metrics span+span:not(.shown-count)::before{margin-right:3px}
+ #list .project-ribbon{gap:11px;padding:15px}
+ #list .desk-metrics span b{font-size:13px}
+}
+@media(min-width:701px) and (max-width:925px){
+ #list .desk-tools .shr[data-merge] svg,#list .desk-tools .shr[data-rep] svg{display:none}
+ #list .desk-tools .shr{padding-inline:8px}
+}
+@media(max-width:780px){
+ #list .project-ribbon{flex-wrap:wrap}
+ #list .desk-tools{flex:auto}
+ #list .project-ribbon::before{inset:0 0 0 30%}
+ #list .desk-metrics{margin-top:7px}
+ #list .desk-tools .shr{min-height:34px}
+}
+@media(max-width:700px){
+ body section[aria-label=Jobs] .bar:has(#dashBack){--ctl:39px;--round:9px;gap:7px 4px;padding-block:7px}
+ body .bar :is(#dashBack,#woBtn){width:100%}
+ body .bar #jobSize{font-size:12px;padding-left:6px;padding-right:16px;background-position:right 3px center;background-size:13px}
+ body .bar #addBtn{font-size:12px;padding-inline:7px;gap:3px}
+ body .bar #addBtn svg{width:14px}
+ body .bar #qchips .qc{min-height:34px;padding:4px 8px;font-size:12px}
+ body .bar #qchips .qc b{font-size:11px;padding:3px 4px;min-width:18px}
+ body .bar .desk-search #q{padding-left:31px;padding-right:3px}
+ body .bar .desk-search svg{left:9px;width:16px;height:16px}
+ body .bar .desk-search #q::placeholder{font-size:13px}
+ body section[aria-label=Jobs] .showing,body section[aria-label=Jobs] #clear{font-size:12px}
+ #list .project-caption h3{font-size:19px;gap:7px}
+ #list .project-ribbon{border-radius:14px;gap:11px}
+ #list .desk-tools{flex-wrap:wrap}
+ #list .desk-tools .shr{flex:1}
+ #list .job-kinds{gap:6px}
+}
+@media(max-width:510px){
+ #list .desk-tools .shr{font-size:11.5px;padding:5px 7px;gap:4px}
+ #list .desk-tools .shr:not([data-share]) svg{display:none}
+ #list .desk-tools .shr[data-share] svg{width:14px}
+ #list .project-ribbon{padding:13px 11px}
+ #list .desk-metrics{font-size:11.5px}
+ #list .desk-metrics span{gap:3px}
+ #list .desk-metrics span+span{margin-left:6px}
+ #list .desk-metrics span+span:not(.shown-count)::before{margin-right:3px}
+ #list .desk-metrics svg{width:12px}
+ #list .job-kinds{gap:5px}
+ #list .kind-pick{border-radius:10px}
+ body .bar .desk-search svg{display:none}
+ body .bar .desk-search #q{padding-left:8px}
+ body .bar #qchips .qc svg{display:none}
+}
+@media(max-width:365px){
+ #list .desk-tools:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,1fr)}
+ #list .desk-tools .shr svg,#list .desk-metrics svg{display:none}
+ #list .desk-metrics{font-size:11px}
+ #list .desk-metrics span b{font-size:11.5px}
+ #list .desk-metrics span+span{margin-left:5px}
+ #list .desk-metrics span+span:not(.shown-count)::before{margin-right:2px}
+ body .bar #jobSize{font-size:11px;padding-left:4px}
+ body .bar #addBtn{padding-inline:4px;font-size:11px}
+ #list .job-kinds{gap:4px}
+}
+/* Artwork cards. Keep the preview, quantity, and production stage in a
+   consistent order, with separate file and action controls. */
+body #list .jobs-grid .tk{
+  --gutter:14px;--radius:16px;--body-text:14px;--num:26px;--badge:11px;--info:13px;
+  --metrics:clamp(22px,9.3cqw,32px);--area:clamp(21px,8.2cqw,30px);
+  --art-button:32px;
+  padding:0 0 var(--gutter);gap:7px;line-height:1.28;min-width:0;
+  background:var(--card);border:1px solid var(--desk-edge);border-radius:var(--radius);
+  box-shadow:0 1px 2px #12203608,0 4px 14px #1d2f4808;color:var(--desk-ink);
+  font-family:var(--desk-ui);font-variant-numeric:tabular-nums;
+}
+body.md-cards #list .jobs-grid .tk{
+  --gutter:11px;--radius:14px;--body-text:13px;--num:21px;--badge:10.5px;--info:12px;
+  --metrics:clamp(18px,8.7cqw,23px);--area:clamp(17px,8.1cqw,22px);
+  --art-button:29px;gap:6px
+}
+body #list .jobs-grid .tk:is(.f-stuck,.f-over){border-color:var(--desk-edge)}
+body #list .jobs-grid .tk:not(.sel):hover{border-color:light-dark(#bac5d6,#647391);box-shadow:0 6px 22px #192d4a12;transform:translateY(-1px)}
+body #list .jobs-grid .tk>*:not(.cover):not(.tkdel){margin-inline:var(--gutter)}
+body #list .jobs-grid .tk .cover{
+ margin:0;width:100%;height:auto;aspect-ratio:1.5;flex-shrink:0;border-radius:0;border:0;
+ border-bottom:1px solid var(--desk-edge);background:#fff;isolation:isolate;
+}
+body.md-cards #list .jobs-grid .tk .cover{aspect-ratio:1.42}
+body #list .jobs-grid .tk .cover.none{background:linear-gradient(148deg,var(--desk-soft),var(--card))}
+body #list .jobs-grid .tk .cover.none span{background:transparent;gap:6px;color:var(--desk-dim);font:600 12px/1.2 var(--desk-ui)}
+body #list .jobs-grid .tk .cover.none span::before{width:17px;height:17px}
+body #list .jobs-grid .tk .cover img:not(.fit){padding:6px;object-fit:contain;background:white}
+body #list .jobs-grid .tk .cover b{bottom:7px;right:8px;border-radius:7px;font:650 11px/1.1 var(--desk-ui);padding:5px 8px;background:#152338da;color:#fff}
+body #list .jobs-grid .tk .tkdel,body #list .jobs-grid .tk .cover:not(.none)::after{
+ box-sizing:border-box;width:var(--art-button);height:var(--art-button);min-width:var(--art-button);
+ border:1px solid #122b4a22;border-radius:9px;top:8px;right:8px;
+ background:#ffffffed url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23243044%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%221.9%22%3E%3Cpath%20d=%22M4%2010V4h6m4%200h6v6m0%204v6h-6M4%2014v6h6%22/%3E%3C/svg%3E") center / 16px no-repeat;
+ box-shadow:0 1px 4px #24365016;opacity:1
+}
+body #list .jobs-grid .tk .tkdel{
+ right:auto;left:8px;margin:0;padding:0;background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23243044%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%221.9%22%3E%3Cpath%20d=%22M3%206h18M9%206V3h6v3M6%206l1%2015h10l1-15%20M10%2010v7m4-7v7%22/%3E%3C/svg%3E");background-size:15px;
+ font-size:0;
+}
+body #list .jobs-grid .tk .tkdel:is(:focus-visible,:hover):not(.arm){background-color:#ffe5e9;border-color:#cc3b51}
+body #list .jobs-grid .tk .tkdel.arm{width:auto;min-width:74px;height:34px;padding:0 11px;line-height:1.2;background:#bd253e;color:white;font:700 13px var(--desk-ui)}
+body #list.selmode .jobs-grid .tk .cover::after{display:none}
+body #list .jobs-grid .tk .top{margin-block:5px 0;padding:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+body #list .jobs-grid .tk .no{font:800 var(--num)/1.1 var(--desk-display);letter-spacing:-.045em;overflow-wrap:anywhere}
+body #list .jobs-grid .tk .no::before{content:"JOB";color:var(--desk-dim);font:720 10.5px/1 var(--desk-ui);letter-spacing:.075em;vertical-align:2px;margin-right:5px}
+body #list .jobs-grid .tk .flag{
+ border-radius:7px;border:0;padding:5px 7px;text-transform:none;font:710 var(--badge)/1.15 var(--desk-ui);
+ letter-spacing:0;gap:5px;white-space:normal;overflow-wrap:anywhere;
+}
+body #list .jobs-grid .tk .flag::before{flex:none;height:6px;width:6px}
+body #list .jobs-grid .tk .flag.stuck{color:var(--desk-red);background:light-dark(#ffeaee,#451a25)}
+body #list .jobs-grid .tk .flag.over{color:var(--desk-warm);background:light-dark(#fff2dc,#3f2d1a)}
+body #list .jobs-grid .tk .flag.unk{color:var(--desk-dim);background:var(--desk-soft)}
+body #list .jobs-grid .tk .cl{margin-top:-1px;font:600 var(--info)/1.25 var(--desk-ui);text-transform:none;letter-spacing:0;color:var(--desk-dim);display:flex;align-items:baseline;gap:6px;justify-content:space-between}
+body #list .jobs-grid .tk .cl .card-loc{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body #list .jobs-grid .tk .tyt{font-weight:650;flex:none;color:var(--desk-dim)}
+body #list .jobs-grid .tk .els{gap:3px;margin-block:1px}
+body #list .jobs-grid .tk .el,body #list .jobs-grid .tk .it{color:var(--desk-ink);font:510 var(--body-text)/1.28 var(--desk-ui);letter-spacing:-.01em;gap:5px}
+body #list .jobs-grid .tk .el{grid-template-columns:auto minmax(0,1fr)}
+body #list .jobs-grid .tk .el b{font-size:var(--body-text);font-weight:720;color:var(--desk-ink)}
+body #list .jobs-grid .tk .el b::after{content:"×";margin-left:2px;color:var(--desk-dim);font-weight:500}
+body #list .jobs-grid .tk .el small{font-size:calc(var(--info) - 1px)}
+body #list .jobs-grid .tk .qtyhi{
+  margin-block:2px;display:flex;align-self:stretch;align-items:center;justify-content:space-around;
+  width:auto;max-width:none;gap:6px 5px;padding:9px 5px;background:var(--desk-soft);
+  border-radius:10px;overflow:visible;flex-wrap:wrap;
+}
+body #list .jobs-grid .tk .qtyhi em{flex:auto;justify-content:center;align-items:baseline;gap:4px;flex-direction:row;white-space:nowrap;min-width:0}
+body #list .jobs-grid .tk .qtyhi i{display:none}
+body #list .jobs-grid .tk .qtyhi em+i+em{border-left:1px solid light-dark(#d6dde7,#404958);padding-inline-start:5px}
+body #list .jobs-grid .tk .qtyhi em b{font:750 var(--metrics)/1.05 var(--desk-display);color:var(--desk-ink);font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+body #list .jobs-grid .tk .qtyhi em b.sfb{font-size:var(--area)}
+body #list .jobs-grid .tk .qtyhi em span{font:640 12px/1.05 var(--desk-ui);letter-spacing:-.01em;color:var(--desk-dim);opacity:1}
+body #list .jobs-grid .tk .meta{font:550 var(--info)/1.28 var(--desk-ui);margin-block:0;gap:5px 10px;align-items:center;color:var(--desk-dim)}
+body #list .jobs-grid .tk .meta:not(.card-detail){justify-content:space-between;gap:4px}
+body #list .jobs-grid .tk .meta .at{font-size:var(--info)}
+body #list .jobs-grid .tk .meta .pill{border-radius:6px;background:color-mix(in srgb,var(--sc,var(--desk-ink)) 11%,var(--card));color:color-mix(in srgb,var(--sc,var(--desk-ink)) 75%,var(--desk-ink));padding:4px 7px;font:720 var(--info)/1.1 var(--desk-ui);text-transform:none;letter-spacing:0}
+body #list .jobs-grid .tk .prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-block:0 1px}
+body #list .jobs-grid .tk .prog i{height:4px;border-radius:5px;background:var(--dash-track)}
+body #list .jobs-grid .tk .prog .d{background:var(--sc,var(--ink))}
+body #list .jobs-grid .tk .prog .c{background:var(--desk-red)}
+body #list .jobs-grid .tk .fx-status{font:630 var(--info)/1.22 var(--desk-ui);letter-spacing:0;gap:5px;align-items:center}
+body #list .jobs-grid .tk .fx-risk::before{height:6px;width:6px;margin-right:6px}
+body #list .jobs-grid .tk .fx-note{color:var(--desk-warm);font-weight:590}
+body #list .jobs-grid .tk .fx-note::before{
+ content:"";display:inline-block;width:14px;height:14px;vertical-align:-2px;background:currentColor;margin-right:5px;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23243044%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%221.9%22%3E%3Cpath%20d=%22M12%203L2%2021h20L12%203z%20M12%2010v4m0%203v.2%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23243044%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%221.9%22%3E%3Cpath%20d=%22M12%203L2%2021h20L12%203z%20M12%2010v4m0%203v.2%22/%3E%3C/svg%3E") center/contain no-repeat
+}
+body #list .jobs-grid .tk .fx-links{gap:6px;margin-block:1px}
+body #list .jobs-grid .tk .fx-links :is(a,button){
+  min-height:36px;border:1px solid var(--desk-edge);border-radius:8px;font:700 12px/1.15 var(--desk-ui);
+  gap:6px;padding:4px 6px;background:var(--card);color:var(--desk-ink);align-items:center;
+}
+body #list .jobs-grid .tk .fx-links :is(a,button)::before{
+ content:"";width:15px;height:15px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23243044%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%221.9%22%3E%3Cpath%20d=%22M5%203h9l5%205v13H5z%20M13%203v6h6%20M9%2013h6m-6%204h4%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%23243044%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%221.9%22%3E%3Cpath%20d=%22M5%203h9l5%205v13H5z%20M13%203v6h6%20M9%2013h6m-6%204h4%22/%3E%3C/svg%3E") center/contain no-repeat
+}
+body #list .jobs-grid .tk .fx-links .fx-pdf,body #list .jobs-grid .tk .fx-links [data-fx-many=pdf]{color:var(--desk-red)}
+body #list .jobs-grid .tk .fx-links .fx-cdr,body #list .jobs-grid .tk .fx-links [data-fx-many=cdr]{color:light-dark(#067061,#78dacc)}
+body #list .jobs-grid .tk .fx-links :is(a,button):hover{background:var(--desk-soft);border-color:currentColor}
+body #list .jobs-grid .tk .meta.card-detail{margin-block:1px 2px;font-size:calc(var(--info) - .5px);gap:4px 9px;overflow-wrap:anywhere}
+body #list .jobs-grid .tk .meta .upd{font:inherit;color:inherit;margin:0;gap:4px}
+body #list .jobs-grid .tk .card-detail .nopic,body #list .jobs-grid .tk .card-detail .nomat{font-size:11px}
+body #list .jobs-grid .tk .whyb,body #list .jobs-grid .tk .whyr{font:650 12px/1.2 var(--desk-ui);border-radius:8px;padding:6px 9px;white-space:normal;min-height:33px;overflow-wrap:anywhere}
+body #list .jobs-grid .tk .qm{font:690 14px/1.1 var(--desk-ui);min-height:39px;background:#192942;color:#fff;border:1px solid transparent;border-radius:9px;white-space:normal;letter-spacing:0}
+body #list .jobs-grid .tk .qm.warn{background:var(--ambbg);border-color:color-mix(in srgb,var(--amb) 52%,transparent);color:var(--desk-warm)}
+body #list .jobs-grid .tk .qm:hover{filter:brightness(1.12)}
+@container (max-width:228px){
+ body #list .jobs-grid .tk .no::before{display:none}
+ body #list .jobs-grid .tk .qtyhi em{gap:3px}
+ body #list .jobs-grid .tk .qtyhi em span{font-size:11px}
+ body #list .jobs-grid .tk .top{gap:4px}
+ body #list .jobs-grid .tk .flag{font-size:10px;gap:4px;padding:4px 5px}
+ body #list .jobs-grid .tk .meta .pill{padding:4px 6px}
+}
+@container (max-width:194px){
+ body #list .jobs-grid .tk .qtyhi em{flex-direction:column;align-items:center}
+ body #list .jobs-grid .tk .qtyhi{padding:6px 1px;gap:3px;align-items:center;flex-direction:row}
+ body #list .jobs-grid .tk .qtyhi em b.sfb{font-size:clamp(14px,9.4cqw,18px)}
+ body #list .jobs-grid .tk .qtyhi em span{font-size:10.5px}
+ body #list .jobs-grid .tk .meta .at{font-size:10.5px}
+ body #list .jobs-grid .tk .flag{font-size:9.5px}
+ body #list .jobs-grid .tk .fx-links :is(a,button){gap:3px;padding-inline:3px;font-size:11px}
+ body #list .jobs-grid .tk .fx-links :is(a,button)::before{width:12px}
+ body #list .jobs-grid .tk .fx-links:has(>:nth-child(3)) :is(a,button)::before{display:none}
+}
+@media(max-width:700px){
+ body #list .jobs-grid .tk,body.md-cards #list .jobs-grid .tk{
+  --gutter:8px;--num:18px;--radius:12px;--badge:10px;--body-text:12.5px;--info:11.5px;--art-button:27px;
+  --metrics:clamp(16px,9.3cqw,21px);--area:clamp(15px,8.4cqw,20px);gap:5px
+ }
+ body #list .jobs-grid .tk .cover,body.md-cards #list .jobs-grid .tk .cover{aspect-ratio:1.22}
+ body #list .jobs-grid .tk .qm{font-size:12.5px}
+ body #list .jobs-grid .tk .tkdel{left:5px;top:5px}
+ body #list .jobs-grid .tk .cover:not(.none)::after{right:5px;top:5px}
+}
+@media(prefers-reduced-motion:reduce){body #list .jobs-grid .tk:hover{transform:none;transition:none}}
+
+</style>
 </head>
 <body>
 
@@ -2216,10 +2532,10 @@ body .bar #q::placeholder{color:var(--soft)}
   <div class="bar">
     <button type="button" id="dashBack" aria-label="Back to dashboard and projects" title="Back to projects"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>Projects</span></button>
     <select id="jobSize" aria-label="Job size"><option value="overview">Small</option><option value="medium" selected>Medium</option><option value="cards">Large</option></select>
-    <input id="q" type="search" placeholder="Search jobs, floors, people…" aria-label="Search jobs" enterkeyhint="search" autocomplete="off">
-    <button class="btn ghost wo" id="woBtn" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
+    <label class="desk-search"><input id="q" type="search" placeholder="Search jobs, floors, people…" aria-label="Search jobs" enterkeyhint="search" autocomplete="off"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.6"/><path d="m15.2 15.2 5.6 5.6"/></svg></label>
+    <button class="btn ghost wo" id="woBtn" aria-label="Add a job from its work order" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
     <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
-    <button class="btn" id="addBtn">+ New job</button>
+    <button class="btn" id="addBtn"><svg class="desk-icon" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg>New job</button>
     <div class="qchips" id="qchips" role="group" aria-label="Quick filters"></div>
     <input type="file" id="pfile" class="hide" multiple>
     <input type="file" id="file" class="hide" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.docx,.txt,image/*,application/pdf">
@@ -2228,7 +2544,7 @@ body .bar #q::placeholder{color:var(--soft)}
   <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button><button class="pj" id="flBtn" type="button">▦ Floor progress</button></div>
 
   <div id="ovSummary"></div>
-  <p class="showing"><span id="showing"></span><select id="allKinds" aria-label="Job type across all projects" hidden></select><button id="clear" class="hide">Show all live jobs</button></p>
+  <p class="showing"><span id="showing"></span><select id="allKinds" aria-label="Job type across all projects" hidden></select><button id="clear" class="hide">View all projects</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
   <main><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 </section>
@@ -2358,7 +2674,7 @@ function dlTier(left){return left<0?"t-miss":left<=3?"t-crit":left<=10?"t-red":l
 function dlClock(d){const ms=dlLeftMs(d);if(ms<=0)return "TIME UP";const m=Math.floor(ms/6e4),dd=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return `${dd}d ${String(hh).padStart(2,"0")}h ${String(mm).padStart(2,"0")}m`}
 function dlStats(g){const tot=g.length,notProd=g.filter(x=>["Design","Approval","Pre-production check"].includes(x.j.stage)).length,late=g.filter(x=>x.r&&x.r.late).length;return{tot,notProd,late,prog:tot?Math.round((tot-notProd)/tot*100):0}}
 function dlPill(p,g){const d=dlOf(p);
-  if(!d)return canWrite!==false?`<button type="button" class="shr dlset" data-dl="${esc(p)}">🎯 Set deadline</button>`:"";
+  if(!d)return canWrite!==false?`<button type="button" class="shr dlset" data-dl="${esc(p)}">${deskIcon("date")}Set deadline</button>`:"";
   const left=days(today(),d),S=dlStats(g),t=dlTier(left),workDays=dlWorkDays(d),pace=S.notProd?Math.ceil(S.notProd/Math.max(1,workDays-2)):0;
   const head=left<0?"Deadline missed":left===0?"Deadline is today":left<=3?"Final days":left<=10?"Deadline closing in":"Deadline";
   /* pipeline: jobs by step, widths proportional to job count, labels on the bar (no legend) */
@@ -2454,7 +2770,7 @@ function render(){
   rows.sort((a,b)=>{const pa=/^\d+$/.test(String(a.j.no).trim()),pb=/^\d+$/.test(String(b.j.no).trim());return (pb-pa)||String(b.j.no).localeCompare(String(a.j.no),undefined,{numeric:true})});
   if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week",done:"Finished in the last 7 days"}[filter];
-  $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${proj?proj+" · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
+  $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   const byProject=ovSummary(liveAll,q);
   const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n)+projectTypes(p,typeMatches.get(p),typeTotals.get(p));
   if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
@@ -2462,20 +2778,20 @@ function render(){
     const si=stepIx(j.stage);
     const prog=STEPS.map((s,i)=>`<i class="${i<si||j.stage==="Invoiced"?"d":i===si?"c":""}"></i>`).join("");
     const atTxt=r.at===null?"":`${r.at} day${r.at==1?"":"s"} at ${esc(j.stage)}`;
-    const due=j.stage==="Install"||r.left===null?"":r.left<0?`<b style="color:var(--red)">${-r.left} day${r.left==-1?"":"s"} late</b>`:`Due ${nice(j.due)}`;
+    const due=j.stage==="Install"||j.stage==="Invoiced"||r.left===null?"":`Due ${nice(j.due)}`;
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j),dl=delayOf(j);
     const pfTxt=(pNeed?`<span class="nopic">Photo needed</span>`:"")+(mNeed?`<span class="nomat">Material not entered</span>`:"")+(pf?`<span class="haspf">Production file${pf>1?"s":""} ✓</span>`:["Print","Cut"].includes(j.stage)?`<span class="nopf">No production file</span>`:"");
     const cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,CARD_W))}" crossorigin="anonymous" alt="Picture of job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
-    const nx=nextOf(j.stage);
+    const nx=nextOf(j.stage),flag=fxFlag(j,r),where=cardWhere(j),edited=updTxt(j);
     return `<div class="tk f-${r.f}" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}${canWrite!==false&&db?`<button class="tkdel" type="button" data-del="${esc(j._id)}" aria-label="Delete job ${esc(j.no)}">×</button>`:""}
-      <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
-      <span class="cl">${esc(cardWhere(j))}${cardWhere(j)?" · ":""}<span class="tyt">${jtype(j)}</span></span>${updTxt(j)?`<span class="upd">${updTxt(j)}</span>`:""}
+      <span class="top"><span class="no">${esc(j.no)}</span><span class="flag ${flag.cls}">${flag.text}${r.f==="stuck"&&r.late?" · overdue":""}</span></span>
+      <span class="cl" title="${esc(where)}">${where?`<span class="card-loc">${esc(where)}</span>`:""}<span class="tyt">${jtype(j)}</span></span>
       ${elCard(j)}
       <span class="meta"><span class="pill" title="${esc(stepLbl(j.stage))}">${esc(mdCards?(j.stage===PPC?"Pre-check":j.stage||"No stage"):stepLbl(j.stage))}</span><span class="at" title="${atTxt}">${mdCards&&r.at!==null?(r.at===0?"Today":r.at+" day"+(r.at===1?"":"s")+" here"):atTxt}</span></span>
       <span class="prog">${prog}</span>
       ${fxStatus(j)}${fxLinks(j)}
-      <span class="meta"><span class="due">${due}</span><span class="own">${esc(j.owner)}</span>${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx===PPC?"Pre-check":nx)} →`}</button>`:""}</div>`};
+      <span class="meta card-detail">${due?`<span class="due">${due}</span>`:""}${j.owner?`<span class="own">${esc(j.owner)}</span>`:""}${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}${edited?`<span class="upd">${deskIcon("clock",12)}${edited}</span>`:""}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx===PPC?"Pre-check":nx)} →`}</button>`:""}</div>`};
   const groups={};rows.forEach(x=>{const p=projOf(x.j);(groups[p]=groups[p]||[]).push(x)});
   const gLast=p=>Math.max(...groups[p].map(x=>updT(x.j))),gnames=Object.keys(groups).sort((a,b)=>gLast(b)-gLast(a)||a.localeCompare(b));
   if(q&&rows.length&&String(rows[0].j.no).toLowerCase()===q){
@@ -3286,7 +3602,7 @@ function elList(a,max){a=cleanEls(a);if(!a.length)return "";const show=max?a.sli
   return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}${!max&&(e.mat||e.lam)?` <small>· ${esc([e.mat,e.lam].filter(Boolean).join(" + "))}</small>`:""}${!max&&(+e.sft||sftOf(e))?` <small>· ${+e.sft||sftOf(e)} SFT</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more item${a.length-max>1?"s":""}</span>`:""}${a.length>1||sf?`<span class="tot"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:""}</span>`}
 function elCard(j){const L=elList(j.elements,3);if(!L)return `<span class="it">${boldQty(j.items)}</span>`;
   const a=cleanEls(j.elements),sum=a.reduce((s,e)=>s+qn(e.qty),0),sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
-  return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum||sf?`<span class="qtyhi" aria-label="Quantity ${sum} pieces${sf?", "+sf+" square feet":""}">${sum?`<em><b>${sum}</b><span>pcs</span></em>`:""}${sf?`<i></i><em><b class="sfb">${sf}</b><span>SFT</span></em>`:""}</span>`:"")}
+  return L.replace(/<span class="tot">[\s\S]*?<\/span><\/span>(<\/span>)$/,"$1")+(sum||sf?`<span class="qtyhi" aria-label="Quantity ${sum} pieces${sf?", "+sf+" square feet":""}">${sum?`<em><b>${sum}</b><span>${sum===1?"pc":"pcs"}</span></em>`:""}${sf?`<i></i><em><b class="sfb">${sf}</b><span>sq ft</span></em>`:""}</span>`:"")}
 function elRow(e){const sft=+e.sft||sftOf(e);return `<div class="er" data-size="${esc(e.size||"")}"><div class="er2"><input class="nm" aria-label="Item" value="${esc(e.name||"")}" placeholder="Item, e.g. Hose reel beacon"><button data-rmel aria-label="Remove item">×</button></div>
   <div class="er3"><input class="w" type="number" min="0" step="1" inputmode="numeric" aria-label="Width in mm" value="${e.w||""}" placeholder="W mm${e.size&&!e.w?" ("+esc(e.size)+")":""}"><input class="h" type="number" min="0" step="1" inputmode="numeric" aria-label="Height in mm" value="${e.h||""}" placeholder="H mm"><input class="q" type="number" min="0" step="1" inputmode="numeric" aria-label="Quantity" value="${e.qty!==undefined&&e.qty!==""?qn(e.qty):""}" placeholder="Qty"><span class="sft"><b>${sft||"–"}</b><small>SFT</small></span></div>
   <div class="er4"><input class="emat" aria-label="Material" list="elMats" value="${esc(e.mat||"")}" placeholder="Material"><input class="elam" aria-label="Lamination" list="elLams" value="${esc(e.lam||"")}" placeholder="Lamination"></div></div>`}
@@ -3894,7 +4210,7 @@ function matReady(){try{const f=$("mForm");if(openId&&f&&mats.length&&!$("mItem"
 var CROP=new Map();
 function trimRect(img){try{const W=img.naturalWidth,H=img.naturalHeight;if(!W||!H)return null;
   const sc=Math.min(1,240/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc));
-  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0,w,h);
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);
   const d=cx.getImageData(0,0,w,h).data,px=(x,y)=>{const i=(y*w+x)*4;return[d[i],d[i+1],d[i+2]]};
   let r={x0:0,y0:0,x1:w,y1:h},trimmed=false,bgc=null;
   for(let pass=0;pass<3;pass++){
@@ -3916,7 +4232,7 @@ function trimRect(img){try{const W=img.naturalWidth,H=img.naturalHeight;if(!W||!
 function covFit(img,c){const box=img.parentNode;if(!box)return;img.classList.remove("photo","fit");img.removeAttribute("style");box.style.aspectRatio="";box.style.background="";
   if(!c)return;const cl=a=>Math.max(.8,Math.min(1.6,a));
   if(c.photo){img.classList.add("photo");return}
-  const iw=img.naturalWidth,ih=img.naturalHeight,ra=iw/ih,A=box.clientWidth/Math.max(1,box.clientHeight)||1;if(c.bg)box.style.background=c.bg;
+  const iw=img.naturalWidth,ih=img.naturalHeight,ra=iw/ih,A=box.clientWidth/Math.max(1,box.clientHeight)||1;
   const W=1,H=1/A,cw=c.w,ch=c.h/ra,s=Math.min(W/cw,H/ch)*.96,dw=s,dh=s/ra,left=(W-cw*s)/2-c.x*s,top=(H-ch*s)/2-(c.y/ra)*s;
   img.classList.add("fit");img.style.cssText=`width:${dw/W*100}%;height:${dh/H*100}%;left:${left/W*100}%;top:${top/H*100}%`}
 function covLoad(img){const k=img.currentSrc||img.src;let c=CROP.get(k);if(c===undefined){c=img.crossOrigin?trimRect(img):null;CROP.set(k,c)}covFit(img,c)}
@@ -4523,10 +4839,10 @@ function updTxt(j){const t=updT(j);if(!t)return"";const m=Math.max(0,Math.round(
 function qchipsDraw(L){const el=document.getElementById("qchips");if(!el)return;
   const n={over:L.filter(x=>x.r.late).length,stuck:L.filter(x=>x.r.f==="stuck").length,today:L.filter(x=>x.r.left===0).length,week:L.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7).length};
   const C=[["over","Late"],["stuck","Stuck"],["today","Due today"],["week","This week"]];
-  el.innerHTML=(stage?`<button type="button" class="qc" data-qf="clear" aria-pressed="true" aria-label="Clear ${esc(stepName(stage))} filter">${esc(stepName(stage))} · ${L.filter(x=>inStep(x.j,stage)).length} ×</button>`:"")+C.map(([f,t])=>`<button type="button" class="qc${f==="over"||f==="stuck"?" hot":""}" data-qf="${f}" aria-pressed="${!stage&&filter===f}">${t} <b>${n[f]}</b></button>`).join("")+
-    `<button type="button" class="qc" data-qf="my" aria-pressed="${!!myOnly}">My work</button>`+
-    `<button type="button" class="qc" data-qf="done" aria-pressed="${!stage&&filter==="done"}">✓ Done <b>${jobs.filter(j=>(!proj||projOf(j)===proj)&&isDone7({j})).length}</b></button>`+
-    `<button type="button" class="qc${selMode?" selon":""}" data-qf="sel" aria-pressed="${selMode}">${selMode?"✓ Selecting":"☐ Select"}</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)el.scrollLeft=0}
+  el.innerHTML=(stage?`<button type="button" class="qc" data-qf="clear" aria-pressed="true" aria-label="Clear ${esc(stepName(stage))} filter">${esc(stepName(stage))} · ${L.filter(x=>inStep(x.j,stage)).length} ×</button>`:"")+C.map(([f,t])=>`<button type="button" class="qc${f==="over"||f==="stuck"?" hot":""}" data-qf="${f}" aria-pressed="${!stage&&filter===f}">${deskIcon(f)}${t} <b>${n[f]}</b></button>`).join("")+
+    `<button type="button" class="qc" data-qf="my" aria-pressed="${!!myOnly}">${deskIcon("me")}My work</button>`+
+    `<button type="button" class="qc" data-qf="done" aria-pressed="${!stage&&filter==="done"}">${deskIcon("done")}Done <b>${jobs.filter(j=>(!proj||projOf(j)===proj)&&isDone7({j})).length}</b></button>`+
+    `<button type="button" class="qc${selMode?" selon":""}" data-qf="sel" aria-pressed="${selMode}">${deskIcon(selMode?"done":"select")}${selMode?"Selecting":"Select"}</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)el.scrollLeft=0}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qf]");if(!b)return;const f=b.dataset.qf;
   if(f==="clear"){stage=null;filter="live";myOnly=false;if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}dashJump();return}
   if(f==="my"){const m=$("myBtn");if(m)m.click();else{myOnly=!myOnly;render()}return}
@@ -4538,8 +4854,10 @@ document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTA
   if(e.key==="Escape"&&t&&t.id==="q"&&t.value){t.value="";render()}});
 /* Account for the sticky job toolbar when jumping to a job. */
 (function(){const b=document.querySelector("section[aria-label=\"Jobs\"] .bar");if(!b||!window.ResizeObserver)return;
-  const tabs=$("projs");
+  const tabs=$("projs"),search=$("q"),hint=search.placeholder;
   const update=()=>{
+    const width=search.clientWidth;
+    search.placeholder=width<160?"Search":width<300?"Search jobs":hint;
     const root=document.documentElement.style;
     root.setProperty("--barH",b.offsetHeight+"px");
     root.setProperty("--projectH",(getComputedStyle(tabs).position==="sticky"?tabs.offsetHeight:0)+"px");
@@ -7194,11 +7512,34 @@ function ovProjectMatrix(groups){
   }).join("")}</div>`;
 }
 // Project totals and the daily pace always use live work, even during a search.
+function deskIcon(name,size=16){
+  const line={
+    over:"M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 7v6m0 3v.1",
+    stuck:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M10 9v6m4-6v6",
+    today:"M4 6h16v15H4z M8 3v5 M16 3v5 M4 11h16 M11 15h2v2h-2z",
+    week:"M4 6h16v15H4z M8 3v5 M16 3v5 M4 11h16 M8 15h1m3 0h1m3 0h.1 M8 18h1m3 0h1",
+    me:"M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4.5 21c0-8.5 15-8.5 15 0",
+    done:"M21 12a9 9 0 1 1-9-9q3 0 5 1.5 M8 12l3 3L21 5",
+    select:"M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4m5-4 3 3 5-6",
+    merge:"M5 20v-2a6 6 0 0 1 3-5l5-3a5 5 0 0 0 2-4V3m0 0 4 4m-4-4-4 4m8 13v-2a6 6 0 0 0-3-5",
+    report:"M4 3h11l5 5v13H4z M14 3v6h6 M8 17v-3m4 3v-6m4 6v-4",
+    chain:"M9 15l6-6 M13 6l1.5-1.5a4.25 4.25 0 0 1 6 6L17 14a4.25 4.25 0 0 1-6 0 M11 18l-1.5 1.5a4.25 4.25 0 0 1-6-6L7 10a4.25 4.25 0 0 1 6 0",
+    date:"M4 6h16v15H4z M8 3v5 M16 3v5 M4 11h16 M10 16h4m-2-2v4",
+    clock:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2"
+  };
+  return `<svg class="desk-icon" width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${line[name]}"/></svg>`;
+}
 function projectHeading(p,all,shown){
-  const c=ovCount(all),name=esc(p);
-  const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="hot">${c.stuck} stuck</span>`:""}${c.late?`<span class="hot">${c.late} overdue</span>`:""}`;
-  return `<div class="ph"><h3>${name}</h3>${counts}${shown!==all.length||filter==="done"?`<span class="shown-count">${shown} shown</span>`:""}
-    ${all.length?dlPill(p,all):""}<button class="shr mg" data-merge="${name}">Merge</button><button class="shr mg" data-rep="${name}">Report</button><button class="shr" data-share="${name}">Client link</button></div>`;
+  const c=ovCount(all),name=esc(p),hasDate=all.length&&dlOf(p);
+  const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="desk-stuck">${deskIcon("stuck",14)}${c.stuck} stuck</span>`:""}${c.late?`<span class="desk-late">${deskIcon("clock",14)}${c.late} overdue</span>`:""}`;
+  return `<div class="ph"><div class="project-ribbon">
+    <div class="project-caption"><h3>${name}</h3><div class="desk-metrics">${counts}${shown!==all.length||filter==="done"?`<span class="shown-count">${shown} shown</span>`:""}</div></div>
+    <div class="desk-tools" role="group" aria-label="${name} actions">
+      ${all.length&&!hasDate?dlPill(p,all):""}
+      <button type="button" class="shr mg" data-merge="${name}">${deskIcon("merge")}Merge</button>
+      <button type="button" class="shr mg" data-rep="${name}">${deskIcon("report")}Report</button>
+      <button type="button" class="shr" data-share="${name}">${deskIcon("chain")}Client link</button>
+    </div></div>${hasDate?dlPill(p,all):""}</div>`;
 }
 function ovSummary(liveAll,q){
   const grouped=new Map();
@@ -7208,7 +7549,7 @@ function ovSummary(liveAll,q){
   const totals=`<div class="ov-totals"><strong>${liveAll.length} live</strong><span>${ovN(c.qty)} pcs</span><span class="ov-red"><b>${c.late}</b> late</span><span class="ov-red"><b>${c.stuck}</b> stuck</span></div>`;
   $("ovSummary").innerHTML=proj||active?"":totals+ovProjectMatrix(grouped);
   $("clear").classList.toggle("hide",!active&&!proj);
-  $("clear").textContent=active?"Clear filters":"Show all live jobs";
+  $("clear").textContent=active?"Clear filters":"View all projects";
   return grouped;
 }
 $("ovOverview").onclick=()=>ovSetMode("overview");
