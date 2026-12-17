@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171742">
+<meta name="tjs-build" content="202612171900">
 <script>(function(){var B="202612171742",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
@@ -2573,7 +2573,7 @@ body.clean #list .jobs-grid .focus-card .cover{aspect-ratio:1.4}
    tab order, accessible job labels, print and native find-in-page intact. */
 @media screen{
   body.clean #list .jobs-grid .focus-card{
-    content-visibility:auto;
+    content-visibility:visible; /* v100: "auto" left cards blank on iPad/iPhone Safari */
     contain-intrinsic-block-size:auto 455px;
   }
   body.clean.md-cards #list .jobs-grid .focus-card{contain-intrinsic-block-size:auto 409px}
@@ -3567,6 +3567,11 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
   .item-panel .er3 .sft small{display:inline;margin-left:4px}
   .item-panel .er3 input{padding:0 5px}
 }
+
+/* v100: Safari sized the numbers with container units wrongly, so they overlapped "pcs"/"sq ft".
+   Numbers now get a plain pixel size that a small script fits to each box. */
+.qtyhi[data-measures] em b{-webkit-text-stroke:0!important;white-space:nowrap}
+.qtyhi[data-measures] em span{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -9598,5 +9603,25 @@ start();
 
 
 
+<script>
+/* v100: fit the pieces / sq ft numbers inside their box with pixel sizes (works the same on Safari and Chrome). */
+(function(){
+  const MAX=30,MIN=12;let q=0;
+  function fit(){q=0;const ems=[...document.querySelectorAll(".qtyhi[data-measures] em")].filter(e=>e.offsetParent!==null);
+    const bs=ems.map(e=>e.querySelector("b")).filter(Boolean);
+    bs.forEach(b=>{b.style.fontSize=MAX+"px";b.style.lineHeight="1.08"});
+    const sizes=ems.map(e=>{const b=e.querySelector("b");if(!b)return null;
+      const cs=getComputedStyle(e),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+      const row=cs.flexDirection.indexOf("column")<0,sp=e.querySelector("span"),gap=parseFloat(cs.columnGap)||0;
+      const room=e.clientWidth-pad-(row&&sp?sp.offsetWidth+gap:0)-2,need=b.scrollWidth||b.offsetWidth;
+      if(!room||!need)return null;return Math.max(MIN,Math.min(MAX,Math.floor(MAX*room/need)))});
+    ems.forEach((e,i)=>{const b=e.querySelector("b");if(b&&sizes[i])b.style.fontSize=sizes[i]+"px"})}
+  const later=()=>{if(q)return;q=requestAnimationFrame(()=>requestAnimationFrame(fit))};
+  const start=()=>{const L=document.getElementById("list");if(L)new MutationObserver(later).observe(L,{childList:true,subtree:true});
+    const S=document.getElementById("sheet");if(S)new MutationObserver(later).observe(S,{childList:true});
+    addEventListener("resize",later);try{document.fonts&&document.fonts.ready.then(later)}catch(e){}later()};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
 </body>
 </html>
