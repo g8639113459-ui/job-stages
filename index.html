@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612170942">
-<script>(function(){var B="202612170942",busy=false;
+<meta name="tjs-build" content="202612171118">
+<script>(function(){var B="202612171118",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -2736,6 +2736,86 @@ body.clean #list .focus-project-name{overflow-wrap:anywhere}
  body.clean #list .focus-heading .focus-client{padding-inline:7px}
 }
 </style>
+<style>
+/* Colour identifies a project. Job status, category and deadline colours stay independent. */
+[data-project-tone=blue]  {--pj-ink:#163f94;--pj-end:#102346;--pj-edge:#70b5ff;--pj-mark:#2e6ad2}
+[data-project-tone=amber] {--pj-ink:#83430b;--pj-end:#382315;--pj-edge:#ffbb46;--pj-mark:#bc690d}
+[data-project-tone=violet]{--pj-ink:#593594;--pj-end:#291c48;--pj-edge:#c0a0ff;--pj-mark:#8153d5}
+[data-project-tone=teal]  {--pj-ink:#09635f;--pj-end:#0b302f;--pj-edge:#56dbc9;--pj-mark:#087e73}
+[data-project-tone=plum]  {--pj-ink:#782e72;--pj-end:#391e39;--pj-edge:#f5a0ec;--pj-mark:#9d3d95}
+[data-project-tone=indigo]{--pj-ink:#373992;--pj-end:#1b224d;--pj-edge:#9da8ff;--pj-mark:#505fc9}
+[data-project-tone=moss]  {--pj-ink:#485e21;--pj-end:#242e12;--pj-edge:#b6df7c;--pj-mark:#607c22}
+[data-project-tone=cyan]  {--pj-ink:#095971;--pj-end:#102f42;--pj-edge:#62d7f4;--pj-mark:#067d9f}
+[data-project-tone=berry] {--pj-ink:#822c56;--pj-end:#3d1b34;--pj-edge:#ffa9d4;--pj-mark:#ad4374}
+[data-project-tone]:not([data-project-tone=all]){
+ --pj-line:light-dark(var(--pj-mark),var(--pj-edge));
+ --pj-band:linear-gradient(110deg,var(--pj-ink) 0%,var(--pj-end) 96%);
+}
+/* Keep rows close within a project, with a clear break before the next group. */
+#list.list{--pj-gap:64px}
+#list.list .ov-block:has(+.ph){margin-bottom:0}
+body #list.list .ph[data-project-tone]:not(:first-child){
+ position:relative;margin-block-start:var(--pj-gap);
+}
+#list .ph[data-project-tone]:not(:first-child)::before{
+ content:"";pointer-events:none;position:absolute;left:0;right:0;top:calc(var(--pj-gap) * -.5);
+ height:1px;background:light-dark(#cad2dd,#384454);
+}
+#list .ph[data-project-tone] :is(.focus-heading,.project-ribbon){
+ position:relative;isolation:isolate;background:var(--pj-band);color:#fff;
+ border-inline-start:6px solid var(--pj-edge);border-radius:14px;
+ box-shadow:inset 0 0 0 1px #ffffff1c,0 3px 8px #0c1c3310;
+}
+#list .ph[data-project-tone] .focus-heading{
+ padding:13px 16px 13px 20px;gap:13px;
+}
+#list .ph[data-project-tone] .focus-heading::before{
+ content:"";position:absolute;inset:0 19% 0 24%;z-index:-1;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22100%22%20preserveAspectRatio%3D%22none%22%20viewBox%3D%220%200%20500%20100%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M-55%20115%20C152%20100%20133%20-33%20385%20-14%22%2F%3E%3Cpath%20d%3D%22M-47%20115%20C156%20100%20138%20-33%20392%20-14%22%2F%3E%3Cpath%20d%3D%22M-39%20115%20C160%20100%20143%20-33%20399%20-14%22%2F%3E%3Cpath%20d%3D%22M-31%20115%20C164%20100%20148%20-33%20406%20-14%22%2F%3E%3Cpath%20d%3D%22M-23%20115%20C168%20100%20153%20-33%20413%20-14%22%2F%3E%3Cpath%20d%3D%22M-15%20115%20C172%20100%20158%20-33%20420%20-14%22%2F%3E%3Cpath%20d%3D%22M-7%20115%20C176%20100%20163%20-33%20427%20-14%22%2F%3E%3Cpath%20d%3D%22M1%20115%20C180%20100%20168%20-33%20434%20-14%22%2F%3E%3Cpath%20d%3D%22M9%20115%20C184%20100%20173%20-33%20441%20-14%22%2F%3E%3Cpath%20d%3D%22M17%20115%20C188%20100%20178%20-33%20448%20-14%22%2F%3E%3Cpath%20d%3D%22M25%20115%20C192%20100%20183%20-33%20455%20-14%22%2F%3E%3Cpath%20d%3D%22M33%20115%20C196%20100%20188%20-33%20462%20-14%22%2F%3E%3Cpath%20d%3D%22M41%20115%20C200%20100%20193%20-33%20469%20-14%22%2F%3E%3Cpath%20d%3D%22M49%20115%20C204%20100%20198%20-33%20476%20-14%22%2F%3E%3Cpath%20d%3D%22M57%20115%20C208%20100%20203%20-33%20483%20-14%22%2F%3E%3Cpath%20d%3D%22M65%20115%20C212%20100%20208%20-33%20490%20-14%22%2F%3E%3Cpath%20d%3D%22M73%20115%20C216%20100%20213%20-33%20497%20-14%22%2F%3E%3Cpath%20d%3D%22M81%20115%20C220%20100%20218%20-33%20504%20-14%22%2F%3E%3Cpath%20d%3D%22M89%20115%20C224%20100%20223%20-33%20511%20-14%22%2F%3E%3Cpath%20d%3D%22M97%20115%20C228%20100%20228%20-33%20518%20-14%22%2F%3E%3Cpath%20d%3D%22M105%20115%20C232%20100%20233%20-33%20525%20-14%22%2F%3E%3Cpath%20d%3D%22M113%20115%20C236%20100%20238%20-33%20532%20-14%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+ mask-image:linear-gradient(90deg,transparent,#000 45%,transparent 96%);
+ opacity:.16;
+}
+body.clean #list .ph .focus-project-name{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+body.clean #list .ph .focus-project-name h3{
+ color:white;font-size:clamp(20px,1.84vw,27px);line-height:1.14;letter-spacing:-.035em;font-weight:760;
+}
+body.clean #list .ph .focus-project-name span{font-size:13px;font-weight:520;line-height:1.25;color:#ffffffe0}
+body.clean #list .ph .focus-project-name b{color:white;font-weight:720;font-variant-numeric:tabular-nums}
+#list .ph[data-project-tone] .focus-heading .focus-deadline:not(.urgent) b{color:white}
+#list .ph[data-project-tone] .focus-heading .focus-deadline:not(.urgent){background:#0002;border-color:#ffffff55}
+#list .ph[data-project-tone] .focus-heading .focus-deadline:not(.urgent):is(:hover,[aria-expanded=true]){background:#ffffff20}
+#list .ph[data-project-tone] .project-caption h3::before{display:none}
+#list .job-kinds[data-project-tone] .kind-pick.kind-all{--kind-color:var(--pj-ink)}
+body .dash-projects #projs .pj[data-project-tone]:not([data-project-tone=all]){border-inline-start:4px solid var(--pj-line)}
+body .dash-projects #projs .pj[data-project-tone]:not([data-project-tone=all])[aria-pressed=true]{
+ background:var(--pj-band);border-color:var(--pj-ink);border-inline-start-color:var(--pj-edge);
+}
+body #ovSummary .ov-open[data-project-tone] strong{border-inline-start:4px solid var(--pj-line);padding-inline-start:8px}
+@media(max-width:1100px){
+ #list.list{--pj-gap:56px}
+ #list .ph[data-project-tone] .focus-heading{padding:11px 12px 11px 16px;gap:9px}
+}
+@media(max-width:760px){
+ #list .ph[data-project-tone] .focus-heading::before{display:none}
+}
+@media(max-width:700px){
+ #list.list{--pj-gap:44px}
+ #list .ph[data-project-tone] .focus-heading{padding:10px;gap:6px;border-radius:11px;border-inline-start-width:5px}
+ body.clean #list .ph .focus-project-name{gap:4px}
+ body.clean #list .ph .focus-project-name h3{font-size:clamp(16px,3.8vw,19px);line-height:1.18}
+ body.clean #list .ph .focus-project-name span{font-size:11.5px}
+ body .dash-projects #projs .pj[data-project-tone]:not([data-project-tone=all]){border-inline-start-width:3px}
+}
+@media(max-width:359px){
+ #list .ph[data-project-tone] .focus-heading{padding-inline:8px;gap:5px}
+ body.clean #list .ph .focus-project-name h3{font-size:15px}
+}
+@media(forced-colors:active){
+ #list .ph[data-project-tone]:not(:first-child)::before{border-top:1px solid CanvasText}
+ #list .ph[data-project-tone] .focus-heading{outline:2px solid CanvasText}
+}
+
+</style>
 </head>
 <body>
 
@@ -3008,8 +3088,35 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 try{window.__dl=JSON.parse(localStorage.getItem("tjs_dl")||"{}")}catch(e){}
 /* new job: picking a project with a deadline fills the due date */
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="nProj")return;const d=dlOf(e.target.value),n=$("nDue");if(d&&n&&(!n.value||n.value>d))n.value=d});
+// Stable colours for the project switcher, project headers and overview.
+// Assign against the whole board, so filtering or sorting does not reassign colours.
+const projectTones=new Map();
+function assignProjectTones(all){
+  const pinned=new Map([
+    ["google mtech hyderabad","blue"],["amazon gar hyderabad","amber"],["experian hyderabad","violet"]
+  ]);
+  const pool=["teal","plum","indigo","moss","cyan","berry","blue","amber","violet"];
+  const used=new Set(),names=[...new Set(all.map(projOf))].sort();
+  projectTones.clear();
+  for(const name of names){
+    const tone=pinned.get(name.toLowerCase().replace(/\s+/g," "));
+    if(tone&&!used.has(tone)){projectTones.set(name,tone);used.add(tone)}
+  }
+  for(const name of names){
+    if(projectTones.has(name))continue;
+    let hash=0;
+    for(const ch of name)hash=(Math.imul(hash,31)+ch.codePointAt(0))>>>0;
+    const start=hash%pool.length;
+    const tone=pool.slice(start).concat(pool.slice(0,start)).find(k=>!used.has(k))||pool[start];
+    projectTones.set(name,tone);used.add(tone);
+  }
+}
+function projectTone(name){return name?(projectTones.get(name)||"teal"):"all"}
+
+
 function render(){
   ovInitialProject();
+  assignProjectTones(jobs);
   const ALL=jobs.map(j=>({j,r:judge(j)}));
   if(proj&&!ALL.some(x=>projOf(x.j)===proj))setProj(null);
   const all=proj?ALL.filter(x=>projOf(x.j)===proj):ALL;
@@ -5284,7 +5391,7 @@ function projectTypes(project,counts,source){
       <span class="kind-gauge" aria-hidden="true">${parts}</span>
     </button>`;
   }
-  return `<div class="job-kinds" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" style="--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>`;
+  return `<div class="job-kinds" data-project-tone="${projectTone(project)}" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}" style="--kind-cols:${keys.length+1}">${item("")+keys.map(item).join("")}</div>`;
 }
 function allTypesPicker(rows,base){
   const el=$("allKinds");
@@ -7666,7 +7773,7 @@ const mdTarget=location.hash.startsWith("#medium=");
 let ovTarget=mdTarget||location.hash.startsWith("#overview=")?new URLSearchParams(location.hash.slice(1)).get(mdTarget?"medium":"overview"):null;
 function mdProjects(names,map,total){
   if(CLEAN)return focusBoard.projects(names,map,total);
-  const tab=(p,n,stuck)=>`<button type="button" class="pj" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}"><span>${esc(p||"All projects")}</span><small>${n}</small>${stuck?`<em>${stuck} stuck</em>`:""}</button>`;
+  const tab=(p,n,stuck)=>`<button type="button" class="pj" data-project-tone="${projectTone(p)}" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}"><span>${esc(p||"All projects")}</span><small>${n}</small>${stuck?`<em>${stuck} stuck</em>`:""}</button>`;
   return tab("",total,names.reduce((v,p)=>v+map[p].hot,0))+names.map(p=>tab(p,map[p].n,map[p].hot)).join("");
 }
 function ovInitialProject(){
@@ -7795,7 +7902,7 @@ function ovProjectMatrix(groups){
   const labs=["Design","Pre-check","Production","QC / Dispatch","Install"];
   return `<div class="ov-matrix"><div class="ov-line ov-label"><span>Project</span><span>Jobs</span>${labs.map((s,i)=>`<span class="ov-s${i}">${s}</span>`).join("")}<span>Late</span><span>Deadline</span></div>${names.map(p=>{
     const g=groups.get(p),c=ovCount(g),d=dlOf(p);
-    return `<button class="ov-line ov-open" type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${esc(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Pre-check","Production","QC / Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
+    return `<button class="ov-line ov-open" data-project-tone="${projectTone(p)}" type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${esc(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Pre-check","Production","QC / Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
   }).join("")}</div>`;
 }
 // Project totals and the daily pace always use live work, even during a search.
@@ -7820,7 +7927,7 @@ function projectHeading(p,all,shown){
   if(CLEAN)return focusBoard.projectHeader(p,all,shown);
   const c=ovCount(all),name=esc(p),hasDate=all.length&&dlOf(p);
   const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="desk-stuck">${deskIcon("stuck",14)}${c.stuck} stuck</span>`:""}${c.late?`<span class="desk-late">${deskIcon("clock",14)}${c.late} overdue</span>`:""}`;
-  return `<div class="ph"><div class="project-ribbon">
+  return `<div class="ph" data-project-tone="${projectTone(p)}"><div class="project-ribbon">
     <div class="project-caption"><h3>${name}</h3><div class="desk-metrics">${counts}${shown!==all.length||filter==="done"?`<span class="shown-count">${shown} shown</span>`:""}</div></div>
     <div class="desk-tools" role="group" aria-label="${name} actions">
       ${all.length&&!hasDate?dlPill(p,all):""}
@@ -7890,7 +7997,7 @@ const focusBoard=(()=>{
       const d=p&&dlOf(p),caption=p?dateLabel(d)||"No deadline":hot?hot+" stuck":"Live jobs";
       const moved=L.filter(j=>stepIx(j.stage)>=2).length,percent=n?Math.round(100*moved/n):0;
       const detail=moved+" of "+n+" live jobs in production or beyond";
-      return `<button type="button" class="pj focus-project" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}" title="${esc(detail+(p&&hot?" · "+hot+" stuck":"")+(d?" · Due "+nice(d):""))}">
+      return `<button type="button" class="pj focus-project" data-project-tone="${projectTone(p)}" data-p="${esc(p)}" aria-pressed="${p?proj===p:!proj}" title="${esc(detail+(p&&hot?" · "+hot+" stuck":"")+(d?" · Due "+nice(d):""))}">
         <span>${esc(p||"All projects")}</span><small>${n}</small>
         <i class="focus-meter" aria-hidden="true"><i style="width:${percent}%"></i></i>
         <span class="focus-stat"><strong aria-label="${esc(detail)}">${percent}%</strong><em class="${d&&days(today(),d)<=0?"urgent":""}">${esc(caption)}</em></span></button>`;
@@ -7909,7 +8016,7 @@ const focusBoard=(()=>{
   function projectHeader(p,all,shown){
     const c=ovCount(all),name=esc(p),hasDate=all.length&&fxwDate(dlOf(p)),d=hasDate?dlOf(p):"",left=hasDate?days(today(),d):Infinity;
     const extra=shown!==all.length||filter==="done";
-    return `<div class="ph">
+    return `<div class="ph" data-project-tone="${projectTone(p)}">
       <div class="focus-heading">
         <div class="focus-project-name"><h3>${name}</h3><span><b>${all.length}</b> job${all.length===1?"":"s"}${c.qty?` · <b>${ovN(c.qty)}</b> ${c.qty===1?"piece":"pieces"}`:""}${extra?` · ${shown} shown`:""}</span></div>
         ${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:""}
