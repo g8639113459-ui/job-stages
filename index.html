@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171330">
-<script>(function(){var B="202612171330",busy=false;
+<meta name="tjs-build" content="202612171345">
+<script>(function(){var B="202612171345",busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 function check(){if(busy||!navigator.onLine)return;busy=true;
  fetch("./index.html?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=false;
@@ -3205,6 +3205,196 @@ body.ov-on #list .ov-block[data-project-tone] .ov-cols button[aria-pressed=true]
 @media print{.co-logo{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
 </style>
+<style>
+/* Google MTech. Category and stage colours share the Google palette.
+   Keep error/success/approval semantics and all attached artwork untouched. */
+body[data-company=google], #list [data-project-tone=google], #crep [data-project-tone=google] {
+  --g-font:"Google Sans Flex","Google Sans",Roboto,Arial,sans-serif;
+  --g-blue:#4285f4; --g-red:#ea4335; --g-yellow:#fbbc05; --g-green:#34a853;
+  --g-blue-text:light-dark(#174ea6,#aecbfa); --g-red-text:light-dark(#a50e0e,#ffb4ab);
+  --g-yellow-text:light-dark(#754700,#ffdf8e); --g-green-text:light-dark(#0d652d,#94e6ad);
+  --g-blue-bg:light-dark(#e5efff,#1c3558); --g-red-bg:light-dark(#fce8e6,#482323);
+  --g-yellow-bg:light-dark(#fef3cf,#403016); --g-green-bg:light-dark(#e0f3e6,#143825);
+  --g-primary:light-dark(#0b57d0,#a8c7fa); --g-on-primary:light-dark(white,#052e61);
+  --g-edge:light-dark(#d5e2f6,#37465c);
+  --g-soft:light-dark(#f0f5ff,#17243a);
+  --g-surface:light-dark(white,#1b2029);
+  --g-strong:light-dark(#1f1f1f,#e3e3e3);
+  --g-note:light-dark(#454c59,#c4c7c5);
+  --ov-sans:var(--g-font);--desk-ui:var(--g-font);--desk-display:var(--g-font);
+}
+body[data-company=google],body[data-company=google] section[aria-label=Jobs]{
+  --fc:var(--g-blue-text);--fm:var(--g-note);--ft:var(--g-blue-bg);
+  --fbg:light-dark(#f4f8ff,#11161f);--bg:var(--fbg);--tint:var(--g-soft);
+  --card:var(--g-surface);--ink:var(--g-strong);--soft:var(--g-note);--line:var(--g-edge);
+  --dash-border:var(--g-edge);--dash-blue:var(--g-blue-text);
+  --desk-edge:var(--g-edge);--desk-ink:var(--g-strong);--desk-dim:var(--g-note);--desk-soft:var(--g-soft);
+  --desk-warm:var(--g-yellow-text);--desk-red:var(--g-red-text);
+  --redbg:var(--g-red-bg);--ambbg:var(--g-yellow-bg);--grnbg:var(--g-green-bg);
+  --red-ink:var(--g-red-text);--amb:var(--g-yellow-text);--grn:var(--g-green-text);
+  --ov-sans:var(--g-font);--desk-ui:var(--g-font);--desk-display:var(--g-font);
+  --ov-wash:var(--g-soft);--ov-line:var(--g-edge);
+  background-color:var(--fbg);accent-color:var(--g-primary);
+}
+body[data-company=google] :is(#dashHome,.dash-projects,.dash-panel,.bar,#list,#sheet,#ovSummary,#crep,.showing,.focus-only,#selbar,#ovMode,.fx-tools,#extraHead),
+body[data-company=google] :is(#dashHome,.dash-projects,.dash-panel,.bar,#list,#sheet,#ovSummary,#crep,.showing,.focus-only,#selbar,#ovMode,.fx-tools,#extraHead) :not(svg,svg *,code,pre),
+#list [data-project-tone=google] :not(svg,svg *),#crep [data-project-tone=google] :not(svg,svg *){
+  font-family:var(--g-font)!important;
+}
+body[data-company=google] :is(#q,#sheet .in)::placeholder{font-family:var(--g-font)!important;color:var(--g-note)}
+body[data-company=google] :is(#q,#list button,#sheet button,.pj,.stop,#dashTotal,#qchips .qc):focus-visible{
+ outline:3px solid var(--g-primary);outline-offset:2px
+}
+body[data-company=google] #dashHome .hd h1{color:var(--g-blue-text);font-weight:690}
+body[data-company=google] #dashHome #moreBtn,body[data-company=google] .bar :is(#focusFilter,#dashBack,#q,#addBtn){border-radius:32px}
+body[data-company=google] #dashHome #moreBtn{background:var(--g-soft);border-color:var(--g-edge)}
+body[data-company=google] #focusAlerts button{color:var(--g-blue-text);border-radius:24px}
+body[data-company=google] #focusAlerts button[aria-pressed=true]{color:var(--g-on-primary);background:var(--g-primary)}
+body[data-company=google] #focusAlerts [data-focus-alert=over].nonzero b{background:var(--g-red-bg);color:var(--g-red-text)}
+body[data-company=google] #focusAlerts [data-focus-alert=stuck].nonzero b{background:var(--g-yellow-bg);color:var(--g-yellow-text)}
+body[data-company=google] .dash-projects #projs [data-project-tone=all] .focus-meter i{background:var(--g-blue)}
+body[data-company=google] .dash-projects #projs [data-project-tone=all] :is(strong,small){color:var(--g-blue-text)}
+body[data-company=google] .dash-projects #projs [data-project-tone=google] .co-label{font-weight:690}
+body[data-company=google] #stops.stops .stop.flow-0{--stage-ink:var(--g-blue-text)}
+body[data-company=google] #stops.stops .stop.flow-1{--stage-ink:var(--g-red-text)}
+body[data-company=google] #stops.stops .stop.flow-2{--stage-ink:var(--g-yellow-text)}
+body[data-company=google] #stops.stops .stop.flow-3{--stage-ink:var(--g-green-text)}
+body[data-company=google] #stops.stops .stop.flow-4{--stage-ink:var(--g-blue-text)}
+body.clean[data-company=google] #stops.stops.s5 .stop svg:first-child{color:var(--stage-ink)}
+body[data-company=google] #stops .stop :is(.dash-track){background:light-dark(#e9eef6,#333d4c)}
+body[data-company=google] #stops .stop[aria-pressed=true]{background:color-mix(in srgb,var(--flow) 14%,var(--card));box-shadow:inset 0 0 0 2px var(--flow)}
+body[data-company=google] .bar .desk-search #q{background:var(--g-surface);font-weight:460;box-shadow:none;border-color:var(--g-edge)}
+body[data-company=google] .bar .desk-search #q:focus{outline:2px solid var(--g-primary);outline-offset:0}
+body[data-company=google] .bar :is(#dashBack,#focusFilter,.desk-search svg){color:var(--g-blue-text)}
+body[data-company=google] .bar #jobSize{background-color:#0b57d0;border-color:#0b57d0}
+body.clean[data-company=google] .bar :is(#addBtn,#focusFilter[aria-expanded=true],#focusFilter.is-on),
+body[data-company=google] #ovMode button[aria-pressed=true]{background:var(--g-primary);border-color:transparent;color:var(--g-on-primary)}
+/* The active filter keeps its identity when tapped, including the count. */
+body[data-company=google] .bar #qchips .qc{
+ --filter-text:var(--g-blue-text);--filter-tint:var(--g-blue-bg);--filter-fill:#0b57d0;--filter-on:white;
+ border-radius:22px;color:var(--filter-text);background:var(--g-surface);border-color:var(--g-edge);
+}
+body[data-company=google] .bar #qchips .qc[data-qf=over]{--filter-text:var(--g-red-text);--filter-tint:var(--g-red-bg);--filter-fill:#b3261e}
+body[data-company=google] .bar #qchips .qc[data-qf=stuck]{--filter-text:var(--g-yellow-text);--filter-tint:var(--g-yellow-bg);--filter-fill:var(--g-yellow);--filter-on:#352300}
+body[data-company=google] .bar #qchips .qc[data-qf=done]{--filter-text:var(--g-green-text);--filter-tint:var(--g-green-bg);--filter-fill:#137333}
+body[data-company=google] .bar #qchips .qc svg{color:inherit}
+body[data-company=google] .bar #qchips .qc b{border-radius:12px;color:var(--filter-text);background:var(--filter-tint)}
+body[data-company=google] .bar #qchips .qc:hover{background:var(--filter-tint)}
+body[data-company=google] .bar #qchips .qc[aria-pressed=true]{background:var(--filter-fill);color:var(--filter-on);border-color:transparent}
+body[data-company=google] .bar #qchips .qc[aria-pressed=true] b{background:white;color:var(--filter-fill)}
+body[data-company=google] .bar #qchips .qc[data-qf=stuck][aria-pressed=true] b{color:#653e00}
+
+
+/* Use the exact logo colours for the symbols, with darker ink for reading. */
+#list .job-kinds[data-project-tone=google] :is(.kind-Signage,.kind-all),.g-mark[data-category=Signage]{--g-paint:var(--g-blue);--g-ink:var(--g-blue-text);--g-wash:var(--g-blue-bg);--g-symbol:#fff;--g-fill:#1967d2}
+#list .job-kinds[data-project-tone=google] .kind-Graphics,.g-mark[data-category=Graphics]{--g-paint:var(--g-red);--g-ink:var(--g-red-text);--g-wash:var(--g-red-bg);--g-symbol:#fff;--g-fill:#c5221f}
+#list .job-kinds[data-project-tone=google] .kind-Frosting,.g-mark[data-category=Frosting]{--g-paint:var(--g-yellow);--g-ink:var(--g-yellow-text);--g-wash:var(--g-yellow-bg);--g-symbol:#473100;--g-fill:#fbbc05}
+#list .job-kinds[data-project-tone=google] :is(.kind-Frames,.kind-Other),.g-mark:is([data-category=Frames],[data-category=Other]){--g-paint:var(--g-green);--g-ink:var(--g-green-text);--g-wash:var(--g-green-bg);--g-symbol:#fff;--g-fill:#137333}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t]{
+ --kind-bg:var(--g-paint);--kind-tone:var(--g-ink);--kind-color:var(--g-fill);
+ border-radius:15px;box-shadow:none;letter-spacing:-.012em;
+}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=false]{
+ background:var(--g-wash);color:var(--g-ink);border-color:color-mix(in srgb,var(--g-paint) 22%,var(--g-wash));
+}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=false] :is(.kind-name,b){color:var(--g-ink)}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=true]{
+ color:var(--tab-on);background:var(--g-fill);border-color:transparent;box-shadow:0 1px 3px #1f355529;
+}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=true] :is(b,.kind-name){color:var(--tab-on)}
+body.clean #list .job-kinds[data-project-tone=google] .kind-pick .kind-name{font-weight:655;letter-spacing:-.008em}
+body.clean #list .job-kinds[data-project-tone=google] .kind-pick b{font-weight:760;font-variant-numeric:tabular-nums}
+body.clean #list .job-kinds[data-project-tone=google] .kind-pick[aria-pressed=false] .kind-art{
+ border-radius:50%;background:var(--g-paint);color:var(--g-symbol);
+}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=true] .kind-art{
+ border-radius:50%;
+ --kind-bg:#fff;color:var(--g-fill);background:#fff;
+}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t].kind-Frosting[aria-pressed=true] .kind-art{color:#714300}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t].kind-all .kind-art,
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t].kind-all[aria-pressed=true] .kind-art{
+ background:#fff;border-radius:50%;box-shadow:0 0 0 1px #174ea610;
+}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t].kind-all[aria-pressed=true]{background:#0b57d0}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t].kind-all .kind-art svg{width:70%;height:70%}
+body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=false]:enabled:hover{border-color:var(--g-paint);background:color-mix(in srgb,var(--g-paint) 12%,var(--g-wash))}
+body #list .job-kinds[data-project-tone=google] .kind-gauge .kind-Signage{--kind-fill:var(--g-blue)}
+body #list .job-kinds[data-project-tone=google] .kind-gauge .kind-Graphics{--kind-fill:var(--g-red)}
+body #list .job-kinds[data-project-tone=google] .kind-gauge .kind-Frosting{--kind-fill:var(--g-yellow)}
+body #list .job-kinds[data-project-tone=google] .kind-gauge :is(.kind-Frames,.kind-Other){--kind-fill:var(--g-green)}
+/* Cards and compact rows. The symbol repeats the work type, never a status. */
+.g-mark{
+ --kind-bg:var(--g-wash);display:inline-grid;place-items:center;flex:none;
+ width:1.18em;height:1.18em;min-width:20px;min-height:20px;max-width:30px;max-height:30px;
+ background:var(--g-wash);color:var(--g-ink);border-radius:50%;vertical-align:middle;
+ margin-inline-end:.29em;
+}
+.g-mark svg{width:72%;height:72%}
+#list .focus-top strong:has(.g-mark){display:inline-flex;align-items:center;max-width:100%}
+#list .jobs-grid[data-project-tone=google] .focus-card{border-radius:16px}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card .qtyhi{
+ border-radius:12px;background:var(--g-soft);color:var(--g-blue-text)
+}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card .qtyhi em span{color:var(--g-blue-text)}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card .qtyhi em b{font-weight:711;color:var(--g-blue-text)}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card .qm{
+  border-color:transparent;border-radius:24px;background:var(--g-blue-bg);color:var(--g-blue-text);font-weight:670
+}
+body.clean #list .jobs-grid[data-project-tone=google] .focus-card .qm:is(:hover,:focus-visible){background:var(--g-primary);color:var(--g-on-primary)}
+body #list .jobs-grid[data-project-tone=google] .focus-card .focus-held{background:var(--g-yellow-bg);color:var(--g-yellow-text);border-radius:12px}
+body #list .jobs-grid[data-project-tone=google] .focus-stage .fx-risk.urgent{color:var(--g-red-text)}
+#list .jobs-grid[data-project-tone=google] .focus-card .focus-title{color:var(--g-strong)}
+#list [data-project-tone=google] .job-upload{color:var(--g-note)}
+body #list .ov-block[data-project-tone=google] .ov-cols{background:var(--g-soft);color:var(--g-blue-text)}
+body #list .ov-block[data-project-tone=google] .ov-st{border-radius:18px}
+body #list .ov-block[data-project-tone=google] .ov-st.ov-s0,body #list .ov-block[data-project-tone=google] .ov-st.ov-s4{--stage:var(--g-blue-text)}
+body #list .ov-block[data-project-tone=google] .ov-st.ov-s1{--stage:var(--g-red-text)}
+body #list .ov-block[data-project-tone=google] .ov-st.ov-s2{--stage:var(--g-yellow-text)}
+body #list .ov-block[data-project-tone=google] .ov-st.ov-s3{--stage:var(--g-green-text)}
+#list .ph[data-project-tone=google] .focus-heading :is(.focus-options,.focus-client,.focus-deadline),#list .ph[data-project-tone=google] .focus-actions button{border-radius:28px}
+body.clean #list .ph[data-project-tone=google] .focus-heading .focus-project-name h3{font-weight:680}
+body.clean #list .ph[data-project-tone=google] .focus-actions button{color:var(--g-blue-text);background:var(--g-soft)}
+body.clean #list .ph[data-project-tone=google] .focus-heading .focus-client{color:#0b57d0;background:white}
+#list .ph[data-project-tone=google] .focus-heading .focus-deadline:not(.urgent) b{color:#ffe493}
+
+
+/* The menu, search, new-job form and job sheet use Google surfaces and controls. */
+body[data-company=google] #sheet:is([data-view=""],[data-view=focusMenu]){
+  border-radius:22px;background-color:var(--fbg);
+  background-image:linear-gradient(90deg,#4285f4 25%,#ea4335 25% 50%,#fbbc05 50% 75%,#34a853 75%);
+  background-repeat:no-repeat;background-size:100% 5px;
+  box-shadow:0 12px 36px #0d234328;
+}
+body[data-company=google] #sheet:is([data-view=""],[data-view=focusMenu]) :is(h2,details.fold>summary,.linkb){color:var(--g-blue-text)}
+body[data-company=google] #sheet .x{background:var(--g-blue-bg);color:var(--g-blue-text)}
+body[data-company=google] #sheet .focus-job{border-radius:16px;background:var(--card)}
+body[data-company=google] #sheet .focus-job .qtyhi{background:var(--g-soft)}
+body[data-company=google] #sheet :is(.focus-size>div,.focus-size button){border-radius:24px}
+body[data-company=google] #sheet :is(.focus-size button,.chip)[aria-pressed=true],
+body[data-company=google] #sheet :is(#mv,#eSave,#nSave,#fxProof,#shCopy){
+  color:var(--g-on-primary);background:var(--g-primary);border-color:transparent;border-radius:36px;
+}
+body[data-company=google] #sheet .chip[aria-pressed=false]{border-color:var(--g-edge);color:var(--g-blue-text)}
+body[data-company=google] #sheet :is(input.in,select.in,textarea.in){border-color:var(--g-edge);border-radius:12px}
+body[data-company=google] #sheet :is(input.in,select.in,textarea.in):focus{border-color:var(--g-primary);outline:1px solid var(--g-primary)}
+body[data-company=google] #sheet .focus-grid button:hover{background:var(--g-blue-bg)}
+body[data-company=google] #sheet .focus-grid button:nth-child(4n+2)>svg:first-child{color:var(--g-red-text)}
+body[data-company=google] #sheet .focus-grid button:nth-child(4n+3)>svg:first-child{color:var(--g-yellow-text)}
+body[data-company=google] #sheet .focus-grid button:nth-child(4n)>svg:first-child{color:var(--g-green-text)}
+body[data-company=google] #sheet[data-view=""] :is(.pill,.dz){border-radius:14px;background:var(--g-blue-bg);color:var(--g-blue-text)}
+body[data-company=google] #sheet .fx-links .fx-pdf{background:var(--g-red-bg);color:var(--g-red-text)}
+body[data-company=google] #sheet .fx-links .fx-cdr{background:var(--g-green-bg);color:var(--g-green-text)}
+@media(max-width:699px){
+  body[data-company=google] #sheet:is([data-view=""],[data-view=focusMenu]){border-radius:20px 20px 0 0}
+  body.clean #list .job-kinds[data-project-tone=google] .kind-pick{border-radius:12px}
+}
+@media(forced-colors:active){
+ body #list .job-kinds[data-project-tone=google] .kind-pick[data-t][aria-pressed=true]{outline:2px solid ButtonText;outline-offset:-3px}
+}
+
+
+</style>
 </head>
 <body>
 
@@ -4604,7 +4794,7 @@ function openJob(id){
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=nextOf(j.stage);
   const hist=(j.history||[]).slice().reverse().map(x=>`<li><b>${esc(x.stage)}</b> · ${esc(nice(x.at))}<br><span>${esc(x.by||"")}</span></li>`).join("");
   show(`<button class="x" aria-label="Close">×</button>
-  <h2>${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
+  <h2>${document.body.dataset.company==="google"?googleCategoryIcon(j):""}${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${uploadLabel(j,"detail")}
   ${CLEAN?focusBoard.jobDetail(j,r):""}
@@ -6193,6 +6383,11 @@ function kindIcon(type){
     Other:'<path d="m14 3 11 6-11 6L3 9Z" fill="currentColor" fill-opacity=".2"/><path d="m3 14 11 6 11-6M3 19l11 6 11-6"/>'
   };
   return `<svg width="26" height="26" aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">${art[type]}</svg>`;
+}
+function googleCategoryIcon(j){
+  if(projectTone(projOf(j))!=="google")return "";
+  const t=jtype(j);
+  return `<i class="g-mark" data-category="${esc(t)}" role="img" aria-label="${esc(t)}" title="${esc(t)}">${kindIcon(t)}</i>`;
 }
 function typeCounts(rows){
   const by=new Map();
@@ -8880,7 +9075,7 @@ const focusBoard=(()=>{
     const badge=held?`<em class="focus-held">Stuck</em>`:"";
     const trail=STEPS.map((x,i)=>`<i class="${j.stage==="Invoiced"||i<si?"d":i===si?"c":""}"></i>`).join("");
     return `<div class="tk f-${r.f} focus-card" data-stage="${esc(j.stage||"")}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
-      <span class="focus-top"><strong>${esc(j.no)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}${badge}</span>
+      <span class="focus-top"><strong>${googleCategoryIcon(j)}${esc(j.no)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}${badge}</span>
       ${uploadLabel(j)}
       <span class="focus-title" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</span>
       <span class="qtyhi">${qty?`<em><b>${ovN(qty)}</b><span>${qty===1?"pc":"pcs"}</span></em>`:""}${sf?`${qty?"<i></i>":""}<em><b class="sfb">${ovN(sf)}</b><span>sq ft</span></em>`:""}${!qty&&!sf?'<small>Quantity not set</small>':""}</span>
