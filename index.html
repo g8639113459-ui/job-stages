@@ -16,8 +16,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612171905">
-<script>(function(){var B="202612171742",busy=false;
+<meta name="tjs-build" content="202612171906">
+<script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
 function check(){
@@ -2581,18 +2581,9 @@ body.clean #list .kind-pick .kind-gauge{display:none}
 body.clean #list .jobs-grid .focus-card{gap:8px;--gutter:14px}
 body.clean.md-cards #list .jobs-grid .focus-card{--gutter:12px;gap:7px}
 body.clean #list .jobs-grid .focus-card .cover{aspect-ratio:1.4}
-/* Let the browser skip layout and paint for distant cards. Keep the grid,
-   tab order, accessible job labels, print and native find-in-page intact. */
-@media screen{
-  body.clean #list .jobs-grid .focus-card{
-    content-visibility:visible; /* v100: "auto" left cards blank on iPad/iPhone Safari */
-    contain-intrinsic-block-size:auto 455px;
-  }
-  body.clean.md-cards #list .jobs-grid .focus-card{contain-intrinsic-block-size:auto 409px}
-}
-@media screen and (max-width:700px){
-  body.clean.md-cards #list .jobs-grid .focus-card{contain-intrinsic-block-size:auto calc(210px + 37vw)}
-}
+/* Keep card text and actions in the normal layout even during fast scrolling.
+   Only the artwork is lazy-loaded. Skipping the card can leave empty rows on iPad. */
+body.clean #list .jobs-grid .focus-card{content-visibility:visible}
 body.clean #list .jobs-grid .focus-card .cover:not(.none)::after{opacity:0}
 body.clean #list .jobs-grid .focus-card .cover:is(:hover,:focus-visible)::after{opacity:1}
 .focus-top,.focus-title,.focus-stage{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -3345,50 +3336,68 @@ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-
 }
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] i{display:none}
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em{
-  --share:41cqi;--chars:var(--pcs-ch);--m-label:2em;--m-ink:var(--pc-fg);--m-unit:var(--pc-unit);
-  --unit-size:clamp(11.5px,5.9cqi,15px);--preferred:clamp(21px,11.6cqi,36px);
-  display:flex;align-items:baseline;justify-content:center;flex-flow:row nowrap;
-  box-sizing:border-box;gap:clamp(3px,1.7cqi,6px);font-size:var(--unit-size);
-  white-space:nowrap;letter-spacing:0;font-style:normal;min-width:0;
-  padding:clamp(7px,3.6cqi,11px) 3px;margin:0;border:0;
+  --figures:var(--pcs-ch);--m-ink:var(--pc-fg);--m-unit:var(--pc-unit);
+  --unit-size:15px;--preferred:30px;
+  /* Ordinary inline text flow reserves the space for both the number and its unit. */
+  --unit-flow:inline;--unit-space:4px;
+  display:block;text-align:center;align-content:center;box-sizing:border-box;
+  font-size:var(--unit-size);line-height:1.06;white-space:nowrap;
+  letter-spacing:0;font-style:normal;min-width:0;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  padding:9px 3px;margin:0;border:0;
   background:var(--pc-bg);color:var(--pc-fg);
 }
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:has(.sfb){
-  --share:59cqi;--chars:var(--sft-ch);--m-label:2.42em;--m-ink:var(--sf-fg);--m-unit:var(--sf-fg);
+  --figures:var(--sft-ch);--m-ink:var(--sf-fg);--m-unit:var(--sf-fg);
   border:0;background:var(--sf-bg);color:var(--sf-fg);
 }
-body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:only-of-type{
-  grid-column:1/-1;--share:100cqi;
-}
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:only-of-type{grid-column:1/-1}
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em b{
-  /* Estimate the text width against the available cell, leaving space for the unit. */
-  font-family:var(--co-font);font-variant-numeric:tabular-nums;
-  font-size:min(var(--preferred),calc((var(--share) - var(--m-label) - 12px) / var(--chars) / .60));
-  line-height:1.04;font-weight:850;letter-spacing:-.033em;color:var(--m-ink);
-  -webkit-text-stroke:var(--m-stroke) currentColor;
+  display:inline-block;vertical-align:baseline;font-family:var(--co-font);font-variant-numeric:tabular-nums;
+  font-size:min(var(--preferred),calc(var(--fit-budget,400px) / var(--figures)));line-height:1.06;font-weight:850;letter-spacing:-.033em;color:var(--m-ink);
 }
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em span{
-  font:760 var(--unit-size)/1.06 var(--co-font);letter-spacing:-.012em;opacity:1;color:var(--m-unit);
+  display:var(--unit-flow);vertical-align:baseline;margin:2px 0 0 var(--unit-space);
+  font:760 var(--unit-size)/1.1 var(--co-font);letter-spacing:0;opacity:1;color:var(--m-unit);
 }
-@container job-measures (max-width:192px) {
+/* TJS-P1-001. Use pixel sizes throughout, including before the first fit. */
+@container job-measures (max-width:265px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em{--preferred:27px;--unit-size:14px}
+}
+@container job-measures (max-width:235px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em{--preferred:23px;--unit-size:12px;padding-block:8px}
+}
+@container job-measures (max-width:205px) {
  body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:not(:only-of-type){
-   flex-direction:column;align-items:center;gap:2px;padding:5px 2px;
-   --preferred:clamp(19px,13.6cqi,25px);--unit-size:clamp(11px,6.8cqi,12px);--m-label:-5px;
+   --unit-flow:block;--unit-space:0px;padding:5px 2px;
+   --preferred:21px;--unit-size:11.5px;
  }
 }
+/* Reserve space for grouping separators as well as digits before web fonts load. */
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em{ --preferred:22px;--unit-size:12px;--fit-budget:124px }
+body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:has(.sfb){ --fit-budget:195px }
 @container job-measures (max-width:300px) {
  body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:not(:only-of-type){
-   flex-direction:column;align-items:center;gap:2px;padding:5px 2px;
-   --m-label:-5px;
+   --unit-flow:block;--unit-space:0px;padding:5px 2px;
+   --preferred:21px;--unit-size:12px;
  }
 }
+@container job-measures (max-width:226px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em{ --fit-budget:92px }
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:has(.sfb){ --fit-budget:134px }
+}
 body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=rows] em:nth-of-type(n){
-  grid-column:1/-1;--share:100cqi;--m-label:2.42em;align-items:baseline;flex-direction:row;gap:4px;padding:5px 2px
+  grid-column:1/-1;--fit-budget:264px;--preferred:20px;--unit-size:12px;--unit-flow:inline;--unit-space:4px;padding:5px 2px
+}
+@container job-measures (max-width:220px){
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=rows] em:nth-of-type(n){ --fit-budget:178px }
 }
 @container job-measures (max-width:160px) {
- body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:nth-of-type(n){
-  grid-column:1/-1;--share:100cqi;--m-label:2.42em;align-items:baseline;flex-direction:row;gap:4px;padding:5px 2px
-}
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures] em:not(:only-of-type){ --preferred:18px }
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=long] em:nth-of-type(n),
+ body :is(#list.list .jobs-grid[data-project-tone] .tk[data-stage],#sheet .focus-job[data-project-tone]) .qtyhi[data-measures=rows] em:nth-of-type(n){
+  grid-column:1/-1;--fit-budget:144px;--preferred:18px;--unit-size:11.5px;--unit-flow:block;--unit-space:0px;padding:5px 2px
+ }
 }
 body #list .jobs-grid[data-project-tone] .tk .qtyhi[data-measures]:has(small){
  background:var(--co-pale);color:var(--co-note)
@@ -3580,8 +3589,7 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
   .item-panel .er3 input{padding:0 5px}
 }
 
-/* v100: Safari sized the numbers with container units wrongly, so they overlapped "pcs"/"sq ft".
-   Numbers now get a plain pixel size that a small script fits to each box. */
+/* Keep units attached and avoid thickening the edges of small digits. */
 .qtyhi[data-measures] em b{-webkit-text-stroke:0!important;white-space:nowrap}
 .qtyhi[data-measures] em span{white-space:nowrap;flex:none}
 
@@ -9619,22 +9627,34 @@ start();
 
 
 <script>
-/* v100: fit the pieces / sq ft numbers inside their box with pixel sizes (works the same on Safari and Chrome). */
+/* Preserve the pixel fit for unusual fonts. Normally the inline layout is enough.
+   Measure only after layout, then batch the fallback writes for overflowing cells. */
 (function(){
-  const MAX=30,MIN=12;let q=0;
-  function fit(){q=0;const ems=[...document.querySelectorAll(".qtyhi[data-measures] em")].filter(e=>e.offsetParent!==null);
-    const bs=ems.map(e=>e.querySelector("b")).filter(Boolean);
-    bs.forEach(b=>{b.style.fontSize=MAX+"px";b.style.lineHeight="1.08"});
-    const sizes=ems.map(e=>{const b=e.querySelector("b");if(!b)return null;
-      const cs=getComputedStyle(e),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
-      const row=cs.flexDirection.indexOf("column")<0,sp=e.querySelector("span"),gap=parseFloat(cs.columnGap)||0;
-      const room=e.clientWidth-pad-(row&&sp?sp.offsetWidth+gap:0)-2,need=b.scrollWidth||b.offsetWidth;
-      if(!room||!need)return null;return Math.max(MIN,Math.min(MAX,Math.floor(MAX*room/need)))});
-    ems.forEach((e,i)=>{const b=e.querySelector("b");if(b&&sizes[i])b.style.fontSize=sizes[i]+"px"})}
+  let q=0;
+  function fit(){
+    q=0;
+    const changes=[];
+    for(const e of document.querySelectorAll(".qtyhi[data-measures] em")){
+      const w=e.clientWidth;
+      if(!w||e.scrollWidth<=w)continue;
+      const b=e.querySelector("b"),sp=e.querySelector("span");
+      if(!b||!sp||!b.offsetWidth)continue;
+      const cs=getComputedStyle(e),unit=getComputedStyle(sp);
+      const room=w-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)
+        -(unit.display==="block"?0:sp.offsetWidth+parseFloat(unit.marginLeft))-2;
+      if(room>0 && room<b.offsetWidth)
+        changes.push([b,Math.max(10,Math.floor(parseFloat(getComputedStyle(b).fontSize)*room/b.offsetWidth))]);
+    }
+    for(const [b,size] of changes)b.style.fontSize=size+"px";
+  }
   const later=()=>{if(q)return;q=requestAnimationFrame(()=>requestAnimationFrame(fit))};
   const start=()=>{const L=document.getElementById("list");if(L)new MutationObserver(later).observe(L,{childList:true,subtree:true});
     const S=document.getElementById("sheet");if(S)new MutationObserver(later).observe(S,{childList:true});
-    addEventListener("resize",later);try{document.fonts&&document.fonts.ready.then(later)}catch(e){}later()};
+    const refit=()=>{
+      for(const b of document.querySelectorAll(".qtyhi[data-measures] em b[style]"))b.style.removeProperty("font-size");
+      later();
+    };
+    addEventListener("resize",refit);try{document.fonts&&document.fonts.ready.then(refit)}catch(e){}later()};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
 </script>
