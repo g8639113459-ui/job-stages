@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182230">
+<meta name="tjs-build" content="202612182235">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -4641,8 +4641,13 @@ body.gallery #list .gStats>*{white-space:nowrap}
 body.gallery #list .gToggle>svg{flex:none}
 body.gallery #list .gToggle[aria-expanded=true]>svg{transform:rotate(180deg)}
 body.gallery.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{display:flex;flex-direction:column;align-items:stretch;--gutter:14px;--sg-gap:7px;--sg-line:#dbe3ec;--sg-id:16px;--sg-title:19px;--sg-meta:14px;--sg-cover:clamp(124px,12.5vw,188px);padding:0 0 var(--gutter);gap:var(--sg-gap);margin:0;min-width:0;border:1px solid var(--sg-line);border-radius:15px;box-shadow:0 2px 3px #16355309;cursor:pointer}
-body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(205px,21vw,290px);--sg-title:21px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{display:flex;flex-direction:column;align-items:stretch;--gutter:14px;--sg-gap:7px;--sg-line:#dbe3ec;--sg-id:16px;--sg-title:19px;--sg-meta:14px;--sg-cover:clamp(148.8px,15vw,225.6px);padding:0 0 var(--gutter);gap:var(--sg-gap);margin:0;min-width:0;border:1px solid var(--sg-line);border-radius:15px;box-shadow:0 2px 3px #16355309;cursor:pointer}
+body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(246px,25.2vw,348px);--sg-title:21px}
+/* Compact landscape phones retain the 10% enlargement, without changing the grid. */
+@media(min-width:621px) and (max-width:1050px) and (max-height:500px) and (orientation:landscape){
+ body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(136.4px,13.75vw,206.8px)}
+ body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(225.5px,23.1vw,319px)}
+}
 body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work] .cover{display:flex;flex:none;align-items:center;justify-content:center;position:relative;overflow:hidden;min-width:0;width:100%;height:var(--sg-cover);min-height:0;margin:0 0 2px;padding:0;background:white;border-radius:14px 14px 0 0;border:0;border-bottom:1px solid #e5ebf2;cursor:pointer}
 body.gallery #list.list .list.jobs-grid .tk.sg-job .cover:not(.none) img:not(.fit){height:100%;width:100%;object-fit:contain;padding:9px}
 body.gallery #list.list .list.jobs-grid .tk.sg-job .cover:not(.none)::after{display:none}
@@ -4685,7 +4690,7 @@ body.gallery #gTools button{padding-inline:11px;font-size:15px}}
 }
 @media(max-width:620px){
  body.gallery.md-cards #list.list .list.jobs-grid,body.gallery #list.list .list.jobs-grid{grid-template-columns:minmax(0,1fr);gap:14px}
- body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(125px,36vw,185px);--sg-id:16px;--sg-title:19px;--sg-gap:7px;--gutter:14px}
+ body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(137.5px,39.6vw,203.5px);--sg-id:16px;--sg-title:19px;--sg-gap:7px;--gutter:14px}
  body.gallery #list.list .sg-job .gMeasure{font-size:15px}
  body.gallery #list .gToggle{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
  body.gallery #list .gStats{justify-content:flex-end}
@@ -5375,7 +5380,7 @@ body.gallery #list.list .sg-job .gDate small{font-size:12px;font-weight:500;colo
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#134) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#135) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
