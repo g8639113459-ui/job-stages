@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182118">
+<meta name="tjs-build" content="202612182135">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -4912,6 +4912,27 @@ body.gallery.gSingle.gKindSelected #list .gCategory{display:none}
  #gKindTabs button{min-height:40px;padding-block:5px}
 }
 </style>
+<style id="gallery129">
+/* Four important measurements are now the primary numeric hierarchy. */
+body.gallery :is(#gKindSummary,#gCompleted):not([hidden]){display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:5px;padding-block:4px 10px;min-width:0}
+body.gallery .gMetrics{display:grid;grid-template-columns:1fr 1.15fr 1.5fr 1.15fr;min-width:0;background:#fff;border:1px solid #d8e1eb;border-radius:13px;overflow:hidden}
+body.gallery .gMetric{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:10px clamp(13px,2vw,24px);border-inline-start:1px solid #e1e7ef}
+body.gallery .gMetric:first-child{border-inline-start:0}
+body.gallery .gMetric>span{color:#495d76;font:680 clamp(14px,1.45vw,16px)/1.25 var(--ov-sans)}
+body.gallery .gMetric>strong{color:#132843;font:780 clamp(22px,2.4vw,32px)/1.15 var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:-.025em;overflow-wrap:anywhere}
+body.gallery .gMetric:nth-child(4)>strong{color:#006750}
+body.gallery .gMetricNotes{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;color:#495d76;padding:0 4px;font:600 14px/1.35 var(--ov-sans)}
+@media(max-width:600px){
+ body.gallery .gMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.gallery .gMetric{padding:8px 13px;gap:2px}
+ body.gallery .gMetric:nth-child(3){border-inline-start:0}
+ body.gallery .gMetric:nth-child(n+3){border-top:1px solid #e1e7ef}
+ body.gallery .gMetric>strong{font-size:24px}
+ body.gallery .gMetric>span{font-size:14px}
+ body.gallery .gMetricNotes{font-size:13px}
+}
+@media(min-width:601px) and (max-width:860px){body.gallery .gMetric{padding-inline:12px}}
+</style>
 </head>
 <body>
 
@@ -5104,7 +5125,7 @@ body.gallery.gSingle.gKindSelected #list .gCategory{display:none}
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#128) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#129) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -12611,7 +12632,7 @@ function gRefresh(total,rows,q){
  bar.hidden=!finished||!t.n;
  if(!bar.hidden){
   const s=sgNumbers(rows).get(proj||"")?.get("");
-  changedHTML(bar,"<span>"+esc(gKindText(s))+"</span><b>Signed off or invoiced</b>");
+  changedHTML(bar,gKindMetrics(s,true));
   bar.title=s?.missing||s?.noQty?"* Partial totals":"";
   
  }
@@ -12652,6 +12673,15 @@ function gKindText(stats){
  const metric=(value,partial)=>partial?(value?ovN(value)+"*":"—"):ovN(value);
  return [ovN(t.n)+(t.n===1?" job":" jobs"),metric(t.qty,t.noQty)+(t.qty===1?" pc":" pcs"),metric(t.area/100,t.missing)+" SFT",ovN(t.up)+" uploaded"].join(" · ");
 }
+// v129. Make the four category totals individually readable on touch and desktop.
+function gKindMetrics(stats,done=false){
+ const t=stats||{n:0,qty:0,area:0,up:0};
+ const metric=(value,partial)=>partial?(value?ovN(value)+"*":"—"):ovN(value);
+ const values=[["Jobs",ovN(t.n)],["Pieces",metric(t.qty,t.noQty)],["SFT",metric(t.area/100,t.missing)],["Uploaded",ovN(t.up)+" / "+ovN(t.n)]];
+ const items=values.map(([label,value])=>'<div class="gMetric"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>').join("");
+ const notes=[t.missing||t.noQty?"* Partial totals: some measurements or quantities are missing.":"",done?"Signed off or invoiced":""].filter(Boolean);
+ return '<div class="gMetrics" role="group" aria-label="Selected artwork totals">'+items+'</div>'+(notes.length?'<div class="gMetricNotes">'+notes.map(note=>'<span>'+note+'</span>').join("")+'</div>':"");
+}
 function gKindRefresh(full,rows){
  const nav=$("gKinds"),tabs=$("gKindTabs"),summary=$("gKindSummary");
  if(!nav||!tabs||!summary)return;
@@ -12669,7 +12699,7 @@ function gKindRefresh(full,rows){
  nav.hidden=!full?.get("")?.n;
  const current=total?.get(ptype||"");
  summary.hidden=nav.hidden||filter==="done";
- changedHTML(summary,'<span>'+esc(gKindText(current))+'</span>');
+ changedHTML(summary,gKindMetrics(current));
  summary.title=current?.missing||current?.noQty?"* Partial totals: some measurements or quantities are missing.":"";
  document.body.classList.toggle("gKindSelected",!!ptype);
 }
