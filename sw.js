@@ -1,8 +1,8 @@
-/* Job Stages v117. Keep the existing offline copy, including on an upgrade.
-   Version links, explicit refreshes and outdated copies check the network first.
+/* Job Stages v124. Keep the existing offline copy, including on an upgrade.
+   Uncached versions, explicit refreshes and outdated copies check the network first.
    The normal, current board still opens instantly. Job data is never cached here. */
 const PAGE="tjs-page-v43",IMG="tjs-img-v1",FONT="tjs-font-v1";
-const MIN_BUILD="202612181423";
+const MIN_BUILD="202612181753";
 const root=new URL("./",self.registration.scope).href;
 const entry=new URL("index.html",root).href;
 const board=url=>{const u=new URL(url);u.search=u.hash="";return u.href===root||u.href===entry};
@@ -10,6 +10,9 @@ const build=t=>{const m=/name="tjs-build" content="(\d+)"/.exec(t||"");return m?
 const versions=new WeakMap();
 function version(r){
   if(!r)return Promise.resolve("");
+  // Pages stored by this worker have already been read and validated in full.
+  const marker=r.headers.get("X-TJS-Build");
+  if(marker&&/^\d{12}$/.test(marker))return Promise.resolve(marker);
   if(!versions.has(r))versions.set(r,r.clone().text().then(build).catch(()=>""));
   return versions.get(r);
 }
@@ -29,7 +32,10 @@ function remember(c,r,next,notify){
   writes=writes.then(async()=>{
     const old=await version(await read(c));
     if(old>=next)return;
-    await c.put(root,r);
+    const headers=new Headers(r.headers);
+    headers.set("X-TJS-Build",next);
+    headers.delete("Content-Encoding");headers.delete("Content-Length");
+    await c.put(root,new Response(r.body,{status:r.status,statusText:r.statusText,headers}));
     if(old&&notify)for(const cl of await self.clients.matchAll({type:"window"})){
       if(board(cl.url))cl.postMessage({t:"tjs-new",build:next});
     }
@@ -44,8 +50,8 @@ async function latest(c,hit,requested,notify){
   let res,next;
   try{
     res=await fetch(url,{cache:requested?"no-store":"no-cache",priority:notify?"low":"auto",signal:controller.signal});
-    if(!res.ok||res.type!=="basic"||res.redirected)throw Error("No board response");
-    next=await version(res);
+    if(res.status!==200||res.type!=="basic"||res.redirected)throw Error("No board response");
+    next=build(await res.clone().text());
   }finally{clearTimeout(timer)}
   if(!next)throw Error("Missing board version");
   if(hit){
@@ -58,9 +64,9 @@ async function latest(c,hit,requested,notify){
 async function page(e){
   const req=e.request,u=new URL(req.url),v=u.searchParams.get("v")||"";
   const c=await store(),hit=await read(c);
-  const explicit=/^\d{1,16}$/.test(v)||["reload","no-cache","no-store"].includes(req.cache);
+  const reload=["reload","no-cache","no-store"].includes(req.cache);
   const old=await version(hit).catch(()=>"");
-  if(!explicit&&old>=MIN_BUILD){
+  if(!reload&&old>=MIN_BUILD&&(!v||(/^\d{12}$/.test(v)&&old>=v))){
     e.waitUntil(latest(c,hit,"",true).catch(()=>{}));
     return hit;
   }
