@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182241">
+<meta name="tjs-build" content="202612182245">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -4641,15 +4641,15 @@ body.gallery #list .gStats>*{white-space:nowrap}
 body.gallery #list .gToggle>svg{flex:none}
 body.gallery #list .gToggle[aria-expanded=true]>svg{transform:rotate(180deg)}
 body.gallery.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{display:flex;flex-direction:column;align-items:stretch;--gutter:14px;--sg-gap:7px;--sg-line:#dbe3ec;--sg-id:16px;--sg-title:19px;--sg-meta:14px;--sg-cover:clamp(148.8px,15vw,225.6px);padding:0 0 var(--gutter);gap:var(--sg-gap);margin:0;min-width:0;border:1px solid var(--sg-line);border-radius:15px;box-shadow:0 2px 3px #16355309;cursor:pointer}
-body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(246px,25.2vw,348px);--sg-title:21px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{display:flex;flex-direction:column;align-items:stretch;--gutter:14px;--sg-gap:7px;--sg-line:#dbe3ec;--sg-id:16px;--sg-title:19px;--sg-meta:14px;--sg-cover:clamp(163.68px,16.5vw,248.16px);padding:0 0 var(--gutter);gap:var(--sg-gap);margin:0;min-width:0;border:1px solid var(--sg-line);border-radius:15px;box-shadow:0 2px 3px #16355309;cursor:pointer}
+body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(270.6px,27.72vw,382.8px);--sg-title:21px}
 /* Compact landscape phones retain the 10% enlargement, without changing the grid. */
 @media(min-width:621px) and (max-width:1050px) and (max-height:500px) and (orientation:landscape){
- body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(136.4px,13.75vw,206.8px)}
- body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(225.5px,23.1vw,319px)}
+ body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(150.04px,15.125vw,227.48px)}
+ body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(248.05px,25.41vw,350.9px)}
 }
 body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work] .cover{display:flex;flex:none;align-items:center;justify-content:center;position:relative;overflow:hidden;min-width:0;width:100%;height:var(--sg-cover);min-height:0;margin:0 0 2px;padding:0;background:white;border-radius:14px 14px 0 0;border:0;border-bottom:1px solid #e5ebf2;cursor:pointer}
-body.gallery #list.list .list.jobs-grid .tk.sg-job .cover:not(.none) img:not(.fit){height:100%;width:100%;object-fit:contain;padding:9px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .cover:not(.none) img:not(.fit){height:100%;width:100%;object-fit:contain;padding:4px}
 body.gallery #list.list .list.jobs-grid .tk.sg-job .cover:not(.none)::after{display:none}
 body.gallery #list.list .list.jobs-grid .tk.sg-job .cover.none{background:#f8fafc;color:#536279}
 body.gallery #list.list .list.jobs-grid .tk.sg-job .cover b{font-size:12px;border-radius:6px;bottom:7px;right:8px;padding:4px 6px}
@@ -4690,7 +4690,7 @@ body.gallery #gTools button{padding-inline:11px;font-size:15px}}
 }
 @media(max-width:620px){
  body.gallery.md-cards #list.list .list.jobs-grid,body.gallery #list.list .list.jobs-grid{grid-template-columns:minmax(0,1fr);gap:14px}
- body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(137.5px,39.6vw,203.5px);--sg-id:16px;--sg-title:19px;--sg-gap:7px;--gutter:14px}
+ body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(151.25px,43.56vw,223.85px);--sg-id:16px;--sg-title:19px;--sg-gap:7px;--gutter:14px}
  body.gallery #list.list .sg-job .gMeasure{font-size:15px}
  body.gallery #list .gToggle{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
  body.gallery #list .gStats{justify-content:flex-end}
@@ -5178,15 +5178,27 @@ body.gallery #list.list .sg-job .gDate>span{flex:0 0 65px;color:#52647a}
 body.gallery #list.list .sg-job .gDate>b{flex:1;min-width:0;color:#263b55;font-weight:670;overflow-wrap:anywhere}
 body.gallery #list.list .sg-job .gDate small{font-size:12px;font-weight:500;color:#52647a}
 @media(max-width:620px){body.gallery #list.list .sg-job .gDates{font-size:14px}}
-/* v136: a clear production location; never truncate a floor or wall. */
-body.gallery #list.list .sg-job .gLocation{display:block;margin:0 var(--gutter) 1px;padding:7px 10px;border-radius:8px;background:#132943;color:#fff;font:750 clamp(18px,1.65vw,22px)/1.22 var(--ov-sans);letter-spacing:-.015em;font-variant-numeric:tabular-nums;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
-@media(max-width:620px){body.gallery #list.list .sg-job .gLocation{font-size:19px}}
+/* v137: artwork first, compact location, large area aligned opposite quantity. */
+body.gallery #list.list .sg-job .sg-info{flex-wrap:wrap;column-gap:6px;row-gap:3px;align-items:center}
+body.gallery #list.list .sg-job .sg-info>strong{flex:none}
+body.gallery #list.list .sg-job .gLocation{display:inline-block;flex:0 1 auto;max-width:100%;min-width:0;margin:0;padding:3px 7px;border-radius:6px;background:#132943;color:#fff;font:710 clamp(14px,1.47vw,16px)/1.25 var(--ov-sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;text-align:left}
+body.gallery #list.list .sg-job .sg-info em{margin-left:auto;max-width:100%;padding-inline:6px;flex:0 0 auto}
+body.gallery #list.list .sg-job .gDates{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:2px}
+body.gallery #list.list .sg-job .gDate{flex:1 1 auto;max-width:100%;column-gap:5px}
+body.gallery #list.list .sg-job .gDate>span{flex:0 0 auto}
+body.gallery #list.list .sg-job .gDate>b{flex:1 1 auto}
+body.gallery #list.list .sg-job .gStage{flex:0 0 auto;margin-left:auto;color:#006a57;font-weight:720;max-width:100%;overflow-wrap:anywhere}
+body.gallery #list.list .sg-job .gMeasure{justify-content:space-between;align-items:baseline;column-gap:6px;row-gap:3px}
+body.gallery #list.list .sg-job .gMeasure .gQuantity{flex:none;color:#515768;font:520 clamp(16px,1.6vw,18px)/1.2 var(--ov-sans)}
+body.gallery #list.list .sg-job .gMeasure .gArea{justify-content:flex-end;max-width:100%;margin-left:auto;border:0;padding:0;gap:1px 5px;text-align:right;color:#181a1f}
+body.gallery #list.list .sg-job .gMeasure .gAreaValue{min-width:0;color:#181a1f;font:780 clamp(26px,2.6vw,32px)/1.12 var(--ov-sans);letter-spacing:-.035em}
+body.gallery #list.list .sg-job .gMeasure .gAreaUnit{color:#181a1f;font:750 clamp(22px,2.2vw,28px)/1.12 var(--ov-sans);letter-spacing:-.025em}
+@media(max-width:620px){body.gallery #list.list .sg-job .gLocation{font-size:15px}body.gallery #list.list .sg-job .gMeasure .gAreaValue{font-size:30px}body.gallery #list.list .sg-job .gMeasure .gAreaUnit{font-size:25px}}
 /* The general location line also remains readable when the card opens. */
 #sheet[data-view=galleryJob] .gj-intro .gj-location{display:block;width:fit-content;max-width:100%;margin:5px 0 8px;padding:7px 11px;border-radius:8px;color:#fff;background:#132943;font:740 19px/1.3 var(--ov-sans);overflow-wrap:anywhere}
 
 
 </style>
-<style id="td-job-css">.td-job-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;align-items:center}.td-job-actions>a{box-sizing:border-box;min-height:44px;min-width:0;padding:10px 16px;flex:1 1 130px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;border-radius:9px;border:1px solid #b9c0cb;text-decoration:none;font-weight:700;font-size:14px;white-space:normal}.td-job-actions .td-create{background:#cb3544;color:white;border-color:#cb3544}.td-job-actions .td-view{background:transparent;color:inherit}.td-job-actions>a:focus-visible{outline:3px solid #eaa2aa;outline-offset:2px}</style>
 </head>
 <body>
 
@@ -5387,7 +5399,7 @@ body.gallery #list.list .sg-job .gLocation{display:block;margin:0 var(--gutter) 
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#136) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#137) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -6102,7 +6114,7 @@ function newestGalleryUpdates(rows){
     .sort((a,b)=>b.ms-a.ms||a.index-b.index).map(x=>x.row);
 }
 const galleryMinuteFormat=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",hour12:true});
-function galleryDates(j){
+function galleryDates(j,stage=""){
   const format=(label,stamp)=>{
     if(!stamp)return '<span class="gDate"><span>'+label+'</span><b>Not recorded</b></span>';
     const {ms,dayOnly}=stamp,year=uploadFullFormat.format(ms).slice(-4);
@@ -6112,7 +6124,7 @@ function galleryDates(j){
     const full=uploadFullFormat.format(ms)+(time?' · '+time+' IST':' · Time not recorded');
     return '<time class="gDate" datetime="'+(dayOnly?iso.slice(0,10):iso)+'" aria-label="'+esc(label+' '+full)+'" title="'+esc(label+' '+full)+'"><span>'+label+'</span><b>'+esc(date)+(time?' · '+esc(time):' <small>· Time unavailable</small>')+'</b></time>';
   };
-  return '<div class="gDates">'+format("Uploaded",jobUpload(j))+'</div>';
+  return '<div class="gDates">'+format("Uploaded",jobUpload(j))+(stage?'<b class="gStage">'+esc(stage)+'</b>':"")+'</div>';
 }
 const uploadDayFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short"});
 const uploadFullFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric"});
@@ -7067,24 +7079,6 @@ function galleryJobIntro(j){
     </button></div>`;
 }
 $("sheet").addEventListener("error",e=>{if(e.target?.matches?.(".gj-art img"))e.target.hidden=true},true);
-const TD_DISPATCH="https://tactile-dispatch.g8639113459.chatgpt.site/";
-function tdJobActions(j){
-  if(!canWrite||locked||!j)return "";
-  const tx=(v,n=200)=>String(v??"").trim().slice(0,n);
-  const number=tx(j.no,100);if(!number)return "";
-  const rows=cleanEls(j.elements);
-  const items=rows.map(e=>{
-    const w=tx(e.w??e.width,40),h=tx(e.h??e.height,40);
-    const note=w&&h?w+" × "+h+" "+tx(e.unit||"mm",20):tx(e.size,300);
-    return {desc:tx(e.name||j.items||"Item",300),qty:Math.max(0,Math.min(1e9,Number(e.qty)||0)),note:tx(note,300)};
-  });
-  if(!items.length&&tx(j.items))items.push({desc:tx(j.items,300),qty:Math.max(0,Math.min(1e9,Number(j.qty)||0)),note:tx(j.size,300)});
-  const view=TD_DISPATCH+"#jobfilter="+encodeURIComponent(number);
-  const payload={v:1,id:tx(j._id,150),number,project:tx(projOf(j),100),client:tx(j.client,180),floor:tx(j.floor,80),items};
-  const raw=JSON.stringify(payload),tooMany=items.length>100||raw.length>70000;
-  const create=tooMany?TD_DISPATCH:TD_DISPATCH+"#job="+encodeURIComponent(raw);
-  return `<div class="td-job-actions" aria-label="Delivery challans"><a class="td-create" href="${esc(create)}" target="_blank" rel="noopener noreferrer">${tooMany?"Open Dispatch — split items":"Create DC"}</a><a class="td-view" href="${esc(view)}" target="_blank" rel="noopener noreferrer">View DCs</a></div>`;
-}
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
   window.__keepFor=(openId===id&&(openSig!==""||window.__bgOpen)&&!$("veil").classList.contains("hide"))?id:null;window.__jobFor=id;window.__bgOpen=0;
@@ -7100,7 +7094,6 @@ function openJob(id){
   ${j.stage==="Print"&&canWrite?qpHtml(j):""}
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${uploadLabel(j,"detail")}
-  ${tdJobActions(j)}
   ${CLEAN?focusBoard.jobDetail(j,r):""}
   ${fxLinks(j,true)}${fxStatus(j,true)}${refDetail(j)}
   ${gateHtml(j)}
@@ -12719,11 +12712,10 @@ function card(j,r){
  const closed=siteDone(j),completion=closed?gCompletion(j):null;
  const direct=recordPrint?'data-gallery-print="'+esc(j._id)+'"':'data-qm="'+esc(j._id)+'" data-to="'+esc(next||"")+'"';
  return `<div class="tk f-${closed?"closed":r.f} focus-card sg-job" data-stage="${esc(j.stage||"")}" data-work="${esc(type)}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
-   ${floor?`<div class="gLocation" title="${esc(floor)}" aria-label="Location: ${esc(floor)}">${esc(floor)}</div>`:""}
-   <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong><em class="sg-${closed?"normal":tone}" title="${esc(closed?completion.label:due?nice(due):deadline)}">${esc(closed?completion.date:badge)}</em></div>
+   <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<div class="gLocation" title="${esc(floor)}" aria-label="Location: ${esc(floor)}">${esc(floor)}</div>`:""}<em class="sg-${closed?"normal":tone}" title="${esc(closed?completion.label:due?nice(due):deadline)}">${esc(closed?completion.date:badge)}</em></div>
    <div class="sg-name" title="${esc(description)}">${kindIcon(type)}<span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
-   ${galleryDates(j)}
-   <div class="gMeasure"><span class="gQuantity">${units}</span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span>${closed?"":"<b>"+esc(stageName)+"</b>"}</div>
+   ${galleryDates(j,closed?"":stageName)}
+   <div class="gMeasure"><span class="gQuantity">${units}</span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span></div>
    ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:next&&canWrite!==false?`<button type="button" class="qm" ${direct}>${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`}</div>`;
 }
 function jobDetail(j,r){
