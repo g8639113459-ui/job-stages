@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181503">
+<meta name="tjs-build" content="202612181515">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -5526,7 +5526,7 @@ function matHtml(j){const ls=(j.materials||[]).slice().reverse(),need=["Print","
   ${canWrite?`<div id="mForm">${mats.length?matForm():`<p class="msg">Loading the material list…</p>`}</div>${["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?`<button class="btn ghost" type="button" id="mNone" style="margin-top:8px">No material used at ${esc(j.stage)}</button>`:""}`:""}</div>`}
 async function addMat(){const it=$("mItem"),q=+$("mQty").value,m=$("eMsg"),opt=it&&it.selectedOptions[0];if(!opt){return}
   if(!(q>0)){m.className="msg err";m.textContent="Enter how much was used.";$("mQty").focus();return}
-  const code=opt.dataset.code||"";
+  const code=opt.dataset.code||(matType==="Printing vinyl"?it.value:"");
   const j=jobs.find(x=>x._id===openId);m.className="msg";m.textContent="Saving the material…";
   const lam=$("mLam")?$("mLam").value:"",lq=$("mLamQty")&&+$("mLamQty").value>0?+$("mLamQty").value:q;
   try{const who=await myName();let st=await api("addMaterial",j.no,{item:it.value,qty:q,code,stage:j.stage,byName:who});
@@ -5877,7 +5877,7 @@ $("helpBtn").addEventListener("click",guideSheet);
 try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if($("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
 
 /* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
-const PROOF=["QC"];
+const PROOF=[];/* v119: QC photo not required (Gowtham, 18 Dec) */
 function picDone(j,stage){return stage==="QC"&&fxQcReady(j)}
 function needPic(j){return PROOF.includes(j.stage)&&!picDone(j,j.stage)}
 const REASONS=["Waiting for client approval","Waiting for material","Machine down","Waiting for site","Not enough people","Design changes","Other"];
@@ -7332,7 +7332,7 @@ async function qpSave(){
     const before=fxpLines(j).map(m=>String(m.id));
     function stock(m,qty,waste,key){
       items.push({...base,fn:"addMaterial",k:run+key,data:{},before,loss:loss(waste),
-        args:[j.no,{item:m.name,qty,code:m.code||"",stage:"Print",byName:who}]})
+        args:[j.no,{item:m.name,qty,code:m.code||(m.type==="Printing vinyl"?m.name:""),stage:"Print",byName:who}]})
     }
     if(prior){
       items.push({...base,data:{[fxpWasteKey(prior)]:{...loss(r.loss),unit:prior.unit}}})
@@ -10520,7 +10520,7 @@ function fxQcReady(j){
   return j.stage==="QC"&&(j.docs||[]).some(d=>d&&isPic(d)&&String(d.id||"").trim()&&d.stage==="QC"&&String(d.tag||"").trim().toLowerCase()!=="before"&&fxwDate(String(j.stageAt||"").slice(0,10))&&fxwDate(String(d.at||"").slice(0,10))&&String(d.at).slice(0,10)>=String(j.stageAt||"").slice(0,10)&&(d.fxRev==null||+d.fxRev===+(j.rev||0))&&(!d.fxVisit||d.fxVisit===fxVisit(j)));
 }
 function fxVisit(j){return [j.stageAt||"",j.rev||0,(j.history||[]).filter(h=>h.stage==="QC").length].join("/")}
-function fxBlocked(j,to){
+function fxBlocked(j,to){if(!PROOF.length)return false;
   const i=STAGES.indexOf("Dispatch");
   return STAGES.indexOf(j.stage)<i&&STAGES.indexOf(to)>=i&&!fxQcReady(j);
 }
