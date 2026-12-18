@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181539">
+<meta name="tjs-build" content="202612181625">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -7123,8 +7123,14 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
   const P=(j.docs||[]).filter(isPic);if(!P.length)return;e.stopPropagation();e.preventDefault();lightbox(P,P.length-1)},true);
 
 // Bucket by viewport and pixel density so thumbnails can be reused between similar screens.
+/* v122 speed: window width is read once per resize, not once per card (each read forced a full layout while cards were built). */
+let cwW=0,cwK="",cwV=0;addEventListener("resize",()=>{cwW=0},{passive:true});
 function cardWidth(){
-  const width=window.innerWidth||390,ratio=window.devicePixelRatio||1;
+  const k=String(CLEAN)+String(mdCards);if(cwW&&cwK===k)return cwV;
+  cwW=window.innerWidth||390;cwK=k;return cwV=cardWidth0(cwW);
+}
+function cardWidth0(width){
+  const ratio=window.devicePixelRatio||1;
   if(CLEAN&&mdCards&&width<=620)return 400;
   const cols=CLEAN?(mdCards?(width<760?2:width<1220?3:width<1710?4:5):width<=620?1:width<1150?2:3):mdCards?(width<=310?1:width<=700?2:width<980?3:width<1260?4:width<1510?5:width<1740?6:7):
     width<450?1:width<=700?2:Math.max(2,Math.floor(width*.92/315));
@@ -7910,7 +7916,7 @@ function qchipsDraw(L){const el=document.getElementById("qchips");if(!el)return;
   el.innerHTML=(stage?`<button type="button" class="qc" data-qf="clear" aria-pressed="true" aria-label="Clear ${esc(stepName(stage))} filter">${esc(stepName(stage))} · ${L.filter(x=>inStep(x.j,stage)).length} ×</button>`:"")+C.map(([f,t])=>`<button type="button" class="qc${f==="over"||f==="stuck"?" hot":""}" data-qf="${f}" aria-pressed="${!stage&&filter===f}">${deskIcon(f)}${t} <b>${n[f]}</b></button>`).join("")+
     `<button type="button" class="qc" data-qf="my" aria-pressed="${!!myOnly}">${deskIcon("me")}My work</button>`+
     `<button type="button" class="qc" data-qf="done" aria-pressed="${!stage&&filter==="done"}">${deskIcon("done")}Done <b>${jobs.filter(j=>(!proj||projOf(j)===proj)&&isDone7({j})).length}</b></button>`+
-    `<button type="button" class="qc${selMode?" selon":""}" data-qf="sel" aria-pressed="${selMode}">${deskIcon(selMode?"done":"select")}${selMode?"Selecting":"Select"}</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)el.scrollLeft=0}
+    `<button type="button" class="qc${selMode?" selon":""}" data-qf="sel" aria-pressed="${selMode}">${deskIcon(selMode?"done":"select")}${selMode?"Selecting":"Select"}</button>`+((!stage&&filter!=="live")||myOnly||($("q")&&$("q").value)?`<button type="button" class="qc clr" data-qf="clear">✕ Clear</button>`:"");if(filter==="live"&&!myOnly)requestAnimationFrame(()=>{if(el.scrollLeft)el.scrollLeft=0})/* v122 speed: no forced layout during render */}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qf]");if(!b)return;const f=b.dataset.qf;
   if(f==="clear"){stage=null;filter="live";myOnly=false;if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}dashJump();return}
   if(f==="my"){const m=$("myBtn");if(m)m.click();else{myOnly=!myOnly;render()}return}
