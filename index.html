@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182245">
+<meta name="tjs-build" content="202612182246">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5199,6 +5199,7 @@ body.gallery #list.list .sg-job .gMeasure .gAreaUnit{color:#181a1f;font:750 clam
 
 
 </style>
+<style id="td-job-css">.td-job-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;align-items:center}.td-job-actions>a{box-sizing:border-box;min-height:44px;min-width:0;padding:10px 16px;flex:1 1 130px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;border-radius:9px;border:1px solid #b9c0cb;text-decoration:none;font-weight:700;font-size:14px;white-space:normal}.td-job-actions .td-create{background:#cb3544;color:white;border-color:#cb3544}.td-job-actions .td-view{background:transparent;color:inherit}.td-job-actions>a:focus-visible{outline:3px solid #eaa2aa;outline-offset:2px}</style>
 </head>
 <body>
 
@@ -7079,6 +7080,24 @@ function galleryJobIntro(j){
     </button></div>`;
 }
 $("sheet").addEventListener("error",e=>{if(e.target?.matches?.(".gj-art img"))e.target.hidden=true},true);
+const TD_DISPATCH="https://tactile-dispatch.g8639113459.chatgpt.site/";
+function tdJobActions(j){
+  if(!canWrite||!j)return "";
+  const tx=(v,n=200)=>String(v??"").trim().slice(0,n);
+  const number=tx(j.no,100);if(!number)return "";
+  const rows=cleanEls(j.elements);
+  const items=rows.map(e=>{
+    const w=tx(e.w??e.width,40),h=tx(e.h??e.height,40);
+    const note=w&&h?w+" × "+h+" "+tx(e.unit||"mm",20):tx(e.size,300);
+    return {desc:tx(e.name||j.items||"Item",300),qty:Math.max(0,Math.min(1e9,Number(e.qty)||0)),note:tx(note,300)};
+  });
+  if(!items.length&&tx(j.items))items.push({desc:tx(j.items,300),qty:Math.max(0,Math.min(1e9,Number(j.qty)||0)),note:tx(j.size,300)});
+  const view=TD_DISPATCH+"#jobfilter="+encodeURIComponent(number);
+  const payload={v:1,id:tx(j._id,150),number,project:tx(projOf(j),100),client:tx(j.client,180),floor:tx(j.floor,80),items};
+  const raw=JSON.stringify(payload),tooMany=items.length>100||raw.length>70000;
+  const create=tooMany?TD_DISPATCH:TD_DISPATCH+"#job="+encodeURIComponent(raw);
+  return `<div class="td-job-actions" aria-label="Delivery challans"><a class="td-create" href="${esc(create)}" target="_blank" rel="noopener noreferrer">${tooMany?"Open Dispatch — split items":"Create DC"}</a><a class="td-view" href="${esc(view)}" target="_blank" rel="noopener noreferrer">View DCs</a></div>`;
+}
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
   window.__keepFor=(openId===id&&(openSig!==""||window.__bgOpen)&&!$("veil").classList.contains("hide"))?id:null;window.__jobFor=id;window.__bgOpen=0;
@@ -7094,6 +7113,7 @@ function openJob(id){
   ${j.stage==="Print"&&canWrite?qpHtml(j):""}
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${uploadLabel(j,"detail")}
+  ${tdJobActions(j)}
   ${CLEAN?focusBoard.jobDetail(j,r):""}
   ${fxLinks(j,true)}${fxStatus(j,true)}${refDetail(j)}
   ${gateHtml(j)}
