@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182155">
+<meta name="tjs-build" content="202612182205">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5064,6 +5064,98 @@ button.gp-fact:hover{border-color:#90b2df;background:#f9fcff}
 @media(max-width:380px){body.gallery #gStatus #gTools button:is(#gMine,#gFilters) svg{display:none}}
 @media(max-height:500px) and (orientation:landscape){#gProgress .gp-head{padding-block:6px}#gpName{font-size:19px}#gProgress .gp-head p{display:none}}
 </style>
+<style id="gallery131">
+/* Premium employee gallery: readable scope metrics and compact completion cards. */
+body:not(.gallery) :is(#gMiniProgress,#gGalleryHead),#gMiniProgress[hidden],#gGalleryHead[hidden],
+body.gallery.gProgressOpen :is(#gMiniProgress,#gCompleted,#gGalleryHead),
+body.gallery:has(#projs:empty) :is(#gMiniProgress,#gGalleryHead),body.empCustom #gGalleryHead{display:none!important}
+body.gallery #dashHome .hd .plate img{width:clamp(91px,9.5vw,120px)}
+body.gallery #dashHome .hd #sgSearch{width:46px;min-width:46px;padding:7px;justify-content:center;background:#fff}
+body.gallery #dashHome .hd #sgSearch span{display:none}
+body.gallery #gProjects #projs:is(.md-many,:not(.md-many)){height:68px}
+body.gallery #gProjects #projs .gTab .co-logo{height:46px;width:clamp(120px,11.5vw,154px)}
+body.gallery #gProjects #projs .gTab .co-logo:has(b){height:36px;width:36px}
+body.gallery #gProjects #projs .gTab.gBrand>span{display:none}
+body.gallery #gProjects #projs .gTab{padding-inline:clamp(10px,1.5vw,24px)}
+body.gallery #gProjects #projs>.gTab{padding-left:3px}
+body.gallery #gProjects #projs .gStrip{flex:0 1 auto;min-width:0}
+body.gallery #gKindTabs button[data-kind=""][aria-pressed=true]{background:#142b46;border-color:#142b46}
+@media(min-width:1100px){#gKindTabs .gKindStrip button{flex:0 0 auto}}
+body.gallery :is(#gKindSummary,#gCompleted):not([hidden]){gap:6px;padding-block:3px 12px}
+.gMetricScope{font:700 15px/1.3 var(--ov-sans);color:#324b67}
+body.gallery .gMetrics{border-radius:12px;grid-template-columns:1fr 1fr 1.25fr 1fr}
+body.gallery .gMetric{padding-block:12px}
+body.gallery .gMetric>span{font-size:clamp(14px,1.45vw,16px)}
+body.gallery .gMetric>strong{font-size:clamp(23px,2.4vw,30px)}
+body.gallery #gMiniProgress:not([hidden]){display:grid;gap:7px;min-width:0;margin-top:0;margin-bottom:9px;font-family:var(--ov-sans);font-variant-numeric:tabular-nums}
+.gm-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:#304862;font-size:15px;line-height:1.35}
+.gm-head>strong{font-weight:720}.gm-head>span{color:#536980;font-weight:600;font-size:13px}
+#gMiniProgress .gp-top{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:11px}
+#gMiniProgress .gp-card{padding:11px 15px 10px;border-radius:12px;min-width:0}
+#gMiniProgress .gp-cardhead h3{font-size:17px;letter-spacing:0}
+#gMiniProgress .gp-cardhead strong{font-size:15px}
+#gMiniProgress .gp-bar{margin:9px 0 8px;height:8px}
+#gMiniProgress .gp-val{cursor:default;gap:3px;padding-block:1px;min-height:45px;font-size:14px;justify-content:flex-start}
+#gMiniProgress .gp-val:hover{background:none}
+#gMiniProgress .gp-val strong{font-size:clamp(21px,2.4vw,28px);letter-spacing:-.03em}
+.gm-note{margin:0;color:#53657c;font:600 13px/1.35 var(--ov-sans)}
+body.gallery #gGalleryHead:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;min-width:0;color:#53657c;font:630 14px/1.26 var(--ov-sans)}
+#gGalleryHead h2{margin:0;display:flex;align-items:center;gap:9px;font:760 clamp(19px,2.1vw,24px)/1.2 var(--ov-sans);color:#132843;letter-spacing:-.025em}
+#gGalleryCount{font:700 14px/1.2 var(--ov-sans);color:#4d6380;background:#e2eaf4;border-radius:7px;padding:4px 8px;white-space:nowrap}
+#gGallerySort{text-align:right;font-size:13px}
+@media(min-width:621px) and (max-width:760px){#gMiniProgress .gp-top{grid-template-columns:1fr 1.3fr}#gMiniProgress .gp-val strong{font-size:19px}}
+@media(max-width:720px){
+ body.gallery #dashHome .hd .plate img{width:clamp(68px,20vw,85px)}
+ body.gallery #dashHome .hd #sgSearch{width:44px;min-width:44px}
+ body.gallery #gProjects #projs:is(.md-many,:not(.md-many)){height:58px}
+ body.gallery #gProjects #projs .gStrip{flex:1;scroll-snap-type:x proximity}
+ body.gallery #gProjects #projs .gStrip .gTab{width:auto;flex:0 0 auto;padding-inline:8px;scroll-snap-align:start}
+ body.gallery #gProjects #projs .gStrip .gTab.gBrand .co-logo{width:clamp(97px,26vw,116px);max-width:none;height:38px}
+ body.gallery #gProjects #projs .gStrip .gTab:not(.gBrand){max-width:180px}
+ body.gallery #gProjects #projs .gStrip .gTab:not(.gBrand) .co-logo{display:inline-flex;width:40px;height:34px}
+ body.gallery #gProjects #projs .gStrip .gTab:not(.gBrand)>span{max-width:118px}
+ body.gallery #gProjects #projs .gStrip:has(>.gTab:only-child) .gTab{width:auto;flex-basis:auto}
+ body.gallery #gProjects #projs>.gTab{padding-left:1px;padding-right:8px}
+ body.gallery #gProjects #projs button#sg-project-open{padding-inline:8px 0}
+ body.gallery #gKindTabs button{min-height:44px;padding-inline:11px;font-size:14px;gap:6px}
+ body.gallery .gMetricScope,.gm-head{font-size:14px}
+ body.gallery :is(#gKindSummary,#gCompleted):not([hidden]){padding-bottom:9px;gap:5px}
+ #gMiniProgress .gp-top{grid-template-columns:1fr;gap:7px}
+ #gMiniProgress .gp-card{padding:9px 11px}
+ #gMiniProgress .gp-cardhead h3{font-size:16px}
+ #gMiniProgress .gp-cardhead strong{font-size:14px}
+ #gMiniProgress .gp-bar{height:7px;margin:7px 0 5px}
+ #gMiniProgress .gp-val{min-height:39px;font-size:13px;gap:2px;padding-inline:7px}
+ #gMiniProgress .gp-val:first-child{padding-inline-start:0}
+ #gMiniProgress .gp-val strong{font-size:clamp(18px,4.8vw,23px)}
+ .gm-note{font-size:12px}
+ #gGallerySort{font-size:12px}
+}
+@media(max-width:600px){
+ body.gallery .gMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.gallery .gMetric{padding:8px 12px}
+ body.gallery .gMetric>strong{font-size:23px}
+}
+@media(max-width:720px) and (min-height:501px){
+ /* Match the preview: a full width status switch, a compact tool row, then category tabs. */
+ body.gallery #gStatus.dash-projects.wrap{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-block:5px;position:sticky;top:var(--gTabsH,58px)}
+ body.gallery #gStatus .gBar{position:static;padding:0;display:block;flex:auto;background:transparent}
+ body.gallery #gStatus .gSwitch{grid-template-columns:1fr 1fr}
+ body.gallery #gStatus .gSwitch button{font-size:15px;min-height:44px}
+ body.gallery #gStatus #gProgressMobile{display:none!important}
+ body.gallery #gStatus #gTools{margin:0;width:auto;gap:6px;display:flex}
+ body.gallery #gStatus #gTools button#gProgressBtn{display:flex!important}
+ body.gallery #gStatus #gTools button{font-size:13px;padding-inline:7px;min-height:44px}
+ body.gallery #gStatus #gTools button#gToolsMore{flex:none;min-width:42px}
+}
+@media(max-width:380px){body.gallery #gMiniProgress .gp-val strong{font-size:clamp(17px,4.7vw,19px)}}
+@media(max-height:500px) and (orientation:landscape){
+ body.gallery #gProjects #projs:is(.md-many,:not(.md-many)){height:49px}
+ body.gallery #gProjects #projs .gTab .co-logo{height:35px}
+ #gMiniProgress .gp-top{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ #gMiniProgress .gp-card{padding:8px 11px}
+}
+</style>
 </head>
 <body>
 
@@ -5118,6 +5210,8 @@ button.gp-fact:hover{border-color:#90b2df;background:#f9fcff}
   </div></nav>
   <nav class="wrap gKinds" id="gKinds" aria-label="Artwork categories" hidden><div id="gKindTabs" role="group" aria-label="Filter artwork by category"></div></nav>
   <div class="wrap" id="gKindSummary" hidden></div>
+  <div class="wrap" id="gCompleted" hidden></div>
+  <section class="wrap" id="gMiniProgress" aria-label="Completion progress" hidden></section>
   <section class="wrap" id="gProgress" aria-label="Project progress" hidden>
     <div class="gp-head"><div><h2 id="gpName">Project progress</h2><p>Project progress</p></div><button type="button" id="gpBack" aria-label="Back to artwork gallery"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Artwork<span class="gp-wide"> gallery</span></span></button></div>
     <div id="gpContent"></div>
@@ -5157,7 +5251,7 @@ button.gp-fact:hover{border-color:#90b2df;background:#f9fcff}
 
 <section class="wrap" aria-label="Jobs">
   <div class="sec" role="heading" aria-level="2"><b>03</b><span>Jobs</span><em>Late and stuck first</em></div>
-  <div id="ovAnchor"></div><div id="gCompleted" hidden></div><div id="gActive" hidden><span></span><button type="button" id="gReset">Clear filters ×</button></div>
+  <div id="ovAnchor"></div><div id="gActive" hidden><span></span><button type="button" id="gReset">Clear filters ×</button></div>
   <div class="bar">
     <button type="button" id="dashBack" aria-label="Back to dashboard and projects" title="Back to projects"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>Projects</span></button>
     <select id="jobSize" aria-label="Job size"><option value="overview">Small</option><option value="medium" selected>Medium</option><option value="cards">Large</option></select>
@@ -5234,6 +5328,7 @@ button.gp-fact:hover{border-color:#90b2df;background:#f9fcff}
   <div id="sgAllKinds"></div>
   <p class="showing"><span id="showing"></span><select id="allKinds" aria-label="Job type across all projects" hidden></select><button id="clear" class="hide">View all projects</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
+  <div id="gGalleryHead" hidden><h2>Artwork gallery <b id="gGalleryCount"></b></h2><span id="gGallerySort"></span></div>
   <main><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 </section>
 
@@ -5261,7 +5356,7 @@ button.gp-fact:hover{border-color:#90b2df;background:#f9fcff}
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#130) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#131) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -5276,7 +5371,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 function teamKey(){let k="";const m=/[#&]k=([A-Za-z0-9]+)/.exec(location.hash||"");if(m){k=m[1];try{localStorage.setItem("tjs_key",k)}catch(e){}}if(!k){try{k=localStorage.getItem("tjs_key")||""}catch(e){}}return k}
-function showLocked(){if(CLEAN){gProgressHide();changedHTML($("gpContent"),"");$("gpName").textContent="";changedHTML($("projs"),"");$("gName").textContent="";$("gCompleted").hidden=true;$("sg-projects")?.remove();$("gLive").querySelector("b").textContent=$("gDone").querySelector("b").textContent="0"}changedHTML($("gStats"),"");changedHTML($("gRail"),"");$("gActive").hidden=true;$("emp").hidden=true;$("emp").replaceChildren();document.body.classList.remove("empCustom");lockedBoard=true;ver=0;previewBase=null;pendingCards=null;window.__tjsLoaded=false;$("sg-drill")?.close();try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
+function showLocked(){if(CLEAN){gProgressHide();$("gMiniProgress").hidden=true;changedHTML($("gMiniProgress"),"");$("gGalleryHead").hidden=true;changedHTML($("gKindSummary"),"");changedHTML($("gCompleted"),"");changedHTML($("gpContent"),"");$("gpName").textContent="";changedHTML($("projs"),"");$("gName").textContent="";$("gCompleted").hidden=true;$("sg-projects")?.remove();$("gLive").querySelector("b").textContent=$("gDone").querySelector("b").textContent="0"}changedHTML($("gStats"),"");changedHTML($("gRail"),"");$("gActive").hidden=true;$("emp").hidden=true;$("emp").replaceChildren();document.body.classList.remove("empCustom");lockedBoard=true;ver=0;previewBase=null;pendingCards=null;window.__tjsLoaded=false;$("sg-drill")?.close();try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
@@ -6049,7 +6144,7 @@ function gBuildSections(groups,heading,q,rollup){
     let title=heading(project,group.length);
     const brand=brandAttr(project)+' data-co-auto="'+esc(project)+'"';
     const split=new Map();
-    if(CLEAN&&(stage||filter!=="done")){
+    if(CLEAN&&(ovOn||empView!==1)&&(stage||filter!=="done")){
       for(const type of JTYPES)split.set(type,[]);
       // Input is already ordered by newest upload. A stable partition keeps it.
       for(const row of group)split.get(jtype(row.j)).push(row);
@@ -12820,8 +12915,8 @@ function gKindMetrics(stats,done=false){
  const metric=(value,partial)=>partial?(value?ovN(value)+"*":"—"):ovN(value);
  const values=[["Jobs",ovN(t.n)],["Pieces",metric(t.qty,t.noQty)],["SFT",metric(t.area/100,t.missing)],["Uploaded",ovN(t.up)+" / "+ovN(t.n)]];
  const items=values.map(([label,value])=>'<div class="gMetric"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>').join("");
- const notes=[t.missing||t.noQty?"* Partial totals: some measurements or quantities are missing.":"",done?"Signed off or invoiced":""].filter(Boolean);
- return '<div class="gMetrics" role="group" aria-label="Selected artwork totals">'+items+'</div>'+(notes.length?'<div class="gMetricNotes">'+notes.map(note=>'<span>'+note+'</span>').join("")+'</div>':"");
+ const scope=(done?"Jobs done":stage||myOnly||$("q").value.trim()||filter!=="live"?"Filtered jobs":"Active jobs")+" · "+(ptype||"All categories");
+ return '<div class="gMetricScope">'+esc(scope)+'</div><div class="gMetrics" role="group" aria-label="'+esc(scope)+'">'+items+'</div>';
 }
 function gKindRefresh(full,rows){
  const nav=$("gKinds"),tabs=$("gKindTabs"),summary=$("gKindSummary");
@@ -12842,6 +12937,7 @@ function gKindRefresh(full,rows){
  summary.hidden=nav.hidden||filter==="done";
  changedHTML(summary,gKindMetrics(current));
  summary.title=current?.missing||current?.noQty?"* Partial totals: some measurements or quantities are missing.":"";
+ gMiniDraw(full?.get(ptype||""),current,!nav.hidden);
  document.body.classList.toggle("gKindSelected",!!ptype);
 }
 if(CLEAN&&$("gKindTabs")){
@@ -12895,7 +12991,7 @@ function gProgressClose(keyboard=false){
  const sequence=++gSequence;
  if(window.scrollTo)window.scrollTo({top:y,left:0,behavior:"instant"});
  requestAnimationFrame(()=>{if(sequence===gSequence)gRestoring=false});
- if(keyboard)(window.matchMedia?.("(max-width:720px)").matches?$("gProgressMobile"):$("gProgressBtn")).focus({preventScroll:true});
+ if(keyboard)($("gProgressMobile").getClientRects().length?$("gProgressMobile"):$("gProgressBtn")).focus({preventScroll:true});
 }
 function gProgressCategory(type){
  if(!gProgressOn()||!JTYPES.includes(type))return;
@@ -12909,24 +13005,39 @@ function gProgressCategory(type){
  filter=scope.length&&scope.every(siteDone)?"done":"live";
  render();myWorkTick();gGoBack(false);gKindCenter();
 }
-function gProgressDraw(full){
- const empty={n:0,done:0,qty:0,area:0,da:0,up:0,sent:0,pq:0,pa:0};
- const t=full?.get("")||empty;
- const name=proj||"All projects";
- if($("gpName").textContent!==name)$("gpName").textContent=name;
- const measure=(v,missing)=>missing?(v?ovN(v)+"*":"—"):ovN(v);
- const nums=o=>[[ovN(o.n),ovN(o.done),ovN(o.n-o.done)],[measure(o.area/100,o.missing),measure(o.da/100,o.doneMissing),measure((o.area-o.da)/100,o.todoMissing)]];
- const labels=["Total","Done","To do"],keys=["all","done","todo"],units=["Jobs","SFT"];
- const metrics=(o,j)=>nums(o)[j];
- const button=(label,value,key,unit)=>'<button type="button" class="gp-val gp-'+key+'" data-gp-stat="'+key+'" aria-label="'+esc(unit+" · "+label+" "+value+". View jobs")+'"><span>'+label+'</span><strong>'+esc(value)+'</strong></button>';
+const gProgressEmpty=()=>({n:0,done:0,qty:0,area:0,da:0,up:0,sent:0,pq:0,pa:0});
+const gpMeasure=(v,missing)=>missing?(v?ovN(v)+"*":"—"):ovN(v);
+const gpNums=o=>[[ovN(o.n),ovN(o.done),ovN(o.n-o.done)],[gpMeasure(o.area/100,o.missing),gpMeasure(o.da/100,o.doneMissing),gpMeasure((o.area-o.da)/100,o.todoMissing)]];
+const gpLabels=["Total","Done","To do"],gpKeys=["all","done","todo"],gpUnits=["Jobs","SFT"];
+function gProgressCards(t,interactive){
+ const labels=gpLabels,keys=gpKeys,units=gpUnits;
+ const button=(label,value,key,unit)=>interactive
+  ?'<button type="button" class="gp-val gp-'+key+'" data-gp-stat="'+key+'" aria-label="'+esc(unit+" · "+label+" "+value+". View jobs")+'"><span>'+label+'</span><strong>'+esc(value)+'</strong></button>'
+  :'<div class="gp-val gp-'+key+'"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>';
  const card=(j)=>{
   const base=j?t.area:t.n,part=j?t.da:t.done;
   const pc=base?Math.max(0,Math.min(100,Math.round(1000*part/base)/10)):0;
   const info=base?ovN(pc)+"% done"+(j&&t.missing?"*":""):j?"No measured SFT":"No jobs";
   return '<article class="gp-card'+(j?' gp-area':'')+'"><div class="gp-cardhead"><h3>'+units[j]+'</h3><strong>'+info+'</strong></div>'+
     '<div class="gp-bar" role="progressbar" aria-label="'+units[j]+' completed'+(j&&t.missing?', measured area only':'')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pc+'" aria-valuetext="'+esc(info)+'"><span style="width:'+pc+'%"></span></div>'+
-    '<div class="gp-triple">'+metrics(t,j).map((v,k)=>button(labels[k],v,keys[k],units[j])).join("")+'</div></article>';
+    '<div class="gp-triple">'+gpNums(t)[j].map((v,k)=>button(labels[k],v,keys[k],units[j])).join("")+'</div></article>';
  };
+ return '<div class="gp-top">'+card(0)+card(1)+'</div>';
+}
+function gMiniDraw(full,visible,show){
+ const root=$("gMiniProgress"),t=full||gProgressEmpty(),v=visible||gProgressEmpty();
+ root.hidden=!show;
+ if(!show){changedHTML(root,"");return}
+ const label=ptype?ptype+" progress":"Project progress";
+ const partial=!!(t.missing||t.noQty||v.missing||v.noQty);
+ const note=partial?'<p class="gm-note">* Partial totals: some measurements or quantities are missing.</p>':"";
+ changedHTML(root,'<div class="gm-head"><strong>'+esc(label)+'</strong><span>All stages</span></div>'+gProgressCards(t,false)+note);
+}
+function gProgressDraw(full){
+ const t=full?.get("")||gProgressEmpty();
+ const name=proj||"All projects";
+ if($("gpName").textContent!==name)$("gpName").textContent=name;
+ const measure=gpMeasure,nums=gpNums,labels=gpLabels,keys=gpKeys,units=gpUnits;
  const cats=JTYPES.filter(type=>full?.has(type));
  // Keep one semantic table; on narrow screens its rows become two labelled groups.
  const table='<div class="gp-tablewrap"><table class="gp-table" role="table" aria-label="Progress by category"><thead role="rowgroup"><tr role="row"><th rowspan="2" scope="col" role="columnheader">Category</th><th colspan="3" scope="colgroup" role="columnheader" class="gp-jobshead">Jobs</th><th colspan="3" scope="colgroup" role="columnheader" class="gp-sfthead">SFT</th></tr><tr role="row">'+[0,1].map(()=>labels.map((l,i)=>'<th scope="col" role="columnheader" class="gp-'+keys[i]+'">'+l+'</th>').join("")).join("")+'</tr></thead><tbody role="rowgroup">'+
@@ -12938,7 +13049,7 @@ function gProgressDraw(full){
  const pieces=measure(t.qty,t.noQty),sentPieces=measure(t.pq,t.sentNoQty),sentArea=measure(t.pa/100,t.sentMissing);
  const handoff='<div class="gp-handoff"><div class="gp-fact"><span>Pieces</span><strong>'+pieces+'</strong></div><button type="button" class="gp-fact gp-upload" data-gp-stat="uploaded" aria-label="View uploaded jobs"><span>Uploaded</span><strong>'+ovN(t.up)+' <small>/ '+ovN(t.n)+' jobs</small></strong></button><button type="button" class="gp-fact gp-sent" data-gp-stat="sent" aria-label="View jobs sent to production"><span>Sent to production</span><div class="gp-sent-metrics">'+[["Jobs",ovN(t.sent)],["Pieces",sentPieces],["SFT",sentArea]].map(([label,v])=>'<div><span>'+label+'</span><strong>'+v+'</strong></div>').join("")+'</div></button></div>';
  const notes='<div class="gp-notes">'+(t.missing||t.noQty?'<span>* Partial totals · — Missing measurements or quantities</span>':'')+'<span>Done = signed off or invoiced</span></div>';
- changedHTML($("gpContent"),'<div class="gp-top">'+card(0)+card(1)+'</div>'+handoff+notes+(cats.length?table:'<div class="gp-empty">No jobs in this project yet.</div>'));
+ changedHTML($("gpContent"),gProgressCards(t,true)+handoff+notes+(cats.length?table:'<div class="gp-empty">No jobs in this project yet.</div>'));
 }
 if(CLEAN&&$("gProgress")){
  $("gProgress").addEventListener("click",e=>{
@@ -12950,6 +13061,10 @@ if(CLEAN&&$("gProgress")){
 }
 function galleryScope(total,rows,q){
  gRefresh(total,rows,q);
+ const head=$("gGalleryHead");
+ head.hidden=!total?.n||empView!==1||ovOn;
+ $("gGalleryCount").textContent=ovN(rows.length);
+ $("gGallerySort").textContent=filter==="done"?"Recently completed":proj?"Latest uploads first":"Latest uploads by project";
  const t=total||{n:0,qty:0,area:0,up:0};
  const metric=(v,partial)=>partial?(v?ovN(v)+"*":"—"):ovN(v);
  const text=[ovN(t.n)+(t.n===1?" job":" jobs"),metric(t.qty,t.noQty)+(t.qty===1?" pc":" pcs"),metric(t.area/100,t.missing)+" SFT",ovN(t.up)+" uploaded"];
