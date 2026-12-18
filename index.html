@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182225">
+<meta name="tjs-build" content="202612182230">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5166,12 +5166,11 @@ body.gallery #list.list .sg-job .gMeasure .gAreaValue{font:780 clamp(23px,2.25vw
 body.gallery #list.list .sg-job .gMeasure .gAreaUnit{font:730 14px/1.2 var(--ov-sans);letter-spacing:.01em;color:#445b77;white-space:nowrap}
 body.gallery #list.list .sg-job .gMeasure>b{padding-left:0;font-size:14px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 @media(max-width:620px){body.gallery #list.list .sg-job .gMeasure .gAreaValue{font-size:27px}body.gallery #list.list .sg-job .gMeasure .gAreaUnit{font-size:15px}}
-/* v133: two readable metadata lines, while SFT remains the visual priority. */
-body.gallery #list.list .sg-job .gDates{margin:1px var(--gutter) 2px;padding:7px 0;border-top:1px solid #e2e9f1;border-bottom:1px solid #e2e9f1;display:grid;gap:3px;min-width:0;color:#475a72;font:560 14px/1.32 var(--ov-sans);font-variant-numeric:tabular-nums}
+/* v134: one readable upload line; latest-update sorting is independent. */
+body.gallery #list.list .sg-job .gDates{margin:1px var(--gutter) 2px;padding:5px 0;border-top:1px solid #e2e9f1;border-bottom:1px solid #e2e9f1;display:grid;gap:3px;min-width:0;color:#475a72;font:560 14px/1.32 var(--ov-sans);font-variant-numeric:tabular-nums}
 body.gallery #list.list .sg-job .gDate{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;row-gap:1px;min-width:0}
 body.gallery #list.list .sg-job .gDate>span{flex:0 0 65px;color:#52647a}
 body.gallery #list.list .sg-job .gDate>b{flex:1;min-width:0;color:#263b55;font-weight:670;overflow-wrap:anywhere}
-body.gallery #list.list .sg-job .gDate:last-child>b{color:#124d7d;font-weight:740}
 body.gallery #list.list .sg-job .gDate small{font-size:12px;font-weight:500;color:#52647a}
 @media(max-width:620px){body.gallery #list.list .sg-job .gDates{font-size:14px}}
 
@@ -5376,7 +5375,7 @@ body.gallery #list.list .sg-job .gDate small{font-size:12px;font-weight:500;colo
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#133) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#134) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -6101,7 +6100,7 @@ function galleryDates(j){
     const full=uploadFullFormat.format(ms)+(time?' · '+time+' IST':' · Time not recorded');
     return '<time class="gDate" datetime="'+(dayOnly?iso.slice(0,10):iso)+'" aria-label="'+esc(label+' '+full)+'" title="'+esc(label+' '+full)+'"><span>'+label+'</span><b>'+esc(date)+(time?' · '+esc(time):' <small>· Time unavailable</small>')+'</b></time>';
   };
-  return '<div class="gDates">'+format("Uploaded",jobUpload(j))+format("Updated",galleryActivity(j))+'</div>';
+  return '<div class="gDates">'+format("Uploaded",jobUpload(j))+'</div>';
 }
 const uploadDayFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short"});
 const uploadFullFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric"});
