@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182235">
+<meta name="tjs-build" content="202612182240">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5178,6 +5178,12 @@ body.gallery #list.list .sg-job .gDate>span{flex:0 0 65px;color:#52647a}
 body.gallery #list.list .sg-job .gDate>b{flex:1;min-width:0;color:#263b55;font-weight:670;overflow-wrap:anywhere}
 body.gallery #list.list .sg-job .gDate small{font-size:12px;font-weight:500;color:#52647a}
 @media(max-width:620px){body.gallery #list.list .sg-job .gDates{font-size:14px}}
+/* v136: a clear production location; never truncate a floor or wall. */
+body.gallery #list.list .sg-job .gLocation{display:block;margin:0 var(--gutter) 1px;padding:7px 10px;border-radius:8px;background:#132943;color:#fff;font:750 clamp(18px,1.65vw,22px)/1.22 var(--ov-sans);letter-spacing:-.015em;font-variant-numeric:tabular-nums;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+@media(max-width:620px){body.gallery #list.list .sg-job .gLocation{font-size:19px}}
+/* The general location line also remains readable when the card opens. */
+#sheet[data-view=galleryJob] .gj-intro .gj-location{display:block;width:fit-content;max-width:100%;margin:5px 0 8px;padding:7px 11px;border-radius:8px;color:#fff;background:#132943;font:740 19px/1.3 var(--ov-sans);overflow-wrap:anywhere}
+
 
 </style>
 </head>
@@ -5380,7 +5386,7 @@ body.gallery #list.list .sg-job .gDate small{font-size:12px;font-weight:500;colo
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#135) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#136) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -6362,7 +6368,7 @@ function drawBoard(){
   if(!stage&&filter==="week")rows=rows.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7);
   if(!stage&&filter==="done")rows=all.filter(isFinished).sort((a,b)=>String(b.j.stageAt||"").localeCompare(String(a.j.stageAt||""))||String(b.j.updated||"").localeCompare(String(a.j.updated||"")));
   try{qchipsDraw(live)}catch(e){}
-  if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))})}
+  if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,galleryLocation(j),j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))})}
   // Project progress uses the full scope, independently of the live artwork filters.
   const typeBase=CLEAN?all:!stage&&filter==="done"?all.filter(isFinished):live;
   if(ptype&&!typeBase.some(x=>jtype(x.j)===ptype))setType(null);
@@ -7047,10 +7053,11 @@ function galleryJobIntro(j){
   const f=fxFileSet(j),pic=galleryCurrent(j).pop();
   const proof=pic||[f.pdf,...f.lists.other,f.cdr].find(d=>d?.id)||current.filter(d=>/^pdf$/i.test(d.kind)).pop();
   const preview=proof?.id;
-  const where=[projOf(j),ovFloor(j)].filter(Boolean).join(" · ");
+  const where=projOf(j),locationLabel=galleryLocation(j);
   return `<div class="gj-bar"><button class="x" type="button" aria-label="Back to gallery">${dashIcon("right",18)} Back to gallery</button>
     <h2>${esc(j.no)}</h2></div>
     <div class="gj-intro"><small>${esc(where)}</small>
+    ${locationLabel?`<span class="gj-location">${esc(locationLabel)}</span>`:""}
     <strong title="${esc(title)}">${esc(title)}</strong>
     <div class="gj-measure"><span>${esc(measures.join(" · "))}</span><small>${esc(j.stage===PPC?"Pre-check":stShow(j.stage)||"No stage")}</small></div>
     <button class="gj-art" type="button" data-gallery-expand="${esc(preview||"")}" aria-label="Full-screen artwork review for job ${esc(j.no)}" aria-haspopup="dialog">
@@ -7088,7 +7095,7 @@ function openJob(id){
   <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>Edit details</summary>
   ${itemPanel(j)}
   <label for="eProj">Project</label>${projPicker("eProj",projOf(j),!canWrite)}<input type="hidden" id="eClient" value="${esc(j.client)}">
-  <label for="eFloor">Floor or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j):"e.g. Floor 7")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
+  <label for="eFloor">Floor / wall or area</label><input class="in" id="eFloor" list="flList" value="${esc(j.floor||"")}" placeholder="${esc(areaOf(j)!==NOFL?areaOf(j) :"e.g. Floor 7, Wall G8")}" ${canWrite?"":"readonly"}>${flDatalist(projOf(j))}
   <label for="eArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="eArt" type="url" inputmode="url" value="${esc(j.art||"")}" placeholder="Paste the Google Drive or OneDrive link" ${canWrite&&!isLocked(j)?"":"readonly"}>${j.art?`<span class="lnkb"><a class="btn ghost" href="${esc(j.art)}" target="_blank" rel="noopener">Open</a>${canWrite&&!isLocked(j)?`<button class="btn ghost lnkx" type="button" data-clr="art" aria-label="Remove the artwork link">×</button>`:""}</span>`:""}</div>
   <label for="ePdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><div class="pr-f" style="margin-top:0"><input class="in" id="ePdf" type="url" inputmode="url" value="${esc(j.pdf||"")}" placeholder="Paste the PDF link" ${canWrite?"":"readonly"}>${j.pdf?`<span class="lnkb"><a class="btn ghost" href="${esc(j.pdf)}" target="_blank" rel="noopener">Open</a>${canWrite?`<button class="btn ghost lnkx" type="button" data-clr="pdf" aria-label="Remove the PDF link">×</button>`:""}</span>`:""}</div>
   <label for="eType">Type</label><select class="in" id="eType" ${canWrite?"":"disabled"}><option value="">Auto (${jtypeAuto(j)})</option>${JTYPES.map(t=>`<option${j.type===t?" selected":""}>${t}</option>`).join("")}</select>
@@ -7204,7 +7211,7 @@ function newForm(files){
   <label for="nProj">Project</label>${projPicker("nProj",proj||"")}<input type="hidden" id="nClient">
   <details class="fold" data-fold="nmore"><summary>More details <small>job no, floor, sizes, links, stage</small></summary>
   <label for="nNo">Job no <span style="font-weight:500;opacity:.6">(auto)</span></label><input class="in" id="nNo" placeholder="Job no">
-  <label for="nFloor">Floor or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7">${flDatalist(proj||"")}
+  <label for="nFloor">Floor / wall or area</label><input class="in" id="nFloor" list="flList" placeholder="e.g. Floor 7, Wall G8">${flDatalist(proj||"")}
   <label>Items</label><div class="elsum" id="nElSum">Filled in automatically from the work order.</div><button type="button" class="linkb" id="nElHand">Type items by hand</button><div id="nElWrap" class="hide"><div class="eled" id="nEls">${elEditor([])}</div></div>
   <label for="nArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="Paste the Google Drive or OneDrive link">
   <label for="nPdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><input class="in" id="nPdf" type="url" inputmode="url" placeholder="Paste the PDF link">
@@ -11739,6 +11746,38 @@ function ovFloor(j){
   if(a===NOFL&&!raw)return "";
   return (raw||a).replace(/[-_]+$/,"").replace(/^floors?\s+(?=\d)/i,"F").replace(/^level\s+(?=\d)/i,"L").replace(/_/g," · ");
 }
+// Standardize only the display of the location; the saved floor/area string is untouched.
+function galleryLocation(j){
+  const raw=ovText(j.floor),fallback=areaOf(j);
+  if(!raw&&fallback===NOFL)return "";
+  const client=ovText(j.client),comma=client.indexOf(",");
+  let loc=(raw||(comma>=0?client.slice(comma+1):fallback)).trim()
+    .replace(/_/g," ").replace(/[–—-]+$/,"").replace(/\s+/g," ").trim();
+  if(!loc)return "";
+  if(/^all\s+floors?$/i.test(loc))return "All floors";
+  const strip=v=>v.replace(/^[\s·,;:/|–—-]+|[\s·,;:/|–—-]+$/g,"").trim();
+  const wall=v=>{
+    v=strip(v);
+    if(!v)return "";
+    v=v.replace(/^walls?(?=$|\s|[:#-]|\d|[a-z]{1,3}\d)\s*[:#-]?\s*/i,"").trim();
+    if(!v)return "";
+    // Keep the suffix entered by staff and normalize short wall identifiers.
+    v=v.replace(/\b([a-z]{1,3})\s*[- ]?\s*(\d+[a-z]?)\b/gi,(_,a,b)=>a.toUpperCase()+b.toUpperCase());
+    return " · Wall "+v;
+  };
+  let m=loc.match(/^(?:floors?|levels?)\s*(\d{1,3})\s*(?:to|[-–—])\s*(\d{1,3})(?=$|\s|[·,;:/|–—-])/i);
+  if(m)return "Floors "+(+m[1])+"–"+(+m[2])+wall(loc.slice(m[0].length));
+  m=loc.match(/^(?:floors?|levels?)\s*(\d{1,3}(?:\s*(?:,|&|and)\s*\d{1,3})+)(?=$|\s|[·,;:/|–—-])/i);
+  if(m)return "Floors "+m[1].split(/,|&|and/i).map(n=>+n.trim()).join(", ")+wall(loc.slice(m[0].length));
+  m=loc.match(/^(?:(?:floor|level|f|l)\s*#?\s*(\d{1,3})(?=$|\s|[·,;:/|–—-]|[a-z]{1,3}\d)|(\d{1,3})(?:st|nd|rd|th)?\s*(?:floor|level|f)(?=$|\s|[·,;:/|–—-]))/i);
+  if(m)return "Floor "+(+(m[1]||m[2]))+wall(loc.slice(m[0].length));
+  m=loc.match(/^ground\s*floor\b|^gf(?=$|\s|[·,;:/|–—-])/i);
+  if(m)return "Ground floor"+wall(loc.slice(m[0].length));
+  m=loc.match(/^(?:basement\s*|b\s*)(\d{1,2})(?=$|\s|[·,;:/|–—-])/i);
+  if(m)return "Basement "+(+m[1])+wall(loc.slice(m[0].length));
+  if(raw&&/^\d{1,3}$/.test(loc))return "Floor "+(+loc);
+  return loc.charAt(0).toUpperCase()+loc.slice(1);
+}
 function ovFiles(j,f){
   const link=(key,t)=>{
     const entries=f.lists[key],a=entries[0];if(!a)return "";
@@ -12640,7 +12679,7 @@ function projectHeader(p,all,shown,totals){
 	</div>`;
 }
 function card(j,r){
-	const si=stepIx(j.stage),next=nextOf(j.stage),E=cleanEls(j.elements),floor=ovFloor(j);
+	const si=stepIx(j.stage),next=nextOf(j.stage),E=cleanEls(j.elements),floor=galleryLocation(j);
 	// Retain the recorded description, even when the first line was entered as a dimension.
 	const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
 	const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
@@ -12660,7 +12699,8 @@ function card(j,r){
  const closed=siteDone(j),completion=closed?gCompletion(j):null;
  const direct=recordPrint?'data-gallery-print="'+esc(j._id)+'"':'data-qm="'+esc(j._id)+'" data-to="'+esc(next||"")+'"';
  return `<div class="tk f-${closed?"closed":r.f} focus-card sg-job" data-stage="${esc(j.stage||"")}" data-work="${esc(type)}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
-   <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}<em class="sg-${closed?"normal":tone}" title="${esc(closed?completion.label:due?nice(due):deadline)}">${esc(closed?completion.date:badge)}</em></div>
+   ${floor?`<div class="gLocation" title="${esc(floor)}" aria-label="Location: ${esc(floor)}">${esc(floor)}</div>`:""}
+   <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong><em class="sg-${closed?"normal":tone}" title="${esc(closed?completion.label:due?nice(due):deadline)}">${esc(closed?completion.date:badge)}</em></div>
    <div class="sg-name" title="${esc(description)}">${kindIcon(type)}<span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
    ${galleryDates(j)}
    <div class="gMeasure"><span class="gQuantity">${units}</span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span>${closed?"":"<b>"+esc(stageName)+"</b>"}</div>
