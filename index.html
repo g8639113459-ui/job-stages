@@ -16,9 +16,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612180916">
+<meta name="tjs-build" content="202612180917">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
-function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
+function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
 function check(){
  if(busy||document.hidden||!navigator.onLine||Date.now()-lastCheck<25000)return;
@@ -4256,6 +4256,369 @@ body.studio .sg-project[data-p=""] .sgp-mark{letter-spacing:-.025em}
 }
 
 </style>
+<style id="studio-views">
+/* A single shortcut alongside job search. Both views are always in Menu. */
+body.studio #dashHome .hd #sgOverview{
+ display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:46px;
+ font:680 16px/1.2 var(--ov-sans);color:#104f49;background:#f1faf8;
+ border:1px solid #c6dfda;border-radius:12px;padding:8px 14px;gap:7px;cursor:pointer;flex:none;
+}
+body.studio #dashHome .hd #sgOverview:is(:hover,:focus-visible){background:#d8f3ec}
+body.studio #dashHome .hd #sgOverview svg{display:block}
+body.studio #list :is(.sg-job .cover,.ov-job .ov-photo){cursor:zoom-in}
+body.studio #list .sg-job button.cover.none{cursor:pointer;background:#f5f8fb;width:100%;font:inherit;color:#526178}
+body.studio #list .ov-job button.ov-photo{padding:0}
+body.studio #list .ov-job .ov-photo .ov-blank{width:100%;height:100%;border:none}
+html:has(body.studio dialog:is(#sg-overview,#sg-review)[open]),body.studio:has(dialog:is(#sg-overview,#sg-review)[open]){overflow:hidden;overscroll-behavior:none}
+@media(max-width:1079px){
+ body.studio #dashHome .hd #sgOverview span{display:none}
+ body.studio #dashHome .hd #sgOverview{padding:7px}
+}
+@media(max-width:699px){body.studio #dashHome .hd #sgOverview{display:none}}
+
+/* Project overview */
+body:has(#sg-overview[open]){overflow:hidden}
+#sg-overview{
+ --o-bg:#f1f6f5;--o-ink:#0b3634;--o-soft:#46655f;--o-line:#d6e4df;--o-width:min(1220px,94%);
+ position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+ padding:0;margin:0;border:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:90px 20px;
+ background:var(--o-bg);color:var(--o-ink);color-scheme:light;font:500 15px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+#sg-overview::backdrop{background:#10283488}
+#sg-overview :is(h2,h3,p,label,button,input,select,summary){color:inherit;font:inherit;letter-spacing:normal;text-transform:none;padding:0;margin:0}
+#sg-overview button{border:0;background:none;min-height:44px;min-width:0;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:650;box-shadow:none;cursor:pointer}
+#sg-overview button:disabled{cursor:default;opacity:1}
+#sg-overview :focus-visible{outline:3px solid #198de6;outline-offset:-3px}
+#sg-overview .sgo-wrap{width:var(--o-width);margin:auto}
+#sg-overview .sgo-nav{background:white;border-bottom:1px solid var(--o-line)}
+#sg-overview .sgo-nav .sgo-wrap{display:flex;align-items:center;gap:18px;padding:12px 0}
+#sg-overview .sgo-nav img{width:110px;height:40px;object-fit:contain;padding-right:15px;border-right:1px solid var(--o-line)}
+#sg-overview h2,#sg-overview h3{font-size:clamp(22px,2.6vw,29px);font-weight:740;letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere}
+#sg-overview h2{margin-right:auto}
+#sg-overview time{font-size:14px;color:var(--o-soft)}
+#sg-overview :is(.sgo-nav,.sgo-caption,.sgo-pages) button,#sgo-completed button{
+ background:white;border:1px solid var(--o-line);padding:8px 14px;font-size:14px
+}
+#sg-overview .sgo-fixed{background:var(--o-bg);padding-bottom:12px;z-index:4}
+#sgo-metrics{
+ border-radius:22px;margin-top:18px;padding:14px clamp(18px,3vw,38px);background:#0d3937;color:white;
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr);align-items:center;gap:clamp(18px,5vw,76px)
+}
+#sg-overview .sgo-live{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-size:clamp(13px,1.6vw,17px);color:#c0dcd6;font-weight:500}
+#sgo-metrics small{font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+#sgo-metrics .sgo-live span:first-of-type{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .4em;color:white;font-weight:600;font-size:clamp(21px,2.6vw,29px)}
+#sgo-metrics .sgo-live b{font-size:clamp(44px,6.4vw,76px);line-height:1.06;letter-spacing:-.045em;font-weight:730}
+#sgo-metrics .sgo-ring{width:clamp(110px,12.5vw,146px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#a0efb8 var(--fill),#295754 0);padding:10%}
+#sgo-metrics .sgo-ring>div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#0d3937;width:100%;height:100%;font-size:14px;color:#d8f6e2}
+#sgo-metrics .sgo-ring b{font-size:clamp(25px,3vw,34px);color:white;letter-spacing:-.04em}
+#sgo-metrics .sgo-stats{border-left:1px solid #ffffff30;padding-left:clamp(12px,3vw,45px)}
+#sgo-metrics .sgo-stats>*{display:flex;width:100%;align-items:center;gap:10px;font-size:16px;font-weight:520;min-height:44px;padding-inline:8px;color:white;--c:#a6edbc}
+#sgo-metrics [data-f=late]{--c:#ffad99}
+#sgo-metrics [data-f=stuck]{--c:#ffd066}
+#sgo-metrics .sgo-stats svg,#sgo-metrics .sgo-stats b{color:var(--c)}
+#sgo-metrics .sgo-stats b{margin-left:auto;font-size:clamp(19px,2.3vw,28px);letter-spacing:-.025em}
+#sg-overview .sgo-tools,#sg-overview .sgo-caption,#sg-overview .sgo-meta,#sg-overview .sgo-pages{
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+#sg-overview .sgo-tools{padding-block:8px}
+#sg-overview .sgo-tools h3,#sg-overview .sgo-caption>div{margin-right:auto}
+#sg-overview .sgo-tools label,#sg-overview .sgo-tools select{
+ display:flex;align-items:center;gap:8px;background:white;border:1px solid #c8d7d3;border-radius:11px;padding:6px 10px;height:44px;font-size:15px
+}
+#sg-overview .sgo-tools label:focus-within{outline:2px solid #198de6}
+#sg-overview .sgo-tools input{background:none;outline:none;border:none;min-width:0;width:clamp(155px,18vw,235px);font-size:16px}
+#sg-overview .sgo-tools input::placeholder{color:#56716c}
+#sg-overview .sgo-meta{font-size:13px;color:var(--o-soft);justify-content:space-between;margin-bottom:10px}
+#sg-overview [data-i="0"]{--o-tone:#334eb5;--o-fill:#e6eaff}
+#sg-overview [data-i="1"]{--o-tone:#905200;--o-fill:#ffedd0}
+#sg-overview [data-i="2"]{--o-tone:#7141ae;--o-fill:#efe5fc}
+#sg-overview [data-i="3"]{--o-tone:#126d53;--o-fill:#d9f3e8}
+#sg-overview [data-i="4"]{--o-tone:#12617e;--o-fill:#def1fc}
+#sg-overview .sgo-line{
+ display:grid;grid-template-columns:minmax(158px,1.65fr) minmax(54px,.65fr) repeat(5,minmax(0,1fr));
+ align-items:stretch;gap:clamp(4px,.7vw,10px);padding:8px;border:1px solid transparent;border-radius:15px
+}
+#sg-overview .sgo-head{font-size:clamp(12px,1.3vw,14px);font-weight:680;text-align:center;line-height:1.2}
+#sg-overview .sgo-head>span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+#sg-overview .sgo-head svg{color:var(--o-tone)}
+#sg-overview .sgo-head span:first-child,#sg-overview .sgo-total>strong{align-items:flex-start;text-align:left;padding-left:10px}
+#sg-overview .sgo-row{background:white;border-color:var(--o-line);margin-bottom:4px}
+#sg-overview .sgo-active{border-color:#077462;box-shadow:inset 0 0 0 .5px #077462}
+#sg-overview .sgo-project{display:flex;align-items:center;min-width:0}
+#sg-overview [data-a="pin"]{flex:0 0 40px;color:#64817b}
+#sg-overview [data-a="pin"][aria-pressed=true] svg{color:#b97705;fill:#ffce52}
+#sg-overview [data-a="select"]{flex:1;text-align:left;justify-content:space-between;font-size:13px;gap:2px}
+#sg-overview [data-a="select"]>svg{flex:none;color:#51746b}
+#sg-overview .co-tab{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex-wrap:nowrap}
+#sg-overview .co-logo{height:30px;width:min(100%,105px);padding:2px;border-radius:5px}
+#sg-overview .co-logo:not(:has(img)){width:32px;font-size:13px}
+#sg-overview .co-logo img{object-position:left center}
+#sg-overview .co-label{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2;color:var(--o-soft);font-weight:530;overflow-wrap:anywhere}
+#sg-overview .sgo-line button[data-a=grid]{font-size:clamp(19px,2.2vw,25px);letter-spacing:-.03em;font-weight:690;flex-direction:column;gap:6px;line-height:1.15}
+#sg-overview .sgo-line button b{font-weight:inherit}
+#sg-overview .sgo-line button small{display:none}
+#sg-overview .sgo-row button[data-i]{background:var(--o-fill);color:var(--o-tone);padding:9px}
+#sg-overview .sgo-row button[data-i]:disabled{--o-fill:#f1f6f4;--o-tone:#58726a}
+#sg-overview .sgo-row button[data-i]>i{width:100%;background:white;height:5px;border-radius:4px}
+#sg-overview .sgo-row button[data-i]>i>i{display:block;height:100%;border-radius:inherit;background:currentColor}
+#sg-overview .sgo-total{align-items:center;font-weight:710;margin-block:4px}
+#sg-overview .sgo-total button[data-a=grid]{font-size:18px}
+#sg-overview .sgo-pages{justify-content:center;margin:12px 0}
+#sg-overview .sgo-pages button:disabled{opacity:.55}
+#sg-overview .sgo-empty{padding:26px 8px;text-align:center}
+#sg-overview .sgo-caption{padding:20px 0;border-top:1px solid var(--o-line)}
+#sg-overview .sgo-caption p{font-size:14px;margin-top:6px;color:var(--o-soft)}
+#sg-overview .sgo-caption [data-a=grid]{color:white;background:var(--o-ink);border-color:transparent}
+#sg-overview .sgo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#sg-overview .sgo-card{padding:13px;background:white;border-radius:16px;border:1px solid var(--o-line);display:flex;flex-direction:column;align-items:stretch;text-align:left;justify-content:flex-start;gap:10px}
+#sg-overview .sgo-art{display:grid;position:relative;place-items:center;width:100%;height:clamp(120px,15vw,190px);font-size:14px;color:var(--o-soft)}
+#sg-overview .sgo-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white}
+#sg-overview .sgo-art img[hidden]{display:none}
+#sg-overview .sgo-info,#sg-overview .sgo-sub{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:13px;line-height:1.25;color:var(--o-soft);overflow-wrap:anywhere}
+#sg-overview .sgo-info em{background:#edf2f6;color:#40566c;font-style:normal;font-size:12px;padding:4px 7px;border-radius:6px}
+#sg-overview .sgo-info .sgo-late{background:#ffebee;color:#aa2137}
+#sg-overview .sgo-info .sgo-warn{background:#fff0d7;color:#985400}
+#sg-overview .sgo-card>b{font-size:clamp(16px,1.65vw,20px);letter-spacing:-.02em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;margin-bottom:auto}
+#sg-overview .sgo-review{display:flex;gap:6px;justify-content:center;align-items:center;border-radius:9px;background:#e7f3ef;color:#0b604e;min-height:43px;font-size:14px}
+#sgo-completed{padding:16px 0 max(28px,env(safe-area-inset-bottom))}
+#sgo-completed summary{padding:14px;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+#sgo-completed details details{background:white;border:1px solid var(--o-line);border-radius:12px;margin:6px 0}
+#sgo-completed .sgo-finished{display:flex;gap:8px;flex-wrap:wrap;margin:0 14px 14px}
+#sgo-completed button{overflow-wrap:anywhere}
+@media(min-width:741px) and (min-height:760px){
+ #sg-overview .sgo-fixed{position:sticky;top:0}
+ #sg-overview{scroll-padding-top:295px}
+}
+@media(hover:hover){
+ #sg-overview :is(.sgo-line,.sgo-pages,.sgo-nav,#sgo-completed) button:not(:disabled):hover,#sg-overview .sgo-card:hover,#sg-overview .sgo-caption button:hover{box-shadow:inset 0 0 0 2px #138270}
+ #sgo-metrics button:not(:disabled):hover{background:#ffffff0d}
+}
+@media(max-width:900px){
+ #sg-overview .sgo-line{padding:6px}
+ #sg-overview .sgo-cards{gap:8px}
+ #sg-overview .sgo-card{padding:10px}
+ #sgo-metrics{gap:25px}
+}
+@media(max-width:740px){
+ #sg-overview .sgo-nav .sgo-wrap{gap:10px;padding:8px 0}
+ #sg-overview .sgo-nav img{width:72px;height:30px;padding-right:9px}
+ #sg-overview .sgo-nav time,#sg-overview .sgo-nav span,#sg-overview .sgo-head,#sgo-scale{display:none}
+ #sg-overview .sgo-nav button{padding:8px;width:44px}
+ #sg-overview h2,#sg-overview h3{font-size:21px}
+ #sg-overview .sgo-fixed{padding-bottom:4px}
+ #sgo-metrics{grid-template-columns:1fr auto;gap:8px;padding:13px 15px 4px;margin-top:12px;border-radius:16px}
+ #sgo-metrics .sgo-ring{width:84px}
+ #sgo-metrics .sgo-ring b{font-size:20px}
+ #sgo-metrics .sgo-ring>div,#sgo-metrics small{font-size:11px}
+ #sgo-metrics .sgo-stats{grid-column:1/-1;border:none;border-top:1px solid #ffffff30;display:grid;grid-template-columns:repeat(3,1fr);padding:0}
+ #sgo-metrics .sgo-stats>*{font-size:13px;gap:5px;padding:0 4px;justify-content:center}
+ #sgo-metrics .sgo-stats b{margin-left:0}
+ #sgo-metrics .sgo-stats svg{display:none}
+ #sg-overview .sgo-live{gap:4px}
+ #sgo-metrics .sgo-live b{font-size:38px}
+ #sg-overview .sgo-tools h3{width:100%}
+ #sg-overview .sgo-tools label{flex:1;min-width:0}
+ #sg-overview .sgo-tools label input{flex:1;width:0}
+ #sg-overview .sgo-meta{font-size:12px}
+ #sg-overview .sgo-line{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:7px}
+ #sg-overview .sgo-row{margin-bottom:8px}
+ #sg-overview .sgo-project,#sg-overview .sgo-total>strong{grid-column:1/5}
+ #sg-overview .co-tab{flex-direction:row;align-items:center;gap:8px}
+ #sg-overview .co-logo{width:80px}
+ #sg-overview .sgo-line button[data-a=grid]{font-size:19px;gap:5px;min-height:44px}
+ #sg-overview .sgo-line button[data-i]{padding:7px 2px;font-size:18px}
+ #sg-overview .sgo-line button[data-i]>i{width:80%}
+ #sg-overview .sgo-line button small{display:block;font-size:clamp(10px,2.6vw,13px);letter-spacing:-.01em}
+ #sg-overview .sgo-line button[data-a=grid]:not([data-i]){background:#eff6f3}
+ #sg-overview .sgo-caption{padding:15px 0;gap:7px}
+ #sg-overview .sgo-caption>div{width:100%}
+ #sg-overview .sgo-caption button{padding:8px;font-size:13px;flex:auto}
+ #sg-overview .sgo-cards{grid-template-columns:minmax(0,1fr)}
+ #sg-overview .sgo-card{display:grid;grid-template-columns:26% 1fr;align-items:center;gap:6px 12px}
+ #sg-overview .sgo-card .sgo-art{grid-row:1/5;height:100%;min-height:96px;font-size:12px}
+ #sg-overview .sgo-review{min-height:34px}
+}
+@media(max-width:380px){
+ #sg-overview .sgo-nav img{display:none}
+ #sg-overview .sgo-tools select{padding-inline:4px;font-size:14px}
+ #sg-overview .sgo-tools label{padding-inline:7px}
+ #sg-overview .sgo-tools svg{display:none}
+ #sg-overview .co-logo{width:60px}
+ #sg-overview .sgo-line{gap:3px;padding:5px}
+ #sgo-metrics .sgo-live span:first-of-type{font-size:18px}
+ #sgo-metrics .sgo-live b{font-size:33px}
+}
+
+@media(max-width:740px) and (min-height:650px){
+ #sg-overview .sgo-fixed{position:sticky;top:0}
+ #sg-overview{scroll-padding-top:245px}
+}
+@media(max-height:649px), (min-width:741px) and (max-height:759px){
+ #sg-overview .sgo-fixed{display:contents}
+ #sg-overview .sgo-nav{position:sticky;top:0;z-index:4}
+}
+
+/* Artwork review · keep the proof on white in all project themes */
+html:has(#sg-review[open]),body:has(#sg-review[open]){overflow:hidden}
+#sg-review{
+ --paper:#f4f7fa;--ink:#162638;--quiet:#546479;--edge:#d4dfe9;--sgr-accent:#225cba;--sgr-gap:clamp(10px,1.7vh,24px);
+ position:fixed;inset:0;z-index:1200;margin:0;border:0;border-radius:0;padding:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;
+ background:var(--paper);color:var(--ink);color-scheme:light;overflow:auto;overscroll-behavior:contain;
+ font:500 16px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+#sg-review[data-tone=amazon]{--paper:#f8f5ee;--ink:#33291e;--quiet:#6a5e50;--edge:#e1dacd;--sgr-accent:#a64a00}
+#sg-review[data-tone=experian]{--paper:#f7f4f9;--ink:#38224c;--quiet:#665475;--edge:#e2dbea;--sgr-accent:#7435a3}
+#sg-review::backdrop{background:#14223980}
+#sg-review [hidden]{display:none!important}
+#sg-review :is(button,a){
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;font-family:inherit;font-weight:670;
+ min-height:44px;min-width:44px;padding:8px;color:inherit;text-decoration:none;border:1px solid var(--edge);background:#fff;
+ border-radius:12px;margin:0;touch-action:manipulation;cursor:pointer;box-shadow:none
+}
+#sg-review :is(button,summary,a):focus-visible{outline:3px solid #2367d1;outline-offset:-3px}
+#sg-review svg{flex:none}
+#sg-review button:disabled{opacity:.4;cursor:default}
+#sg-review .sgr-page{
+ width:min(1100px,100%);margin:auto;padding:0 clamp(12px,3.2vw,42px) max(16px,env(safe-area-inset-bottom));box-sizing:border-box
+}
+#sg-review .sgr-head,#sg-review .sgr-nav,#sg-review .sgr-project,#sg-review .sgr-titles{display:flex;align-items:center;gap:12px;min-width:0}
+#sg-review .sgr-head{
+ position:sticky;top:0;z-index:2;padding:max(var(--sgr-gap),env(safe-area-inset-top)) 0 var(--sgr-gap);background:var(--paper);
+ border-bottom:1px solid var(--edge);margin-bottom:var(--sgr-gap)
+}
+#sg-review .sgr-titles{flex:1;gap:clamp(12px,2vw,30px)}
+#sg-review .sgr-head h2{margin:0;flex:none;font:770 clamp(21px,3vw,35px)/1.15 Inter,system-ui,sans-serif;color:inherit;letter-spacing:-.04em}
+#sg-review .sgr-project{color:var(--quiet);font-size:15px;font-weight:630;gap:8px}
+#sg-review .sgr-project .co-logo{flex:none;width:79px;height:32px;padding:4px 6px;background:#fff;border-radius:7px;box-shadow:0 0 0 1px var(--edge)}
+#sg-review .sgr-project>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sg-review .sgr-nav{flex:none;gap:6px}
+#sg-review .sgr-nav button{border-radius:50%}
+#sg-review .sgr-position{text-align:center;min-width:72px;font-size:15px;color:var(--quiet)}
+#sg-review [data-sgr=close]{color:#fff;background:var(--ink);border-color:transparent}
+#sg-review .sgr-body{display:grid;gap:var(--sgr-gap);grid-template-columns:minmax(0,1fr)}
+#sg-review .sgr-visual,#sg-review .sgr-info{min-width:0}
+#sg-review .sgr-stage{border:1px solid var(--edge);border-radius:18px;overflow:hidden;background:#fff}
+#sg-review .sgr-paper{position:relative;height:clamp(265px,46vh,640px);height:clamp(265px,46dvh,640px)}
+#sg-review [data-sgr=zoom]{background:#fff;border:0;border-radius:0;width:100%;height:100%;padding:16px;cursor:zoom-in;touch-action:pan-y pinch-zoom}
+#sg-review [data-sgr=zoom] img{width:100%;height:100%;object-fit:contain}
+#sg-review [data-sgr=zoom] span{
+ position:absolute;right:12px;bottom:12px;display:grid;place-items:center;background:#fffc;border:1px solid var(--edge);
+ border-radius:50%;width:44px;height:44px;box-shadow:0 2px 6px #13273e12
+}
+#sg-review .sgr-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--quiet)}
+#sg-review .sgr-filebar{display:flex;align-items:center;gap:10px;padding:3px 10px;border-top:1px solid var(--edge);font-size:14px}
+#sg-review .sgr-filebar span{flex:none}
+#sg-review .sgr-filebar a{display:block;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sgr-accent);border:0;padding:12px 0;text-align:center}
+#sg-review .sgr-filebar button{border-color:transparent}
+#sg-review .sgr-strip{display:flex;gap:clamp(5px,1vw,16px);margin-top:var(--sgr-gap)}
+#sg-review .sgr-strip button{
+ flex:1;min-width:0;max-width:180px;flex-direction:column;padding:6px 6px 5px;gap:3px;overflow:hidden;border-radius:10px;font-size:13px
+}
+#sg-review .sgr-strip button[aria-current=true]{color:var(--sgr-accent);border-color:var(--sgr-accent);box-shadow:inset 0 0 0 1.5px var(--sgr-accent)}
+#sg-review .sgr-strip :is(img,svg){width:100%;height:clamp(40px,6.8vh,86px);object-fit:contain}
+#sg-review .sgr-strip svg{color:var(--quiet);padding:6px}
+#sg-review .sgr-strip span{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sg-review .sgr-tags,#sg-review .sgr-caption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sg-review .sgr-tags span,#sg-review .sgr-tags b{
+ display:inline-flex;align-items:center;gap:5px;background:#fff0dc;color:#8b4100;border-radius:8px;font-size:14px;font-weight:690;padding:5px 8px
+}
+#sg-review .sgr-tags span{--kind-bg:white}
+#sg-review .sgr-tags svg{width:19px;height:19px}
+#sg-review .sgr-tags [data-sgr-kind=Signage]{color:#1556ae;background:#e7f1ff}
+#sg-review .sgr-tags [data-sgr-kind=Frames]{color:#6531a5;background:#efe4ff}
+#sg-review .sgr-tags [data-sgr-kind=Frosting]{color:#785100;background:#fff2bf}
+#sg-review .sgr-tags [data-sgr-kind=Other]{color:#116a33;background:#ddf4e7}
+#sg-review .sgr-tags .sgr-late{background:#ffe5e8;color:#a01e30}
+#sg-review .sgr-caption{margin:12px 0 var(--sgr-gap);align-items:flex-start;overflow-wrap:anywhere}
+#sg-review .sgr-caption h3{font:710 clamp(20px,2.5vw,30px)/1.18 Inter,system-ui,sans-serif;margin:0;letter-spacing:-.03em;color:inherit}
+#sg-review .sgr-caption h3 b{font-weight:760;margin-right:.25em}
+#sg-review .sgr-caption>div:last-child{flex:none;text-align:right;max-width:32%;font-size:clamp(15px,2vw,21px)}
+#sg-review .sgr-caption p,#sg-review .sgr-note{margin:6px 0 0;font-size:clamp(14px,1.65vw,17px);color:var(--quiet)}
+#sg-review .sgr-measures{display:grid;grid-template-columns:1fr 1.45fr 2.1fr;padding:var(--sgr-gap) 0;border-block:1px solid var(--edge);overflow-wrap:anywhere}
+#sg-review .sgr-measures div{padding-right:8px}
+#sg-review .sgr-measures div+div{border-left:1px solid var(--edge);padding-left:clamp(10px,2vw,32px)}
+#sg-review .sgr-measures small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--quiet);margin-bottom:5px}
+#sg-review .sgr-measures b{font-size:clamp(18px,2.45vw,28px);line-height:1.2;letter-spacing:-.03em}
+#sg-review .sgr-converted{margin-top:4px;display:block;color:var(--quiet);font-size:clamp(13px,1.6vw,17px)}
+#sg-review .sgr-items{font-size:15px;border-bottom:1px solid var(--edge)}
+#sg-review .sgr-items summary{padding:12px 0;font-weight:650;cursor:pointer}
+#sg-review .sgr-items div{display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+#sg-review .sgr-items span{flex:none;max-width:46%;text-align:right;color:var(--quiet)}
+#sg-review .sgr-items a{margin:0 0 8px;width:100%;overflow-wrap:anywhere;justify-content:start}
+#sg-review .sgr-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:var(--sgr-gap) 0}
+#sg-review .sgr-steps span{color:var(--quiet);font-size:clamp(12px,1.55vw,15px);border-top:5px solid var(--edge);padding-top:8px}
+#sg-review .sgr-steps b{font-weight:inherit}
+#sg-review .sgr-steps i{display:none;font-style:normal}
+#sg-review .sgr-steps [data-state=now],#sg-review .sgr-steps [data-state=done]{border-color:var(--sgr-accent)}
+#sg-review .sgr-steps [data-state=now]{color:var(--sgr-accent);font-weight:750}
+#sg-review .sgr-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:var(--sgr-gap)}
+#sg-review .sgr-actions :is(a,button){flex:1 1 auto;min-height:54px;padding:9px 13px}
+#sg-review .sgr-actions :is([data-sgr=action],[data-sgr=reload]){flex:2 1 32%;color:#fff;background:var(--ink);border-color:transparent}
+#sg-review .sgr-zoom{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#142239;color:white;overflow:hidden}
+#sg-review .sgr-tools{padding:max(8px,env(safe-area-inset-top)) 8px 8px;display:flex;align-items:center;justify-content:center;gap:6px}
+#sg-review .sgr-tools :is(a,button){background:#253651;border-color:#536279;color:white}
+#sg-review .sgr-tools span{font-size:14px;min-width:45px;text-align:center}
+#sg-review .sgr-pan{flex:1;overflow:auto;overscroll-behavior:contain;background:#101821}
+#sg-review .sgr-pan img{display:block;width:100%;height:100%;object-fit:contain;max-width:none;max-height:none}
+@media(hover:hover){
+ #sg-review :is(button,a):not(:disabled):hover{border-color:var(--sgr-accent);box-shadow:inset 0 0 0 1px var(--sgr-accent)}
+}
+@media(min-width:990px) and (min-aspect-ratio:6/5){
+ #sg-review .sgr-page{width:min(1700px,100%)}
+ #sg-review .sgr-body{grid-template-columns:minmax(0,1.8fr) minmax(370px,1fr);gap:clamp(18px,2.5vw,44px)}
+ #sg-review .sgr-paper{height:clamp(310px,calc(100vh - 290px),850px);height:clamp(310px,calc(100dvh - 290px),850px)}
+ #sg-review .sgr-visual{position:sticky;top:105px;align-self:start}
+ #sg-review .sgr-info{padding-top:6px}
+ #sg-review .sgr-caption h3{font-size:clamp(22px,2vw,30px)}
+ #sg-review .sgr-caption>div:last-child{font-size:16px}
+ #sg-review .sgr-caption p{font-size:15px}
+ #sg-review .sgr-measures{grid-template-columns:2fr 3fr;row-gap:16px}
+ #sg-review .sgr-measures div:last-child{grid-column:1/-1;border:none;padding:0}
+ #sg-review .sgr-measures b{font-size:24px}
+ #sg-review .sgr-actions [data-sgr=action]{flex-basis:100%}
+ #sg-review .sgr-steps span{font-size:13px}
+ #sg-review .sgr-steps b{display:none}
+ #sg-review .sgr-steps i{display:block}
+}
+@media(max-width:760px){
+ #sg-review .sgr-titles{flex-direction:column;align-items:flex-start;gap:4px}
+ #sg-review .sgr-project{max-width:100%;font-size:13px}
+ #sg-review .sgr-project .co-logo{display:none}
+}
+@media(max-width:980px) and (max-height:1100px){
+ #sg-review{--sgr-gap:10px}
+}
+@media(max-width:600px){
+ #sg-review .sgr-head{gap:7px}
+ #sg-review .sgr-nav{gap:2px}
+ #sg-review .sgr-head h2{font-size:clamp(16px,4.8vw,22px)}
+ #sg-review .sgr-position{min-width:48px;font-size:13px}
+ #sg-review .sgr-paper{height:clamp(200px,31vh,380px);height:clamp(200px,31dvh,380px)}
+ #sg-review [data-sgr=zoom]{padding:8px}
+ #sg-review .sgr-strip button{font-size:12px;padding:5px 4px;gap:2px}
+ #sg-review .sgr-strip :is(img,svg){height:42px}
+ #sg-review .sgr-strip span{font-size:12px}
+ #sg-review .sgr-measures{grid-template-columns:1fr 1.3fr 1.8fr}
+ #sg-review .sgr-measures small{font-size:10px;letter-spacing:0}
+ #sg-review .sgr-measures b{font-size:16px}
+ #sg-review .sgr-caption{gap:8px;margin-top:8px}
+ #sg-review .sgr-caption p{font-size:13px}
+ #sg-review .sgr-tags :is(b,span){font-size:13px;padding:3px 6px}
+ #sg-review .sgr-steps b{display:none}
+ #sg-review .sgr-steps i{display:block}
+ #sg-review .sgr-steps span{font-size:clamp(10px,2.9vw,13px);padding-top:5px}
+ #sg-review .sgr-actions{gap:7px;font-size:15px}
+ #sg-review .sgr-actions :is(button,a){min-height:46px;padding:8px}
+ #sg-review .sgr-actions [data-sgr=action]{flex-basis:100%}
+}
+@media(max-width:374px){
+ #sg-review .sgr-head{flex-wrap:wrap}
+ #sg-review .sgr-nav{order:3;flex:1 0 100%;justify-content:space-between}
+ #sg-review .sgr-tools a svg{display:none}
+ #sg-review .sgr-tools{font-size:13px;gap:3px}
+}
+
+</style>
 </head>
 <body>
 
@@ -5090,6 +5453,7 @@ function render(){
   $("projs").classList.toggle("md-many",pnames.length>3);
   changedHTML($("projs"),pnames.length?mdProjects(pnames,pmap,liveAll.length):"");
 
+  if(CLEAN){focusBoard.refreshOverview();focusBoard.refreshReview()}
   let rows=stage?live.filter(x=>inStep(x.j,stage)):live;
   if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
   $("projList").innerHTML=[...new Set(ALL.map(x=>projOf(x.j)))].sort().map(p=>`<option value="${esc(p)}">`).join("");
@@ -5113,7 +5477,7 @@ function render(){
   if(CLEAN)focusBoard.filters(q);
   const rollup=kindTotals(jobs,proj);
   const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n,rollup.get(p)?.get(""))+projectTypes(p,typeMatches.get(p),typeTotals.get(p),rollup.get(p));
-  if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);if(CLEAN)focusBoard.dock();return}
+  if(!rows.length){if(CLEAN)focusBoard.sgTrack(null);$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);if(CLEAN)focusBoard.dock();return}
   const card=({j,r})=>{
     if(CLEAN)return focusBoard.card(j,r);
     const si=stepIx(j.stage);
@@ -5141,6 +5505,7 @@ function render(){
     groups.get(p).push(x);
   }
   const root=$("list");
+  if(CLEAN)focusBoard.sgTrack(groups);
   if(root.insertBefore){showGroups(root,groups,heading,card);if(CLEAN)focusBoard.dock();return}
   root.innerHTML=[...groups].map(([p,g])=>{
     const summary=heading(p,g.length);
@@ -5940,6 +6305,11 @@ $("q").addEventListener("compositionend",()=>render());
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)render()});
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
 $("list").addEventListener("click",e=>{
+  const review=CLEAN&&e.target.closest(".sg-job .cover,.ov-job .ov-photo");
+  if(review&&!selMode){
+    const row=review.closest(".tk");
+    if(row){e.preventDefault();e.stopPropagation();focusBoard.sgReview(row.dataset.id);return}
+  }
   const ovPh=e.target.closest("[data-ov-photo]");
   if(ovPh){const j=jobs.find(x=>String(x._id)===ovPh.closest(".tk").dataset.id);const P=(j?.docs||[]).filter(isPic);if(P.length)lightbox(P,P.length-1);return}
   if(e.target.closest(".ov-files a,.ov-photo,.fx-links a,.fx-cover"))return;
@@ -6125,7 +6495,7 @@ $("lbI").addEventListener("touchend",e=>{
 },{passive:true});
 document.addEventListener("keydown",e=>{if($("lb").classList.contains("hide"))return;if(e.key==="ArrowLeft")lbGo(-1);if(e.key==="ArrowRight")lbGo(1);if(e.key==="Escape"){e.stopImmediatePropagation();$("lb").classList.add("hide")}},true);
 /* a photo that can't be shown to this viewer: hide its frame */
-document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const c=t.closest(".cover");if(c){if(t.crossOrigin&&c.closest(".tk"))return;c.closest(".tk")?.setAttribute("data-retry","");c.classList.add("none");c.innerHTML=c.classList.contains("fx-cover")?"<span>Open file in Drive</span>":"<span>Picture not available</span>"}else if(t.closest(".th"))t.closest(".th").parentElement.classList.add("hide")}},true);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const c=t.closest(".cover");if(c){if(t.crossOrigin&&c.closest(".tk"))return;c.closest(".tk")?.setAttribute("data-retry","");c.classList.add("none");c.innerHTML=c.closest(".sg-job")?"<span>Preview unavailable · Review</span>":c.classList.contains("fx-cover")?"<span>Open file in Drive</span>":"<span>Picture not available</span>"}else if(t.closest(".th"))t.closest(".th").parentElement.classList.add("hide")}},true);
 
 $("woBtn").addEventListener("click",()=>{if(!db)return;openId=null;$("file").click()});
 $("file").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(f.length)takeFiles(f)});
@@ -6735,7 +7105,7 @@ function covLoad(img){
 }
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".tk .cover")&&!t.closest(".fx-cover"))covLoad(t)},true);
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.crossOrigin&&t.closest&&t.closest(".tk .cover")){t.removeAttribute("crossorigin");t.src=t.src}},true);
-document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest(".tk .cover img");if(!im||im.closest(".fx-cover"))return;const tk=im.closest(".tk"),j=tk&&jobs.find(x=>x._id===tk.dataset.id);if(!j)return;
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest(".tk .cover img");if(!im||im.closest(".fx-cover,.sg-job"))return;const tk=im.closest(".tk"),j=tk&&jobs.find(x=>x._id===tk.dataset.id);if(!j)return;
   const P=(j.docs||[]).filter(isPic);if(!P.length)return;e.stopPropagation();e.preventDefault();lightbox(P,P.length-1)},true);
 
 // Bucket by viewport and pixel density so thumbnails can be reused between similar screens.
@@ -9693,6 +10063,11 @@ function fxLinks(j,full=false){
 function fxCover(j,photos){
   if(photos)return photos;
   const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);
+  if(CLEAN){
+    const label='aria-label="Review artwork for job '+esc(j.no)+'"';
+    if(!a)return `<button type="button" class="cover none" ${label}><span>No preview yet</span></button>`;
+    return `<button type="button" class="cover fx-cover" ${label}><img src="${esc(imgUrl(a.id,cardWidth()))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"><b>${a.type==="other"?"File":a.type.toUpperCase()}</b></button>`;
+  }
   if(!a)return '<span class="cover none"><span>No preview yet</span></span>';
   return `<a class="cover fx-cover" href="${esc(a.url)}" rel="noopener noreferrer" target="_blank" draggable="false"><img src="${esc(imgUrl(a.id,cardWidth()))}" alt="Open ${esc(a.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"><b>Open ${a.type==="other"?"file":a.type.toUpperCase()}</b></a>`;
 }
@@ -10018,8 +10393,10 @@ function ovFiles(j,f){
 function ovThumbnail(j,f){
   const pic=(j.docs||[]).filter(isPic).pop(),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id),id=pic?.id||a?.id;
   const empty='<span class="ov-blank" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.3"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 14l5-5 4 4 2-2 5 5"/><circle cx="13.5" cy="7.5" r="1.5"/></svg></span>';
+  if(!id&&CLEAN)return `<button type="button" class="ov-photo" aria-label="Review artwork for job ${esc(j.no)}">${empty}</button>`;
   if(!id)return empty;
   const img=`<img class="ov-mini" src="${esc(imgUrl(id,160))}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" draggable="false">`;
+  if(CLEAN)return `<button class="ov-photo" type="button" data-ov-photo aria-label="Review artwork for job ${esc(j.no)}">${img}</button>`;
   return pic?`<button class="ov-photo" type="button" data-ov-photo aria-label="Enlarge artwork for job ${esc(j.no)}">${img}</button>`:
     `<a class="ov-photo" aria-label="Open artwork for job ${esc(j.no)}" target="_blank" rel="noopener noreferrer" href="${esc(a.url)}" draggable="false">${img}</a>`;
 }
@@ -10310,6 +10687,479 @@ const focusBoard=(()=>{
       $("sgSearch").focus({preventScroll:true});
     }
   }
+  // v111. Both screens are views of the staff board. The visible grid decides
+  // which jobs are in the review queue, including search and compact sorting.
+  let sgGroups=null;
+  function sgTrack(groups){sgGroups=groups}
+  function sgReviewIds(){
+    const ids=[];
+    if(sgGroups)for(const group of sgGroups.values()){
+      for(const {j} of ovOn?ovOrdered(group):group)ids.push(String(j._id));
+    }
+    return ids;
+  }
+  function sgJobAction(id,mode,expectedStage){
+    const job=jobs.find(j=>!j.deleted&&j._id===String(id));
+    if(!job){toast("This job is no longer available.");return}
+    if(mode==="detail")return openJob(job._id);
+    if(mode!=="next")return;
+    if(!db||canWrite===false){toast("This board is read-only.");return}
+    if(job.stage!==expectedStage){toast("The stage changed. Check the job again.");return}
+    const to=nextOf(job.stage);
+    if(to&&job.stage!=="Invoiced")return moveTo(job._id,to);
+  }
+  function sgDrill(projectName,stageIndex,scope="all"){
+    const p=projectName||null;
+    if(p&&!jobs.some(j=>!j.deleted&&projOf(j)===p)){toast("This project is no longer available.");return}
+    if(selMode){SEL.clear();selMode=false}
+    ovReset();ovBy="upload";ovDir=-1;
+    quick=studioOverview=false;
+    finding=false;document.body.classList.remove("sg-find");
+    $("sgSearch").setAttribute("aria-expanded","false");
+    setProj(p);
+    if(Number.isInteger(stageIndex)&&STEPS[stageIndex])stage=STEPS[stageIndex][1][0];
+    else filter=scope==="late"||scope==="over"?"over":scope==="stuck"?"stuck":scope==="done"?"done":"live";
+    render();myWorkTick();
+    $("dashHome").scrollIntoView({block:"start",behavior:"instant"});
+    const cursor=$("stops").querySelector('.sg-step[aria-pressed="true"]')||$("sgOverview");
+    cursor?.focus({preventScroll:true});
+  }
+  function sgSetUpViews(search){
+    const button=document.createElement("button");
+    button.type="button";button.id="sgOverview";
+    button.setAttribute("aria-label","Project overview");
+    button.setAttribute("aria-haspopup","dialog");button.title="Project overview";
+    button.innerHTML=dashIcon("owner",19)+"<span>Overview</span>";
+    button.onclick=openOverview;
+    search.before(button);
+    // Do not import dropped files onto the underlying board during a review.
+    for(const key of ["dragenter","dragover","drop"])document.addEventListener(key,e=>{
+      if(!document.querySelector("#sg-overview[open],#sg-review[open]"))return;
+      e.preventDefault();e.stopPropagation();
+      if(e.dataTransfer)e.dataTransfer.dropEffect="none";
+    },true);
+  }
+
+  // Project overview is read-only. Reuse the grid's milestones, status rules and device shortcuts.
+  let overviewUpdate;
+  function refreshOverview(){overviewUpdate?.()}
+  function openOverview(){
+    if($("sg-overview"))return;
+    const dialog=document.createElement("dialog");
+    dialog.id="sg-overview";
+    dialog.setAttribute("aria-labelledby","sgo-title");
+    const labels=STEPS.map(x=>x[0]),brief=["Design","Pre-check","Prod.","QC","Install"],icons=["pen","check","machine","box","site"];
+    const date=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kolkata"}).format(new Date());
+    const brand=document.querySelector("#dashHome .plate img");
+    dialog.innerHTML=`<div class="sgo-fixed">
+      <div class="sgo-nav"><div class="sgo-wrap">
+        <h2 id="sgo-title">Project overview</h2><time>${esc(date)}</time>
+        <button type="button" data-a="close" aria-label="Close project overview" autofocus><span>Back to jobs</span>${pickerIcon("close")}</button>
+      </div></div>
+      <div class="sgo-wrap"><div id="sgo-metrics"></div></div>
+    </div>
+    <div class="sgo-wrap sgo-main">
+      <div class="sgo-tools"><h3>Jobs by stage</h3>
+        <label>${pickerIcon("find")}<input type="search" autocomplete="off" id="sgo-query" aria-label="Search projects" placeholder="Search projects"></label>
+        <select id="sgo-sort" aria-label="Sort projects"><option value="urgency">Urgency</option><option value="jobs">Most jobs</option><option value="name">A–Z</option></select>
+      </div>
+      <div class="sgo-meta"><span role="status" id="sgo-hint"></span><span id="sgo-scale"></span></div>
+      <div id="sgo-table" role="group" aria-label="Live jobs by project and stage"></div>
+      <div id="sgo-recent"></div><div id="sgo-completed"></div>
+    </div>`;
+    if(brand)dialog.querySelector(".sgo-nav .sgo-wrap").prepend(brand.cloneNode());
+    document.body.appendChild(dialog);
+    const query=$("sgo-query"),sort=$("sgo-sort"),hint=$("sgo-hint"),per=8;
+    let rows=[],finished=[],total,selected=proj||"",current=null,page=0,first=true;
+    const key=v=>String(v).normalize("NFKC").toLowerCase().trim();
+    const jobLabel=n=>ovN(n)+(n===1?" job":" jobs");
+    const deadline=p=>fxwDate(dlOf(p))?dlOf(p):"";
+    function dismiss(){
+      overviewUpdate=null;
+      if(dialog.open&&dialog.close)dialog.close();
+      dialog.remove();
+    }
+    function aggregate(){
+      const grouped=new Map(),closed=new Map(),live=[];
+      for(const j of newestUploads(jobs.filter(j=>!j.deleted))){
+        const p=projOf(j),r=judge(j),target=r.f==="closed"?closed:grouped;
+        if(!target.has(p))target.set(p,[]);
+        const x={j,r};target.get(p).push(x);
+        if(target===grouped)live.push(x);
+      }
+      const group=(p,items)=>({p,items,...ovCount(items)});
+      total=group("",live);
+      rows=Array.from(grouped,([p,items])=>{
+        const row=group(p,items);
+        const due=deadline(p);
+        row.next=items.reduce((n,{r})=>r.left==null?n:Math.min(n,r.left),due?days(today(),due):Infinity);
+        return row;
+      });
+      finished=[...closed].filter(([p])=>!grouped.has(p)).sort(([a],[b])=>a.localeCompare(b));
+      const started=total.n.slice(2).reduce((a,b)=>a+b,0),n=live.length,pct=n?Math.round(100*started/n):0;
+      const stat=(name,val,k,ico)=>`<button type="button" data-a="grid" data-f="${k}" ${val?"":"disabled"}>${dashIcon(ico,18)}${name}<b>${ovN(val)}</b></button>`;
+      changedHTML($("sgo-metrics"),`<button type="button" class="sgo-live" data-a="grid">
+        <small>All projects</small><span><b>${ovN(n)}</b> live job${n===1?"":"s"}</span>
+        <span>${ovN(rows.length)} active project${rows.length===1?"":"s"} · ${ovN(total.qty)} pcs</span></button>
+        <div class="sgo-ring" style="--fill:${pct}%" title="Production, QC, dispatch or installation"><div><b>${pct}%</b>started</div></div>
+        <div class="sgo-stats">${stat("Late",total.late,"late","clock")}${stat("Stuck",total.stuck,"stuck","pause")}<span title="At production or later">${dashIcon("machine",18)}Started<b>${ovN(started)}</b></span></div>`);
+      draw();
+    }
+    function order(a,b){
+      const pin=Number(pins.includes(b.p))-Number(pins.includes(a.p)),alpha=a.p.localeCompare(b.p,undefined,{numeric:true});
+      return pin||(sort.value==="name"?alpha:sort.value==="jobs"?b.items.length-a.items.length||alpha:
+        b.late-a.late||b.stuck-a.stuck||a.next-b.next||alpha);
+    }
+    function draw(note=""){
+      const words=key(query.value).split(/\s+/).filter(Boolean),match=p=>words.every(w=>key(p).includes(w));
+      const found=rows.filter(r=>match(r.p)).sort(order),pages=Math.max(1,Math.ceil(found.length/per));
+      if(first){page=Math.max(0,Math.floor(found.findIndex(r=>r.p===selected)/per));first=false}
+      page=Math.min(pages-1,Math.max(0,page));
+      const visible=found.slice(page*per,(page+1)*per);
+      current=visible.find(r=>r.p===selected)||visible[0];
+      if(current)selected=current.p;
+      const max=found.reduce((v,r)=>Math.max(v,...r.n),0);
+      hint.textContent=note||(words.length?found.length+" active project"+(found.length===1?"":"s")+" found":"Star up to 3 projects. Select a count to view jobs.");
+      $("sgo-scale").textContent=max?"Longest bar = "+jobLabel(max):"";
+      function count(r,i){
+        const n=i==null?r.items.length:r.n[i],title=(r.p||"All projects")+" · "+(i==null?"":labels[i]+" · ")+jobLabel(n);
+        return `<button type="button" data-a="grid" data-p="${esc(r.p)}" ${i==null?"":'data-i="'+i+'"'} title="${esc(title)}" aria-label="${esc(title)}" ${n?"":"disabled"}>
+          ${i==null?"":`<small>${brief[i]}</small>`}<b>${ovN(n)}</b>${i==null||!r.p?"":`<i><i style="width:${n*100/(max||1)}%"></i></i>`}
+          </button>`;
+      }
+      const counts=r=>count(r,null)+labels.map((_,i)=>count(r,i)).join("");
+      function row(r){
+        const p=esc(r.p),active=r===current;
+        return `<div class="sgo-line sgo-row${active?" sgo-active":""}" role="group" aria-label="${p}">
+          <div class="sgo-project">
+            <button type="button" data-a="pin" aria-label="Pin ${p}" title="Pin ${p}" data-p="${p}" aria-pressed="${pins.includes(r.p)}">${pickerIcon("pin")}</button>
+            <button type="button" data-a="select" aria-label="Recent jobs for ${p}" aria-controls="sgo-recent" aria-pressed="${active}" data-p="${p}" title="${p}">${coTab(r.p)}${dashIcon("right",15)}</button>
+          </div>${counts(r)}</div>`;
+      }
+      const nav=pages>1?`<div class="sgo-pages"><button type="button" data-a="prev" ${page?"":"disabled"}>Previous</button><span>${page+1} / ${pages}</span><button type="button" data-a="next" ${page+1===pages?"disabled":""}>Next</button></div>`:"";
+      const head=`<div class="sgo-line sgo-head" aria-hidden="true"><span>Project</span><span>Jobs</span>${labels.map((v,i)=>`<span data-i="${i}">${dashIcon(icons[i],18)}${esc(v)}</span>`).join("")}</div>`;
+      changedHTML($("sgo-table"),visible.length?head+visible.map(row).join("")+nav+`<div class="sgo-line sgo-total"><strong>All projects</strong>${counts(total)}</div>`:
+        `<p class="sgo-empty">${words.length?"No matching active projects.":"No live jobs."}</p>`);
+      recent();
+      const open=Array.from($("sgo-completed").querySelectorAll("details[open]"),d=>d.dataset.p);
+      const done=finished.filter(([p])=>match(p));
+      changedHTML($("sgo-completed"),done.length?`<details data-p="" ${words.length||open.includes("")?"open":""}><summary>Completed projects · ${done.length}</summary>
+        ${done.map(([p,items])=>`<details data-p="${esc(p)}" ${open.includes(p)?"open":""}><summary>${esc(p)} · ${jobLabel(items.length)}</summary><div class="sgo-finished"></div></details>`).join("")}
+        </details>`:"");
+      for(const d of $("sgo-completed").querySelectorAll("details[open]"))showDone(d);
+    }
+    function showDone(d){
+      if(!d.open||!d.dataset.p)return;
+      const items=finished.find(([p])=>d.dataset.p===p)?.[1]||[];
+      changedHTML(d.querySelector(".sgo-finished"),items.map(({j})=>`<button type="button" data-a="job" data-id="${esc(j._id)}">#${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))} ${dashIcon("right",15)}</button>`).join(""));
+    }
+    function recent(){
+      if(!current){changedHTML($("sgo-recent"),"");return}
+      const {p,items,late,stuck}=current,d=deadline(p);
+      function preview({j,r}){
+        const photo=(j.docs||[]).filter(isPic).pop(),f=photo?null:fxFileSet(j);
+        const id=photo?.id||[f.pdf,f.cdr,...f.lists.other].find(a=>a?.id)?.id;
+        const title=ovText(cleanEls(j.elements)[0]?.name)||ovText(j.items)||jtype(j),qty=pieces(j),sf=jobSft(j);
+        const due=r.late?-r.left+"d late":r.f==="stuck"?"Stuck":r.left===0?"Today":nice(j.due);
+        const stageName=j.stage===PPC?"Pre-check":j.stage||"Unassigned";
+        const tone=r.late?"late":r.f==="stuck"||r.left===0?"warn":"";
+        const unit=[qty?ovN(qty)+(qty===1?" pc":" pcs"):"",sf?ovN(sf)+" sq ft":""].filter(Boolean).join(" · ");
+        return `<button type="button" data-a="review" data-id="${esc(j._id)}" class="sgo-card" aria-label="Review artwork for job ${esc(j.no)}, ${esc(title)}">
+          <span class="sgo-art">No preview yet${id?`<img alt="" src="${esc(imgUrl(id,400))}" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:""}</span>
+          <span class="sgo-info"><strong>${/^\d+$/.test(j.no)?"#":""}${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))}</strong>${due?`<em class="sgo-${tone}">${esc(due)}</em>`:""}</span>
+          <b title="${esc(title)}">${esc(title)}</b>
+          <span class="sgo-sub">${esc(unit||jtype(j))}<strong>${esc(stageName)}</strong></span>
+          <span class="sgo-review">Review artwork ${dashIcon("right",16)}</span>
+          </button>`;
+      }
+      changedHTML($("sgo-recent"),`<div class="sgo-caption">
+          <div><h3 tabindex="-1">${esc(p)}</h3><p>${late} late · ${stuck} stuck · ${d?"Due "+esc(nice(d)):"No project deadline"}</p></div>
+          <button type="button" data-a="share">${deskIcon("chain",16)} Client link</button>
+          <button type="button" data-a="grid" data-p="${esc(p)}">${items.length===1?"View job":"View all "+jobLabel(items.length)} ${dashIcon("right",16)}</button>
+        </div><div class="sgo-cards" role="group" aria-label="Recent jobs">${items.slice(0,3).map(preview).join("")}</div>`);
+    }
+    function togglePin(p){
+      pins=pins.filter(name=>rows.some(r=>r.p===name));
+      if(!pins.includes(p)&&pins.length>=3){hint.textContent="Unstar one project to pin another.";hint.scrollIntoView({block:"nearest"});return}
+      pins=pins.includes(p)?pins.filter(v=>v!==p):pins.concat(p);
+      let note=pins.length+" of 3 shortcuts pinned on this device.";
+      try{localStorage.setItem(pinKey,JSON.stringify(pins))}catch{note="Shortcuts kept for this session only."}
+      if(directory)changedHTML($("projs"),projects(directory.names,directory.map,directory.total));
+      selected=p;first=true;draw(note);
+      const button=[...dialog.querySelectorAll('[data-a="pin"]')].find(b=>b.dataset.p===p);
+      button?.focus({preventScroll:true});button?.scrollIntoView({block:"nearest"});
+    }
+    dialog.addEventListener("click",e=>{
+      const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;
+      const {a,p,id,i,f}=b.dataset;
+      if(a==="close"){dismiss();return}
+      if(a==="grid"){dismiss();sgDrill(p||"",i==null?null:Number(i),f||"all");return}
+      if(a==="select"){
+        selected=p;draw();const heading=$("sgo-recent").querySelector("h3");
+        heading?.focus({preventScroll:true});$("sgo-recent").scrollIntoView({block:"nearest"});return;
+      }
+      if(a==="prev"||a==="next"){
+        page+=a==="next"?1:-1;draw();$("sgo-table").scrollIntoView({block:"start"});
+        $("sgo-table").querySelector('[data-a="select"]')?.focus({preventScroll:true});return;
+      }
+      if(a==="pin"){togglePin(p);return}
+      if(a==="job"){dismiss();openJob(id);return}
+      if(!current)return;
+      if(a==="share"){dismiss();shareSheet(current.p);return}
+      // Keep the filtered dashboard under the native review dialog. Handing off
+      // to the board's original job sheet must dismiss both dialogs first.
+      if(a==="review")sgReview(id,current.items.map(x=>String(x.j._id)),dismiss);
+    });
+    dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss()});
+    dialog.addEventListener("keydown",e=>{
+      if(e.isComposing)return;
+      e.stopPropagation();
+      if(e.key==="Escape"){e.preventDefault();dismiss()}
+      else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();query.focus();query.select()}
+    });
+    dialog.addEventListener("error",e=>{if(e.target.closest?.(".sgo-art"))e.target.hidden=true},true);
+    $("sgo-completed").addEventListener("toggle",e=>showDone(e.target),true);
+    query.oninput=sort.onchange=()=>{page=0;draw()};
+    aggregate();overviewUpdate=aggregate;
+    if(dialog.showModal)dialog.showModal();else dialog.setAttribute("open","");
+  }
+
+  // Artwork review uses the grid's selection and order. Only load the current
+  // large image and a small window of thumbnails, even for a very long board.
+  let sgReviewer=null;
+  function refreshReview(){sgReviewer?.refresh()}
+  function sgReview(id,orderedIds,leaveOverview){
+    const available=()=>new Map(jobs.filter(x=>!x.deleted).map(j=>[String(j._id),j]));
+    const byId=available();
+    let ids=[...new Set((orderedIds||sgReviewIds()).map(String))].filter(k=>byId.has(k));
+    if(id==null)id=ids[0];
+    if(!byId.has(String(id))){toast("This job is no longer on the board.");return}
+    let current=String(id);
+    if(!ids.includes(current))ids.unshift(current);
+    sgReviewer?.dismiss();
+    const panel=document.createElement("dialog");
+    panel.id="sg-review";
+    panel.setAttribute("aria-labelledby","sgr-title");
+    const icon=k=>{
+      const d={close:"M6 6l12 12M18 6 6 18",expand:"M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",prev:"M20 12H4m7-7-7 7 7 7",next:"M4 12h16m-7-7 7 7-7 7",file:"M6 3h8l5 5v13H5V3z M14 3v6h5M9 13h6M9 17h4",minus:"M5 12h14",plus:"M5 12h14M12 5v14",open:"M14 4h6v6M20 4 10 14M9 5H4v15h15v-5"}[k];
+      return '<svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+    };
+    const control=(key,title,symbol=key)=>`<button type="button" data-sgr="${key}" aria-label="${title}" title="${title}">${icon(symbol)}</button>`;
+    const link=(a,title,symbol="file")=>`<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" title="${esc(a.name)}">${icon(symbol)}${esc(title)}</a>`;
+    const number=j=>(/^\d+$/.test(j.no)?"#":"")+String(j.no);
+    function proofs(j){
+      const out=[],seen=new Set(),f=fxFileSet(j);
+      const add=a=>{if(a.id&&!seen.has(a.id)){seen.add(a.id);out.push(a)}};
+      const docs=(j.docs||[]).filter(d=>d?.id&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0))).reverse();
+      for(const d of docs.filter(isPic))add({id:d.id,url:viewUrl(d.id),name:d.name||"Artwork",type:"image"});
+      for(const d of refSaved(j))add({id:d.id,url:viewUrl(d.id),name:d.name||"Reference photo",type:"image"});
+      const pdfs=f.lists.pdf.slice();
+      for(const d of docs.filter(d=>!d.prod&&/^pdf$/i.test(d.kind)&&!pdfs.some(p=>p.id===d.id))){
+        pdfs.push({id:d.id,url:viewUrl(d.id),name:d.name||"PDF",type:"pdf"});
+      }
+      for(const file of [...pdfs,...f.lists.other,...f.lists.cdr])add(file);
+      return {out,pdfs,f};
+    }
+    function measurements(j,els){
+      const qty=pieces(j),area=jobSft(j);
+      // Preserve width × height and supplied units. Comparison helpers normalise
+      // orientation, so never use their sorted dimensions for the production view.
+      function size(e){
+        if(fxwWH(e))return ovN(e.w??e.width)+" × "+ovN(e.h??e.height)+" "+(e.unit||"mm");
+        return ovText(e.size).replace(/(\d)\s*[x×]\s*(?=\d)/gi,"$1 × ");
+      }
+      const sizes=els.length?els.map(size):[size(j)],unique=new Set(sizes.filter(Boolean));
+      const label=unique.size===1?sizes.find(Boolean):unique.size?"Multiple sizes":"Not recorded";
+      const partial=unique.size&&sizes.includes("");
+      const note=partial?sizes.filter(Boolean).length+" of "+sizes.length+" items sized":"Panel size";
+      let secondary="";
+      const panelItem=els.length?els[sizes.findIndex(Boolean)]:j;
+      if(unique.size===1&&fxwWH(panelItem)&&fxwUnit(panelItem.unit||"mm")===1){
+        const inches=[panelItem.w??panelItem.width,panelItem.h??panelItem.height].map(v=>+v/25.4);
+        const approx=inches.some(n=>Math.abs(n-Number(n.toFixed(3)))>1e-8);
+        secondary='<span class="sgr-converted">'+(approx?"≈ ":"")+inches.map(n=>ovN(Number(n.toFixed(3)))).join(" × ")+" in</span>";
+      }
+      const breakdown=els.length>1? `<details class="sgr-items"><summary>${els.length} line items${partial?" · Missing sizes":""}</summary>
+        ${els.map((e,i)=>`<div><b>${+e.qty?ovN(e.qty)+" × ":""}${esc(e.name||"Item "+(i+1))}</b><span>${esc(sizes[i]||"Size not recorded")}</span></div>`).join("")}</details>`:"";
+      return `<div class="sgr-measures"><div><small>Quantity</small><b>${qty?ovN(qty)+(qty===1?" pc":" pcs"):"—"}</b></div>
+        <div><small>Area on file</small><b>${area?ovN(area)+" sq ft":"—"}</b></div><div><small>${note}</small><b>${esc(label)}</b>${secondary}</div></div>${breakdown}`;
+    }
+    panel.innerHTML=`<div class="sgr-page">
+      <div class="sgr-head">
+        <div class="sgr-titles"><h2 id="sgr-title">Artwork review</h2><div class="sgr-project"></div></div>
+        <div class="sgr-nav">${control("prev","Previous job")}<span role="status" class="sgr-position"></span>${control("next","Next job")}</div>
+        ${control("close","Close artwork review")}
+      </div>
+      <div class="sgr-body">
+        <div class="sgr-visual"><div class="sgr-stage"></div><div class="sgr-strip" role="group" aria-label="Browse jobs"></div></div>
+        <div class="sgr-info"></div>
+      </div>
+    </div>`;
+    const get=q=>panel.querySelector(q),btn=k=>get('[data-sgr="'+k+'"]');
+    const visual=get(".sgr-visual"),stageBox=get(".sgr-stage"),strip=get(".sgr-strip");
+    let files=[],fileIndex=0,signature="",zoom=0,touch=null,stageSeen=null,held=false;
+    function dismiss(){
+      if(sgReviewer?.panel===panel)sgReviewer=null;
+      if(panel.open)panel.close();
+      panel.remove();
+    }
+    function signatureOf(j){
+      return JSON.stringify([j.stage,j.rev,j.no,projOf(j),j.appr,j.type,j.stageAt,j.site,j.qty,j.elements,j.items,j.due,dlOf(projOf(j)),j.floor,j.docs,j.pdf,j.art,j.links,
+        refSaved(j),fxFileSet(j),canWrite,!!db,needPic(j),matDone(j,j.stage),today()]);
+    }
+    function refresh(){
+      const j=jobs.find(j=>!j.deleted&&String(j._id)===current);
+      if(!j){dismiss();toast("This job is no longer on the board.");return false}
+      if(held||signature!==signatureOf(j)){
+        if(!held){
+          held=true;
+          get(".sgr-actions").innerHTML='<div role="status">Job updated</div><button type="button" data-sgr="reload">Review latest version</button>';
+        }
+        return false;
+      }
+      return true;
+    }
+    function paintProof(){
+      const file=files[fileIndex];
+      const msg=file?"Preview unavailable":"No artwork preview yet";
+      stageBox.innerHTML=`<div class="sgr-paper">${file?`<button type="button" data-sgr="zoom" aria-label="Enlarge artwork"><img referrerpolicy="no-referrer" draggable="false" src="${esc(imgUrl(file.id,1800))}" alt="${esc(file.name)}" decoding="async"><span>${icon("expand")}</span></button>`:""}
+          <div class="sgr-empty" ${file?"hidden":""}>${icon("file")}<strong>${msg}</strong>${file?link(file,"Open original","open"):""}</div></div>
+        ${files.length>1?`<div class="sgr-filebar">${control("filePrev","Previous file","prev")}<span>${fileIndex+1} / ${files.length}</span><a href="${esc(file.url)}" target="_blank" rel="noopener noreferrer" title="${esc(file.name)}">${esc(file.name)}</a>${control("fileNext","Next file","next")}</div>`:""}`;
+    }
+    function openZoom(){
+      const file=files[fileIndex];
+      if(!file||zoom)return;
+      zoom=1;
+      const layer=document.createElement("div");
+      layer.className="sgr-zoom";
+      layer.innerHTML=`<div class="sgr-tools">${link(file,"Original","open")}${control("minus","Zoom out")}<span role="status">100%</span>${control("plus","Zoom in")}${control("fit","Close enlarged artwork","close")}</div>
+        <div class="sgr-pan" tabindex="0" aria-label="Enlarged artwork"><img alt="${esc(file.name)}" src="${esc(imgUrl(file.id,1800))}" referrerpolicy="no-referrer" draggable="false"></div>`;
+      panel.appendChild(layer);
+      get(".sgr-page").inert=true;
+      btn("minus").disabled=true;
+      btn("fit").focus({preventScroll:true});
+    }
+    function closeZoom(){
+      if(!zoom)return;
+      zoom=0;
+      get(".sgr-zoom").remove();
+      get(".sgr-page").inert=false;
+      btn("zoom")?.focus({preventScroll:true});
+    }
+    function changeZoom(delta){
+      const box=get(".sgr-pan"),img=box.firstElementChild;
+      const x=(box.scrollLeft+box.clientWidth/2)/zoom,y=(box.scrollTop+box.clientHeight/2)/zoom;
+      zoom=Math.min(4,Math.max(1,zoom+delta));
+      img.style.width=img.style.height=zoom*100+"%";
+      box.scrollLeft=x*zoom-box.clientWidth/2;box.scrollTop=y*zoom-box.clientHeight/2;
+      get(".sgr-tools span").textContent=(100*zoom)+"%";
+      btn("minus").disabled=zoom===1;btn("plus").disabled=zoom===4;
+    }
+    function paint(key,focus){
+      const map=available();
+      ids=ids.filter(k=>map.has(k));
+      const j=map.get(key);
+      if(!j){dismiss();toast("This job is no longer on the board.");return}
+      current=key;stageSeen=j.stage;signature=signatureOf(j);held=false;fileIndex=0;
+      const n=ids.indexOf(key),p=projOf(j),type=jtype(j),els=cleanEls(j.elements);
+      const stamp=jobUpload(j),meta=[ovFloor(j),stamp?"Uploaded "+uploadDayFormat.format(stamp.ms):"",j.rev?"Rev "+j.rev:""].filter(Boolean);
+      const first=ovText(els[0]?.name),title=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:ovText(j.items)||first||type;
+      panel.dataset.tone=projectTone(p);
+      get(".sgr-project").innerHTML=companyMark(p)+"<span>"+esc(p)+"</span>";
+      get(".sgr-position").textContent=(n+1)+" / "+ids.length;
+      get(".sgr-position").setAttribute("aria-label","Job "+j.no+", "+(n+1)+" of "+ids.length);
+      btn("prev").disabled=n<=0;btn("next").disabled=n===ids.length-1;
+      const {out,pdfs,f}=proofs(j);
+      files=out;paintProof();
+      const count=Math.min(ids.length,window.innerWidth<=540?4:6),start=Math.max(0,Math.min(n-Math.floor(count/2),ids.length-count));
+      strip.innerHTML=ids.slice(start,start+count).map((k,i)=>{
+        const t=map.get(k),pic=k===current?out[0]:proofs(t).out[0];
+        return `<button type="button" data-sgr-index="${i+start}" aria-current="${k===current}" aria-label="Review job ${esc(t.no)}">
+          ${pic?`<img src="${esc(imgUrl(pic.id,220))}" alt="" referrerpolicy="no-referrer" draggable="false" decoding="async">`:icon("file")}<span>${esc(number(t))}</span></button>`;
+      }).join("");
+      const next=nextOf(j.stage),si=stepIx(j.stage),closed=j.stage==="Invoiced",site=j.stage==="Install";
+      const due=(site&&siteOf(j).on)||[j.due,dlOf(p)].filter(fxwDate).sort()[0]||"";
+      const left=fxwDate(due)?days(today(),due):null,late=!site&&!closed&&left!==null&&left<0;
+      const status=closed?"Closed":late?dateLabel(due):left===0?"Today":judge(j).f==="stuck"?"Stuck":"";
+      const date=closed?"":left===null?"No date":(site&&siteOf(j).on?"Site ":"Due ")+nice(due);
+      const action=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?"Enter material":needPic(j)?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark invoiced":"Move to "+next;
+      const canMove=!!next&&!!db&&canWrite!==false;
+      const file=pdfs[0]||f.lists.other[0]||f.cdr||out[0];
+      const label=file?.type==="pdf"?"Open PDF":file?.type==="cdr"?"Open CDR":file?.type==="image"?"Original":"Open file";
+      const sources=[...pdfs,...f.lists.cdr,...f.lists.other];
+      const extra=sources.length>1?`<details class="sgr-items"><summary>${sources.length} source files</summary>${sources.map((a,i)=>link(a,(i+1)+" · "+a.name)).join("")}</details>`:"";
+      const warn=f.pdf?.source==="Drive match"?"Suggested PDF from Drive. Verify the file before approval.":f.ambiguous?"Multiple possible proofs. Verify the PDF in Job details.":"";
+      get(".sgr-info").innerHTML=`
+        <div class="sgr-tags"><span data-sgr-kind="${esc(type)}">${kindIcon(type)}${esc(type)}</span>${status?`<b class="${late?"sgr-late":""}">${esc(status)}</b>`:""}</div>
+        <div class="sgr-caption"><div><h3><b>${esc(number(j))}</b> ${esc(title)}</h3><p>${meta.map(esc).join(" · ")}</p></div>
+          <div><strong>${esc(j.stage===PPC?"Pre-check":j.stage||"No stage")}</strong><p>${esc(date)}</p></div></div>
+        ${measurements(j,els)}
+        <div class="sgr-steps" aria-label="${esc(stepLbl(j.stage))}">${STEPS.map(([name],i)=>`<span data-state="${closed||i<si?"done":i===si?"now":"open"}" title="${esc(name)}"><b>${esc(name)}</b><i>${["Design","Pre-check","Production","QC","Install"][i]}</i></span>`).join("")}</div>
+        ${extra}${warn?'<p class="sgr-note">'+warn+'</p>':""}
+        <div class="sgr-actions">${file?link(file,label):""}<button type="button" data-sgr="detail">${dashIcon("tasks",18)} Job details</button>
+        ${canMove?`<button type="button" data-sgr="action">${esc(action)} ${icon("next")}</button>`:""}</div>`;
+      panel.scrollTop=0;
+      if(focus){
+        const target=focus==="thumb"?get('[aria-current="true"]'):btn(focus);
+        (target&&!target.disabled?target:btn("close")).focus({preventScroll:true});
+      }
+    }
+    function move(delta,focus){
+      const k=ids[ids.indexOf(current)+delta];
+      if(k)paint(k,focus);
+    }
+    panel.addEventListener("error",e=>{
+      const t=e.target;
+      if(t.tagName!=="IMG")return;
+      if(t.closest(".sgr-paper")){t.parentElement.hidden=true;get(".sgr-empty").hidden=false}
+      else if(t.closest(".sgr-strip"))t.outerHTML=icon("file");
+    },true);
+    panel.addEventListener("cancel",e=>{e.preventDefault();zoom?closeZoom():dismiss()});
+    panel.addEventListener("keydown",e=>{
+      e.stopPropagation();
+      if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+      if(e.key==="Escape"){e.preventDefault();zoom?closeZoom():dismiss();return}
+      if(zoom)return;
+      if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+        e.preventDefault();move(e.key==="ArrowRight"?1:-1,"thumb");
+      }
+    });
+    panel.addEventListener("click",e=>{
+      const b=e.target.closest("button");if(!b||b.disabled)return;
+      const k=b.dataset.sgr;
+      if(b.dataset.sgrIndex!=null){paint(ids[+b.dataset.sgrIndex],"thumb");return}
+      if(k==="close")dismiss();
+      if(k==="prev"||k==="next")move(k==="prev"?-1:1,k);
+      if(k==="filePrev"||k==="fileNext"){
+        fileIndex=(fileIndex+(k==="filePrev"?-1:1)+files.length)%files.length;
+        paintProof();btn(k).focus({preventScroll:true});
+      }
+      if(k==="zoom")openZoom();
+      if(k==="fit")closeZoom();
+      if(k==="plus"||k==="minus")changeZoom(k==="plus" ? .5 : -.5);
+      if(k==="reload")paint(current,"thumb");
+      if(k==="action"||k==="detail"){
+        if(k==="action"&&(!refresh()||!db||canWrite===false))return;
+        dismiss();leaveOverview?.();sgJobAction(current,k==="action"?"next":"detail",stageSeen);
+      }
+    });
+    visual.addEventListener("touchstart",e=>{
+      touch=e.touches.length===1&&e.target.closest(".sgr-paper")?e.touches[0]:null;
+    },{passive:true});
+    visual.addEventListener("touchcancel",()=>{touch=null},{passive:true});
+    visual.addEventListener("touchend",e=>{
+      const s=touch,t=e.changedTouches[0];touch=null;
+      if(!s||!t||s.identifier!==t.identifier||e.touches.length||window.visualViewport?.scale>1)return;
+      const dx=t.clientX-s.clientX,dy=t.clientY-s.clientY;
+      if(Math.abs(dx)>Math.max(60,Math.abs(dy)*1.6))move(dx<0?1:-1);
+    },{passive:true});
+    sgReviewer={panel,refresh,dismiss};
+    document.body.appendChild(panel);
+    paint(current);
+    if(panel.showModal)panel.showModal();else panel.setAttribute("open","");
+    btn("close").focus({preventScroll:true});
+  }
+
   function studioSetup(){
     const menu=$("moreBtn");
     const search=document.createElement("button");
@@ -10322,6 +11172,7 @@ const focusBoard=(()=>{
     add.setAttribute("aria-label","New job");
     add.innerHTML=add.querySelector("svg").outerHTML+"<span>New job</span>";
     menu.before(search,add);
+    sgSetUpViews(search);
     for(const [which,label,icon] of [["Late","focusLate","clock"],["Stuck","focusStuck","pause"]]){
       const b=$(label).parentElement,v=$(label);
       b.replaceChildren(v);
@@ -10416,7 +11267,7 @@ const focusBoard=(()=>{
     // Retain the recorded description, even when the first line was entered as a dimension.
     const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
     const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
-    const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<button type="button" class="cover" data-ov-photo aria-label="Enlarge artwork for job ${esc(j.no)}"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</button>`:"");
+    const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<button type="button" class="cover" data-ov-photo aria-label="Review artwork for job ${esc(j.no)}"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</button>`:"");
     const stageName=j.stage===PPC?"Pre-check":j.stage||"No stage";
     const when=[j.due,dlOf(projOf(j))].filter(fxwDate).sort()[0]||"";
     const site=j.stage==="Install",due=site?(siteOf(j).on||when):when;
@@ -10447,9 +11298,12 @@ const focusBoard=(()=>{
       <span>${siteChip(j)}${toldTxt(j)}${prodCount(j)?' <b>Production files attached</b>':""}</span></div>`;
   }
   const sections=[
+    ["Views",[
+      ["studioReview","layers","Artwork review"],["studioOverview","owner","Project overview"]
+    ]],
     ["Work",[
       ["daily","tasks","Today’s actions", "WhatsApp, site visits and daily AI plan"],
-      ["fxChecks","check","Production checks"],["woBtn","pen","Job from work order"],["overview","layers","All projects overview"],
+      ["fxChecks","check","Production checks"],["woBtn","pen","Job from work order"],["overview","layers","Project totals"],
       ["flBtn","layers","Floor progress"],["schBtn","calendar","Schedule"],["fxPlan","machine","Machine plan"],["fxMaterials","box","Material & waste"]
     ]],
     ["Management",[
@@ -10478,7 +11332,7 @@ const focusBoard=(()=>{
   function menu(){
     $("fxNum").textContent=fxAlertList().length;
     const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
-    const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
+    const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews","studioReview","studioOverview"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
     show(`<button class="x" aria-label="Close">×</button><h2>Menu</h2>
       <div class="focus-size"><strong>Job size</strong><div>${size("Small","overview",ovOn)}${size("Medium","medium",mdCards)}${size("Large","cards",!ovOn&&!mdCards)}</div></div>
       ${sections.map(([group,links])=>`<h3>${group}</h3><div class="focus-grid">${links.map(item).join("")}</div>`).join("")}
@@ -10522,6 +11376,12 @@ const focusBoard=(()=>{
         if(fold){fold.open=true;fold.scrollIntoView({block:"start"})}
         return;
       }
+      if(key==="studioOverview"){openOverview();return}
+      if(key==="studioReview"){
+        const queue=sgReviewIds();
+        if(!queue.length){toast("No jobs to review. Clear filters or choose a project.");return}
+        sgReview(queue[0],queue);return
+      }
       if(key==="reviews"){reviews();return}
       if(size){ovSetMode(size);return}
       if(key==="overview"){
@@ -10537,7 +11397,8 @@ const focusBoard=(()=>{
       if(e.key==="Escape"&&quick&&!selMode)$("focusFilter").click()
     });
   }
-  return {projects,summary,filters,card,jobDetail,menu,projectHeader,stageBar,dock,findJobs,studioKinds};
+  return {projects,summary,filters,card,jobDetail,menu,projectHeader,stageBar,dock,findJobs,studioKinds,
+    sgDrill,sgTrack,sgJobAction,sgReviewIds,sgReview,refreshReview,openOverview,refreshOverview};
 })();
 
 
