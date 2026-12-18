@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181528">
+<meta name="tjs-build" content="202612181539">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -4631,7 +4631,7 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 {
 const SL2="/"+"/";
 const STAGES=["Design","Approval","Pre-production check","Approved","Print","Cut","QC","Dispatch","Install","Invoiced"];
-const OWNER={Design:"Design team",Approval:"Design team","Pre-production check":"Production",Approved:"Print operator",Print:"Print operator",Cut:"CNC operator",QC:"QC lead",Dispatch:"Installation team",Install:"Installation team",Invoiced:"Accounts"};
+const OWNER={Design:"Design team",Approval:"Design team","Pre-production check":"Production",Approved:"Print operator",Print:"Print operator",Cut:"CNC operator",QC:"QC lead",Dispatch:"Installation team",Install:"Installation team",Invoiced:"Installation team"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -4689,7 +4689,7 @@ function setProj(p){sgFold=false;proj=p;try{p?localStorage.setItem("tjs_proj",p)
 
 
 /* v70: five steps. Each step holds one or more of the 10 stages; one tap moves a job to the next step. */
-const STEPS=[["Design",["Design","Approval"]],["Pre-check",["Pre-production check"]],["Production",["Approved","Print","Cut"]],["QC & Dispatch",["QC","Dispatch"]],["Install & Invoice",["Install","Invoiced"]]];
+const STEPS=[["Design",["Design","Approval"]],["Pre-check",["Pre-production check"]],["Production",["Approved","Print","Cut"]],["QC & Dispatch",["QC","Dispatch"]],["Install",["Install","Invoiced"]]];
 function stepIx(st){return STEPS.findIndex(x=>x[1].includes(st))}
 function stepName(st){const i=stepIx(st);return i>=0?STEPS[i][0]:st}
 function inStep(j,st){const a=stepIx(j.stage),b=stepIx(st);return a>=0&&a===b}
@@ -4698,7 +4698,9 @@ const NEXT5={"Design":"Pre-production check","Approval":"Pre-production check","
 function nextOf(st){return NEXT5[st]||null}
 
 /* v73: step label for a stage, e.g. "Production · Print"; counts per step from a {stage: n} map */
-function stepLbl(st){const i=stepIx(st);if(i<0)return st||"No stage";const nm=STEPS[i][0];return STEPS[i][1].length>1&&st!==nm?nm+" · "+(st==="Pre-production check"?"Pre-check":st):nm}
+/* v121 (Gowtham, 18 Dec): no invoice step. The last stage keeps its key "Invoiced" in the data but shows as "Done". */
+function stShow(s){return s==="Invoiced"?"Done":s}
+function stepLbl(st){const i=stepIx(st);if(i<0)return st||"No stage";const nm=STEPS[i][0];return STEPS[i][1].length>1&&st!==nm?nm+" · "+(st==="Pre-production check"?"Pre-check":stShow(st)):nm}
 function stepCounts(m){return STEPS.map(([nm,L])=>({nm,s:L[0],v:L.reduce((a,x)=>a+((m||{})[x]||0),0)}))}
 
 /* v74: folds keep the job screen short; their open/closed state survives live updates */
@@ -4737,7 +4739,7 @@ function dlPill(p,g){const d=dlOf(p);
   const head=left<0?"Deadline missed":left===0?"Deadline is today":left<=3?"Final days":left<=10?"Deadline closing in":"Deadline";
   /* pipeline: jobs by step, widths proportional to job count, labels on the bar (no legend) */
   const by=STEPS.map(([nm,L])=>({nm,n:g.filter(x=>L.includes(x.j.stage)&&x.j.stage!=="Invoiced").length})),tot=by.reduce((a,x)=>a+x.n,0)||1;
-  const short={"Design":"Design","Pre-check":"Pre-check","Production":"Production","QC & Dispatch":"QC","Install & Invoice":"Install"};
+  const short={"Design":"Design","Pre-check":"Pre-check","Production":"Production","QC & Dispatch":"QC","Install":"Install"};
   const pipe=by.map((x,i)=>x.n?`<span class="dg-seg s${i}" style="flex:${x.n}" title="${esc(x.nm)}: ${x.n}"><b>${x.n}</b><em>${short[x.nm]}</em></span>`:"").join("");
   /* calendar: one block per day from today to the deadline; Sundays hatched; today outlined; deadline flagged */
   const cal=[];if(left>=0&&left<=31){for(let i=0;i<=left;i++){const dt=new Date(pd(today()).getTime()+i*864e5),sun=dt.getDay()===0,last=i===left;
@@ -5470,7 +5472,7 @@ function render(){
     if(CLEAN)return focusBoard.card(j,r);
     const si=stepIx(j.stage);
     const prog=STEPS.map((s,i)=>`<i class="${i<si||j.stage==="Invoiced"?"d":i===si?"c":""}"></i>`).join("");
-    const atTxt=r.at===null?"":`${r.at} day${r.at==1?"":"s"} at ${esc(j.stage)}`;
+    const atTxt=r.at===null?"":`${r.at} day${r.at==1?"":"s"} at ${esc(stShow(j.stage))}`;
     const due=j.stage==="Install"||j.stage==="Invoiced"||r.left===null?"":`Due ${nice(j.due)}`;
     const pics=(j.docs||[]).filter(isPic),files=(j.docs||[]).filter(d=>!isPic(d)&&!d.prod).length,pf=prodCount(j);
     const mNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pNeed=needPic(j),dl=delayOf(j);
@@ -5801,7 +5803,7 @@ function scoreEvents(){
       else if(ix>cur&&!cred[ix]){const k=who(e.by),prevD=h[i-1].at,late=prevD&&e.at&&dDiff(prevD,e.at)>stuckDays;
         if(k)cred[ix]={k,d:e.at,rescue:late}}
       cur=ix}
-    Object.keys(cred).forEach(s=>{const c=cred[s];ev.push({k:c.k,p:PTS.move,d:c.d,why:j.no+" moved to "+STAGES[s],no:j.no,t:"move"});
+    Object.keys(cred).forEach(s=>{const c=cred[s];ev.push({k:c.k,p:PTS.move,d:c.d,why:j.no+" moved to "+stShow(STAGES[s]),no:j.no,t:"move"});
       if(c.rescue)ev.push({k:c.k,p:PTS.rescue,d:c.d,why:"Rescued stuck job "+j.no,no:j.no,t:"rescue"})});
     const inst=Object.keys(cred).filter(s=>+s>=iI).map(s=>cred[s].d).sort()[0];
     if(inst&&j.due&&inst<=j.due){[...new Set(Object.values(cred).map(c=>c.k))].forEach(k=>ev.push({k,p:PTS.ontime,d:inst,why:"Job "+j.no+" finished on time",no:j.no,t:"ontime"}))}
@@ -5971,10 +5973,10 @@ let tvT=null,tvI=0;
 function tvSlides(){const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),B=scoreBoard();
   const rail=`<div class="tvrail">${STEPS.map(([nm,L])=>{const n=live.filter(x=>L.includes(x.j.stage)).length,h=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;return `<div class="${h?"hot":n?"has":""}"><b>${n}</b><span>${nm}</span>${h?`<em>${h} stuck</em>`:""}</div>`}).join("")}</div>`;
   const stuck=live.filter(x=>x.r.f==="stuck"||x.r.late).slice(0,8);
-  const s1=`<h2>Where the work is</h2>${rail}<h3>${stuck.length?"Needs action now":"Nothing stuck or late 👏"}</h3><div class="tvlist">${stuck.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)} · ${x.r.f==="stuck"?x.r.at+" days":""}${x.r.late?" overdue":""}</span><span>${esc((delayOf(x.j)||{}).reason||x.j.owner||"")}</span></div>`).join("")}</div>`;
+  const s1=`<h2>Where the work is</h2>${rail}<h3>${stuck.length?"Needs action now":"Nothing stuck or late 👏"}</h3><div class="tvlist">${stuck.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))} · ${x.r.f==="stuck"?x.r.at+" days":""}${x.r.late?" overdue":""}</span><span>${esc((delayOf(x.j)||{}).reason||x.j.owner||"")}</span></div>`).join("")}</div>`;
   const s2=`<h2>🏆 Star of ${esc(new Date().toLocaleString("en-IN",{month:"long"}))}</h2><p class="tvp">${esc(game.prize||"")}</p><div class="tvlb">${B.L.filter(o=>o.pts>0).slice(0,6).map((o,i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(o.name)}</b><em>${o.pts}</em></div>`).join("")||"<p>No points yet this month.</p>"}</div><h3>Team today: ${B.teamToday} of ${B.goal} job moves</h3><div class="bar10 big${B.teamToday>=B.goal?" done":""}"><em style="width:${Math.min(100,Math.round(100*B.teamToday/B.goal))}%"></em></div>`;
   const wk=live.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7&&!["Install","Invoiced"].includes(x.j.stage)).sort((a,b)=>a.r.left-b.r.left).slice(0,8);
-  const s3=`<h2>Due in the next 7 days</h2><div class="tvlist">${wk.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)}</span><span>${x.r.left===0?"today":x.r.left+" day"+(x.r.left==1?"":"s")}</span></div>`).join("")||"<p>Nothing due this week.</p>"}</div>`;
+  const s3=`<h2>Due in the next 7 days</h2><div class="tvlist">${wk.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))}</span><span>${x.r.left===0?"today":x.r.left+" day"+(x.r.left==1?"":"s")}</span></div>`).join("")||"<p>Nothing due this week.</p>"}</div>`;
   return[s1,s2,s3]}
 function tvDraw(){const el=$("tv");if(!el||el.classList.contains("hide"))return;const S=tvSlides();el.querySelector(".tvin").innerHTML=S[tvI%S.length]+`<p class="tvft">Tactile Job Stages · ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} · tap to exit</p>`}
 function tvOn(){$("tv").classList.remove("hide");tvI=0;tvDraw();clearInterval(tvT);tvT=setInterval(()=>{tvI++;tvDraw()},20000);try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
@@ -6022,9 +6024,9 @@ function reviewSlides(){const W=weekRange(rvWk),inW=d=>d&&d>=W.from&&d<=W.to;
   return[
    hd("The week in numbers")+`<div class="rvnum"><div><b>${moves.length}</b><span>job moves</span></div><div><b>${done.length}</b><span>jobs finished</span></div><div><b>${on===null?"–":on+"%"}</b><span>on time</span></div><div><b>${stuck.length}</b><span>stuck now</span></div><div><b>${cost?inr(cost):"–"}</b><span>material used (est.)</span></div></div>`,
    hd("Days per stage")+(avg.length?`<div class="rvbars">${avg.map(a=>`<div><span>${esc(a.s)}</span><i style="width:${Math.round(80*a.a/mx)}%"></i><b>${a.a.toFixed(1)} d</b></div>`).join("")}</div><p class="tvp">Slowest: <b>${esc(avg.slice().sort((a,b)=>b.a-a.a)[0].s)}</b></p>`:`<p class="tvp">No stage finished this week yet.</p>`),
-   hd("Why jobs got stuck")+(Object.keys(rs).length?`<div class="tvlb">${Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<div><span>•</span><b>${esc(r)}</b><em>${n}</em></div>`).join("")}</div>`:`<p class="tvp">No reasons given this week.</p>`)+(stuck.length?`<h3>Stuck right now</h3><div class="tvlist">${stuck.slice(0,6).map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)} · ${x.r.at} d</span><span>${esc((delayOf(x.j)||{}).reason||"no reason given")}</span></div>`).join("")}</div>`:""),
+   hd("Why jobs got stuck")+(Object.keys(rs).length?`<div class="tvlb">${Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<div><span>•</span><b>${esc(r)}</b><em>${n}</em></div>`).join("")}</div>`:`<p class="tvp">No reasons given this week.</p>`)+(stuck.length?`<h3>Stuck right now</h3><div class="tvlist">${stuck.slice(0,6).map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))} · ${x.r.at} d</span><span>${esc((delayOf(x.j)||{}).reason||"no reason given")}</span></div>`).join("")}</div>`:""),
    hd("Top performers")+(top.length?`<div class="tvlb">${top.map(([k,p],i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(names[k])}</b><em>${p}</em></div>`).join("")}</div>`:`<p class="tvp">No points this week.</p>`)+`<p class="tvp">${esc(game.prize||"")}</p>`,
-   hd("Due next 7 days")+(nxt.length?`<div class="tvlist">${nxt.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(x.j.stage)}</span><span>${x.r.left===0?"today":"in "+x.r.left+" d"}</span></div>`).join("")}</div>`:`<p class="tvp">Nothing due in the next 7 days.</p>`)]}
+   hd("Due next 7 days")+(nxt.length?`<div class="tvlist">${nxt.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))}</span><span>${x.r.left===0?"today":"in "+x.r.left+" d"}</span></div>`).join("")}</div>`:`<p class="tvp">Nothing due in the next 7 days.</p>`)]}
 function rvDraw(){const S=reviewSlides();rvI=Math.max(0,Math.min(S.length-1,rvI));$("rv").querySelector(".tvin").innerHTML=S[rvI]+`<div class="rvnav"><button type="button" data-rvw="1">◀ Week before</button><span>${rvI+1} / ${S.length} · tap right side for next, left for back</span><button type="button" data-rvw="0">This week</button><button type="button" data-rvx="1">Close ✕</button></div>`}
 function rvOn(){rvI=0;rvWk=(new Date().getDay()===1)?1:0;$("rv").classList.remove("hide");rvDraw();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
 function rvOff(){$("rv").classList.add("hide");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
@@ -6124,7 +6126,7 @@ function openJob(id){
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=nextOf(j.stage);
-  const hist=(j.history||[]).slice().reverse().map(x=>`<li><b>${esc(x.stage)}</b> · ${esc(nice(x.at))}<br><span>${esc(x.by||"")}</span></li>`).join("");
+  const hist=(j.history||[]).slice().reverse().map(x=>`<li><b>${esc(stShow(x.stage))}</b> · ${esc(nice(x.at))}<br><span>${esc(x.by||"")}</span></li>`).join("");
   show(`<button class="x" aria-label="Close">×</button>
   <h2>${workTypeIcon(j)}${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
@@ -6136,8 +6138,8 @@ function openJob(id){
   ${printHtml(j)}`}
   ${fxProduction(j)}${fxCheckForm(j)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>QC photo required before dispatch.</b> Add a clear photo of the finished work. It also appears on the client link.<br>${canWrite?'<button type="button" id="fxProof">Add QC photo</button>':""}</div>`:""}
-  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">Move to ${next===PPC?"Pre-check":next} →</button>`:""}
-  ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Production":"Print","QC & Dispatch":"QC","Install & Invoice":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm?` · ${j.stage==="Pre-production check"?"Pre-check":j.stage}`:""}</button>`}).join("")}</div>`:""}
+  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">${next==="Invoiced"?"Mark done ✓":"Move to "+(next===PPC?"Pre-check":next)+" →"}</button>`:""}
+  ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Production":"Print","QC & Dispatch":"QC","Install":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm?` · ${j.stage==="Pre-production check"?"Pre-check":stShow(j.stage)}`:""}</button>`}).join("")}</div>`:""}
   <p class="msg" id="eMsg"></p>
   ${fold("ai",aiSumm(j),aiHtml(j))}
   <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>Edit details</summary>
@@ -6189,7 +6191,7 @@ async function moveTo(id,st){
   const history=(j.history||[]).concat([{stage:st,at:t,by:me||""}]).slice(-60);
   const from=j.stage,prev={stage:j.stage,stageAt:j.stageAt,owner:j.owner};
   Object.assign(j,{stage:st,stageAt:t,owner:OWNER[st]});try{if(openId===id){openSig="";openJob(id)}}catch(e){}
-  if(await write(id,{stage:st,stageAt:t,owner:OWNER[st],history,updated:new Date().toISOString(),by:me||""},`Moved to ${st}.`)){undoOffer(id,from,st);return true}
+  if(await write(id,{stage:st,stageAt:t,owner:OWNER[st],history,updated:new Date().toISOString(),by:me||""},`Moved to ${stShow(st)}.`)){undoOffer(id,from,st);return true}
   else{Object.assign(j,prev);try{render();if(openId===id){openSig="";openJob(id)}}catch(e){}toast("Could not move job "+j.no+". Check the connection and try again.")}
 }
 async function write(id,data,ok){
@@ -6541,7 +6543,7 @@ $("stops").addEventListener("dragover",e=>{if(!dragId)return;const s=e.target.cl
 $("stops").addEventListener("dragleave",e=>{const s=e.target.closest(".stop");if(s&&!s.contains(e.relatedTarget))s.classList.remove("over")});
 $("stops").addEventListener("drop",async e=>{const s=e.target.closest(".stop");if(!dragId||!s)return;e.preventDefault();s.classList.remove("over");
   const id=dragId,j=jobs.find(x=>x._id===id);dragId=null;if(!j||j.stage===s.dataset.s)return;
-  if(await moveTo(id,s.dataset.s))toast(`Job ${j.no} moved to ${s.dataset.s}.`)});
+  if(await moveTo(id,s.dataset.s))toast(`Job ${j.no} moved to ${stShow(s.dataset.s)}.`)});
 
 let tt;function toast(t){const el=$("toast");el.textContent=t;el.classList.remove("hide");clearTimeout(tt);tt=setTimeout(()=>el.classList.add("hide"),3200)}
 
@@ -6775,7 +6777,7 @@ function myTodayTick(){const el=document.getElementById("myToday");if(!el||typeo
     return `<div class="mt-row${r.f==="stuck"?" stk":""}" data-stage="${esc(j.stage||"")}" data-open="${esc(j._id)}">
       <button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${esc(j.no)}</span>
       <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(stepLbl(j.stage))}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span></button>
-      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":j.stage===PPC?"✓ Approve →":"Move to "+esc(nx===PPC?"Pre-check":nx)+" →"}</button>`:`<span></span>`}</div>`};
+      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":j.stage===PPC?"✓ Approve →":(nx==="Invoiced"?"Mark done ✓":"Move to "+esc(nx===PPC?"Pre-check":nx)+" →")}</button>`:`<span></span>`}</div>`};
   const top=mine.slice(0,5);
   el.innerHTML=head+top.map(row).join("")+`<div class="mt-f">${mine.length>5?`<button type="button" data-mt="all">See all ${mine.length} of my jobs</button>`:""}<button type="button" class="ln" data-mt="stages">${S.length?"Change my stations":"Choose my stations"}</button></div>`;
 }
@@ -6797,7 +6799,7 @@ let undoT=null;
 function undoOffer(id,from,to){
   let el=document.getElementById("undoBar");
   if(!el){el=document.createElement("div");el.id="undoBar";el.className="undo";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
-  el.innerHTML=`<span>Job ${esc(id)} moved to ${esc(to)}.</span><button type="button">Undo</button><i></i>`;
+  el.innerHTML=`<span>Job ${esc(id)} moved to ${esc(stShow(to))}.</span><button type="button">Undo</button><i></i>`;
   el.classList.remove("hide");
   clearTimeout(undoT);undoT=setTimeout(()=>el.classList.add("hide"),10000);
   el.querySelector("button").onclick=async()=>{
@@ -6925,7 +6927,7 @@ function delUndo(no){let el=document.getElementById("undoBar");
   el.querySelector("button").onclick=async()=>{el.classList.add("hide");try{await setDeleted(no,false);toast("Job "+no+" is back on the board.")}catch(e){toast("Could not undo: "+(e&&e.message||"try again"))}}}
 function showDeleted(){
   show(`<button class="x" aria-label="Close">×</button><h2>Deleted jobs</h2><p class="sub">These are off the board. Restore puts a job back where it was.</p>
-  ${delJobs.length?`<ul class="dlist">${delJobs.map(j=>`<li><div><b>${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(((j.elements||[]).filter(e=>e.name).map(e=>e.name).join(", ")||j.items||"").slice(0,80))} · ${esc(j.stage)} · deleted ${esc(String(j.deleted&&j.deleted.at||"").slice(0,10))}${j.deleted&&j.deleted.by?" by "+esc(j.deleted.by):""}</small></div><button class="btn ghost" type="button" data-restore="${esc(j.no)}">Restore</button></li>`).join("")}</ul>`:`<p class="msg">No deleted jobs.</p>`}`,"deleted")}
+  ${delJobs.length?`<ul class="dlist">${delJobs.map(j=>`<li><div><b>${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(((j.elements||[]).filter(e=>e.name).map(e=>e.name).join(", ")||j.items||"").slice(0,80))} · ${esc(stShow(j.stage))} · deleted ${esc(String(j.deleted&&j.deleted.at||"").slice(0,10))}${j.deleted&&j.deleted.by?" by "+esc(j.deleted.by):""}</small></div><button class="btn ghost" type="button" data-restore="${esc(j.no)}">Restore</button></li>`).join("")}</ul>`:`<p class="msg">No deleted jobs.</p>`}`,"deleted")}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="eDel"){$("eDelC").classList.remove("hide");b.classList.add("hide");$("eDelYes").focus();return}
@@ -6945,7 +6947,7 @@ const CK={
  QC:["Spelling checked again on the finished piece","Size checked against the drawing","Braille checked (if any)"],
  Dispatch:["Packed and labelled with job number","Delivery challan made"],
  Install:["Before and after photos taken","Snags cleared","Client sign-off taken"],
- Invoiced:["Invoice raised","Payment received"]};
+ Invoiced:[]};
 const openBox=new Set(["ckBox"]);
 const rupee=n=>"₹"+Math.round(+n||0).toLocaleString("en-IN");
 function ckItems(j,st){return (CK[st]||[]).map((t,i)=>({k:st+"|"+i,t})).concat((j.ckx||[]).map((x,i)=>({stage:x.stage,k:"x|"+i,t:x.text})).filter(x=>x.stage===st))}
@@ -6955,7 +6957,7 @@ function ckHtml(j){
   const sec=st=>{const it=ckItems(j,st);if(!it.length)return"";const n=ckCount(j,st);
     return `<div class="cks${st===j.stage?" now":""}"><p class="ckh">${esc(st)} <span>${n.done}/${n.all}</span></p>${it.map(x=>{const d=c[x.k];return `<button type="button" class="ck${d?" on":""}" data-ck="${esc(x.k)}" aria-pressed="${!!d}"${ed?"":" disabled"}><i>${d?"✓":""}</i><span>${esc(x.t)}${d?`<small>${esc(d.by||"")} · ${esc(String(d.at||"").slice(0,10))}</small>`:""}</span></button>`}).join("")}</div>`};
   const others=STAGES.filter(s=>s!==j.stage);
-  return `<details class="xbox" id="ckBox"${openBox.has("ckBox")?" open":""}><summary>Checklist <b>${cur.done}/${cur.all}</b> at ${esc(j.stage)}</summary>
+  return `<details class="xbox" id="ckBox"${openBox.has("ckBox")?" open":""}><summary>Checklist <b>${cur.done}/${cur.all}</b> at ${esc(stShow(j.stage))}</summary>
   ${sec(j.stage)}
   <details class="ckall" id="ckAll"${openBox.has("ckAll")?" open":""}><summary>Other stages</summary>${others.map(sec).join("")}</details>
   ${ed?`<div class="mrow"><input class="in" id="ckNew" placeholder="Add a check for ${esc(j.stage)}, e.g. Fire-rated board used"><button class="btn ghost" type="button" id="ckAdd">Add</button></div>`:""}</details>`}
@@ -7040,7 +7042,7 @@ function showFloors(){
   if(!flProj||!P.includes(flProj))flProj=(proj&&P.includes(proj))?proj:P.slice().sort((a,b)=>jobs.filter(j=>projOf(j)===b&&j.stage!=="Invoiced").length-jobs.filter(j=>projOf(j)===a&&j.stage!=="Invoiced").length)[0];
   const J=jobs.filter(j=>projOf(j)===flProj),by={};J.forEach(j=>{const a=areaOf(j);(by[a]=by[a]||[]).push(j)});
   const A=Object.keys(by).sort((a,b)=>flKey(a)-flKey(b)||a.localeCompare(b)),T=flStat(J);
-  const row=j=>`<button type="button" class="srow" data-jopen="${esc(j._id)}"><b>${esc(j.no)}</b><span>${esc(((j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||j.items||j.client||"")}</span><em class="${flGrp(j.stage)}">${esc(j.stage)}</em></button>`;
+  const row=j=>`<button type="button" class="srow" data-jopen="${esc(j._id)}"><b>${esc(j.no)}</b><span>${esc(((j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||j.items||j.client||"")}</span><em class="${flGrp(j.stage)}">${esc(stShow(j.stage))}</em></button>`;
   show(`<button class="x" aria-label="Close">×</button><h2>Floor progress</h2><p class="sub">Each day's batch, added up by floor. Tap a floor to see its batches.</p>
   ${P.length>1?`<div class="flp">${P.map(p=>`<button type="button" class="pj" data-flp="${esc(p)}" aria-pressed="${p===flProj}">${esc(p)}</button>`).join("")}</div>`:""}
   <div class="flsum"><b>${T.pct}%</b><span><strong>${esc(flProj)}</strong>${flLine(T)}</span></div>${flBar(T)}
@@ -7148,7 +7150,7 @@ function rnNext(j){return nextOf(j.stage)}
 function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]),out=[];
   jobs.forEach(j=>{const r=judge(j);if(r.f==="closed"||(proj&&projOf(j)!==proj))return;if(rnScope==="mine"&&S.length&&!S.includes(j.stage))return;
     const nx=rnNext(j),mN=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pN=needPic(j),dl=delayOf(j),who=j.owner||"Team";
-    const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:j.stage===PPC?"✓ Approve →":"Move to "+(nx===PPC?"Pre-check":nx)+" →",to:nx}:{k:"open",l:"Open"};
+    const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:j.stage===PPC?"✓ Approve →":(nx==="Invoiced"?"Mark done ✓":"Move to "+(nx===PPC?"Pre-check":nx)+" →"),to:nx}:{k:"open",l:"Open"};
     const lateBy=j.due&&pd(j.due)?days(j.due,t):0;
     if(r.late){out.push({j,s:100+lateBy*5,c:"late",txt:`${lateBy} day${lateBy==1?"":"s"} late at ${j.stage}`,hint:mN?"enter the material used":pN?"add the "+j.stage+" photo":j.stage==="Approval"?"get the client's approval":"finish and move it",act,who});return}
     if(r.left===0&&!["Install","Invoiced"].includes(j.stage)){out.push({j,s:90,c:"late",txt:`due today, still at ${j.stage}`,hint:j.stage==="Approval"?"get the client's approval today":"move it on today",act,who});return}
@@ -7656,7 +7658,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
    whole labels are swapped by a dictionary, a few patterns ("Move to Print →", "4 days at Design") are rebuilt; data is never changed. */
 var LANG=(()=>{try{return localStorage.getItem("tjs_lang")||"en"}catch(e){return "en"}})();
 var I18N={
- te:{st:{"Pre-check":"ప్రీ-చెక్","Production":"ప్రొడక్షన్","QC & Dispatch":"QC & డిస్పాచ్","Install & Invoice":"ఇన్‌స్టాల్ & ఇన్‌వాయిస్","Design":"డిజైన్","Approval":"క్లయింట్ ఆమోదం","Pre-production check":"ప్రీ-ప్రొడక్షన్ చెక్","Approved":"ఆమోదించారు","Print":"ప్రింట్","Cut":"కటింగ్","QC":"క్యూసీ","Dispatch":"డిస్పాచ్","Install":"ఇన్‌స్టాలేషన్","Invoiced":"ఇన్వాయిస్"},
+ te:{st:{"Pre-check":"ప్రీ-చెక్","Production":"ప్రొడక్షన్","QC & Dispatch":"QC & డిస్పాచ్","Install":"ఇన్‌స్టాల్","Design":"డిజైన్","Approval":"క్లయింట్ ఆమోదం","Pre-production check":"ప్రీ-ప్రొడక్షన్ చెక్","Approved":"ఆమోదించారు","Print":"ప్రింట్","Cut":"కటింగ్","QC":"క్యూసీ","Dispatch":"డిస్పాచ్","Install":"ఇన్‌స్టాలేషన్","Invoiced":"పూర్తి"},
   w:{"Why stuck?":"ఎందుకు ఆగింది?","Why stuck? Tap to tell":"ఎందుకు ఆగింది? చెప్పండి","Add photo →":"ఫోటో జోడించండి →","Enter material →":"మెటీరియల్ నమోదు చేయండి →","Check job →":"జాబ్ చెక్ చేయండి →","Approve →":"ఆమోదించండి →",
    "✓ Checked":"✓ చెక్ అయింది","↩ Returned":"↩ వెనక్కి పంపండి","Approve":"ఆమోదించండి","Save changes":"మార్పులు సేవ్ చేయండి","Add material":"మెటీరియల్ జోడించండి","Right now":"ఇప్పుడు చేయాల్సినవి",
    "Not approved here = not printed.":"ఇక్కడ ఆమోదం లేకపోతే = ప్రింట్ లేదు.","Stuck":"ఆగిపోయింది","On track":"సమయానికి","Overdue":"ఆలస్యం","Stuck · overdue":"ఆగిపోయింది · ఆలస్యం","Share on WhatsApp":"వాట్సాప్‌లో పంపండి",
@@ -7664,7 +7666,7 @@ var I18N={
    "Photo needed":"ఫోటో కావాలి","Material not entered":"మెటీరియల్ నమోదు కాలేదు","No picture yet":"ఇంకా ఫోటో లేదు","Material used":"వాడిన మెటీరియల్","SFT printed":"ప్రింట్ అయిన SFT","Approval":"ఆమోదం",
    "Or set the stage":"లేదా స్టేజ్ ఎంచుకోండి","Everyone":"అందరూ","My stages":"నా స్టేషన్లు","Show all jobs":"అన్ని జాబ్‌లు చూపండి","Floor progress":"ఫ్లోర్ ప్రగతి","Scoreboard ›":"స్కోర్‌బోర్డ్ ›"},
   mv:s=>`${s} స్టేజ్‌కి పంపండి →`,days:(n,s)=>`${s} వద్ద ${n} రోజులు`,wdays:(n,s)=>`${s} వద్ద ${n} పని రోజులు`,todo:n=>`${n} పనులు`,lateAt:(n,s)=>`${s} వద్ద ${n} రోజులు ఆలస్యం`,dueToday:s=>`ఈరోజు గడువు, ఇంకా ${s} వద్ద`},
- hi:{st:{"Pre-check":"प्री-चेक","Production":"प्रोडक्शन","QC & Dispatch":"QC और डिस्पैच","Install & Invoice":"इंस्टॉल और इनवॉइस","Design":"डिज़ाइन","Approval":"क्लाइंट अप्रूवल","Pre-production check":"प्री-प्रोडक्शन चेक","Approved":"अप्रूव्ड","Print":"प्रिंट","Cut":"कटिंग","QC":"क्यूसी","Dispatch":"डिस्पैच","Install":"इंस्टॉलेशन","Invoiced":"इनवॉइस"},
+ hi:{st:{"Pre-check":"प्री-चेक","Production":"प्रोडक्शन","QC & Dispatch":"QC और डिस्पैच","Install":"इंस्टॉल","Design":"डिज़ाइन","Approval":"क्लाइंट अप्रूवल","Pre-production check":"प्री-प्रोडक्शन चेक","Approved":"अप्रूव्ड","Print":"प्रिंट","Cut":"कटिंग","QC":"क्यूसी","Dispatch":"डिस्पैच","Install":"इंस्टॉलेशन","Invoiced":"पूरा"},
   w:{"Why stuck?":"क्यों रुका है?","Why stuck? Tap to tell":"क्यों रुका है? बताइए","Add photo →":"फ़ोटो जोड़ें →","Enter material →":"मटीरियल डालें →","Check job →":"जॉब चेक करें →","Approve →":"अप्रूव करें →",
    "✓ Checked":"✓ चेक हो गया","↩ Returned":"↩ वापस भेजें","Approve":"अप्रूव करें","Save changes":"बदलाव सेव करें","Add material":"मटीरियल जोड़ें","Right now":"अभी करना है",
    "Not approved here = not printed.":"यहाँ अप्रूव नहीं = प्रिंट नहीं।","Stuck":"रुका हुआ","On track":"समय पर","Overdue":"देर से","Stuck · overdue":"रुका हुआ · देर से","Share on WhatsApp":"व्हाट्सऐप पर भेजें",
@@ -8177,7 +8179,7 @@ function sgShowJobs(origin,p,type,key){
     const area=rows.reduce((a,j)=>a+Math.round(jobSft(j)*100),0);
     const incomplete=j=>!jobSft(j)||(j.elements||[]).some(e=>!(+e.sft||sftOf(e)));
     const sf=(a,missing)=>!a&&missing?"—":ovN(a)+(missing?"*":"");
-    const sub=key==="uploaded"?"Jobs with a current file or artwork link.":key==="sent"?"Includes production, QC, dispatch, installation and invoicing.":"Done includes signed-off or invoiced jobs.";
+    const sub=key==="uploaded"?"Jobs with a current file or artwork link.":key==="sent"?"Includes production, QC, dispatch, installation and invoicing.":"Done includes signed-off or completed jobs.";
     const title=`<p>${esc(p||"All projects")} · ${rows.length} job${rows.length===1?"":"s"} · ${sf(area/100,rows.some(incomplete))} SFT</p><small>${sub}${rows.some(incomplete)?" * Missing dimensions.":""}</small>`;
     changedHTML(list,title+(rows.length?rows.map(j=>{
       const desc=ovText(j.elements?.[0]?.name)||ovText(j.items)||jtype(j);
@@ -8651,7 +8653,7 @@ function fxwHistory(j,t){
 function fxRisk(j){
   const t=today(),step=stepIx(j.stage),snags=(j.snags||[]).filter(s=>s&&!s.done).length;
   const out=(level,reason,days=null)=>({level,reason,days});
-  if(j.stage==="Invoiced")return out("ok","Invoiced");
+  if(j.stage==="Invoiced")return out("ok","Done");
   if(j.stage==="Install")return snags?out("watch",snags+" open installation snag"+(snags===1?"":"s")):out("ok","At installation");
   const projectDate=dlOf(projOf(j)),jobDate=fxwDate(j.due)?j.due:"";
   const useProject=fxwDate(projectDate)&&(!jobDate||projectDate<jobDate);
@@ -9193,7 +9195,7 @@ function fxOwner(day){
           const j=row.j,warning=fxoList(fxWarnings(j))[0];
           return `<button type="button" data-fxo-job="${esc(row.id)}" class="fxo-ticket">
             <b>${esc(row.id)} · ${esc(row.project)} · ${esc(row.floor)}</b>
-            <span>${esc(row.stage)} · ${esc(j.items||j.elements?.[0]?.name||"")}</span>
+            <span>${esc(stShow(row.stage))} · ${esc(j.items||j.elements?.[0]?.name||"")}</span>
             <strong>${esc(panel.note(row)||"")}</strong>
             ${warning?`<small>${esc(warning)}</small>`:""}</button>`;
         }).join("")||'<p class="fxo-empty">No matching jobs.</p>'}</div>`;
@@ -10711,7 +10713,7 @@ function ovJob({j,r}){
   <span class="ov-item"><span class="ov-artwork">${ovThumbnail(j,f)}<span class="ov-name" title="${esc(title)}">${esc(desc)}</span>${more>0?`<small>+${more}</small>`:""}</span>${uploadLabel(j,"mini")}</span>
   <span class="ov-floor" title="${esc(j.floor||areaOf(j))}">${esc(floor||"—")}</span>
   <span class="ov-qty${p.tracked?" ov-qty-log":""}" title="${qtyLabel}">${qty}${p.tracked&&p.total?`<i style="width:${Math.min(100,100*p.done/p.total)}%"></i>`:""}</span>
-  <span class="ov-st ov-s${si}" title="${esc(j.stage)}${stuck?" · Stuck":""}"><i></i>${esc(state)}${stuck?'<em aria-label="Stuck" title="Stuck">!</em>':""}</span>
+  <span class="ov-st ov-s${si}" title="${esc(stShow(j.stage))}${stuck?" · Stuck":""}"><i></i>${esc(state)}${stuck?'<em aria-label="Stuck" title="Stuck">!</em>':""}</span>
   <span class="ov-due ${delayed?"ov-red":time.level==="high"?"ov-warm":""}" title="${esc([date,time.reason].filter(Boolean).join(" · "))}">${esc(due)}</span>
   ${ovFiles(j,f)}</div>`;
 }
@@ -10949,7 +10951,7 @@ if(CLEAN)$("projs").addEventListener("click",e=>{
 });
 function stageBar(live,n,icons){
 	const stops=$("stops"),total=live.length;
-	const caption=["Design","Pre-check","Production","QC & dispatch","Install & invoice"];
+	const caption=["Design","Pre-check","Production","QC & dispatch","Install"];
 	const buttons=STEPS.map(([nm,L],i)=>{
 		const hot=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;
 		const detail=L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ");
@@ -11145,7 +11147,7 @@ function openOverview(){
 			const id=photo?.id||[f.pdf,f.cdr,...f.lists.other].find(a=>a?.id)?.id;
 			const title=ovText(cleanEls(j.elements)[0]?.name)||ovText(j.items)||jtype(j),qty=pieces(j),sf=jobSft(j);
 			const due=r.late?-r.left+"d late":r.f==="stuck"?"Stuck":r.left===0?"Today":nice(j.due);
-			const stageName=j.stage===PPC?"Pre-check":j.stage||"Unassigned";
+			const stageName=j.stage===PPC?"Pre-check":stShow(j.stage)||"Unassigned";
 			const tone=r.late?"late":r.f==="stuck"||r.left===0?"warn":"";
 			const unit=[qty?ovN(qty)+(qty===1?" pc":" pcs"):"",sf?ovN(sf)+" sq ft":""].filter(Boolean).join(" · ");
 			return `<button type="button" data-a="review" data-id="${esc(j._id)}" class="sgo-card" aria-label="Review artwork for job ${esc(j.no)}, ${esc(title)}">
@@ -11366,7 +11368,7 @@ function sgReview(id,orderedIds,leaveOverview){
 		const left=fxwDate(due)?days(today(),due):null,late=!site&&!closed&&left!==null&&left<0;
 		const status=closed?"Closed":late?dateLabel(due):left===0?"Today":judge(j).f==="stuck"?"Stuck":"";
 		const date=closed?"":left===null?"No date":(site&&siteOf(j).on?"Site ":"Due ")+nice(due);
-		const action=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?"Enter material":needPic(j)?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark invoiced":"Move to "+next;
+		const action=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?"Enter material":needPic(j)?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark done ✓":"Move to "+next;
 		const canMove=!!next&&!!db&&canWrite!==false;
 		const file=pdfs[0]||f.lists.other[0]||f.cdr||out[0];
 		const label=file?.type==="pdf"?"Open PDF":file?.type==="cdr"?"Open CDR":file?.type==="image"?"Original":"Open file";
@@ -11521,7 +11523,7 @@ function studioKinds(project,keys,counts,totals){
 	const head=`<div class="sg-latest" data-sg-scope="${scope}"><h3>${active||(aggregate?"All projects":"All categories")}  /  ${ovN(shown)} job${shown===1?"":"s"} shown</h3>${more}</div>`;
 	const tab=`<div class="job-kinds sg-kinds" role="group" aria-label="${esc(project||"All projects")} progress by type" data-kind-project="${scope}">${cols}${chips}</div>`;
 	const all=totals?.get("")||{},partial=all.noQty||all.missing;
-	const foot=`<div class="sg-legend">${partial?`<span>* ${all.noQty?"Partial totals":"Partial SFT"} · — Missing</span>`:""}<span>Done = signed off or invoiced</span></div>`;
+	const foot=`<div class="sg-legend">${partial?`<span>* ${all.noQty?"Partial totals":"Partial SFT"} · — Missing</span>`:""}<span>Done = signed off or marked done</span></div>`;
 	return `<div class="sg-progress" data-sg-project="${scope}" data-sg-category="${active}">${panel}${tab}${foot}</div>`+head;
 }
 
@@ -11564,14 +11566,14 @@ function card(j,r){
 	const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
 	const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
 	const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<button type="button" class="cover" data-ov-photo aria-label="Review artwork for job ${esc(j.no)}"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</button>`:"");
-	const stageName=j.stage===PPC?"Pre-check":j.stage||"No stage";
+	const stageName=j.stage===PPC?"Pre-check":stShow(j.stage)||"No stage";
 	const when=[j.due,dlOf(projOf(j))].filter(fxwDate).sort()[0]||"";
 	const site=j.stage==="Install",due=site?(siteOf(j).on||when):when;
 	const late=!site&&j.stage!=="Invoiced"&&due&&days(today(),due)<0;
 	const deadline=j.stage==="Invoiced"?"Closed":!fxwDate(due)?"No date":site?(siteOf(j).on?"Site ":"Due ")+nice(due):late?dateLabel(due):days(today(),due)===0?"Today":nice(due);
 	const held=r.f==="stuck";
 	const m=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),photo=needPic(j);
-	const action=m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark invoiced":"Move to "+next;
+	const action=m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark done ✓":"Move to "+next;
 	const id=String(j.no),type=jtype(j),tone=late?"late":held||deadline==="Today"?"waiting":"normal";
 	const badge=held?(due?"Stuck · "+deadline:"Stuck"):deadline;
 	const measure=(n,label,sq=false)=>`<em><b${sq?' class="sfb"':""}>${n?ovN(n):"—"}</b>${n?`<span>${label}</span>`:""}</em>`;
