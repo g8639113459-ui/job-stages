@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181753">
+<meta name="tjs-build" content="202612181935">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -4634,7 +4634,64 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
   <p class="droptip" id="dropTip"><span class="desk">Drag a work order (PDF, photo, Excel or Word) anywhere on this page: Claude reads it and fills in the new job. Drag a job card onto a stage to move it.</span><span class="touch">Tap the document button to add a job from its work order (PDF, photo, Excel or Word): Claude reads it and fills in the boxes.</span></p>
   <div class="mywrap"><button class="pj" id="myBtn" type="button" aria-pressed="false">Set my work</button><button class="pj" id="myEdit" type="button" aria-label="Choose my stages" title="Choose my stages">✎ My stages</button><button class="pj" id="planBtn" type="button">Machine plan</button><button class="pj" id="flBtn" type="button">▦ Floor progress</button></div>
 
-  <div id="ovSummary"></div>
+  <style>body.empCustom #sgAllKinds,body.empCustom #ovSummary,body.empCustom #list,body.empCustom .showing{display:none!important}
+#emp{color:#192c42;line-height:1.32;margin:10px 0 20px;min-width:0;color-scheme:light}
+#emp button,#emp select{font:inherit;font-size:14px;font-weight:650;cursor:pointer;background:white;color:#193956;border:1px solid #d7e0eb;border-radius:10px;padding:9px 12px;min-height:44px;white-space:normal}
+#emp button:hover,#emp button:focus-visible{outline:2px solid #3879c8;outline-offset:-2px}
+#emp .eNav,#emp .eTabs,#emp .eStats,#emp .eHead,#emp .eHead>div{display:flex;gap:6px;align-items:center}
+#emp .eNav button{flex:1}
+#emp button[aria-pressed=true]{background:#172c45;color:white;border-color:#172c45}
+#emp .eHead{justify-content:space-between;margin:14px 0;flex-wrap:wrap;color:var(--ink,#172c45)}
+#emp .eHead>div:first-child{display:block}
+#emp b{font-size:20px}
+#emp small{display:block;font-size:14px;margin:4px 0;opacity:.88}
+#emp .eHero{display:grid;grid-template-columns:1fr 1fr;background:#15283e;color:white;gap:24px;padding:20px;border-radius:18px;align-items:center;margin:8px 0}
+#emp .eHero h2{color:white;font-size:24px;margin:10px 0}
+#emp .eHero p{margin:6px 0}
+#emp .eGo{color:#132f39;background:#8bf0d7;border:none;width:100%;margin-top:8px;font-size:16px}
+#emp .eArt{width:100%;height:210px;overflow:hidden;padding:4px}
+#emp img{object-fit:contain;width:100%;height:100%}
+#emp .eStats,#emp .eBlank{background:white;border-radius:12px;padding:10px 14px;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+#emp .eStats b{font-size:16px}
+#emp h3{font-size:17px;margin:16px 0 9px;color:var(--ink,#172c45)}
+#emp .eRow{width:100%;display:grid;grid-template-columns:2fr .75fr .95fr 1fr 1.2fr;gap:10px;text-align:left;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}
+#emp .eRow strong{font-size:16px}
+#emp .eRow span,#emp article,#emp .eHero>div{overflow-wrap:anywhere;min-width:0}
+#emp .eStatus{background:#e4f3ee;color:#056655;border-radius:7px;padding:5px 8px;display:inline-block;font-size:13px;width:fit-content}
+#emp .eHold{background:#fff0d3;color:#884408}
+#emp .eLate{background:#ffe6ec;color:#a9223c}
+#emp .eSort{background:#18314b;border-radius:12px;padding:0 12px}
+#emp .eSort button{background:none;border:none;color:white;text-align:left;padding:0}
+#emp .eLanes{display:grid;grid-auto-columns:minmax(190px,1fr);grid-auto-flow:column;gap:10px;overflow-x:auto}
+#emp .eLanes section{border-top:4px solid #2772c5}
+#emp .eLanes section:nth-child(2){border-color:#db8c23}
+#emp .eLanes section:nth-child(3){border-color:#8451ba}
+#emp .eLanes section:nth-child(4){border-color:#008677}
+#emp article{background:white;border:1px solid #d9e2ed;border-radius:12px;margin-bottom:12px;overflow:hidden}
+#emp article button{width:100%;border:0;text-align:left}
+#emp article .eArt{height:122px}
+#emp .eTabs{display:none}
+#qpLoss{font-weight:700}
+@media(max-width:800px){
+#emp .eTabs{display:flex;flex-wrap:wrap}
+#emp .eLanes{display:block;margin-top:10px}
+#emp .eLanes section:not(.eActive){display:none}
+#emp .eNav{flex-wrap:wrap}
+#emp .eNav button{flex:1 1 28%;padding:6px}
+}
+@media(max-width:630px){
+#emp .eHero{grid-template-columns:100%;gap:10px;padding:14px}
+#emp .eHero h2{font-size:20px}
+#emp .eHero .eArt{height:145px}
+#emp .eRow{grid-template-columns:1fr 1fr;gap:6px}
+#emp .eRow>span:first-child{grid-column:1/-1}
+#emp .eSort{display:flex;justify-content:space-between;padding:0 9px}
+#emp .eStats button{width:100%}
+#emp .eHead>div{width:100%;justify-content:space-between}
+#emp article .eArt{height:160px}
+}
+@media(prefers-color-scheme:dark){#emp .eHead,#emp h3{color:#eaf1ff}}
+</style><div id="emp" hidden></div><div id="ovSummary"></div>
   <div id="sgAllKinds"></div>
   <p class="showing"><span id="showing"></span><select id="allKinds" aria-label="Job type across all projects" hidden></select><button id="clear" class="hide">View all projects</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
@@ -4665,7 +4722,7 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#124) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#125) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -4680,7 +4737,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 function teamKey(){let k="";const m=/[#&]k=([A-Za-z0-9]+)/.exec(location.hash||"");if(m){k=m[1];try{localStorage.setItem("tjs_key",k)}catch(e){}}if(!k){try{k=localStorage.getItem("tjs_key")||""}catch(e){}}return k}
-function showLocked(){lockedBoard=true;ver=0;previewBase=null;pendingCards=null;window.__tjsLoaded=false;$("sg-drill")?.close();try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
+function showLocked(){$("emp").hidden=true;$("emp").replaceChildren();document.body.classList.remove("empCustom");lockedBoard=true;ver=0;previewBase=null;pendingCards=null;window.__tjsLoaded=false;$("sg-drill")?.close();try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
@@ -5557,6 +5614,7 @@ function drawBoard(){
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   const byProject=ovSummary(liveAll,q);
   if(CLEAN)focusBoard.filters(q);
+  if(CLEAN&&empDraw(rows,all,q)){focusBoard.sgTrack(null);$("list").replaceChildren();return}
   const rollup=CLEAN?matched:kindTotals(jobs,proj);
   const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n,rollup.get(p)?.get(""))+projectTypes(p,typeMatches.get(p),typeTotals.get(p),rollup.get(p));
   if(!rows.length){if(CLEAN)focusBoard.sgTrack(null);$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
@@ -7477,7 +7535,7 @@ function qpUpdate(e){
   }
   const r=qpRead(),out=$("qpLoss");
   out.classList.toggle("err",!!r.error);
-  out.textContent=r.error||"Vinyl waste · "+fxpNum(r.loss)+" SFT"+(r.lam&&r.film?"  /  Film · "+fxpNum(r.film)+" SFT":"");
+  out.textContent=r.error||"Vinyl waste · "+fxpNum(r.loss)+" SFT ("+(100*r.loss/r.u).toFixed(2)+"% of vinyl)"+(r.lam&&r.film?"  /  Film · "+fxpNum(r.film)+" SFT":"");
   $("qpSave").disabled=!!r.error||qpSaving;
 }
 let qpSaving=false;
@@ -11932,6 +11990,82 @@ ovMode();
     }catch(e){started=false;setTimeout(go,60000)}}
   setTimeout(go,0);
 })();
+
+// Staff views share the board's project, permission and search boundaries.
+let empView=ovTarget!==null?1:0,empLane=-1,empIds=[],empSort="due",empRev=false;
+let empRole="";
+try{const saved=localStorage.getItem("tjs_role_view");if(/^[0-4]$/.test(saved||"")){empRole=saved;if(ovTarget===null)empView=+saved}}catch{}
+const empNames=["My shift","Artwork gallery","Production list","Print record","Stage board"];
+const empRoles=["Installation","Design","Coordination","Print operator","Management"];
+function empDraw(rows,all,q){
+ const v=selMode?1:empView,root=$("emp"),custom=v!==1;
+ document.body.classList.toggle("empCustom",custom);
+ root.hidden=false;
+ const prefs=myStages(),mine=v===0&&prefs.length&&!stage&&!myOnly&&filter==="live"&&!q;
+ let items=rows.filter(({j})=>(!mine||prefs.includes(j.stage))&&(v!==3||j.stage==="Print"));
+ const due=j=>fxwDate(j.due)?j.due:"9999";
+ const val=j=>empSort==="pcs"?pieces(j)||0:empSort==="area"?jobSft(j)||0:empSort==="job"?String(j.no):empSort==="stage"?stepIx(j.stage):due(j);
+ items.sort(({j:a},{j:b})=>v===2?(empRev?-1:1)*(typeof val(a)==="number"?val(a)-val(b):String(val(a)).localeCompare(String(val(b)),undefined,{numeric:true})):due(a).localeCompare(due(b)));
+ empIds=items.map(({j})=>String(j._id));
+ const id=j=>esc(String(j._id)),locationText=j=>esc([projOf(j),ovFloor(j)].filter(Boolean).join(" · ")),qty=j=>pieces(j)?ovN(pieces(j)):"—",area=j=>jobSft(j)?ovN(jobSft(j)):"—";
+ const stageText=j=>(delayOf(j)?"Blocked · ":"")+esc(j.stage===PPC?"Pre-check":j.stage||"Unassigned");
+ const art=j=>{
+  const f=fxFileSet(j),doc=(j.docs||[]).filter(d=>isPic(d)&&!d.deleted&&!d.removed&&!["QC","Install"].includes(d.stage)&&!/^ref|before|after/i.test(d.tag||"")&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0))).pop()||f.pdf||f.cdr;
+  return '<button class="eArt" data-artjob="'+id(j)+'" aria-label="Review artwork '+esc(j.no)+'">'+(doc?.id?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Artwork preview" src="'+esc(imgUrl(doc.id,640))+'">':'Review files')+'</button>'
+ };
+ const badge=({j,r})=>'<span class="eStatus '+(r.late?'eLate':r.f==="stuck"?'eHold':'')+'">'+esc([r.late?"Late":"",r.f==="stuck"?"Stuck":"",r.left===0?"Today":due(j)!=="9999"?nice(j.due):"No date"].filter(Boolean).join(" · "))+'</span>';
+ const name=j=>'<strong>'+esc(j.no)+' · '+esc(jtype(j))+'</strong><small>'+locationText(j)+'</small>';
+ const line=x=>{const j=x.j;return '<button class="eRow" data-ejob="'+id(j)+'"><span>'+name(j)+'</span><span>'+qty(j)+' pcs</span><span>'+area(j)+' SFT</span><span>'+stageText(j)+'</span>'+badge(x)+'</button>'};
+ const feature=x=>{
+  const j=x.j,p=j.stage==="Print"?qpPlan(j):null;
+  return '<div class="eHero">'+art(j)+'<div><small>'+stageText(j)+' &nbsp; / &nbsp; '+badge(x)+'</small><h2>'+esc(j.no)+' · '+esc(ovFloor(j)||jtype(j))+'</h2>'+esc(projOf(j))+'<p>'+esc(jtype(j))+' · '+qty(j)+' pcs · '+area(j)+' SFT</p>'+(p?'<p>'+fxpNum(p.done)+' SFT printed · '+(p.plan?fxpNum(p.left)+' remaining':'Plan missing')+'</p>':'')+'<button class="eGo" data-ejob="'+id(j)+'">'+(p&&canWrite?(p.plan&&!p.left?'Review print':'Record print'):'Open job')+' →</button></div></div>'
+ };
+ const nav=empNames.map((s,i)=>'<button data-ev="'+i+'" aria-pressed="'+(v===i)+'">'+s+'</button>').join("");
+ let html='<div class="eNav" role="group" aria-label="Employee views">'+nav+'</div>';
+ html+='<div class="eHead"><div><b>'+empNames[v]+'</b><small>'+esc(proj||"All projects")+' · '+items.length+' jobs'+(mine?' · My stages':'')+'</small></div><div>'+(v===0?'<button data-estages>My stages</button>':'')+'<select aria-label="Choose default role view on this device" title="Default view on this device" id="empRole"><option value="">Default: My shift</option>'+empRoles.map((s,i)=>'<option value="'+i+'" '+(empRole===String(i)?"selected":"")+'>'+s+'</option>').join("")+'</select></div></div>';
+ if(!custom){changedHTML(root,html);return false}
+ if(q||stage||ptype||myOnly||filter!=="live")html+='<button data-eclear>'+esc($("showing").textContent)+' · Clear filters ×</button>';
+ if(!items.length)html+='<p class="eBlank">'+(v===3?'No print jobs in this selection.':mine?'No jobs for your stages.':'No matching jobs.')+' <button data-ev="1">View gallery →</button></p>';
+ else if(v===0){
+  const next=items.find(x=>!delayOf(x.j)&&!siteDone(x.j)&&x.r.f!=="closed"&&x.r.f!=="stuck");
+  const rest=items.filter(x=>x!==next),alert=x=>x.r.late||x.r.f==="stuck"||delayOf(x.j);
+  const urgent=rest.filter(alert),others=rest.filter(x=>!alert(x));
+  html+=(next?feature(next):'')+'<div class="eStats"><span>Uploaded <b>'+all.filter(x=>sgUploaded(x.j)).length+' / '+all.length+'</b></span><span>Signed off or invoiced <b>'+all.filter(x=>siteDone(x.j)).length+' / '+all.length+'</b></span><button data-ev="1">Project totals →</button></div>';
+  if(!next&&urgent.length)html+='<p class="eBlank">No clear next job. Review the flagged jobs below.</p>';
+  if(urgent.length)html+='<h3>Needs attention · '+urgent.length+'</h3>'+urgent.map(line).join("");
+  if(others.length)html+='<h3>Other jobs · '+others.length+'</h3>'+others.map(line).join("");
+ }else if(v===2){
+  html+='<div class="eRow eSort">'+["Job","Pcs","SFT","Stage","Due"].map((s,i)=>{let k=["job","pcs","area","stage","due"][i];return '<button data-esort="'+k+'">'+s+(empSort===k?(empRev?' ↓':' ↑'):'')+'</button>'}).join("")+'</div>'+items.map(line).join("");
+ }else if(v===3)html+=feature(items[0])+items.slice(1).map(line).join("");
+ else{
+  const lanes=STEPS.map(([title],i)=>[title,items.filter(x=>stepIx(x.j.stage)===i)]);
+  const other=items.filter(x=>stepIx(x.j.stage)<0);if(other.length)lanes.push(["Unassigned",other]);
+  const active=lanes[empLane]?.[1].length?empLane:lanes.findIndex(l=>l[1].length);
+  html+='<div class="eTabs">'+lanes.map(([s,a],i)=>'<button data-elane="'+i+'" aria-pressed="'+(active===i)+'">'+esc(s)+' '+a.length+'</button>').join("")+'</div><div class="eLanes">'+lanes.map(([s,a],i)=>'<section class="'+(active===i?'eActive':'')+'"><h3>'+esc(s)+' · '+a.length+'</h3>'+a.map(x=>'<article>'+art(x.j)+'<button data-ejob="'+id(x.j)+'">'+name(x.j)+'<small>'+stageText(x.j)+' · '+area(x.j)+' SFT</small>'+badge(x)+'</button></article>').join("")+'</section>').join("")+'</div>';
+ }
+ changedHTML(root,html);return true
+}
+function empSwitch(v){
+ if(selMode&&v!==1){toast("Exit selection first");return}
+ empView=v;empLane=-1;
+ if(v!==0)myOnly=false;
+ render()
+}
+$("emp").onchange=e=>{if(e.target.id==="empRole"){
+ empRole=e.target.value;
+ try{localStorage.setItem("tjs_role_view",empRole);toast("Device homepage · "+empNames[+empRole])}catch{toast("Preference applies only to this session")}
+ empSwitch(+empRole)}};
+$("emp").onclick=e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const d=b.dataset;
+ if(d.ev!=null)return empSwitch(+d.ev);
+ if(d.estages!=null)return mySheet();
+ if(d.eclear!=null){stage=null;filter="live";myOnly=false;setType(null);$("q").value="";return render()}
+ if(d.esort){empRev=empSort===d.esort&&!empRev;empSort=d.esort;return render()}
+ if(d.elane!=null){empLane=+d.elane;return render()}
+ if(d.artjob)return focusBoard.sgReview(d.artjob,empIds);
+ if(d.ejob){openJob(d.ejob);if(jobs.find(j=>j._id===d.ejob)?.stage==="Print")requestAnimationFrame(()=>$("qpBox")?.scrollIntoView({block:"center"}))}
+};
 
 start();
 }
