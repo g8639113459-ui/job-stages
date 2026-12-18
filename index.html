@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612180400">
+<meta name="tjs-build" content="202612180916">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return !v||v.classList.contains("hide")}
 var lastCheck=0;
@@ -3757,6 +3757,505 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 /* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
 #list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
+<style id="studio-grid">
+/* v110 · Studio grid. Compact operational header, one project strip, colour by work type. */
+body.clean.studio{
+ --sg-gap:16px;--sg-navy:#142239;--sg-fade:#536279;--sg-hair:#dce3eb;--sg-bg:#f2f5f8;
+ --sg-limit:1800px;--sg-pad:clamp(20px,2.85vw,46px);
+ --sg-head:76px;--sg-w:calc(100% - 2 * var(--sg-pad));
+ --fbg:var(--sg-bg);background:var(--sg-bg);font-family:Inter,system-ui,sans-serif
+}
+body.studio :is(#dashHome,.dash-projects,section[aria-label=Rule],section[aria-label=Jobs]){
+ color-scheme:light;--ov-sans:Inter,system-ui,sans-serif;--fc:var(--sg-navy);--fm:var(--sg-fade);
+ --dash-border:var(--sg-hair);--dash-track:#e5ebf2;--card:white;--soft:var(--sg-fade);--ink:var(--sg-navy);--bg:var(--sg-bg);
+ color:var(--sg-navy);font-family:var(--ov-sans);
+}
+body.studio #dashHome .hd.wrap,body.studio :is(section[aria-label=Jobs],.dash-projects,section[aria-label=Rule]).wrap{
+ width:var(--sg-w);max-width:var(--sg-limit);padding-inline:0;margin-inline:auto
+}
+body.studio #dashHome{background:white;position:relative;top:auto;padding:0;border:0;box-shadow:none}
+body.studio #dashHome::before,body.studio #dashHome::after{display:none!important}
+body.studio #dashHome .hd.wrap{min-height:var(--sg-head);gap:12px;display:flex;align-items:center;padding-block:8px}
+body.studio #dashHome .hd .plate{background:none;padding:0 17px 0 0;margin:0;box-shadow:none;border:0;border-right:1px solid var(--sg-hair);border-radius:0}
+body.studio #dashHome .hd .plate img{display:block;width:98px;height:auto;max-height:none}
+body.studio #dashHome .hd h1{color:var(--sg-navy);letter-spacing:-.04em;font:760 clamp(21px,2.6vw,28px)/1.15 var(--ov-sans);margin:0;padding:0 0 0 4px;white-space:nowrap;border:0}
+body.studio #dashHome .hd :is(#moreBtn,#sgSearch,#addBtn){
+ display:inline-flex;align-items:center;justify-content:center;background:white;color:var(--sg-navy);cursor:pointer;
+ border:1px solid var(--sg-hair);border-radius:12px;box-shadow:none;min-height:46px;gap:7px;
+ padding:8px 17px;margin:0;font:680 16px/1.25 var(--ov-sans);letter-spacing:normal;flex:none;min-width:46px
+}
+body.studio #dashHome .hd #sgSearch{padding:8px}
+body.studio #dashHome .hd #addBtn{background:var(--sg-navy);color:white;border-color:var(--sg-navy);padding-inline:23px}
+body.studio #dashHome .hd :is(#moreBtn,#sgSearch):is(:hover,[aria-expanded=true]){background:#e9f3ff;border-color:#abc7ed}
+body.studio #dashHome .hd #addBtn:hover{background:#284362}
+body.studio #dashHome .hd #focusAlerts{display:flex;gap:12px;margin-left:auto}
+body.studio #dashHome #focusAlerts button{flex-direction:row;gap:5px;font:670 16px/1.2 var(--ov-sans);color:#536279;padding:7px 10px;white-space:nowrap;min-height:44px}
+body.studio #dashHome #focusAlerts button.nonzero{color:#ac253b}
+body.studio #dashHome #focusAlerts button.nonzero[data-focus-alert=stuck]{color:#88500d}
+body.studio #dashHome #focusAlerts button b{font:inherit;background:transparent;border-radius:0;color:inherit;display:inline;min-width:0;padding:0}
+body.studio #dashHome #focusAlerts button[aria-pressed=true]{color:white}
+body.studio .dash-projects.wrap{background:white;box-shadow:0 0 0 100vmax white;clip-path:inset(0 -100vmax);margin-block:0;position:static}
+body.studio section[aria-label=Rule].wrap{margin-block:0}
+body.studio section[aria-label=Rule][hidden],body.studio #sgTop[hidden]{display:none!important}
+body.studio section[aria-label=Jobs].wrap{margin-top:0;padding-block:0 65px}
+body.studio section[aria-label=Jobs] .bar:has(#dashBack){
+ grid-template-areas:"top search filters" "chips chips chips";grid-template-columns:auto minmax(0,1fr) auto!important;
+ background:var(--sg-bg);border:0;box-shadow:none;border-radius:0;padding:10px 0;position:sticky;top:0;z-index:15;margin:0
+}
+body.studio:not(.sg-find):not(.sg-query):not(.focus-filters) section[aria-label=Jobs] .bar:has(#dashBack){display:none!important}
+body.studio .bar #q{font-size:16px;background:#fff;color:var(--sg-navy)}
+body.studio #ovAnchor{scroll-margin-top:6px}
+body.studio #sgTop:not([hidden]){position:fixed;z-index:22;display:grid;place-items:center;bottom:calc(15px + env(safe-area-inset-bottom,0px));right:14px;width:45px;height:45px;background:#15273a;color:white;border:1px solid white;border-radius:50%;box-shadow:0 4px 18px #17283a33;cursor:pointer}
+body.studio #list.list{padding-block:0;gap:0;display:block;margin:0;background:none}
+body.studio #list.list .ph{display:block;position:static;padding:0;margin:32px 0 0;border:none;box-shadow:none;background:none;min-width:0}
+body.studio #list.list .ph:first-child{margin-top:var(--sg-gap)}
+body.studio #list.list .ph[data-project-tone] .focus-heading{
+ min-height:128px;border:0;padding:18px 22px;gap:14px;display:flex;align-items:center;box-shadow:none;border-radius:21px;
+ position:relative;isolation:isolate
+}
+body.studio #list.list .ph[data-project-tone=amazon] .focus-heading{background:#162739}
+body.studio #list.list .ph[data-project-tone=experian] .focus-heading{background:#342567}
+body.studio #list.list .ph[data-project-tone] .focus-heading::before,body.studio #list.list .ph[data-project-tone] .focus-heading::after{display:none}
+body.studio #list.list .ph .focus-heading .sg-art{position:absolute;inset:auto auto 0 41%;width:28%;height:100%;z-index:-1;pointer-events:none}
+body.studio #list.list .ph .focus-heading .focus-project-name{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;
+ flex:1 1 auto;min-width:0;padding:0;margin:0;order:0;overflow-wrap:anywhere
+}
+body.studio #list.list .ph .focus-heading .focus-project-name h3{font:730 clamp(21px,2.9vw,32px)/1.18 var(--ov-sans);color:white;letter-spacing:-.036em;max-width:100%}
+body.studio #list.list .ph .focus-heading .focus-project-name>span{font:520 clamp(14px,1.72vw,19px)/1.35 var(--ov-sans);color:#e2eaf4;max-width:100%;font-variant-numeric:tabular-nums}
+body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:8px 15px;align-items:center}
+body.studio #list.list .ph .focus-heading .co-logo{grid-area:1/1/3/2;width:115px;height:51px;padding:7px;background:#fff}
+body.studio #list.list .ph .focus-heading :is(.focus-client,.focus-options,.focus-deadline){min-height:48px;border-radius:13px;flex:none;order:1}
+body.studio #list.list .ph .focus-heading .focus-client{font:680 17px/1 var(--ov-sans);padding-inline:21px;gap:9px}
+body.studio #list.list .ph .focus-heading .focus-options{width:44px;background:#ffffff0b;border:1px solid #ffffff45}
+body.studio #list.list .ph .focus-heading .focus-deadline{background:none;border-color:transparent;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;font:680 17px/1.15 var(--ov-sans);padding:5px 9px;color:white}
+body.studio #list.list .ph .focus-heading .focus-deadline svg{display:none}
+body.studio #list.list .ph .focus-heading .focus-deadline b{font:500 15px/1.2 var(--ov-sans);color:#dfe7f3}
+body.studio #list.list .ph .focus-heading .focus-deadline.urgent{background:#921d35}
+body.studio #list.list .ph .focus-heading :is(.focus-deadline,.focus-options):hover{background:#ffffff22}
+body.studio #list.list .sg-undated{font:500 15px/1.3 var(--ov-sans);color:#fff;order:1;white-space:nowrap}
+body.studio :is(#list.list,section[aria-label=Rule]) .dash-panel{display:block;padding:12px 17px;margin:var(--sg-gap) 0 0;background:white;border:1px solid var(--sg-hair);border-radius:17px;box-shadow:none;min-width:0}
+body.studio .dash-panel .dash-flow{display:block;padding:0;margin:0;background:none;box-shadow:none;border:0;min-height:auto}
+body.studio .dash-panel #dashTotal{display:none}
+body.studio .dash-panel #stops.stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px 0;margin:0;padding:0;border:0;overflow:visible;background:none}
+body.studio #stops .sg-tone-0{--sg-tone:#5365d4}
+body.studio #stops .sg-tone-1{--sg-tone:#df8e21}
+body.studio #stops .sg-tone-2{--sg-tone:#895bd1}
+body.studio #stops .sg-tone-3{--sg-tone:#0a9482}
+body.studio #stops .sg-tone-4{--sg-tone:#267597}
+body.studio .dash-panel #stops .sg-meter{display:flex;align-items:center;width:100%;grid-column:1/-1;padding:5px 0;background:none;border:0;gap:4px;min-height:20px;cursor:pointer}
+body.studio #stops .sg-meter i{background:var(--sg-tone);height:9px;border-radius:6px;min-width:3px}
+body.studio .dash-panel #stops.stops .stop.sg-step{
+ all:unset;display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;min-width:0;gap:6px;
+ padding:4px clamp(8px,1.1vw,18px);min-height:45px;cursor:pointer;border-radius:10px;position:relative
+}
+body.studio .dash-panel #stops.stops .stop.sg-step+.sg-step::before{content:"";position:absolute;inset:20% auto 20% 0;width:1px;background:var(--sg-hair)}
+body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child{display:block;color:var(--sg-tone);width:20px;height:20px;flex:none}
+body.studio .dash-panel #stops.stops .stop.sg-step small{all:unset;font:620 clamp(12px,1.35vw,16px)/1.2 var(--ov-sans);color:var(--sg-fade);min-width:0;letter-spacing:-.018em}
+body.studio .dash-panel #stops.stops .stop.sg-step small span{display:inline;position:static;font:inherit;color:inherit}
+body.studio .dash-panel #stops.stops .stop.sg-step small span+span{display:none}
+body.studio .dash-panel #stops.stops .stop.sg-step b{all:unset;font:740 clamp(19px,2.35vw,26px)/1 var(--ov-sans);margin-left:auto;color:var(--sg-navy);font-variant-numeric:tabular-nums}
+body.studio .dash-panel #stops.stops .stop.sg-step:is(:hover,:focus-visible,[aria-pressed=true],.over){box-shadow:inset 0 0 0 2px var(--sg-tone);background:#f4f7fa}
+body.studio #list.list .job-kinds.sg-kinds{
+ display:flex;gap:9px;align-items:stretch;flex-wrap:wrap;overflow:visible;position:static;border:0;box-shadow:none;background:transparent;padding:0;margin:var(--sg-gap) 0 0;min-width:0
+}
+body.studio #list .sg-kinds .sg-chip[data-t],body.studio #list .sgMoreFilters{
+ all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:7px;background:white;
+ font:650 clamp(13px,1.46vw,17px)/1.25 var(--ov-sans);letter-spacing:-.01em;min-height:48px;white-space:nowrap;
+ padding:6px clamp(10px,1.25vw,20px);color:var(--sg-ink,var(--sg-navy));border:1px solid var(--sg-hair);border-radius:12px;flex:auto;--kind-bg:#fff
+}
+body.studio #list .sg-kinds .sg-chip[data-t] svg{width:22px;height:22px;flex:none}
+body.studio #list .sg-kinds .sg-chip[data-t] span{margin-right:auto;font:inherit;color:inherit}
+body.studio #list .sg-kinds .sg-chip[data-t] b{font:inherit;font-weight:720;color:var(--sg-navy);margin-left:5px}
+body.studio #list .sg-kinds .sg-chip[data-t=Signage]{--sg-ink:#1556ae}
+body.studio #list .sg-kinds .sg-chip[data-t=Graphics]{--sg-ink:#904600}
+body.studio #list .sg-kinds .sg-chip[data-t=Frames]{--sg-ink:#6531a5}
+body.studio #list .sg-kinds .sg-chip[data-t=Frosting]{--sg-ink:#785100}
+body.studio #list .sg-kinds .sg-chip[data-t=Other]{--sg-ink:#116a33}
+body.studio #list .sg-kinds .sg-chip[data-t][aria-pressed=true]{background:var(--sg-ink,var(--sg-navy));color:white;border-color:transparent;--kind-bg:var(--sg-ink,var(--sg-navy))}
+body.studio #list .sg-kinds .sg-chip[data-t][aria-pressed=true] b{color:white}
+body.studio #list .sgMoreFilters{justify-content:center;flex:0 1 12.8%;min-width:max-content}
+body.studio #list .sg-kinds .sg-chip[data-t]:disabled{cursor:default;opacity:.62}
+body.studio #list .sg-kinds :is(.sg-chip,.sgMoreFilters):is(:hover,:focus-visible,[aria-expanded=true]){box-shadow:inset 0 0 0 2px #6284b7}
+body.studio #list .sg-latest{min-width:0;margin:21px 0 14px;display:flex;align-items:baseline;gap:17px;flex-wrap:wrap;text-align:left}
+body.studio #list .sg-latest h3{font:750 clamp(21px,2.38vw,27px)/1.23 var(--ov-sans);letter-spacing:-.035em;margin:0;color:var(--sg-navy)}
+body.studio #list .sg-latest>span,body.studio #list .sg-latest aside{font:500 clamp(13px,1.48vw,16px)/1.3 var(--ov-sans);color:#536279}
+body.studio #list .sg-latest aside{margin-left:auto}
+body.studio #list .sg-latest aside strong{font-weight:670;color:#293e5a}
+body.studio #list.list .list.jobs-grid{margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+body.studio.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:1150px){body.studio:not(.md-cards) #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1220px){body.studio.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1710px){body.studio.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:759px) and (min-width:621px){body.studio.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Studio grid: one project row, independent of project count. */
+body.studio .dash-projects #projs,body.studio .dash-projects #projs.md-many,body.studio .dash-projects #projs:not(.md-many){
+ display:flex;justify-content:stretch;gap:0;align-items:center;position:relative;top:auto;margin:0;padding:0;
+ min-height:0;height:68px;overflow:visible;background:#fff;border-top:1px solid #e6ebf2;color:#142239;
+}
+body.studio #projs :where(.sg-project,#sg-project-open),body.studio #sg-projects button{
+ display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;color:inherit;
+ font:700 clamp(14px,1.65vw,18px)/1.25 var(--ov-sans);letter-spacing:normal;text-transform:none;
+ background:none;box-shadow:none;min-width:0;padding:0;margin:0;gap:10px;text-align:left;
+ touch-action:manipulation;
+}
+body.studio #projs :where(.sg-project,#sg-project-open):focus-visible,body.studio #sg-projects button:focus-visible{
+ outline:3px solid #206cdd;outline-offset:-3px;
+}
+body.studio #projs .sg-project{
+ position:relative;flex:1 1 0;height:100%;padding:0 12px;border-radius:0;gap:clamp(8px,1.5vw,22px);
+}
+body.studio #projs .sg-project+.sg-project::before{
+ position:absolute;content:"";left:0;top:28%;bottom:28%;width:1px;background:#dae3ed;
+}
+body.studio #projs .sg-project[aria-pressed=true]::after{
+ position:absolute;content:"";bottom:0;left:6px;right:6px;height:5px;border-radius:6px;background:var(--pj-mark,#162638);
+}
+body.studio #projs .sgp-mark{display:flex;align-items:center;justify-content:center;min-width:0;gap:8px;flex:0 1 auto}
+body.studio #projs .sgp-mark:not(.sgp-all){flex:0 1 116px;flex-direction:column;gap:2px}
+body.studio #projs .sgp-mark .co-logo{
+ align-self:center;min-width:0;width:100%;max-width:116px;height:37px;box-shadow:none;padding:0;
+}
+body.studio #projs .sgp-mark .co-logo:has(b){max-width:35px;height:27px;font-size:13px}
+body.studio #projs .sgp-mark.sgp-site .co-logo{height:26px}
+body.studio #projs .sgp-mark>span,body.studio #projs .sgp-now{
+ min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+body.studio #projs .sgp-mark:not(.sgp-all)>span{font-size:12px}
+body.studio #projs .sgp-mark:not(.sgp-site) .co-logo:has(img)+span{display:none}
+body.studio #projs .sgp-count{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;padding:4px 10px;min-width:44px;
+ height:31px;background:#f1f4f8;color:#536279;font-size:16px;line-height:1;font-variant-numeric:tabular-nums;border-radius:10px;
+}
+body.studio #projs [aria-pressed=true]>.sgp-count{background:#162638;color:#fff}
+body.studio #projs #sg-project-open{
+ flex:none;gap:6px;font-size:15px;border:1px solid #dce3eb;border-radius:12px;
+ height:44px;padding:0 11px;margin-inline:8px 0;
+}
+body.studio #projs #sg-project-open :is(.sgp-now,.sgp-count){display:none}
+body.studio #projs svg{flex:none}
+@media(max-width:1060px){
+ body.studio #projs #sg-project-open .sgp-wide{display:none}
+ body.studio #projs #sg-project-open{gap:2px;padding:0 7px}
+ body.studio #projs .sg-project{padding:0 9px;gap:8px}
+ body.studio #projs .sgp-count{height:28px;min-width:35px;font-size:14px;padding:3px 7px}
+}
+@media(max-width:820px){
+ body.studio #projs .sg-project{gap:6px;padding:0 5px}
+ body.studio #projs .sgp-all svg{display:none}
+ body.studio #projs .sgp-all{font-size:13px}
+ body.studio #projs .sgp-count{min-width:31px;font-size:13px;padding:3px 6px}
+}
+@media(max-width:620px){
+ body.studio .dash-projects #projs,body.studio .dash-projects #projs.md-many,body.studio .dash-projects #projs:not(.md-many){height:44px}
+ body.studio #projs .sg-project{display:none}
+ body.studio #projs #sg-project-open{
+   flex:1;margin:0;height:44px;gap:9px;padding:0 5px;justify-content:flex-start;border:0;
+ }
+ body.studio #projs #sg-project-open .sgp-now{display:block;flex:1}
+ body.studio #projs #sg-project-open .sgp-count{display:flex;background:#162638;color:#fff}
+}
+body.studio:has(#sg-projects[open]){overflow:hidden}
+body.studio #sg-projects{
+ color-scheme:light;position:fixed;inset:0;z-index:1000;background:white;border-radius:20px;
+ width:min(534px,calc(100vw - 24px));height:fit-content;margin:auto;padding:0;border:none;
+ color:#142239;box-shadow:0 15px 70px #07132444;font:500 16px/1.3 var(--ov-sans);
+}
+body.studio #sg-projects::backdrop{background:rgba(17,31,50,.4)}
+body.studio #sg-projects .sgp-panel{
+ display:flex;flex-direction:column;max-height:min(650px,85vh);max-height:min(650px,85dvh);
+ padding:10px 16px 14px;
+}
+body.studio #sg-projects .sgp-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px}
+body.studio #sg-projects h2{font:750 22px/1.25 var(--ov-sans);letter-spacing:-.03em;color:inherit;padding:0;margin:0}
+body.studio #sg-projects button{border-radius:11px;min-width:44px;min-height:44px;flex:none}
+body.studio #sg-projects .sgp-field{
+ display:flex;align-items:center;padding:0 12px;gap:10px;color:#526477;border:1px solid #cfd9e6;
+ border-radius:12px;margin:0;flex:none;
+}
+body.studio #sg-projects .sgp-field:focus-within{outline:2px solid #206cdd}
+body.studio #sg-project-search{
+ margin:0;padding:0;border:0;box-shadow:none;outline:0;min-width:0;height:46px;flex:1;background:white;
+ font:500 16px/1.3 var(--ov-sans);color:#142239;
+}
+body.studio #sg-project-help,body.studio #sg-projects .sgp-none{color:#526477;font-size:14px;padding:12px 4px}
+body.studio #sg-project-list{overflow:auto;overscroll-behavior:contain;min-height:0}
+body.studio #sg-projects .sgp-row{display:flex;align-items:center;padding:4px 0;border-top:1px solid #e5ebf1}
+body.studio #sg-projects [data-sg-project]{flex:1;min-width:0;padding:10px;justify-content:flex-start;gap:12px}
+body.studio #sg-projects [data-sg-project][aria-pressed=true]{background:#e9f2ff;color:#144d9a}
+body.studio #sg-projects [data-sg-project]>span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:16px}
+body.studio #sg-projects [data-sg-project] small{display:block;margin-top:3px;color:#526477;font:500 13px/1.4 var(--ov-sans)}
+body.studio #sg-projects [data-sg-project] .co-logo,body.studio #sg-projects [data-sg-project]>svg{
+ flex:none;width:74px;height:34px;padding:5px;border-radius:6px;font-size:14px;
+}
+body.studio #sg-projects [data-sg-pin]{color:#596b80}
+body.studio #sg-projects [data-sg-pin][aria-pressed=true] svg{fill:#ffcf6a;stroke:#955300}
+@media(hover:hover){
+ body.studio #sg-projects button:hover,body.studio #projs :where(.sg-project,#sg-project-open):hover{background-color:#f2f6fa}
+}
+@media(max-width:470px){
+ body.studio #sg-projects .sgp-panel{padding:6px 10px 10px}
+ body.studio #sg-projects [data-sg-project]{gap:8px;padding:8px}
+ body.studio #sg-projects [data-sg-project] .co-logo,body.studio #sg-projects [data-sg-project]>svg{width:54px;padding:3px}
+ body.studio #sg-projects [data-sg-project]>span{font-size:15px}
+ body.studio #sg-projects [data-sg-project] small{font-size:12px}
+}
+
+/* Studio grid. The numbers still use the board's pixel-based fit and long-value fallback. */
+body.studio #list.list .jobs-grid .tk.sg-job[data-work]{
+  --gutter:15px;--sg-cover:183px;--sg-id:20px;--sg-title:18px;--sg-num:25px;--sg-meta:14px;--sg-gap:7px;
+  --sg-ink:#142239;--sg-muted:#536279;--sg-line:#dce3eb;--sg-face:#fff;
+  --pc-fg:var(--sg-ink);--pc-unit:var(--sg-ink);--sf-fg:var(--sg-ink);--pc-bg:transparent;--sf-bg:transparent;
+  --kind-bg:var(--sg-face);--art-button:34px;
+  display:flex;flex-direction:column;align-items:stretch;gap:var(--sg-gap);min-width:0;
+  padding:0 0 var(--gutter);border:1px solid var(--sg-line);border-radius:18px;
+  color:var(--sg-ink);background:var(--sg-face);box-shadow:0 2px 3px #1626380a;
+}
+body.studio #list .sg-job[data-work=Signage]{--sg-accent:#1556ae;--sg-pale:#eaf2ff}
+body.studio #list .sg-job[data-work=Graphics]{--sg-accent:#904600;--sg-pale:#fff1de}
+body.studio #list .sg-job[data-work=Frosting]{--sg-accent:#785100;--sg-pale:#fff5c8}
+body.studio #list .sg-job[data-work=Frames]{--sg-accent:#6531a5;--sg-pale:#f2ecfe}
+body.studio #list .sg-job[data-work=Other]{--sg-accent:#116a33;--sg-pale:#e3f6eb}
+body.studio #list.list .jobs-grid .tk.sg-job[data-work]:is(:hover,:focus-within){border-color:var(--work)}
+body.studio #list.list .jobs-grid .tk.sg-job .cover{
+  height:var(--sg-cover);aspect-ratio:auto;min-width:0;margin:0 0 2px;padding:0;
+  border:0;border-bottom:1px solid var(--sg-line);border-radius:17px 17px 0 0;overflow:hidden;
+}
+body.studio #list.list .sg-job .cover:not(.none) img{display:block;pointer-events:none}
+body.studio #list.list .sg-job .cover:not(.none) img:not(.fit){padding:10px;object-fit:contain}
+body.studio #list.list .jobs-grid .sg-job .cover:not(.none)::after{opacity:1}
+body.studio #list .sg-job .cover:focus-visible{outline:3px solid var(--sg-accent);outline-offset:-4px}
+body.studio #list .sg-job :is(.sg-info,.sg-stage,.sg-name){
+  display:flex;gap:8px;align-items:center;min-width:0;line-height:1.2;text-align:left
+}
+body.studio #list .sg-info{min-height:28px;flex-wrap:wrap;row-gap:3px}
+body.studio #list .sg-info strong{
+  font-size:var(--sg-id);letter-spacing:-.03em;font-weight:780;color:var(--sg-accent);overflow-wrap:anywhere
+}
+body.studio #list .sg-info>span{
+  font-size:var(--sg-meta);color:var(--sg-muted);font-weight:500;min-width:38px;flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+body.studio #list .sg-info em{margin-left:auto;overflow-wrap:anywhere;padding:5px 8px;border-radius:8px;
+  font:680 calc(var(--sg-meta) - 1px)/1.2 var(--desk-ui);color:var(--sg-muted);background:#f1f4f7}
+body.studio #list .sg-info .sg-late{background:#ffe8eb;color:#af2536}
+body.studio #list .sg-info .sg-waiting{background:#fff2da;color:#8f5412}
+body.studio #list .sg-job .sg-name{
+  align-items:flex-start;margin-bottom:auto;font-size:var(--sg-title);letter-spacing:-.018em;font-weight:710
+}
+body.studio #list .sg-name>span{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;overflow:hidden;min-width:0
+}
+body.studio #list .sg-name small{font-size:var(--sg-meta);font-weight:650;line-height:1.5;color:var(--sg-muted);flex:none}
+body.studio #list.list .jobs-grid .tk.sg-job[data-work] .qtyhi[data-measures]{
+  background:transparent;border-radius:0;min-height:28px;margin-block:0;justify-content:flex-start;padding:0;
+}
+body.studio #list.list .jobs-grid .tk.sg-job[data-work] .qtyhi[data-measures] em{
+  --preferred:var(--sg-num);--unit-size:var(--sg-meta);padding:2px 0;text-align:left;line-height:1.06
+}
+body.studio #list.list .jobs-grid .tk.sg-job[data-work] .qtyhi[data-measures] em b{font-family:var(--desk-ui);font-weight:750}
+body.studio #list.list .jobs-grid .tk.sg-job[data-work] .qtyhi[data-measures] em span{font-family:var(--desk-ui);font-weight:520}
+body.studio #list.list .jobs-grid .tk.sg-job[data-work] .qtyhi[data-measures]:not([data-measures=rows]) em+i+em{padding-left:12px}
+body.studio #list.list .sg-job .qtyhi em+i+em::before{opacity:1;background:var(--sg-line)}
+body.studio #list .sg-stage{font-size:var(--sg-meta);color:var(--sg-muted);font-weight:670;justify-content:space-between;overflow-wrap:anywhere}
+body.studio #list .sg-stage span:first-child{display:inline-flex;gap:6px;align-items:center;color:var(--sg-accent)}
+body.studio #list .sg-stage svg{width:19px;height:19px;flex:none}
+body.studio #list.list .jobs-grid .tk.sg-job .prog{margin-block:0 4px}
+body.studio #list.list .jobs-grid .tk.sg-job .prog i{height:5px;background:var(--sg-line)}
+body.studio #list.list .jobs-grid .tk.sg-job .prog :is(.d,.c){background:var(--work)}
+body.studio #list .sg-log{font-size:13px}
+body.studio #list.list .jobs-grid .tk.sg-job .qm{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;width:auto;margin-block:0;
+  border:1px solid transparent;border-radius:11px;color:var(--sg-accent);background:var(--sg-pale);
+  font-size:16px;line-height:1.15;font-weight:690;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;padding:6px;
+}
+body.studio #list.list .jobs-grid .tk.sg-job .qm:is(:hover,:focus-visible){border-color:var(--sg-accent);filter:none}
+body.studio #list .sg-job .qm svg{flex:none}
+@media(min-width:621px) and (max-width:950px){
+  body.studio #list.list .jobs-grid .tk.sg-job[data-work]{
+    --gutter:11px;--sg-cover:172px;--sg-id:18px;--sg-title:17px;--sg-num:22px;--sg-meta:13px
+  }
+  body.studio #list.list .jobs-grid .tk.sg-job .qm{font-size:15px}
+}
+@media(max-height:900px) and (orientation:landscape){
+  body.studio #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:155px;--sg-gap:6px;--gutter:12px}
+}
+@media(min-width:621px){
+  body.studio:not(.md-cards) #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:247px;--sg-title:20px;--sg-gap:9px}
+}
+/* One compact phone row. Explicit placement keeps the action aligned when text wraps. */
+@media(max-width:620px){
+  body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work]{
+    --gutter:0px;--sg-id:16px;--sg-title:15px;--sg-meta:12px;--sg-num:17px;
+    display:grid;grid-template-columns:minmax(0,31fr) minmax(0,69fr);column-gap:10px;row-gap:4px;
+    align-items:center;padding:10px;min-width:0;border-radius:13px
+  }
+  body.studio.md-cards #list.list .jobs-grid .sg-job .cover{
+    grid-column:1;grid-row:1/5;align-self:stretch;margin:0;border:0;border-radius:7px;height:auto;min-height:78px;
+  }
+  body.studio.md-cards #list.list .jobs-grid .sg-job .cover:not(.none) img:not(.fit){position:absolute;inset:0;padding:0}
+  body.studio.md-cards #list.list .jobs-grid .sg-job .cover:not(.none)::after{display:none}
+  body.studio.md-cards #list.list .jobs-grid .sg-job .cover b{padding:3px 5px;font-size:10px;bottom:3px;right:3px}
+  body.studio.md-cards #list.list .jobs-grid .sg-job .cover.none span{font-size:11px;overflow-wrap:anywhere;text-align:center;padding:2px}
+  body.studio.md-cards #list.list .sg-job .cover.none span::before{display:none}
+  body.studio.md-cards #list.list .sg-job .sg-stage{grid-column:1;grid-row:5;flex-direction:column;gap:2px;align-items:center;text-align:center}
+  body.studio.md-cards #list .sg-stage svg{width:15px;height:15px}
+  body.studio.md-cards #list .sg-stage span:first-child{gap:3px}
+  body.studio.md-cards #list .sg-job .sg-info{grid-column:2;grid-row:1;min-height:22px;column-gap:5px}
+  body.studio.md-cards #list .sg-job .sg-info em{padding:4px 6px;border-radius:6px}
+  body.studio.md-cards #list .sg-job .sg-name{grid-column:2;grid-row:2;gap:3px}
+  body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work] .qtyhi[data-measures]{grid-column:2;grid-row:3;min-height:19px}
+  body.studio.md-cards #list.list .jobs-grid .tk.sg-job .prog{grid-column:2;grid-row:4;margin-block:0 2px}
+  body.studio.md-cards #list.list .jobs-grid .tk.sg-job .prog i{height:3px}
+  body.studio.md-cards #list.list .jobs-grid .tk.sg-job .qm{grid-column:2;grid-row:5;min-height:44px;font-size:14px;gap:2px;border-radius:8px}
+  body.studio.md-cards #list .sg-log{grid-column:1/-1;grid-row:6}
+}
+
+@media(max-height:920px) and (orientation:landscape), (max-width:950px){
+ body.clean.studio{--sg-gap:12px;--sg-head:64px;--sg-pad:clamp(15px,2.15vw,32px)}
+ body.studio .dash-projects #projs:is(.md-many,:not(.md-many)){height:57px}
+ body.studio #dashHome .hd .plate img{width:88px}
+ body.studio #list.list .ph[data-project-tone] .focus-heading{min-height:92px;padding:12px 17px;border-radius:17px;gap:9px}
+ body.studio #list.list .ph .focus-heading .focus-project-name{gap:7px}
+ body.studio #list.list .ph .focus-heading .focus-project-name h3{font-size:clamp(20px,2.7vw,27px)}
+ body.studio #list.list .ph .focus-heading .focus-project-name>span{font-size:15px}
+ body.studio :is(#list.list,section[aria-label=Rule]) .dash-panel{padding:6px 12px;border-radius:14px}
+ body.studio .dash-panel #stops.stops{gap:0}
+ body.studio .dash-panel #stops.stops .stop.sg-step{padding:4px 9px;gap:5px}
+ body.studio #list .sg-latest{margin:12px 0 10px;gap:10px}
+ body.studio #list .sg-latest h3{font-size:22px}
+ body.studio #list .sg-latest aside,body.studio #list .sg-latest>span{font-size:14px}
+ body.studio #list .sg-kinds .sg-chip[data-t],body.studio #list .sgMoreFilters{min-height:44px;padding:5px 10px}
+ body.studio #list.list .list.jobs-grid{gap:14px}
+}
+@media(max-width:950px){
+ body.studio #dashHome .hd.wrap{gap:8px}
+ body.studio #dashHome .hd :is(#addBtn,#moreBtn){padding:7px 13px;font-size:15px;gap:5px}
+ body.studio #dashHome .hd #focusAlerts{gap:4px}
+ body.studio #dashHome #focusAlerts button{padding:6px;font-size:14px;gap:4px}
+ body.studio #list.list .ph .focus-heading .focus-client{font-size:15px;padding-inline:14px}
+ body.studio #list.list .ph .focus-heading .sg-art{left:41%;width:20%}
+ body.studio #list.list .job-kinds.sg-kinds{gap:6px}
+ body.studio #list .sg-kinds .sg-chip[data-t],body.studio #list .sgMoreFilters{padding:5px 8px;gap:4px}
+ body.studio #list .sg-kinds .sg-chip[data-t] svg{width:18px;height:18px}
+ body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child{width:17px;height:17px}
+ body.studio .dash-panel #stops.stops .stop.sg-step{padding:4px 7px}
+}
+@media(max-width:820px){
+ body.studio #dashHome .hd #moreBtn span,body.studio #list .sg-latest>span{display:none}
+ body.studio #dashHome .hd #focusAlerts svg{display:none}
+ body.studio #list.list .ph .focus-heading .sg-art{opacity:.32}
+}
+@media(max-width:759px){
+ body.studio #dashHome .hd #addBtn span{display:none}
+ body.studio #dashHome .hd :is(#addBtn,#sgSearch,#moreBtn){padding:5px!important;min-width:44px!important;min-height:44px}
+ body.studio #list.list .ph .focus-heading .co-logo{width:83px;height:38px}
+ body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo){gap:6px 8px}
+ body.studio .dash-panel #stops.stops .stop.sg-step small span:first-child{display:none}
+ body.studio .dash-panel #stops.stops .stop.sg-step small span+span{display:inline}
+ body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child{display:none}
+}
+@media(max-width:620px){
+ body.clean.studio{--sg-gap:10px;--sg-head:60px;--sg-pad:14px}
+ body.studio #dashHome .hd.wrap{gap:7px}
+ body.studio #dashHome .hd .plate{padding-right:6px}
+ body.studio #dashHome .hd .plate img{width:clamp(62px,19vw,86px)}
+ body.studio #dashHome .hd h1{font-size:clamp(16px,4.65vw,21px);padding-left:1px}
+ body.studio #dashHome .hd #focusAlerts{display:none}
+ body.studio #dashHome .hd #sgSearch{margin-left:auto}
+ body.studio #dashHome .hd #moreBtn svg{display:block}
+ body.studio .dash-projects #projs:is(.md-many,:not(.md-many)){height:46px}
+ body.studio #projs #sg-project-open .co-logo{display:flex;flex:none;margin:0;padding:2px;width:68px;height:27px;box-shadow:none}
+ body.studio #projs #sg-project-open:has(.co-logo)>svg:first-child{display:none}
+ body.studio #projs #sg-project-open .sgp-now{font-size:14px}
+ body.studio #list.list .ph[data-project-tone] .focus-heading{padding:12px 13px;gap:9px 6px;min-height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto 44px;border-radius:15px}
+ body.studio #list.list .ph[data-project-tone] .focus-heading .focus-project-name{grid-area:1/1/2/-1;gap:6px}
+ body.studio #list.list .ph .focus-heading .focus-project-name h3{font-size:20px}
+ body.studio #list.list .ph .focus-heading .focus-project-name>span{font-size:13px}
+ body.studio #list.list .ph .focus-heading .sg-art{opacity:.33;left:59%;width:42%}
+ body.studio #list.list .ph[data-project-tone] .focus-heading :is(.sg-undated,.focus-deadline){grid-area:2/1;align-items:flex-start;text-align:left;padding:1px 0;justify-self:start;font-size:14px;gap:3px}
+ body.studio #list.list .ph .focus-heading .focus-deadline b{font-size:13px}
+ body.studio #list.list .ph .focus-heading :is(.focus-options,.focus-client,.focus-deadline){min-height:44px;min-width:44px;border-radius:10px}
+ body.studio #list.list .ph .focus-heading .focus-client{grid-area:2/2;gap:6px;padding:5px 12px;font-size:14px}
+ body.studio #list.list .ph .focus-heading .focus-options{grid-area:2/3}
+ body.studio :is(#list.list,section[aria-label=Rule]) .dash-panel{padding:5px 6px}
+ body.studio #stops .sg-meter i{height:6px}
+ body.studio .dash-panel #stops.stops .stop.sg-step{flex-direction:column-reverse;gap:4px;justify-content:center;padding:5px 1px;min-height:48px}
+ body.studio .dash-panel #stops.stops .stop.sg-step b{margin:0;font-size:18px}
+ body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:clamp(10px,2.9vw,13px)}
+ body.studio #list.list .job-kinds.sg-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ body.studio #list .sg-kinds .sg-chip[data-t],body.studio #list .sgMoreFilters{gap:3px;min-width:0;padding:6px 8px;border-radius:10px;font-size:13px}
+ body.studio #list .sg-kinds .sg-chip[data-t] b{margin:0}
+ body.studio #list .sg-kinds .sg-chip[data-t] svg{width:17px;height:17px}
+ body.studio #list .sg-latest{align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin:12px 0 9px}
+ body.studio #list .sg-latest h3{font-size:17px;flex:none}
+ body.studio #list .sg-latest aside{font-size:11.5px;line-height:1.35;text-align:right}
+ body.studio #list .sg-latest aside strong{display:block}
+ body.studio.md-cards #list.list .list.jobs-grid,body.studio #list.list .list.jobs-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+}
+@media(min-width:621px){body.studio #projs #sg-project-open .co-logo{display:none}}
+@media(max-width:374px){
+ body.clean.studio{--sg-pad:9px}
+ body.studio #dashHome .hd.wrap{gap:4px}
+ body.studio #dashHome .hd .plate img{width:52px}
+ body.studio #dashHome .hd h1{font-size:15px}
+ body.studio #list .sg-kinds .sg-chip[data-t] svg{display:none}
+ body.studio #list.list .ph .focus-heading .focus-project-name>span{font-size:12px}
+}
+/* Earlier releases used ten fixed-width stations. Keep all five groups in view. */
+body.studio .dash-panel #stops.stops{grid-template-columns:repeat(5,minmax(0,1fr))!important;min-width:0!important;width:100%;max-width:100%}
+body.studio #list.list .ph .focus-heading .focus-project-name{flex-wrap:nowrap;align-content:start;text-align:left}
+body.studio #list.list .ph .focus-heading .focus-project-name h3{align-self:initial}
+body.studio #dashHome .hd .plate{display:inline-flex;align-items:center;flex:none}
+body.studio #dashHome .hd #addBtn{height:46px}
+body.studio #list.list .sg-job .cover:not(.none) img{width:100%;height:100%;object-fit:contain}
+body.studio #list.list .ph .focus-heading:has(.co-logo) .sg-art{opacity:.35;left:49%;width:20%}
+body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo) h3{align-self:end}
+body.studio .dash-panel #stops .sg-meter:focus-visible{outline:2px solid #244a96;outline-offset:1px}
+@media(min-width:760px) and (max-width:950px){
+ body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:12px}
+ body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:142px;--sg-gap:6px}
+}
+@media(max-height:900px) and (orientation:landscape){
+ body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:144px}
+ body.studio #list.list .ph[data-project-tone] .focus-heading{min-height:86px;padding-block:10px}
+}
+@media(max-width:620px){
+ body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo) .co-logo{width:64px;margin-bottom:0;padding:3px}
+ body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo) h3{font-size:17px}
+ body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo)>span{font-size:12px}
+ body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo){grid-template-rows:auto auto;grid-template-columns:64px minmax(0,1fr)}
+ body.studio #dashHome .hd .plate{display:flex!important}
+ body.studio #dashHome .hd #addBtn{height:44px}
+ body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:clamp(10px,2.7vw,12px);letter-spacing:-.035em}
+}
+@media(max-width:359px){
+ body.studio #dashHome .hd .plate{display:none!important}
+ body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:9px}
+}
+body.studio #list.list .job-kinds.sg-kinds .sg-chip.kind-pick[data-t]{grid-column:auto!important}
+body.studio #list.list .sg-kinds .sg-chip[data-t] b{flex:none}
+body.studio #list.list .ph .focus-heading .sg-art{max-width:calc(57% - 327px)}
+body.studio #list.list .ph .focus-heading:has(.co-logo) .sg-art{max-width:calc(50% - 330px)}
+body.studio #list.list .ph .focus-heading .focus-project-name>span{overflow-wrap:normal}
+body.studio #ovSummary .ov-matrix{max-height:min(55vh,520px);overflow:auto;overscroll-behavior:contain}
+body.studio #ovSummary .ov-label{position:sticky;top:0;background:#fff;z-index:1}
+body.studio #list.list .ph .focus-heading .focus-deadline:focus-visible{outline:2px solid white}
+body.studio .sg-project[data-p=""] .sgp-mark{letter-spacing:-.025em}
+@media(max-height:790px) and (min-width:760px) and (orientation:landscape){
+ body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:124px;--sg-gap:5px}
+ body.studio #list.list .ph[data-project-tone] .focus-heading{min-height:78px;padding-block:8px}
+}
+@media(max-width:620px){
+ body.studio #list.list .ph .focus-heading .sg-art,body.studio #list.list .ph .focus-heading:has(.co-logo) .sg-art{max-width:44%}
+}
+@media(max-width:400px){
+ body.studio #list.list .sg-kinds .sg-chip[data-t]{padding-inline:5px;font-size:12px;gap:3px}
+ body.studio #list.list .sg-kinds .sg-chip[data-t] svg{width:15px;height:15px}
+}
+
+</style>
 </head>
 <body>
 
@@ -3865,6 +4364,7 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 
 
 <div class="drop hide" id="drop"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M12 11v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><b id="dropT">Drop the work order here</b><span id="dropS">Claude reads it and fills in the new job.</span></div></div>
+<button id="sgTop" class="focus-only" hidden type="button" aria-label="Back to projects" title="Back to projects"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
 <div class="toast hide" id="toast" role="status"></div>
 <div class="lb hide" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><div class="tp"><span id="lbN"></span><a id="lbO" target="_blank" rel="noopener">Open full size</a><button id="lbX" aria-label="Close">×</button></div>
 <div class="st"><button class="nv" id="lbP" aria-label="Previous photo">‹</button><img id="lbI" alt="" referrerpolicy="no-referrer"><span id="rfMiss" hidden>Preview unavailable. Use “Open full size” to view the file in Drive.</span><button class="nv" id="lbF" aria-label="Next photo">›</button></div></div>
@@ -4579,12 +5079,13 @@ function render(){
   $("nOver").textContent=live.filter(x=>x.r.late).length;
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
   $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
+  if(CLEAN)focusBoard.dock();
   dashStages(live);
   if(CLEAN)focusBoard.summary(live);
   dashQueue();
   document.querySelectorAll(".cnt").forEach(b=>b.setAttribute("aria-pressed",String(!stage&&filter===b.dataset.f&&filter!=="live")));
   const q=$("q").value.trim().toLowerCase();
-  const pmap={};liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
+  const pmap=Object.create(null);liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
   const pnames=[...new Set(liveAll.map(({j})=>projOf(j)))];
   $("projs").classList.toggle("md-many",pnames.length>3);
   changedHTML($("projs"),pnames.length?mdProjects(pnames,pmap,liveAll.length):"");
@@ -4611,8 +5112,8 @@ function render(){
   const byProject=ovSummary(liveAll,q);
   if(CLEAN)focusBoard.filters(q);
   const rollup=kindTotals(jobs,proj);
-  const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n)+projectTypes(p,typeMatches.get(p),typeTotals.get(p),rollup.get(p));
-  if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
+  const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n,rollup.get(p)?.get(""))+projectTypes(p,typeMatches.get(p),typeTotals.get(p),rollup.get(p));
+  if(!rows.length){$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);if(CLEAN)focusBoard.dock();return}
   const card=({j,r})=>{
     if(CLEAN)return focusBoard.card(j,r);
     const si=stepIx(j.stage);
@@ -4640,7 +5141,7 @@ function render(){
     groups.get(p).push(x);
   }
   const root=$("list");
-  if(root.insertBefore){showGroups(root,groups,heading,card);return}
+  if(root.insertBefore){showGroups(root,groups,heading,card);if(CLEAN)focusBoard.dock();return}
   root.innerHTML=[...groups].map(([p,g])=>{
     const summary=heading(p,g.length);
     const items=ovOn?`<section class="ov-block" ${brandAttr(p)} data-co-auto="${esc(p)}" aria-label="${esc(p)} jobs">${ovColumns()}${ovOrdered(g).map(ovJob).join("")}</section>`
@@ -6228,7 +6729,7 @@ function cropBatch(){
   if(cropQueue.size)cropFrame=requestAnimationFrame(cropBatch);
 }
 function covLoad(img){
-  if(!img.crossOrigin)return;
+  if(!img.crossOrigin||img.closest(".sg-job"))return;
   cropQueue.add(img);
   if(!cropFrame)cropFrame=requestAnimationFrame(cropBatch);
 }
@@ -6240,7 +6741,8 @@ document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closes
 // Bucket by viewport and pixel density so thumbnails can be reused between similar screens.
 function cardWidth(){
   const width=window.innerWidth||390,ratio=window.devicePixelRatio||1;
-  const cols=mdCards?(width<=310?1:width<=700?2:width<980?3:width<1260?4:width<1510?5:width<1740?6:7):
+  if(CLEAN&&mdCards&&width<=620)return 400;
+  const cols=CLEAN?(mdCards?(width<760?2:width<1220?3:width<1710?4:5):width<=620?1:width<1150?2:3):mdCards?(width<=310?1:width<=700?2:width<980?3:width<1260?4:width<1510?5:width<1740?6:7):
     width<450?1:width<=700?2:Math.max(2,Math.floor(width*.92/315));
   const pixels=width/cols*Math.min(3,ratio);
   return pixels<=390?400:pixels<=620?640:pixels<=850?900:1200;
@@ -6668,7 +7170,7 @@ setTimeout(()=>{langBtn();stationBar();if(LANG!=="en")trApply()},50);
    Everything else is one tap away under ☰ More (the original buttons are kept and clicked through, so nothing is lost).
    "Classic view" in More brings the old long home back on that phone. */
 var CLEAN=(()=>{try{return localStorage.getItem("tjs_classic")!=="1"}catch(e){return true}})();
-if(CLEAN)document.body.classList.add("clean");
+if(CLEAN)document.body.classList.add("clean","studio");
 var MORE=[["scoreBtn","🏆","Scoreboard"],["myEdit","📍","My stations"],["flBtn","▦","Floor progress"],["planBtn","🛠️","Machine plan"],["repBtn","📦","Material report"],["woBtn","📄","Job from work order"],
   ["ownBtn","📊","Owner report"],["schBtn","📅","Schedule"],["monBtn","₹","Payments"],["actBtn","🕘","Activity"],["aprBtn","✅","Approvers"],["rvBtn","🗓️","Weekly review"],["tvBtn","📺","TV mode"],["delBtn","🗑️","Deleted jobs"],["nameBtn","👤","Change my name"],["langBtn","🌐","Language"]];
 function moreSheet(){if(CLEAN)return focusBoard.menu();show(`<button class="x" aria-label="Close">×</button><h2>More</h2>
@@ -6714,6 +7216,7 @@ function dashStages(live){
   $("dashTotal").setAttribute("aria-label","View "+total+" live jobs in "+(proj||"all projects"));
   $("dashTotal").dataset.pieces=qty.toLocaleString("en-IN");
   $("dashProject").textContent=proj||"All projects";
+  if(CLEAN)return focusBoard.stageBar(live,n,icons);
   $("stops").classList.add("s5");
   $("stops").innerHTML=STEPS.map(([nm,L],i)=>{
     const s=L[0],hot=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;
@@ -6861,8 +7364,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable);
   if(!e.isComposing&&!e.defaultPrevented&&!e.altKey&&
     ((e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey)||((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^k$/i.test(e.key)&&(!typing||t.id==="q")))&&
-    !document.querySelector(".veil:not(.hide),.lb:not(.hide),#rv:not(.hide),dialog[open]")&&$("q").getClientRects().length){
-    e.preventDefault();$("q").focus();$("q").select()
+    !document.querySelector(".veil:not(.hide),.lb:not(.hide),#rv:not(.hide),dialog[open]")&&(CLEAN||$("q").getClientRects().length)){
+    e.preventDefault();if(CLEAN)return focusBoard.findJobs(true);$("q").focus();$("q").select()
   }
   if(e.key==="Escape"&&t&&t.id==="q"&&t.value){t.value="";render()}});
 /* Account for the sticky job toolbar when jumping to a job. */
@@ -7035,6 +7538,7 @@ function projectTypes(project,counts,source,totals){
   const empty={pcs:0,sf:0,pcsP:0,sfP:0};
   const total=counts?.total||0;
   const keys=JTYPES.filter(t=>counts?.[t]||source?.[t]||t===ptype);
+  if(CLEAN)return focusBoard.studioKinds(project,keys,counts,totals);
   if(!keys.length)return "";
   function item(t){
     const name=t||"All types",num=t?counts?.[t]||0:total;
@@ -9460,7 +9964,7 @@ function ovSetMode(mode){
   // Changing density while reading the dashboard must not scroll to the job list.
   // When the user is already in the list, retain the first visible job.
   const root=$("list"),tabs=$("projs");
-  const top=$("qchips").closest(".bar")?.getBoundingClientRect?.().bottom||0;
+  const top=$("qchips").closest(".bar")?.getBoundingClientRect?.().bottom||(CLEAN?1:0);
   const first=top&&root.getBoundingClientRect().top<top&&
     [...root.querySelectorAll(".tk")].find(t=>{
       const r=t.getBoundingClientRect();return r.bottom>top+32&&r.top<innerHeight;
@@ -9583,8 +10087,8 @@ function deskIcon(name,size=16){
   };
   return `<svg class="desk-icon" width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${line[name]}"/></svg>`;
 }
-function projectHeading(p,all,shown){
-  if(CLEAN)return focusBoard.projectHeader(p,all,shown);
+function projectHeading(p,all,shown,totals){
+  if(CLEAN)return focusBoard.projectHeader(p,all,shown,totals);
   const c=ovCount(all),name=esc(p),hasDate=all.length&&dlOf(p);
   const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="desk-stuck">${deskIcon("stuck",14)}${c.stuck} stuck</span>`:""}${c.late?`<span class="desk-late">${deskIcon("clock",14)}${c.late} overdue</span>`:""}`;
   return `<div class="ph" ${brandAttr(p)} data-co-auto="${esc(p)}"><div class="project-ribbon">${companyMark(p)}
@@ -9597,13 +10101,15 @@ function projectHeading(p,all,shown){
       <button type="button" class="shr" data-share="${name}">${deskIcon("chain")}Client link</button>
     </div></div>${hasDate?dlPill(p,all):""}</div>`;
 }
+let studioOverview=false;
 function ovSummary(liveAll,q){
   const grouped=new Map();
   for(const x of liveAll){const p=projOf(x.j);if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(x)}
   const active=!!(q||stage||filter!=="live"||myOnly||ptype);
   const c=ovCount(liveAll);
   const totals=`<div class="ov-totals"><strong>${liveAll.length} live</strong><span>${ovN(c.qty)} pcs</span><span class="ov-red"><b>${c.late}</b> late</span><span class="ov-red"><b>${c.stuck}</b> stuck</span></div>`;
-  changedHTML($("ovSummary"),proj||active?"":totals+ovProjectMatrix(grouped));
+  if(proj||active)studioOverview=false;
+  changedHTML($("ovSummary"),proj||active||(CLEAN&&!studioOverview)?"":totals+ovProjectMatrix(grouped));
   $("clear").classList.toggle("hide",!active&&!proj);
   $("clear").textContent=active?"Clear filters":"View all projects";
   return grouped;
@@ -9649,38 +10155,249 @@ const focusBoard=(()=>{
       el.title=(proj||"All projects")+" · "+count+(k==="over"?" overdue":" stuck");
     }
   }
-  function projects(names,map,total){
-    const groups=new Map();for(const j of jobs){
-      if(j.deleted||j.stage==="Invoiced")continue;
-      const k=projOf(j);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(j);
-    }
-    const tab=(p,L,n,hot)=>{
-      const d=p&&dlOf(p),caption=p?dateLabel(d)||"No deadline":hot?hot+" stuck":"Live jobs";
-      const moved=L.filter(j=>stepIx(j.stage)>=2).length,percent=n?Math.round(100*moved/n):0;
-      const detail=moved+" of "+n+" live jobs in production or beyond";
-      return `<button type="button" class="pj focus-project" ${brandAttr(p)} data-p="${esc(p)}" data-co-auto="${esc(p)}" aria-pressed="${p?proj===p:!proj}" title="${esc(detail+(p&&hot?" · "+hot+" stuck":"")+(d?" · Due "+nice(d):""))}">
-        <span>${coTab(p)}</span><small>${n}</small>
-        <i class="focus-meter" aria-hidden="true"><i style="width:${percent}%"></i></i>
-        <span class="focus-stat"><strong aria-label="${esc(detail)}">${percent}%</strong><em class="${d&&days(today(),d)<=0?"urgent":""}">${esc(caption)}</em></span></button>`;
-    };
-    return tab("",[...groups.values()].flat(),total,names.reduce((n,p)=>n+map[p].hot,0))+names.map(p=>tab(p,groups.get(p)||[],map[p].n,map[p].hot)).join("");
+  // Keep a fixed number of shortcuts. The directory mounts only while someone
+  // is searching, so more projects do not add rows or logos to the board.
+  const pinKey="tjs_studio_pins_v1";
+  let pins=[],directory;
+  try{
+    const saved=JSON.parse(localStorage.getItem(pinKey)||"[]");
+    if(Array.isArray(saved))pins=[...new Set(saved.filter(p=>typeof p==="string"&&p))].slice(0,3);
+  }catch{}
+  function pickerIcon(key){
+    const d={all:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+      find:"M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0M16 16l5 5",
+      close:"M5 5l14 14M5 19L19 5",pin:"m12 2 3.12 6.4 7.05 1-5.1 5 1.2 7L12 18.08 5.73 21.4l1.2-7-5.1-5 7.05-1Z"};
+    return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d[key]+'"/></svg>';
   }
+  function projects(names,map,total){
+    const short=[...new Set([...pins.filter(p=>names.includes(p)),...names])].slice(0,3);
+    if(proj&&names.includes(proj)&&!short.includes(proj))short[2]=proj;
+    directory={names,map,total};
+    const tab=p=>{
+      const n=p?map[p].n:total,name=p||"All projects",ref=p&&coRef(p);
+      const repeated=p&&short.some(x=>x!==p&&coRef(x)===ref);
+      const site=repeated&&p.toLowerCase().startsWith(ref)?p.slice(ref.length).trim()||p:p;
+      const mark=p?companyMark(p):pickerIcon("all");
+      const title=esc(name+" · "+n+" "+(n===1?"job":"jobs"));
+      return `<button type="button" class="sg-project" ${brandAttr(p)} data-p="${esc(p)}" data-co-auto="${esc(p)}" aria-pressed="${p===(proj||"")}" aria-label="${title}" title="${title}">
+        <span class="sgp-mark ${!p?"sgp-all":repeated?"sgp-site":""}">${mark}<span>${esc(p?site:name)}</span></span>
+        <b class="sgp-count">${n}</b></button>`;
+    };
+    return tab("")+short.map(tab).join("")+`<button type="button" id="sg-project-open" aria-haspopup="dialog" aria-label="Search projects. Current project: ${esc(proj||"All projects")}" title="Search and pin projects">
+      ${pickerIcon("find")}<span class="sgp-wide">Projects</span>${proj?companyMark(proj):""}<span class="sgp-now">${esc(proj||"All projects")}</span><b class="sgp-count">${proj?map[proj]?.n||0:total}</b>${dashIcon("more",18)}</button>`;
+  }
+  function openDirectory(){
+    if(!directory||!jobs.length||$("sg-projects"))return;
+    const panel=document.createElement("dialog");
+    panel.id="sg-projects";panel.setAttribute("aria-labelledby","sg-project-title");
+    panel.innerHTML=`<div class="sgp-panel">
+      <div class="sgp-top"><h2 id="sg-project-title">Switch project</h2>
+      <button type="button" id="sg-project-close" aria-label="Close project search">${pickerIcon("close")}</button></div>
+      <label class="sgp-field">${pickerIcon("find")}<input id="sg-project-search" aria-label="Search projects" type="search" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false" placeholder="Search projects or locations"></label>
+      <div id="sg-project-help" role="status">Star up to 3 projects on this device.</div>
+      <div id="sg-project-list" role="group" aria-label="Project results"></div></div>`;
+    document.body.appendChild(panel);
+    const field=$("sg-project-search"),list=$("sg-project-list"),help=$("sg-project-help");
+    const started=new Map();
+    for(const j of jobs){
+      if(j.deleted||j.stage==="Invoiced"||stepIx(j.stage)<2)continue;
+      const p=projOf(j);for(const key of ["",p])started.set(key,(started.get(key)||0)+1);
+    }
+    const normal=s=>s.normalize("NFKC").toLowerCase().trim();
+    const sorted=[...directory.names].sort((a,b)=>Number(pins.includes(b))-Number(pins.includes(a))||a.localeCompare(b));
+    const totalHot=sorted.reduce((n,p)=>n+directory.map[p].hot,0);
+    function draw(){
+      const words=normal(field.value).split(/\s+/).filter(Boolean);
+      const found=["",...sorted].filter(p=>words.every(w=>normal(p||"All projects").includes(w)));
+      list.innerHTML=found.map(p=>{
+        const {n,hot}=p?directory.map[p]:{n:directory.total,hot:totalHot};
+        const done=Math.round((started.get(p)||0)*100/Math.max(1,n)),name=esc(p||"All projects");
+        const due=p&&dlOf(p);
+        return `<div class="sgp-row">
+          <button type="button" data-sg-project="${esc(p)}" aria-pressed="${p===(proj||"")}">
+            ${p?companyMark(p):pickerIcon("all")}
+            <span><b>${name}</b><small>${done}% started · ${hot} stuck${due?" · Due "+esc(nice(due)):""}</small></span>
+            <strong>${n}<span class="co-sr"> ${n===1?"job":"jobs"}</span></strong>
+          </button>
+          ${p?`<button type="button" data-sg-pin="${name}" aria-pressed="${pins.includes(p)}" aria-label="Pin ${name}" title="Pin project">${pickerIcon("pin")}</button>`:""}
+        </div>`;
+      }).join("")||'<div class="sgp-none">No matching projects.</div>';
+      list.scrollTop=0;
+      help.textContent=words.length?found.length+" "+(found.length===1?"result":"results"):"Star up to 3 projects on this device.";
+    }
+    function dismiss(){
+      if(panel.open&&panel.close)panel.close();
+      panel.remove();
+      $("sg-project-open")?.focus({preventScroll:true});
+    }
+    function pick(p){
+      if(!jobs.length||p&&!directory.names.includes(p)){dismiss();return}
+      dismiss();ovProject(p||null,true);
+      $("sg-project-open")?.focus({preventScroll:true});
+    }
+    panel.addEventListener("cancel",e=>{e.preventDefault();dismiss()});
+    panel.addEventListener("click",e=>{
+      if(e.target===panel||e.target.closest("#sg-project-close")){dismiss();return}
+      const choice=e.target.closest("[data-sg-project]"),pin=e.target.closest("[data-sg-pin]");
+      if(choice){pick(choice.dataset.sgProject);return}
+      if(!pin)return;
+      const p=pin.dataset.sgPin;
+      pins=pins.filter(v=>directory.names.includes(v));
+      const on=!pins.includes(p);
+      if(on&&pins.length>=3){help.textContent="Unstar one project to pin another.";return}
+      pins=on?pins.concat(p):pins.filter(v=>v!==p);
+      pin.setAttribute("aria-pressed",String(on));
+      help.textContent=pins.length+" of 3 shortcuts pinned on this device.";
+      try{localStorage.setItem(pinKey,JSON.stringify(pins))}catch{help.textContent="Shortcuts kept for this session only."}
+      const {names,map,total}=directory;
+      changedHTML($("projs"),projects(names,map,total));
+    });
+    field.addEventListener("input",draw);
+    panel.addEventListener("keydown",e=>{
+      if(e.isComposing)return;
+      if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();return}
+      if(e.key==="Enter"&&e.target===field){
+        e.preventDefault();list.querySelector("[data-sg-project]")?.click();return;
+      }
+      if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;
+      e.preventDefault();
+      const buttons=[field,...list.querySelectorAll("[data-sg-project]")];
+      const ix=buttons.indexOf(e.target.closest(".sgp-row")?.querySelector("[data-sg-project]")||field);
+      buttons[(ix+(e.key==="ArrowDown"?1:-1)+buttons.length)%buttons.length].focus();
+    });
+    draw();
+    if(panel.showModal)panel.showModal();else panel.setAttribute("open","");
+    field.focus({preventScroll:true});
+  }
+  if(CLEAN)$("projs").addEventListener("click",e=>{
+    if(e.target.closest("#sg-project-open")){openDirectory();return}
+    const tab=e.target.closest(".sg-project");
+    if(tab)ovProject(tab.dataset.p||null,true);
+  });
+  // Keep the original controls and event listeners when moving between all jobs
+  // and a single project. Only one set of stage buttons is mounted on the board.
+  const stageHome=document.querySelector('section[aria-label="Rule"]');
+  const panel=stageHome?.querySelector(".dash-panel");
+  function dock(){
+    if(!CLEAN||!panel)return;
+    const dest=(proj&&$("list").querySelector(".ph"))||stageHome;
+    if(panel.parentNode!==dest)dest.appendChild(panel);
+    stageHome.hidden=dest!==stageHome;
+  }
+  function stageBar(live,n,icons){
+    const stops=$("stops"),total=live.length;
+    const caption=["Design","Pre-check","Production","QC & dispatch","Install & invoice"];
+    const short=["Design","Pre-check","Production","QC","Install"];
+    const meter=n.map((v,i)=>v?`<i style="flex:${v}" class="sg-tone-${i}"></i>`:"").join("");
+    const buttons=STEPS.map(([nm,L],i)=>{
+      const hot=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;
+      const detail=L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ");
+      return `<button type="button" aria-label="${nm}, ${n[i]} jobs${hot?", "+hot+" stuck":""}" class="stop sg-step sg-tone-${i}" data-s="${L[0]}" aria-pressed="${!!stage&&stepIx(stage)===i}" title="${esc(detail)}">
+       ${dashIcon(icons[i],20)}<small><span>${caption[i]}</span><span>${short[i]}</span></small><b>${n[i]}</b></button>`;
+    }).join("");
+    changedHTML(stops,`<button type="button" data-kf="live" class="sg-meter" aria-label="View all ${total} live jobs" title="All ${total} live jobs">${meter}</button>${buttons}`);
+  }
+  let finding=false;
+  function findJobs(on){
+    finding=on;
+    document.body.classList.toggle("sg-find",on);
+    $("sgSearch").setAttribute("aria-expanded",String(on));
+    if(on){
+      $("ovAnchor").scrollIntoView({block:"nearest"});
+      $("q").focus();$("q").select();
+    }else{
+      if($("q").value){$("q").value="";render()}
+      $("sgSearch").focus({preventScroll:true});
+    }
+  }
+  function studioSetup(){
+    const menu=$("moreBtn");
+    const search=document.createElement("button");
+    search.type="button";search.id="sgSearch";search.setAttribute("aria-label","Search jobs");
+    search.setAttribute("aria-controls","q");search.setAttribute("aria-expanded","false");
+    search.title="Search jobs, floors or people (Ctrl K)";
+    search.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
+    search.onclick=()=>findJobs(!finding);
+    const add=$("addBtn");
+    add.setAttribute("aria-label","New job");
+    add.innerHTML=add.querySelector("svg").outerHTML+"<span>New job</span>";
+    menu.before(search,add);
+    for(const [which,label,icon] of [["Late","focusLate","clock"],["Stuck","focusStuck","pause"]]){
+      const b=$(label).parentElement,v=$(label);
+      b.replaceChildren(v);
+      b.insertAdjacentHTML("afterbegin",dashIcon(icon,19));
+      b.insertAdjacentHTML("beforeend","<span>"+which.toLowerCase()+"</span>");
+    }
+    $("list").addEventListener("click",e=>{
+      const b=e.target.closest(".sgMoreFilters");if(!b)return;
+      const p=b.closest("[data-kind-project]").dataset.kindProject;
+      if(proj!==p){ovProject(p);quick=false}
+      $("focusFilter").click();
+      $("ovAnchor").scrollIntoView({block:"start"});
+      $("focusFilter").focus({preventScroll:true});
+    });
+    $("q").addEventListener("keydown",e=>{
+      if(e.key==="Escape"&&!e.isComposing){e.stopPropagation();findJobs(false)}
+    });
+    $("sgTop").onclick=()=>$("dashHome").scrollIntoView({block:"start"});
+    let raf=0;
+    function topTick(){
+      raf=0;
+      $("sgTop").hidden=scrollY<Math.min(innerHeight*.7,580)||selMode;
+    }
+    window.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(topTick)},{passive:true});
+    topTick();
+  }
+  function artwork(p){
+    const tone=projectTone(p);
+    if(tone==="amazon"){
+      const waves=Array.from({length:12},(_,i)=>`<path transform="translate(0 ${i*9})" stroke-opacity="${.14+.038*i}" d="M-8 30 C60 84 114 50 160 6 S230 -27 290 -14"/>`).join("");
+      return `<svg class="sg-art" aria-hidden="true" viewBox="0 0 270 134" fill="none" stroke="#ffa91b" stroke-width="1.45" preserveAspectRatio="xMidYMid slice">${waves}</svg>`;
+    }
+    if(tone==="experian")return `<svg class="sg-art" aria-hidden="true" viewBox="0 0 270 134" preserveAspectRatio="xMidYMid slice">
+     <rect x="16" y="95" width="35" height="35" rx="9" fill="#505fba"/><rect x="52" y="26" width="29" height="29" rx="7" fill="#374f9f"/>
+     <rect x="95" y="64" width="66" height="66" rx="16" fill="#7c38a0"/><rect x="173" y="40" width="46" height="46" rx="11" fill="#c3117a"/>
+     <rect x="217" y="4" width="24" height="24" rx="6" fill="#9633a2"/><rect x="209" y="81" width="34" height="34" rx="9" fill="#ec378c"/>
+     <g fill="none" stroke="#b893db" stroke-width="1.7"><rect x="70" y="47" width="39" height="39" rx="8"/><rect x="121" y="107" width="39" height="39" rx="8"/><rect x="184" y="66" width="39" height="39" rx="8"/></g></svg>`;
+    return "";
+  }
+  function studioKinds(project,keys,counts,totals){
+    const total=counts?.total||0,active=ptype||"",o=totals?.get(active)||{};
+    const filterIcon=$("focusFilter").querySelector("svg").outerHTML;
+    const chips=["",...keys].map(t=>{
+      const n=t?counts?.[t]||0:total,chosen=t===active;
+      const info=totals?.get(t)||{},label=t||"All";
+      const title=label+" · "+n+(n===1?" job · ":" jobs · ")+ktN(info.pcs)+(info.pcs===1?" pc · ":" pcs · ")+ktN(info.sf,1)+" sq ft";
+      return `<button type="button" class="kind-pick sg-chip" data-t="${t}" aria-pressed="${chosen}" title="${esc(title)}"${t&&!n&&!chosen?" disabled":""}>${t?kindIcon(t):""}<span>${label}</span><b>${n}</b></button>`;
+    }).join("");
+    const sorted=ovOn&&ovBy!=="upload",searching=$("q").value.trim().length>0;
+    const title=searching?"Search results":sorted?"Jobs":filter==="done"?"Finished jobs":"Latest jobs";
+    const detail=sorted?"":ovOn&&ovDir===1?"Oldest uploads first":"Newest uploads first";
+    const progress=`<strong>${ktN(o.pcsP)} pcs · ${ktN(o.sfP,1)} sq ft</strong> sent to production`;
+    const more=`<button type="button" class="sgMoreFilters" aria-controls="qchips" aria-expanded="${quick}">${filterIcon}Filters</button>`;
+    return `<div class="job-kinds sg-kinds" role="group" aria-label="${esc(project)} job types" data-kind-project="${esc(project)}">${chips}${more}</div>
+      <div class="sg-latest"><h3>${title}</h3><span>${detail}</span><aside>${progress}</aside></div>`;
+  }
+
   function filters(q){
     const active=!!(q||stage||ptype||myOnly||filter!=="live");
     document.body.classList.toggle("focus-search",active);
+    document.body.classList.toggle("sg-query",!!q);
+    document.querySelectorAll(".sgMoreFilters").forEach(b=>b.setAttribute("aria-expanded",String(quick)));
     document.body.classList.toggle("focus-filters",quick);
     $("focusFilter").setAttribute("aria-expanded",String(quick));
     $("focusFilter").classList.toggle("is-on",active||selMode);
     if(selMode)$("focusFilter").setAttribute("aria-label","Selection filters");
     else $("focusFilter").setAttribute("aria-label","Filters");
   }
-  function projectHeader(p,all,shown){
+  function projectHeader(p,all,shown,totals){
     const c=ovCount(all),name=esc(p),hasDate=all.length&&fxwDate(dlOf(p)),d=hasDate?dlOf(p):"",left=hasDate?days(today(),d):Infinity;
     const extra=shown!==all.length||filter==="done";
     return `<div class="ph" ${brandAttr(p)} data-co-auto="${esc(p)}">
       <div class="focus-heading">
-        <div class="focus-project-name">${companyMark(p)}<h3>${name}</h3><span><b>${all.length}</b> job${all.length===1?"":"s"}${c.qty?` · <b>${ovN(c.qty)}</b> ${c.qty===1?"piece":"pieces"}`:""}${extra?` · ${shown} shown`:""}</span></div>
-        ${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:""}
+        <div class="focus-project-name">${proj?"":companyMark(p)}<h3>${name}</h3><span><b>${all.length}</b> job${all.length===1?"":"s"}${c.qty?`   /   <b>${ovN(c.qty)}</b> ${c.qty===1?"pc":"pcs"}`:""}${totals?.sf?`   /   <b>${ktN(totals.sf,1)}</b> sq ft`:""}${extra?` · ${shown} shown`:""}</span></div>
+        ${artwork(p)}
+        ${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:`<span class="sg-undated">No deadline</span>`}
         <button type="button" class="focus-client" data-share="${name}" aria-label="Client link for ${name}" aria-haspopup="dialog">${deskIcon("chain",17)}Client link</button>
         <button class="focus-options" type="button" data-toggle-project="${name}" aria-expanded="${openProjects.has(p)}" aria-label="Project actions for ${name}" title="Project actions"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
       </div>
@@ -9699,26 +10416,27 @@ const focusBoard=(()=>{
     // Retain the recorded description, even when the first line was entered as a dimension.
     const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
     const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
-    const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<span class="cover"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}, tap to enlarge" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</span>`:"");
+    const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<button type="button" class="cover" data-ov-photo aria-label="Enlarge artwork for job ${esc(j.no)}"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</button>`:"");
     const stageName=j.stage===PPC?"Pre-check":j.stage||"No stage";
     const when=[j.due,dlOf(projOf(j))].filter(fxwDate).sort()[0]||"";
     const site=j.stage==="Install",due=site?(siteOf(j).on||when):when;
     const late=!site&&j.stage!=="Invoiced"&&due&&days(today(),due)<0;
-    const deadline=j.stage==="Invoiced"?"Closed":!fxwDate(due)?"No date":site?(siteOf(j).on?"Site ":"Due ")+nice(due):late?dateLabel(due):days(today(),due)===0?"Due today":"Due "+nice(due);
+    const deadline=j.stage==="Invoiced"?"Closed":!fxwDate(due)?"No date":site?(siteOf(j).on?"Site ":"Due ")+nice(due):late?dateLabel(due):days(today(),due)===0?"Today":nice(due);
     const held=r.f==="stuck";
     const m=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),photo=needPic(j);
     const action=m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark invoiced":"Move to "+next;
-    const badge=held?`<em class="focus-held">Stuck</em>`:"";
+    const id=String(j.no),type=jtype(j),tone=late?"late":held||deadline==="Today"?"waiting":"normal";
+    const badge=held?(due?"Stuck · "+deadline:"Stuck"):deadline;
+    const measure=(n,label,sq=false)=>`<em><b${sq?' class="sfb"':""}>${n?ovN(n):"—"}</b>${n?`<span>${label}</span>`:""}</em>`;
     const trail=STEPS.map((x,i)=>`<i class="${j.stage==="Invoiced"||i<si?"d":i===si?"c":""}"></i>`).join("");
-    return `<div class="tk f-${r.f} focus-card" data-stage="${esc(j.stage||"")}" data-work="${esc(jtype(j))}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
-      <span class="focus-top"><strong>${workTypeIcon(j)}${esc(j.no)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}${badge}</span>
-      ${uploadLabel(j)}
-      <span class="focus-title" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</span>
-      <span class="qtyhi" ${measureLayout(qty?ovN(qty):"",sf?ovN(sf):"")}>${qty?`<em><b>${ovN(qty)}</b><span>${qty===1?"pc":"pcs"}</span></em>`:""}${sf?`${qty?"<i></i>":""}<em><b class="sfb">${ovN(sf)}</b><span>sq ft</span></em>`:""}${!qty&&!sf?'<small>Quantity not set</small>':""}</span>
-      <span class="focus-stage"><span>${esc(stageName)}</span><span class="fx-risk ${late?"urgent":""}" title="${esc(due?nice(due):deadline)}">${esc(deadline)}</span></span>
+    return `<div class="tk f-${r.f} focus-card sg-job" data-stage="${esc(j.stage||"")}" data-work="${esc(type)}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
+      <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}<em class="sg-${tone}" title="${esc(due?nice(due):deadline)}">${esc(badge)}</em></div>
+      <div class="sg-name" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
+      <span class="qtyhi" ${measureLayout(qty?ovN(qty):"",sf?ovN(sf):"")}>${qty||sf?measure(qty,qty===1?"pc":"pcs")+"<i></i>"+measure(sf,"sq ft",true):'<small>Quantity not set</small>'}</span>
+      <div class="sg-stage"><span>${kindIcon(type)}${esc(type)}</span><span>${esc(stageName)}</span></div>
       <span class="prog" aria-label="${esc(stepLbl(j.stage))}">${trail}</span>
-      ${p.tracked?`<span class="focus-log">${ovN(p.done)}${p.total?" / "+ovN(p.total):""} pcs logged</span>`:""}
-      ${next&&canWrite!==false?`<button type="button" class="qm" data-qm="${esc(j._id)}" data-to="${next}">${esc(action)} ${dashIcon("right",15)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",15)}</button>`}</div>`;
+      ${p.tracked?`<span class="focus-log sg-log">${ovN(p.done)}${p.total?" / "+ovN(p.total):""} pcs logged</span>`:""}
+      ${next&&canWrite!==false?`<button type="button" class="qm" data-qm="${esc(j._id)}" data-to="${esc(next)}">${esc(action)} ${dashIcon("right",15)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",15)}</button>`}</div>`;
   }
   function jobDetail(j,r){
     const delay=delayOf(j),stuck=r.f==="stuck";
@@ -9775,8 +10493,10 @@ const focusBoard=(()=>{
     button.setAttribute("aria-expanded",String(!panel.hidden));
   }
   if(CLEAN){
+    studioSetup();
     $("focusFilter").onclick=()=>{
       quick=!quick;
+      if(!quick&&studioOverview){studioOverview=false;changedHTML($("ovSummary"),"")}
       filters($("q").value.trim());
     };
     $("focusAlerts").onclick=e=>{
@@ -9805,7 +10525,7 @@ const focusBoard=(()=>{
       if(key==="reviews"){reviews();return}
       if(size){ovSetMode(size);return}
       if(key==="overview"){
-        quick=true;ovProject(null);$("ovSummary").scrollIntoView({block:"start"});return;
+        quick=true;studioOverview=true;ovProject(null);$("ovSummary").scrollIntoView({block:"start"});return;
       }
       if(key==="daily"){
         document.body.classList.add("focus-day");rnTick();siteTodayTick();briefDraw();
@@ -9814,10 +10534,10 @@ const focusBoard=(()=>{
       }
     });
     document.addEventListener("keydown",e=>{
-      if(e.key==="Escape"&&quick&&!selMode){quick=false;filters($("q").value.trim())}
+      if(e.key==="Escape"&&quick&&!selMode)$("focusFilter").click()
     });
   }
-  return {projects,summary,filters,card,jobDetail,menu,projectHeader};
+  return {projects,summary,filters,card,jobDetail,menu,projectHeader,stageBar,dock,findJobs,studioKinds};
 })();
 
 
