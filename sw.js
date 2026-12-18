@@ -1,40 +1,72 @@
-/* Job Stages service worker (v43).
-   1. Opening the app: the copy kept on the phone opens at once (no waiting for the internet).
-      The newest board is fetched in the background; if it is a new version, the open page is told and refreshes itself.
-   2. Fonts and card pictures are kept on the phone after the first view, so they appear instantly next time (newest 400 pictures kept).
-   3. Receives a work order shared from WhatsApp (Android Share > Job Stages) and hands it to the board.
-   Board data (Google Apps Script) is never cached here. */
+/* Job Stages v113. Keep the existing offline copy, including on an upgrade.
+   Version links, explicit refreshes and outdated copies check the network first.
+   The normal, current board still opens instantly. Job data is never cached here. */
 const PAGE="tjs-page-v43",IMG="tjs-img-v1",FONT="tjs-font-v1";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(PAGE).then(c=>fetch("./",{cache:"no-store"}).then(r=>{if(r&&r.ok)return c.put(new URL("./",self.registration.scope).href,r)})).catch(()=>{}))});
-self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith("tjs-page-")&&k!==PAGE)await caches.delete(k);await self.clients.claim()})()));
+const MIN_BUILD="202612180930";
+const root=new URL("./",self.registration.scope).href;
+const entry=new URL("index.html",root).href;
+const board=url=>{const u=new URL(url);u.search=u.hash="";return u.href===root||u.href===entry};
 const build=t=>{const m=/name="tjs-build" content="(\d+)"/.exec(t||"");return m?m[1]:""};
-const key=u=>{const x=new URL(u);x.search="";x.hash="";if(x.pathname.endsWith("/index.html"))x.pathname=x.pathname.slice(0,-10);return x.href};
-// Revalidate in the background. The already cached HTML can start parsing
-// immediately, without reading and decoding a clone before returning it.
-async function fresh(req,c,previous){
-  const r=await fetch(req.url.split("?")[0],{cache:"no-cache",priority:"low"});
-  if(!r.ok||r.type!=="basic")return;
-  const etag=r.headers.get("etag");
-  if(etag&&etag===previous.headers.get("etag"))return;
-  const [old,nb]=await Promise.all([previous.text().then(build),r.clone().text().then(build)]);
-  if(!nb||old>nb)return;
-  await c.put(key(req.url),r);
-  if(old&&old!==nb)for(const cl of await self.clients.matchAll({type:"window"}))cl.postMessage({t:"tjs-new",build:nb});
+const versions=new WeakMap();
+function version(r){
+  if(!r)return Promise.resolve("");
+  if(!versions.has(r))versions.set(r,r.clone().text().then(build).catch(()=>""));
+  return versions.get(r);
+}
+const store=()=>caches.open(PAGE).catch(()=>null);
+const read=async c=>c?c.match(root).catch(()=>null):null;
+self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{
+  await self.clients.claim();
+  const c=await store(),previous=await read(c);
+  // A page opened just before this worker took over may still be running the old code.
+  if(!previous||await version(previous)<MIN_BUILD)await latest(c,previous,MIN_BUILD,true);
+})().catch(()=>{})));
+
+// Serialize writes so a slower, older response cannot replace a newer page.
+let writes=Promise.resolve();
+function remember(c,r,next,notify){
+  writes=writes.then(async()=>{
+    const old=await version(await read(c));
+    if(old>=next)return;
+    await c.put(root,r);
+    if(old&&notify)for(const cl of await self.clients.matchAll({type:"window"})){
+      if(board(cl.url))cl.postMessage({t:"tjs-new",build:next});
+    }
+  }).catch(()=>{});
+  return writes;
+}
+async function latest(c,hit,requested,notify){
+  // Preserve the version on the network request. Do not forward private URL parameters.
+  const url=requested?entry+"?v="+requested:entry;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),hit?6000:18000);
+  let res,next;
+  try{
+    res=await fetch(url,{cache:requested?"no-store":"no-cache",priority:notify?"low":"auto",signal:controller.signal});
+    if(!res.ok||res.type!=="basic"||res.redirected)throw Error("No board response");
+    next=await version(res);
+  }finally{clearTimeout(timer)}
+  if(!next)throw Error("Missing board version");
+  if(hit){
+    const old=await version(hit);
+    if(next<=old)return next===old?res:hit;
+  }
+  if(c)await remember(c,res.clone(),next,notify);
+  return res;
 }
 async function page(e){
-  const req=e.request;
-  let c,hit;
-  try{c=await caches.open(PAGE);hit=await c.match(key(req.url))}catch{}
-  if(hit){e.waitUntil(fresh(req,c,hit.clone()).catch(()=>{}));return hit}
-  try{
-    const r=await fetch(req);
-    if(c&&r.ok&&r.type==="basic")e.waitUntil(c.put(key(req.url),r.clone()).catch(()=>{}));
-    return r;
-  }catch(err){
-    const any=c&&await c.match(new URL("./",self.registration.scope).href);
-    if(any)return any;
-    throw err;
+  const req=e.request,u=new URL(req.url),v=u.searchParams.get("v")||"";
+  const c=await store(),hit=await read(c);
+  const explicit=/^\d{1,16}$/.test(v)||["reload","no-cache","no-store"].includes(req.cache);
+  const old=await version(hit).catch(()=>"");
+  if(!explicit&&old>=MIN_BUILD){
+    e.waitUntil(latest(c,hit,"",true).catch(()=>{}));
+    return hit;
   }
+  const wanted=v.length===12&&/^\d+$/.test(v)&&v>=MIN_BUILD?v:MIN_BUILD;
+  try{return await latest(c,hit,wanted,false)}
+  catch(err){if(hit)return hit;return fetch(req)}
 }
 // One eviction pass for pictures arriving together. Never delay display
 // on a cache write or retry a successful download if storage is full.
@@ -66,7 +98,7 @@ async function keep(e,name,max){
 }
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
-  if(e.request.method==="GET"&&e.request.mode==="navigate"&&u.origin===location.origin){e.respondWith(page(e));return}
+  if(e.request.method==="GET"&&e.request.mode==="navigate"&&u.origin===location.origin&&board(u.href)){e.respondWith(page(e));return}
   if(e.request.method==="GET"&&u.hostname==="lh3.googleusercontent.com"&&e.request.mode==="cors"){e.respondWith(keep(e,IMG,400));return}
   if(e.request.method==="GET"&&(u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com")){e.respondWith(keep(e,FONT,60));return}
   if(e.request.method!=="POST"||!u.pathname.endsWith("/share"))return;
