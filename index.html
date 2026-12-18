@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181423">
+<meta name="tjs-build" content="202612181503">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -5513,7 +5513,7 @@ function matForm(){
   const it=matItems(matType),first=it[0]||{};
   return `<div class="mtabs" id="mTypes">${types.map(([t,l])=>`<button type="button" data-mt="${t}" aria-pressed="${t===matType}">${l}</button>`).join("")}</div>
   <div class="mrow"><select class="in" id="mItem" aria-label="Material used">${it.map(m=>`<option value="${esc(m.name)}" data-code="${esc(m.code||"")}" data-unit="${m.unit}">${esc(matLabel(m))}</option>`).join("")}</select>
-  <input class="in" id="mQty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${first.unit==="sheet"?"Sheets":"Sq ft"}"></div>
+  <input class="in" id="mQty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${first.unit==="sheet"?"Sheets":"Sq ft"}"${(()=>{const oj=jobs.find(x=>x._id===openId);if(!oj||first.unit==="sheet"||!["Printing vinyl","Lamination"].includes(matType))return "";const q=wasteQ(jobSft(oj));return q?` value="${q}" data-auto="1" oninput="this.removeAttribute('data-auto')"`:""})()}></div>
 
   ${matType==="Printing vinyl"&&matItems("Lamination").length?`<div class="mlam"><label for="mLam">Lamination film used with this print</label><div class="mrow"><select class="in" id="mLam"><option value="">No lamination</option>${matItems("Lamination").map(m=>`<option value="${esc(m.name)}"${m.name===lamFor(first.name)?" selected":""}>${esc(m.name)}</option>`).join("")}</select>
   <input class="in" id="mLamQty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sq ft (same as print)" aria-label="Lamination sq ft"></div></div>`:""}
@@ -6146,12 +6146,13 @@ function openJob(id){
 }
 
 async function moveTo(id,st){
-  if(openId===id&&$("mQty")&&+$("mQty").value>0&&["Print","Cut"].includes((jobs.find(x=>x._id===id)||{}).stage)){await addMat()}
+  if(openId===id&&$("mQty")&&!$("mQty").dataset.auto&&+$("mQty").value>0&&["Print","Cut"].includes((jobs.find(x=>x._id===id)||{}).stage)){await addMat()}
   const j=jobs.find(x=>x._id===id);if(!j||j.stage===st)return;
   if(!j.appr&&["Design","Approval",PPC].includes(j.stage)&&(st==="Approved"||STAGES.indexOf(st)>=PRINT_IX)&&j.stage===PPC)return quickAppr(id);
   {const fi=STAGES.indexOf(j.stage),ti=STAGES.indexOf(st),go=()=>{const b=$("apBox");if(b){b.scrollIntoView({behavior:"smooth",block:"center"});b.classList.add("flash");setTimeout(()=>b.classList.remove("flash"),1600)}};
    if(st==="Approved"||(ti>=PRINT_IX&&fi<PRINT_IX&&!j.appr)){toast(st==="Approved"&&j.stage===PPC&&j.check&&j.check.ok?"Tap Approve and choose who approves.":"Needs approval first");if(openId!==id)openJob(id);setTimeout(go,150);return}
    if(j.appr&&ti>=0&&ti<3){toast("This job is approved. Tap Edit to make a revision.");if(openId!==id)openJob(id);setTimeout(go,150);return}}
+  if(j.stage==="Print"&&STAGES.indexOf(st)>STAGES.indexOf(j.stage)&&!matDone(j,j.stage)&&openId===id&&$("qpSave")&&!$("qpSave").disabled){await qpSave()}
   if(["Print","Cut"].includes(j.stage)&&STAGES.indexOf(st)>STAGES.indexOf(j.stage)&&!matDone(j,j.stage)){
     lastMsg={id,cls:"msg err",text:`Before moving out of ${j.stage}, enter the material used (or tap "No material used at ${j.stage}").`};
     const m=$("eMsg");if(m&&openId===id){m.className=lastMsg.cls;m.textContent=lastMsg.text}
@@ -7220,6 +7221,8 @@ function qpPick(j){const V=matItems("Printing vinyl").map(m=>m.name),L=matItems(
   return {vin,lam:lam||""}}
 let qpSel=null;
 // One print run. Areas are compared in hundredths of a square foot.
+/* v118 (Gowtham 18 Dec): vinyl and film used = printed SFT + 10% standard print waste, filled in automatically */
+const WASTE=0.10;function wasteQ(v){v=+v;return v>0?Math.round(v*(1+WASTE)*100)/100:""}
 function qpPlan(j){
   const rev=fxpRev(j),start=fxpStart(j),plan=jobSft(j);
   const runs=(j.prints||[]).filter(x=>x.rev!=null?+x.rev===rev:!rev||start&&Date.parse(x.t||x.at)>=Date.parse(start));
@@ -7249,9 +7252,9 @@ function qpHtml(j){
       <label>Printing vinyl<select class="in" id="qpVin">
         ${prior.length?`<option value="" selected>Select vinyl</option>${prior.map(m=>`<option data-used="${+m.qty}" value="${esc("@"+m.id)}">Recorded · ${esc(m.item)} · ${+m.qty} SFT</option>`).join("")}<optgroup label="Deduct new stock">`:""}
         ${options(V,prior.length?null:d.vin)}${prior.length?"</optgroup>":""}</select></label>
-      <div class="qp-row">${input("Sft","Printed now (SFT)")}${input("Used","Vinyl used (SFT)")}</div>
+      <div class="qp-row">${input("Sft","Printed now (SFT)")}${input("Used","Vinyl used (SFT) +10%",wasteQ(left))}</div>
       <div class="qp-note" id="qpPrior" hidden>Stock already recorded. No further deduction.</div>
-      ${L.length?`<div class="qp-row" id="qpFilm"><label>Lamination<select class="in" id="qpLam"><option value="">No lamination</option>${options(L,d.lam)}</select></label>${input("LamUsed","Film used (SFT)")}</div>`:""}
+      ${L.length?`<div class="qp-row" id="qpFilm"><label>Lamination<select class="in" id="qpLam"><option value="">No lamination</option>${options(L,d.lam)}</select></label>${input("LamUsed","Film used (SFT) +10%",wasteQ(left))}</div>`:""}
       <div class="qp-bottom"><output id="qpLoss" aria-live="polite"></output><button type="button" class="btn" id="qpSave">Save</button></div></div>${complete?"</details>":""}`}
     ${runs.length?`<details><summary>Print history (${runs.length})</summary>${runs.slice().reverse().map(x=>`<div class="pr-r"><b>${fxpNum(x.sft)}</b><span>SFT · ${esc(x.by||"")} · ${x.tmp?"sending…":esc(fmtT(x.t))}</span></div>`).join("")}</details>`:""}</div>`
 }
@@ -7270,14 +7273,14 @@ function qpUpdate(e){
   if(changed&&lam)lam.value=lamFor(vinyl.value);
   if(changed&&u.readOnly&&!existing)u.dataset.manual="";
   if(existing)u.value=existing;
-  else if(u.readOnly)u.value=s.value;
+  else if(u.readOnly)u.value=wasteQ(s.value);
   u.readOnly=!!existing;$("qpPrior").hidden=!existing;
   if(lam){$("qpFilm").hidden=!!existing;l.disabled=!lam.value||!!existing;if(l.disabled)l.value=""}
   for(const i of [u,l]){
     if(!i||i.disabled||i.readOnly)continue;
-    if(e?.target===i)i.dataset.manual=i.value&&i.value!==s.value?"1":"";
+    if(e?.target===i)i.dataset.manual=i.value&&i.value!==String(wasteQ(s.value))?"1":"";
     if(e?.target===s&&!i.dataset.manual||i===l&&!l.value&&(changed||e?.target===lam)){
-      i.value=s.value;i.dataset.manual=""
+      i.value=wasteQ(s.value);i.dataset.manual=""
     }
   }
   const r=qpRead(),out=$("qpLoss");
@@ -7288,7 +7291,7 @@ function qpUpdate(e){
 let qpSaving=false;
 function qpWire(){
   const box=$("qpUse");if(!box||!$("qpVin")?.selectedOptions)return;
-  for(const id of ["qpUsed","qpLamUsed"]){const i=$(id);if(i&&i.value!==$("qpSft").value)i.dataset.manual="1"}
+  for(const id of ["qpUsed","qpLamUsed"]){const i=$(id);if(i&&i.value&&i.value!==String(wasteQ($("qpSft").value)))i.dataset.manual="1"}
   box.oninput=e=>{if(e.target.tagName==="INPUT")qpUpdate(e)};
   box.onchange=qpUpdate;
   box.onkeydown=e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();qpSave()}};
