@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182205">
+<meta name="tjs-build" content="202612182220">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5156,6 +5156,17 @@ body.gallery #gGalleryHead:not([hidden]){display:flex;align-items:center;justify
  #gMiniProgress .gp-card{padding:8px 11px}
 }
 </style>
+<style id="gallery132">
+/* Make production square footage the first-read measurement on every gallery card. */
+body.gallery #list.list .sg-job .gMeasure{align-items:baseline;column-gap:9px;row-gap:4px;min-width:0}
+body.gallery #list.list .sg-job .gMeasure .gQuantity{flex:none;font-weight:650;white-space:nowrap}
+body.gallery #list.list .sg-job .gMeasure .gArea{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:1px 4px;max-width:100%;min-width:0;padding-left:9px;border-left:1px solid #d3dfeb;line-height:1.13;color:#132843}
+body.gallery #list .gMeasure .gArea::before{content:none;margin:0}
+body.gallery #list.list .sg-job .gMeasure .gAreaValue{font:780 clamp(23px,2.25vw,28px)/1.15 var(--ov-sans);letter-spacing:-.03em;tab-size:4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#132843}
+body.gallery #list.list .sg-job .gMeasure .gAreaUnit{font:730 14px/1.2 var(--ov-sans);letter-spacing:.01em;color:#445b77;white-space:nowrap}
+body.gallery #list.list .sg-job .gMeasure>b{padding-left:0;font-size:14px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:620px){body.gallery #list.list .sg-job .gMeasure .gAreaValue{font-size:27px}body.gallery #list.list .sg-job .gMeasure .gAreaUnit{font-size:15px}}
+</style>
 </head>
 <body>
 
@@ -5356,7 +5367,7 @@ body.gallery #gGalleryHead:not([hidden]){display:flex;align-items:center;justify
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#131) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#132) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -12600,13 +12611,13 @@ function card(j,r){
  const action=recordPrint?"Record print":m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark done ✓":"Move to "+next;
 	const id=String(j.no),type=jtype(j),tone=late?"late":held||deadline==="Today"?"waiting":"normal";
 	const badge=held?(due?"Stuck · "+deadline:"Stuck"):deadline==="Today"?"Due today":deadline;
- const units=qty?ovN(qty)+(qty===1?" pc":" pcs"):"— pcs",size=sf?ovN(sf)+" SFT":"— SFT";
+ const units=qty?ovN(qty)+(qty===1?" pc":" pcs"):"— pcs",size=sf?ovN(sf):"—";
  const closed=siteDone(j),completion=closed?gCompletion(j):null;
  const direct=recordPrint?'data-gallery-print="'+esc(j._id)+'"':'data-qm="'+esc(j._id)+'" data-to="'+esc(next||"")+'"';
  return `<div class="tk f-${closed?"closed":r.f} focus-card sg-job" data-stage="${esc(j.stage||"")}" data-work="${esc(type)}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
    <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}<em class="sg-${closed?"normal":tone}" title="${esc(closed?completion.label:due?nice(due):deadline)}">${esc(closed?completion.date:badge)}</em></div>
    <div class="sg-name" title="${esc(description)}">${kindIcon(type)}<span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
-   <div class="gMeasure"><span>${units}</span><span>${size}</span>${closed?"":"<b>"+esc(stageName)+"</b>"}</div>
+   <div class="gMeasure"><span class="gQuantity">${units}</span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span>${closed?"":"<b>"+esc(stageName)+"</b>"}</div>
    ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:next&&canWrite!==false?`<button type="button" class="qm" ${direct}>${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`}</div>`;
 }
 function jobDetail(j,r){
