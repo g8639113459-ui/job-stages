@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181339">
+<meta name="tjs-build" content="202612181351">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -3754,6 +3754,7 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
  .sheet,.lb,#list .tk,.focus-meter i,.dash-track i{transition:none!important;animation:none!important}
 }
 
+.qp{border-color:#1f4fd1}.qp.need{border-color:#b8323c;box-shadow:0 0 0 3px #fdecee}.qp .pr-f input{font-size:20px;font-weight:700}.qp .pr-f .btn{min-width:110px;font-size:17px}.qp-use{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:13.5px;color:var(--soft)}.qp-use b{color:var(--ink,#141416)}.qp-chg{border:0;background:none;color:#1f4fd1;font-weight:700;font-size:14px;padding:8px 4px;min-height:40px}.qp-pick{display:grid;gap:8px;margin-top:6px}.qp-pick[hidden]{display:none}.qp-wait{margin:8px 0 0;font-size:13px;color:#1f7a4d;font-weight:600}
 /* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
 #list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
@@ -5994,8 +5995,8 @@ function openJob(id){
   ${CLEAN?focusBoard.jobDetail(j,r):""}
   ${fxLinks(j,true)}${fxStatus(j,true)}${refDetail(j)}
   ${gateHtml(j)}
-  ${matDone(j,j.stage)&&matHtml(j)?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · tap to add more</small>",matHtml(j)):matHtml(j)}
-  ${printHtml(j)}
+  ${j.stage==="Print"&&canWrite?qpHtml(j)+fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · other material, change or remove</small>",matHtml(j)):`${matDone(j,j.stage)&&matHtml(j)?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · tap to add more</small>",matHtml(j)):matHtml(j)}
+  ${printHtml(j)}`}
   ${fxProduction(j)}${fxCheckForm(j)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>QC photo required before dispatch.</b> Add a clear photo of the finished work. It also appears on the client link.<br>${canWrite?'<button type="button" id="fxProof">Add QC photo</button>':""}</div>`:""}
   ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">Move to ${next===PPC?"Pre-check":next} →</button>`:""}
@@ -6056,7 +6057,7 @@ async function moveTo(id,st){
 async function write(id,data,ok){
   const say=(cls,text)=>{lastMsg={id,cls,text};const m=$("eMsg");if(m){m.className=cls;m.textContent=text}};
   const jj=jobs.find(x=>x._id===id);if(jj)Object.assign(jj,data);
-  {const L=OUT[OUT.length-1];if(L&&L.id===id&&!(outBusy&&OUT.length===1)&&!("stage" in data)&&!("stage" in L.data))Object.assign(L.data,data);else OUT.push({id,data,t:Date.now()})}saveOut();try{livePub(id,data)}catch(x){}say("msg ok",ok);try{render()}catch(e){}flushOut();
+  {const L=OUT[OUT.length-1];if(L&&L.id===id&&!L.fn&&!(outBusy&&OUT.length===1)&&!("stage" in data)&&!("stage" in (L.data||{})))Object.assign(L.data,data);else OUT.push({id,data,t:Date.now()})}saveOut();try{livePub(id,data)}catch(x){}say("msg ok",ok);try{render()}catch(e){}flushOut();
   try{return true}
   catch(e){if(e&&e.code==="invalid_argument"&&canWrite===null){canWrite=false;$("ro").classList.remove("hide")}
     say("msg err",(e&&e.message)?"Could not save: "+e.message:"Could not save. Check the connection and try again.")}
@@ -6914,7 +6915,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.dataset.flp){flProj=b.dataset.flp;showFloors();const sh=$("sheet");if(sh)sh.scrollTop=0}});
 
 /* v30: the material list never stays on "Loading" (fetch it on its own if the board copy had none) */
-function matReady(){try{const f=$("mForm");if(openId&&f&&mats.length&&!$("mItem")){f.innerHTML=matForm();wireMat()}}catch(e){}}
+function matReady(){try{const f=$("mForm");if(openId&&f&&mats.length&&!$("mItem")){f.innerHTML=matForm();wireMat()}if(openId&&mats.length&&$("qpBox")&&!$("qpUse")){qpSel=null;openSig="";openJob(openId)}}catch(e){}}
 /* v33: card pictures fill their box. White page margins and the grey frame around slide pictures are trimmed away,
    so the artwork itself shows big. Photos fill the box edge to edge. Tap a picture to see it full screen. */
 var CROP=new Map();
@@ -7089,10 +7090,49 @@ function gateHtml(j){
   return `<div class="apbox${j.appr?" done":j.stage===PPC?" now":""}" id="apBox"><h4 aria-level="3">Approval${revTag(j)}</h4>
     ${ret&&!j.appr&&(ret.rev||0)===(j.rev||0)?`<p class="ap-ret">↩ Returned ${esc(nice(ret.at))} by ${esc(ret.by||"production")}: ${esc(ret.reason)}</p>`:""}${body}
     ${revs?`<details class="ap-revs"><summary>Earlier revisions (${(j.revs||[]).length})</summary><ul>${revs}</ul></details>`:""}</div>`}
+/* v116 one-tap print: sq ft printed + vinyl + lamination in one Save, sent in the background */
+function qpPick(j){const V=matItems("Printing vinyl").map(m=>m.name),L=matItems("Lamination").map(m=>m.name),E=j.elements||[];let vin="",lam;
+  const ev=E.find(e=>e.mat&&V.includes(e.mat));if(ev)vin=ev.mat;
+  if(!vin){let best=null;const p=projOf(j);jobs.forEach(x=>{if(projOf(x)!==p)return;(x.materials||[]).forEach(m=>{if(m.type==="Printing vinyl"&&V.includes(m.item)&&(!best||String(m.at)>String(best.at)))best=m})});if(best)vin=best.item}
+  if(!vin){try{const v=localStorage.getItem("tjs_qpVin");if(V.includes(v))vin=v}catch(e){}}
+  if(!vin)vin=V[0]||"";
+  const el=E.find(e=>e.lam&&L.includes(e.lam));if(el)lam=el.lam;
+  if(lam===undefined){try{const l=localStorage.getItem("tjs_qpLam");if(l==="-")lam="";else if(L.includes(l)&&l===lamFor(vin))lam=l}catch(e){}}
+  if(lam===undefined)lam=lamFor(vin);
+  return {vin,lam:lam||""}}
+let qpSel=null;
+function qpHtml(j){const P=j.prints||[],tot=Math.round(P.reduce((s,x)=>s+(+x.sft||0),0)*100)/100,plan=jobSft(j),left=plan?Math.round((plan-tot)*100)/100:0;
+  const ready=mats.length>0,d=qpSel&&qpSel.id===j._id?qpSel:Object.assign({id:j._id},qpPick(j));qpSel=d;
+  const V=matItems("Printing vinyl"),L=matItems("Lamination"),busy=OUT.some(x=>x.id===j._id&&x.fn);
+  return `<div class="prbox qp${!matDone(j,j.stage)&&lastMsg&&lastMsg.id===j._id?" need":""}" id="qpBox"><h4 aria-level="3">Printed <small>${tot} of ${plan||"–"} SFT</small></h4>
+  ${P.slice().reverse().slice(0,4).map(x=>`<div class="pr-r"><b>${x.sft}</b><span>SFT · ${esc(x.by||"")}${x.tmp?" · sending…":" · "+esc(fmtT(x.t))}</span></div>`).join("")}
+  <div class="pr-f"><input class="in" id="qpSft" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Sq ft printed" value="${left>0&&!P.length?left:""}" aria-label="Sq ft printed"><button type="button" class="btn" id="qpSave">Save</button></div>
+  ${ready?`<div class="qp-use" id="qpUse"><span>Takes off stock: <b>${esc(d.vin||"no vinyl")}</b>${d.lam?` + <b>${esc(d.lam)}</b>`:" · no lamination"}</span><button type="button" class="qp-chg" id="qpChg">Change</button></div>
+  <div class="qp-pick" id="qpPick" hidden><select class="in" id="qpVin" aria-label="Vinyl">${V.map(m=>`<option value="${esc(m.name)}"${m.name===d.vin?" selected":""}>${esc(m.name)}</option>`).join("")}</select><select class="in" id="qpLam" aria-label="Lamination"><option value="">No lamination</option>${L.map(m=>`<option value="${esc(m.name)}"${m.name===d.lam?" selected":""}>${esc(m.name)}</option>`).join("")}</select></div>`
+  :`<p class="qp-use">Loading the material list… Save now records the sq ft; add the vinyl below.</p>`}
+  ${busy?`<p class="qp-wait">✓ Saved on this phone · sending to Google…</p>`:""}</div>`}
+function qpShow(j,it){if(it.fn==="addPrint"){const P=j.prints=j.prints||[];if(!P.some(p=>p.tmp===it.k))P.push({id:it.k,tmp:it.k,sft:it.args[1],by:it.args[2],stage:"Print",t:new Date(it.t).toISOString()})}
+  else if(it.fn==="addMaterial"){const M=j.materials=j.materials||[],a=it.args[1];if(!M.some(m=>m.tmp===it.k)){const mm=mats.find(x=>x.name===a.item)||{};M.push({id:it.k,tmp:it.k,type:mm.type||"",item:a.item,spec:a.code||"",qty:a.qty,unit:"sq ft",sqft:a.qty,stage:a.stage,by:a.byName,at:new Date(it.t).toISOString()})}}}
+async function qpSave(){const j=jobs.find(x=>x._id===openId);if(!j)return;const inp=$("qpSft"),v=Math.round(+inp.value*100)/100;
+  if(!(v>0)){toast("Enter the sq ft printed.");inp.focus();return}
+  const d=qpSel||qpPick(j),who=await myName(),t=Date.now(),k="q"+t.toString(36);
+  try{localStorage.setItem("tjs_qpVin",d.vin||"");localStorage.setItem("tjs_qpLam",d.lam||"-")}catch(e){}
+  const items=[{id:j._id,fn:"addPrint",args:[j.no,v,who],data:{},t,k:k+"p"}];
+  const vm=mats.find(m=>m.name===d.vin&&m.type==="Printing vinyl");
+  if(vm)items.push({id:j._id,fn:"addMaterial",args:[j.no,{item:vm.name,qty:v,code:vm.code||"",stage:j.stage,byName:who}],data:{},t,k:k+"v"});
+  if(d.lam&&mats.some(m=>m.name===d.lam))items.push({id:j._id,fn:"addMaterial",args:[j.no,{item:d.lam,qty:v,code:"",stage:j.stage,byName:who}],data:{},t,k:k+"l"});
+  items.forEach(it=>{OUT.push(it);qpShow(j,it)});saveOut();
+  toast(`✓ ${v} sq ft saved${vm?" · "+vm.name:""}${items.length>2?" + lamination":""}`);
+  lastMsg={id:j._id,cls:"msg ok",text:`${v} sq ft printed saved. Stock will update.`};
+  openSig="";openJob(j._id);try{render()}catch(e){}flushOut()}
 function printHtml(j){if(STAGES.indexOf(j.stage)<PRINT_IX)return "";const P=j.prints||[],tot=Math.round(P.reduce((s,x)=>s+(+x.sft||0),0)*100)/100,plan=jobSft(j);
   return `<div class="prbox"><h4 aria-level="3">SFT printed <small>${tot} of ${plan||"–"} SFT</small></h4>
   ${P.slice().reverse().slice(0,6).map(x=>`<div class="pr-r"><b>${x.sft}</b><span>SFT · ${esc(x.stage||"")} · ${esc(x.by||"")} · ${esc(fmtT(x.t))}</span></div>`).join("")}
   ${canWrite?`<div class="pr-f"><input class="in" id="prSft" type="number" inputmode="decimal" step="0.01" min="0" placeholder="SFT printed now"><button type="button" class="btn" id="prAdd">Save SFT</button></div>`:""}</div>`}
+document.addEventListener("change",e=>{const t=e.target;if(!t||!qpSel||(t.id!=="qpVin"&&t.id!=="qpLam"))return;
+  if(t.id==="qpVin"){qpSel.vin=t.value;qpSel.lam=lamFor(t.value);const l=$("qpLam");if(l)l.value=qpSel.lam}else qpSel.lam=t.value;
+  const u=$("qpUse");if(u)u.firstElementChild.innerHTML=`Takes off stock: <b>${esc(qpSel.vin||"no vinyl")}</b>${qpSel.lam?` + <b>${esc(qpSel.lam)}</b>`:" · no lamination"}`});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="qpSft"){e.preventDefault();qpSave()}});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b||!openId)return;const j=jobs.find(x=>x._id===openId);if(!j)return;
   if(b.id==="apCheck"){gateCall("checkJob",[j.no,true,"",await myName()],"Marked Checked. Ready for approval.");return}
   if(b.id==="apRet"){$("apRetBox").innerHTML=`<label for="apWhy">Why is it returned? (goes back to Design)</label><textarea class="in" id="apWhy" placeholder="e.g. Size does not match the drawing"></textarea><button type="button" class="btn ap-back" id="apRetGo">Return to Design</button>`;$("apWhy").focus();return}
@@ -7104,6 +7144,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   if(b.id==="apNameGo"){const n=$("apName").value.trim();if(!n){toast("Write the approver's name.");return}gateCall("approveJob",[j.no,n,await myName()],"Approved by "+n+".");return}
   if(b.id==="apEdit"){$("apRev").innerHTML=`<label for="apRevWhy">What changes in R${(j.rev||0)+1}?</label><input class="in" id="apRevWhy" placeholder="e.g. Qty 40 → 45"><button type="button" class="btn" id="apRevGo">Start revision R${(j.rev||0)+1}</button>`;$("apRevWhy").focus();return}
   if(b.id==="apRevGo"){gateCall("reviseJob",[j.no,$("apRevWhy").value.trim(),await myName()],"Revision R"+((j.rev||0)+1)+" started. Back at Pre-production check.");return}
+  if(b.id==="qpSave"){qpSave();return}
+  if(b.id==="qpChg"){const p=$("qpPick");if(p){p.hidden=!p.hidden;if(!p.hidden)$("qpVin").focus()}return}
   if(b.id==="prAdd"){const v=+$("prSft").value;if(!(v>0)){toast("Enter the SFT printed.");return}gateCall("addPrint",[j.no,v,await myName()],v+" SFT printed saved.");return}
 },true);
 /* ----- Activity log ----- */
@@ -7552,10 +7594,10 @@ function outTick(){let p=document.getElementById("outPill");
   if(!OUT.length){if(p)p.classList.add("hide");return}
   if(!p){p=document.createElement("div");p.id="outPill";p.setAttribute("role","status");document.body.appendChild(p)}
   p.classList.remove("hide");p.textContent=outWait>2000?`⟳ ${OUT.length} change${OUT.length>1?"s":""} waiting for internet · kept on this phone`:`✓ Saved on this phone · sending to Google…`}
-function outReapply(){OUT.forEach(it=>{const j=jobs.find(x=>x._id===it.id);if(j)Object.assign(j,it.data)})}
+function outReapply(){OUT.forEach(it=>{const j=jobs.find(x=>x._id===it.id);if(!j)return;if(it.fn){qpShow(j,it);return}Object.assign(j,it.data||{})})}
 async function flushOut(){if(outBusy||!OUT.length){outTick();return}outBusy=true;clearTimeout(outT);outTick();
   while(OUT.length){const it=OUT[0];
-    try{const st=await api("patchJob",it.id,Object.assign({},it.data,{byName:await myName()}));
+    try{const st=it.fn?await api(it.fn,...it.args):await api("patchJob",it.id,Object.assign({},it.data,{byName:await myName()}));
       OUT.shift();saveOut();outWait=0;if(!OUT.length){apply(st);try{if(st?.same)render();if(openId){openSig="";openJob(openId)}}catch(e){}}}
     catch(e){const msg=(e&&e.message)||"";
       if(/connection|network|did not answer|team link/i.test(msg)){outWait=Math.min(30000,Math.max(2000,outWait*2));outBusy=false;outTick();outT=setTimeout(flushOut,outWait);return}
