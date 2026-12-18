@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181515">
+<meta name="tjs-build" content="202612181528">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -3773,6 +3773,7 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 #qpBox summary{cursor:pointer;font-size:14px;margin-top:10px}
 @media(max-width:390px){#qpFilm{grid-template-columns:1fr}#qpUse label{font-size:12px}.qp-row{gap:7px}#qpSave{min-width:80px}}
 
+#doneList{margin:26px 0 8px}#doneList[hidden]{display:none}.done-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#e7f4ec;color:#1f7a4d;font-size:18px}.done-h b{font-size:18px}.done-h small{margin-left:auto;font-size:13px;font-weight:600}.done-grid>*{opacity:.82}
 /* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
 #list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
@@ -5485,6 +5486,15 @@ function render(){
       <span class="prog">${prog}</span>
       ${fxStatus(j)}${fxLinks(j)}
       <span class="meta card-detail">${due?`<span class="due">${due}</span>`:""}${j.owner?`<span class="own">${esc(j.owner)}</span>`:""}${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}${edited?`<span class="upd">${deskIcon("clock",12)}${edited}</span>`:""}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx===PPC?"Pre-check":nx)} →`}</button>`:""}</div>`};
+  /* v120 (Gowtham, 18 Dec): finished jobs leave the live list and sit at the bottom under "Jobs done" */
+  let doneRows=[];
+  if(!stage&&filter==="live"){
+    doneRows=all.filter(x=>siteDone(x.j));
+    if(ptype)doneRows=doneRows.filter(x=>jtype(x.j)===ptype);
+    if(q){const W=q.split(/\s+/).filter(Boolean);doneRows=doneRows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))})}
+    doneRows.sort((a,b)=>String(b.j.stageAt||"").localeCompare(String(a.j.stageAt||""))||String(b.j.updated||"").localeCompare(String(a.j.updated||"")));
+    rows=rows.filter(x=>!siteDone(x.j));
+  }
   const groups=new Map();
   for(const x of rows){
     const p=projOf(x.j);
@@ -5493,15 +5503,24 @@ function render(){
   }
   const root=$("list");
   if(CLEAN)focusBoard.sgTrack(groups);
-  if(root.insertBefore){showGroups(root,groups,heading,card);return}
+  if(root.insertBefore){showGroups(root,groups,heading,card);try{doneDraw(doneRows,card)}catch(e){}return}
   root.innerHTML=[...groups].map(([p,g])=>{
     const summary=heading(p,g.length);
     const items=ovOn?`<section class="ov-block" ${brandAttr(p)} data-co-auto="${esc(p)}" aria-label="${esc(p)} jobs">${ovColumns()}${ovOrdered(g).map(ovJob).join("")}</section>`
       :`<div class="list jobs-grid" ${brandAttr(p)} data-co-auto="${esc(p)}">${g.map(card).join("")}</div>`;
     return summary+items;
   }).join("");
+  try{doneDraw(doneRows,card)}catch(e){}
 }
 
+let doneEl=null;
+function doneDraw(list,card){const L=$("list");if(!L)return;
+  if(!doneEl){doneEl=document.createElement("section");doneEl.id="doneList";doneEl.setAttribute("aria-label","Jobs done")}
+  const d=doneEl;if(!list.length){d.remove();d.innerHTML="";d.__h="";return}
+  if(d.parentNode!==L||L.lastElementChild!==d)L.appendChild(d);
+  const sft=Math.round(list.reduce((s,x)=>s+(jobSft(x.j)||0),0)*100)/100;
+  const html=`<h3 class="done-h"><span>✓ Jobs done</span><b>${list.length}</b><small>${sft?sft.toLocaleString("en-IN")+" sq ft":""}</small></h3><div class="list jobs-grid done-grid">${list.map(card).join("")}</div>`;
+  if(d.__h!==html){d.innerHTML=html;d.__h=html}}
 function matDone(j,stage){const L=j.materials||[];return L.length>0||(j.prints||[]).length>0||!!(j.noMat&&Object.keys(j.noMat).length)}
 const MTYPES=[["Acrylic","Acrylic"],["Printing vinyl","Printing vinyl"],["Lamination","Lamination"],["Board","ACP / boards"],["Cut film","Cut film"]];function lamFor(n){n=String(n||"");if(/canvas|fabric|flex|backlit|wallpaper/i.test(n))return "";const L=matItems("Lamination").map(m=>m.name);const p=/IJ1220|^3M/i.test(n)?"3M 4157 Matte lamination":/avery|3100/i.test(n)?"Avery DOL 3100 Matte lamination":"Matte lamination";return L.includes(p)?p:(L[0]||"")}
 function matItems(t){return mats.filter(m=>m.type===t)}
