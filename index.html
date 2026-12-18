@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181935">
+<meta name="tjs-build" content="202612182005">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -4547,6 +4547,210 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 .sd-list button{display:flex;align-items:center;width:100%;gap:10px;justify-content:space-between;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:58px;padding:11px 0;border:0;border-top:1px solid #d9e1eb;background:none}
 .sd-list strong{font-variant-numeric:tabular-nums;text-align:right;flex:none;max-width:40%;color:#00675c}
 </style>
+
+<style id="gallery-details">
+/* Job-only layout. Other dialogs, the add-job form and reports retain their layouts. */
+#veil:has(>#sheet[data-view=galleryJob]){background:rgba(11,28,47,.23);align-items:flex-end;justify-content:flex-end}
+#veil #sheet[data-view=galleryJob]{
+ --jpad:clamp(14px,2vw,22px);--jink:light-dark(#132740,#eef4ff);
+ --jmuted:light-dark(#52657b,#b7c8de);--jrule:light-dark(#dce3ed,#374c63);
+ --jpaper:light-dark(#fff,#172637);
+ background:var(--jpaper);color:var(--jink);border-radius:20px 20px 0 0;
+ box-shadow:-8px 0 32px #0a274328;padding:0 var(--jpad) calc(26px + env(safe-area-inset-bottom,0px));
+ width:100%;max-height:96vh;max-height:min(96dvh,100%);scroll-padding-top:72px;overscroll-behavior:contain;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+@media(min-width:760px){
+ #veil #sheet[data-view=galleryJob]{height:100%;max-height:100%;width:clamp(450px,46vw,620px);border-radius:18px 0 0 18px;animation:none}
+}
+#sheet .gj-bar{position:sticky;top:0;margin:0 calc(-1 * var(--jpad)) 14px;padding:6px var(--jpad);
+ display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:8;
+ background:var(--jpaper);border-bottom:1px solid var(--jrule)}
+#sheet .gj-bar .x{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--jink);
+ width:auto;flex:none;float:none;border-radius:9px;font:700 15px/1.25 var(--ov-sans);padding:6px 6px 6px 0}
+#sheet .gj-bar .x svg{transform:rotate(180deg)}
+#sheet .gj-bar h2{font:750 17px/1.25 var(--ov-sans);color:var(--jink);text-align:right}
+#sheet .gj-intro{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-bottom:14px}
+#sheet .gj-intro small{color:var(--jmuted);font:550 14px/1.35 var(--ov-sans)}
+#sheet .gj-intro strong{font:750 21px/1.25 var(--ov-sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sheet .gj-measure{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 12px;font:650 15px/1.35 var(--ov-sans)}
+#sheet .gj-art{width:100%;position:relative;margin-top:5px;min-height:62px;border:1px solid var(--jrule);background:white;
+ padding:0;border-radius:12px;overflow:hidden;color:#243c58;display:grid;place-items:center;cursor:zoom-in}
+#sheet .gj-art img:not([hidden]){width:100%;height:clamp(120px,22vh,225px);height:clamp(120px,22dvh,225px);object-fit:contain;display:block}
+#sheet .gj-art img[hidden]{display:none}
+#sheet .gj-art .gj-empty{padding:12px 58px 12px 12px;font-size:14px;font-weight:600}
+#sheet .gj-art img:not([hidden])+.gj-empty{display:none}
+#sheet .gj-art i{position:absolute;top:7px;right:7px;border:1px solid #d6dfe9;background:#ffffffef;display:grid;place-items:center;width:36px;height:36px;border-radius:9px}
+#sheet[data-view=galleryJob] #qpBox{border:1px solid var(--jrule);padding:14px;border-radius:14px;background:var(--jpaper);color:var(--jink)}
+#sheet[data-view=galleryJob] #qpBox h4{margin:0 0 12px;font:750 17px/1.4 var(--ov-sans);text-transform:none;color:var(--jink);letter-spacing:0}
+#sheet[data-view=galleryJob] #qpBox h4 small,#sheet[data-view=galleryJob] #qpUse label{color:var(--jmuted);font-size:14px}
+#sheet[data-view=galleryJob] #qpUse .in{border-radius:10px;min-height:46px}
+#sheet[data-view=galleryJob] .qp-bottom{grid-template-columns:minmax(0,1fr)}
+#sheet[data-view=galleryJob] #qpLoss{padding:11px;border-radius:9px;background:#e1f6ee;color:#065e51}
+#sheet[data-view=galleryJob] #qpLoss.err{color:#863800;background:#fff0da}
+#sheet[data-view=galleryJob] #qpSave{border-radius:10px;background:#132841;color:white;height:48px;width:100%;border:0}
+@media(max-width:440px){
+ #sheet[data-view=galleryJob] #qpBox{padding:10px}
+ #sheet[data-view=galleryJob] #qpUse label{font-size:13px}
+ #sheet[data-view=galleryJob] .gj-intro strong{font-size:19px}
+}
+</style>
+<style id="gallery126">
+/* Gallery v126. One project chooser above the artwork. */
+body.clean.studio.gallery{--sg-pad:clamp(18px,2.25vw,42px);--sg-bg:#f3f6fa;--sg-head:66px;--sg-navy:#132843;--sg-fade:#50647d;--sg-hair:#d8e1eb}
+body.gallery #dashHome{border-bottom:1px solid var(--sg-hair)}
+body.gallery #dashHome .hd #focusAlerts,body.gallery #dashHome .hd #sgOverview,body.gallery:not(.focus-filters) section[aria-label=Rule],body.gallery .sg-latest,body.gallery .showing,body.gallery:not(.gTotals) .sg-progress,body.gallery .sg-progress[data-g-primary=false],body.gallery:not(.gToolsOpen) #list.list .ph[data-g-solo=true],body.gallery #list .gGrid[hidden],#gActive[hidden],#gTools button[hidden],body:not(.gallery) #gTools,body:not(.gallery) #gStats,body:not(.gallery) #gActive,#emp[hidden]{display:none!important}
+body.gallery #dashHome .hd #sgSearch{margin-left:auto;border-radius:11px}
+body.gallery #dashHome .hd #sgSearch span{font:480 16px/1.2 var(--ov-sans);color:#53647b}
+@media(min-width:900px){body.gallery #dashHome .hd #sgSearch{background:#f4f7fb;padding-inline:14px;width:clamp(235px,24vw,330px);justify-content:start;gap:10px}}
+@media(max-width:899px){body.gallery #dashHome .hd #sgSearch span{display:none}}
+body.gallery .dash-projects.wrap{background:none;box-shadow:none;clip-path:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"project tools" "scope tools";margin:12px auto 6px;gap:0 12px;padding-block:0;align-items:center;border:none}
+body.gallery .dash-projects.wrap #projs:is(.md-many,:not(.md-many)){grid-area:project;display:flex;justify-content:start;overflow:visible;height:auto;min-width:0;width:auto;background:none;border:0;box-shadow:none}
+body.gallery .dash-projects #projs #sg-project-open{margin:0;padding:0;min-height:44px;height:auto;gap:10px;flex:0 1 auto;max-width:100%;min-width:0;justify-content:start;cursor:pointer;background:none;border:0;font:760 clamp(19px,2.25vw,25px)/1.2 var(--ov-sans);letter-spacing:-.03em;text-align:left;color:var(--sg-navy)}
+body.gallery .dash-projects #projs #sg-project-open .co-logo{flex:none;display:flex;align-items:center;justify-content:center;min-width:0;background:none;height:35px;width:99px;padding:0;border-radius:0;box-shadow:none}
+body.gallery .dash-projects #projs #sg-project-open .co-logo:has(b){width:37px;background:#fff;border-radius:8px;font-size:16px}
+body.gallery .dash-projects #projs .gProjectName{text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-width:0}
+body.gallery #gStats{grid-area:scope;justify-self:start;min-width:0;max-width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;cursor:pointer;padding:4px 0;min-height:34px;background:none;border:0;text-align:left;font:600 clamp(14px,1.4vw,16px)/1.4 var(--ov-sans);color:var(--sg-fade);font-variant-numeric:tabular-nums}
+body.gallery #gStats:empty{display:none}
+body.gallery #gStats span{white-space:nowrap}
+body.gallery #gStats span+span::before,body.gallery .gStats span:before{content:'·';margin-inline:9px;opacity:.65}
+body.gallery #gStats svg{margin-left:4px;color:#175da6}
+body.gallery #gStats:is(:hover,[aria-expanded=true]){color:#1556ae}
+body.gallery #gTools,body.gallery #gActive:not([hidden]){display:flex;align-items:center;gap:9px;min-width:0}
+body.gallery #gTools{grid-area:tools}
+body.gallery #gTools strong{display:none}
+body.gallery #gTools button,body.gallery #gReset{display:inline-flex;align-items:center;gap:7px;justify-content:center;font:650 16px/1.2 var(--ov-sans);background:white;color:var(--sg-navy);border:1px solid var(--sg-hair);border-radius:11px;min-height:46px;min-width:44px;padding:7px 15px;cursor:pointer;white-space:nowrap}
+body.gallery #gTools button#gToolsMore{padding:6px}
+body.gallery #gTools button:is(:hover,[aria-pressed=true],[aria-expanded=true]){color:#164b98;background:#e4eeff;border-color:#afc9ee}
+body.gallery #gActive:not([hidden]){font:640 15px/1.4 var(--ov-sans);justify-content:space-between;margin:9px 0}
+body.gallery #gReset{min-height:40px;color:#1556ae;padding:6px 10px;font-size:14px}
+body.gallery #gStats:focus-visible,body.gallery #gTools button:focus-visible,body.gallery #list .gToggle:focus-visible{outline:3px solid #2472d8;outline-offset:1px}
+body.gallery .dash-projects:has(#projs:empty){display:none}
+body.gallery:not(.sg-find):not(.sg-query) section[aria-label=Jobs] .bar:has(#dashBack)>:not(#qchips){display:none!important}
+body.gallery.focus-filters section[aria-label=Jobs] .bar:has(#dashBack) #qchips{display:flex;flex-wrap:wrap;grid-column:1/-1;max-height:none;height:auto;min-width:0;gap:8px}
+body.gallery .bar #qchips [data-qf=my]{display:none!important}
+body.gallery #list.list .ph[data-project-tone] .focus-heading{min-height:70px;padding:10px 15px;gap:12px;border-radius:14px}
+body.gallery #list.list .ph .focus-heading .focus-project-name:has(.co-logo) h3,body.gallery #list.list .ph .focus-heading .focus-project-name h3{font-size:clamp(17px,1.7vw,22px)}
+body.gallery #list.list .ph .focus-heading .focus-project-name:has(.co-logo)>span,body.gallery #list.list .ph .focus-heading .focus-project-name>span{font-size:clamp(13px,1.25vw,16px)}
+body.gallery #list.list .ph .focus-heading :is(.focus-client,.focus-options,.focus-deadline){min-height:44px;height:auto}
+body.gallery #list.list .ph:first-child{margin-top:10px}
+body.gallery #list.list .ph .focus-heading .co-logo{height:42px;width:92px}
+body.gallery #list.list .ph .focus-heading .sg-undated{display:none}
+body.gallery #list.list .ph[data-g-solo=true] .focus-heading .focus-project-name{display:none}
+body.gallery #list.list .ph[data-g-solo=true] .focus-heading{min-height:0;display:flex;justify-content:flex-end;flex-wrap:wrap}
+body.gallery #list.list .ph[data-g-solo=true] .focus-heading .focus-options{position:static}
+body.gallery #list .gCategory{margin:20px 0 12px;line-height:1;--gc:#1556ae;--gp:#e5efff}
+body.gallery #list .gCategory[data-work=Graphics]{--gc:#914300;--gp:#ffefd8}
+body.gallery #list .gCategory[data-work=Frosting]{--gc:#734c05;--gp:#fff4c4}
+body.gallery #list .gCategory[data-work=Frames]{--gc:#6432a0;--gp:#eee6ff}
+body.gallery #list .gCategory[data-work=Other]{--gc:#126541;--gp:#e0f4ea}
+body.gallery #list .gCategory:first-child,body.gallery #list .ph+.gCategory,body.gallery #list .sg-latest+.gCategory{margin-top:10px}
+body.gallery #list .gToggle{display:flex;align-items:center;gap:12px;cursor:pointer;width:100%;min-height:46px;background:var(--gp);color:var(--gc);border:0;border-radius:11px;padding:9px 14px;font:670 16px/1.3 var(--ov-sans);text-align:left}
+body.gallery #list .gToggle:hover{box-shadow:inset 0 0 0 1px var(--gc)}
+body.gallery #list .gLabel,body.gallery #list .gStats{display:inline-flex;align-items:center;min-width:0}
+body.gallery #list .gLabel{gap:10px;font-size:18px;letter-spacing:-.02em;flex:none}
+body.gallery #list .gLabel svg{width:21px;height:21px;flex:none;color:inherit}
+body.gallery #list .gStats{margin-left:auto;font-size:15px;flex-wrap:wrap;justify-content:end;font-variant-numeric:tabular-nums}
+body.gallery #list .gStats>*{white-space:nowrap}
+body.gallery #list .gToggle>svg{flex:none}
+body.gallery #list .gToggle[aria-expanded=true]>svg{transform:rotate(180deg)}
+body.gallery.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{display:flex;flex-direction:column;align-items:stretch;--gutter:14px;--sg-gap:7px;--sg-line:#dbe3ec;--sg-id:16px;--sg-title:19px;--sg-meta:14px;--sg-cover:clamp(124px,12.5vw,188px);padding:0 0 var(--gutter);gap:var(--sg-gap);margin:0;min-width:0;border:1px solid var(--sg-line);border-radius:15px;box-shadow:0 2px 3px #16355309;cursor:pointer}
+body.gallery:not(.md-cards) #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(205px,21vw,290px);--sg-title:21px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work] .cover{display:flex;flex:none;align-items:center;justify-content:center;position:relative;overflow:hidden;min-width:0;width:100%;height:var(--sg-cover);min-height:0;margin:0 0 2px;padding:0;background:white;border-radius:14px 14px 0 0;border:0;border-bottom:1px solid #e5ebf2;cursor:pointer}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .cover:not(.none) img:not(.fit){height:100%;width:100%;object-fit:contain;padding:9px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .cover:not(.none)::after{display:none}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .cover.none{background:#f8fafc;color:#536279}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .cover b{font-size:12px;border-radius:6px;bottom:7px;right:8px;padding:4px 6px}
+body.gallery #list.list .sg-job .sg-info{min-height:24px;gap:8px}
+body.gallery #list.list .sg-job .sg-info strong{color:var(--sg-navy);font-size:16px}
+body.gallery #list.list .sg-job .sg-info em{padding:4px 8px;font-size:13px;max-width:57%}
+body.gallery #list.list .sg-job .sg-info em.sg-normal{background:none;padding-right:0}
+body.gallery #list.list .sg-job .sg-name{align-items:flex-start;line-height:1.23;gap:7px;font-size:var(--sg-title);margin-bottom:auto}
+body.gallery #list.list .sg-job .sg-name svg{flex:none;color:var(--sg-accent);width:19px;height:19px;margin-top:2px}
+body.gallery #list.list .sg-job .gMeasure{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;color:#50647a;font:600 15px/1.35 var(--ov-sans);font-variant-numeric:tabular-nums;margin-bottom:3px}
+body.gallery #list .gMeasure span+span:before{content:'·';margin-inline:7px}
+body.gallery #list .gMeasure b{margin-left:auto;padding-left:5px;color:#006a57;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .qm{color:#fff;background:#132943;min-height:44px;max-width:100%;width:auto;align-self:stretch;border-radius:10px;font:670 16px/1.25 var(--ov-sans);margin:0 var(--gutter);padding:7px 9px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .qm:is(:hover,:focus-visible){background:#204870;outline:2px solid #3776b8;outline-offset:1px}
+@media(min-width:1700px){body.gallery.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:950px){body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--gutter:11px;--sg-title:17px;--sg-gap:6px}
+body.gallery.md-cards #list.list .list.jobs-grid{gap:12px}
+body.gallery #list.list .sg-job .gMeasure{font-size:14px}
+body.gallery #gTools button{padding-inline:11px;font-size:15px}}
+@media(max-width:810px){body.gallery.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ body.clean.studio.gallery{--sg-pad:14px;--sg-head:60px}
+ body.gallery .dash-projects.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"project" "scope" "tools";margin:6px auto 0}
+ body.gallery .dash-projects #projs #sg-project-open{width:100%;flex:1;gap:8px;font-size:18px}
+ body.gallery .dash-projects #projs #sg-project-open .co-logo{height:29px;width:76px}
+ body.gallery .dash-projects #projs #sg-project-open svg:last-child{margin-left:auto}
+ body.gallery #gTools{border-top:1px solid var(--sg-hair);padding-top:9px;margin-top:6px;gap:6px}
+ body.gallery #gTools strong{display:block;margin-right:auto;font-size:19px;letter-spacing:-.025em}
+ body.gallery #gTools button{font-size:14px;padding:6px 10px;min-height:44px;gap:5px}
+ body.gallery #gStats{font-size:13px;min-height:26px}
+ body.gallery #gStats span+span:before,body.gallery .gStats span:before{margin-inline:5px}
+ body.gallery #list .gToggle{font-size:14px;padding:8px 10px;gap:6px}
+ body.gallery #list .gLabel{font-size:16px;gap:6px}
+ body.gallery #list .gStats{font-size:13px}
+ body.gallery #list .gCategory{margin:14px 0 10px}
+ body.gallery #list.list .ph[data-project-tone] .focus-heading{padding:11px 12px;gap:8px}
+ body.gallery #list.list .ph .focus-heading .co-logo{height:34px;width:65px}
+}
+@media(max-width:620px){
+ body.gallery.md-cards #list.list .list.jobs-grid,body.gallery #list.list .list.jobs-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(125px,36vw,185px);--sg-id:16px;--sg-title:19px;--sg-gap:7px;--gutter:14px}
+ body.gallery #list.list .sg-job .gMeasure{font-size:15px}
+ body.gallery #list .gToggle{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
+ body.gallery #list .gStats{justify-content:flex-end}
+}
+@media(max-width:400px){
+ body.gallery #gTools strong{font-size:17px}
+ body.gallery #gTools button{padding-inline:7px;font-size:13px}
+ body.gallery .gStats span:before{margin-inline:3px}
+ body.gallery #list .gLabel svg{width:17px;height:17px}
+ body.gallery #list .gLabel{font-size:15px}
+}
+@media(max-width:364px){
+ body.gallery #dashHome .hd #addBtn span{display:none}
+ body.gallery #gTools strong{display:none}
+ body.gallery #gTools{justify-content:space-between}
+ body.gallery #list .gToggle{grid-template-columns:auto 1fr auto;row-gap:3px}
+ body.gallery #list .gStats{font-size:12px}
+}
+body.gallery #gStats span{display:inline-flex;align-items:center}
+@media(max-width:420px){
+ body.gallery #gStats span+span::before{margin-inline:3px}
+ body.gallery #gStats{font-size:12.5px}
+}
+@media(max-width:374px){
+ body.gallery #gStats{display:grid;grid-template-columns:max-content max-content;column-gap:0}
+ body.gallery #gStats span:nth-child(3)::before{display:none}
+ body.gallery #gStats:empty{display:none}
+}
+#gRail{display:none}
+#veil:has(>#sheet[data-view=galleryJob]){z-index:29}
+@media(min-width:760px){
+ #veil #sheet[data-view=galleryJob]{flex-shrink:0}
+ #veil:has(>#sheet[data-view=galleryJob]) #gRail:not(:empty){display:block;flex:1;min-width:0;align-self:stretch;overflow:auto;overscroll-behavior:contain;background:light-dark(#f3f6fb,#101c29);color:light-dark(#142b45,#edf4fe);font:550 15px/1.3 var(--ov-sans)}
+ #gRail .gCap{padding:16px 20px;font-size:19px;font-weight:750;position:sticky;top:0;background:inherit;z-index:1;border-bottom:1px solid light-dark(#d6dee9,#374c63)}
+ #gRail .gChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 20px 25px}
+ #gRail h3{grid-column:1/-1;margin:4px 0 0;font-size:16px}
+ #gRail button{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:5px;border:1px solid light-dark(#d6dee9,#374c63);font:inherit;letter-spacing:normal;background:light-dark(#fff,#1a2c40);padding:10px 12px 14px;text-align:left;color:inherit;border-radius:13px;cursor:pointer}
+ #gRail button:hover{border-color:#2672db}
+ #gRail button[aria-pressed=true]{border-color:#1764e8;box-shadow:0 0 0 2px #1764e8}
+ #gRail button[aria-pressed=true]::after{content:"✓";position:absolute;right:7px;top:7px;background:#1258db;border:2px solid white;color:white;width:25px;height:25px;border-radius:50%;text-align:center;font:bold 16px/25px sans-serif}
+ #gRail .gThumb{background:white;color:#677589;height:clamp(98px,15dvh,176px);display:grid;place-items:center;margin-bottom:5px;border-radius:7px;overflow:hidden}
+ #gRail .gThumb img:not([hidden]){width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+ #gRail .gThumb img:not([hidden])+span{display:none}
+ #gRail .gKey,#gRail strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #gRail .gKey{font-size:14px}
+ #gRail .gKey b{margin-right:7px}
+ #gRail strong{font-weight:680;font-size:16px}
+}
+@media(min-width:760px) and (max-width:913px){#gRail .gChoices{grid-template-columns:minmax(0,1fr)}}
+
+</style>
 </head>
 <body>
 
@@ -4582,7 +4786,14 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 <button type="button" id="fxPlan"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18v9H3z M6 15v5h12v-5 M7 10h2 M14 10h3 M12 15v2 M6 6V3h12v3"/></svg><span class="ov-wide">Machine plan</span><span class="ov-narrow">Machines</span></button>
 <button type="button" id="fxMaterials"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg><span class="ov-wide">Material &amp; waste</span><span class="ov-narrow">Materials</span></button>
 </nav>
-<nav class="wrap dash-projects" aria-label="Projects"><div class="projs" id="projs" role="group" aria-label="Projects"></div></nav>
+<nav class="wrap dash-projects" aria-label="Projects"><div class="projs" id="projs" role="group" aria-label="Projects"></div>
+  <button id="gStats" type="button" class="focus-only" aria-expanded="false" title="Show project totals"></button>
+  <div id="gTools" class="focus-only">
+    <strong>Artwork</strong>
+    <button type="button" id="gMine" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My jobs</button>
+    <button type="button" id="gFilters" aria-controls="qchips" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Filters</button>
+    <button type="button" id="gToolsMore" aria-label="Project tools and client link" title="Project tools and client link" aria-expanded="false" hidden>•••</button>
+  </div></nav>
 <section class="wrap" aria-label="Rule">
   <div class="dash-panel">
     <div class="dash-title"><h2 id="dashProject">All projects</h2><button type="button" data-kf="live">View jobs <svg class="dash-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></button></div>
@@ -4618,7 +4829,7 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 
 <section class="wrap" aria-label="Jobs">
   <div class="sec" role="heading" aria-level="2"><b>03</b><span>Jobs</span><em>Late and stuck first</em></div>
-  <div id="ovAnchor"></div>
+  <div id="ovAnchor"></div><div id="gActive" hidden><span></span><button type="button" id="gReset">Clear filters ×</button></div>
   <div class="bar">
     <button type="button" id="dashBack" aria-label="Back to dashboard and projects" title="Back to projects"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>Projects</span></button>
     <select id="jobSize" aria-label="Job size"><option value="overview">Small</option><option value="medium" selected>Medium</option><option value="cards">Large</option></select>
@@ -4709,7 +4920,7 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 
 
 
-<div class="veil hide" id="veil" role="dialog" aria-label="Job Stages" aria-modal="true"><div class="sheet" id="sheet" tabindex="-1"></div></div>
+<div class="veil hide" id="veil" role="dialog" aria-label="Job Stages" aria-modal="true"><aside id="gRail" aria-label="Project artwork"></aside><div class="sheet" id="sheet" tabindex="-1"></div></div>
 
 
 <div class="drop hide" id="drop"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M12 11v7m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><b id="dropT">Drop the work order here</b><span id="dropS">Claude reads it and fills in the new job.</span></div></div>
@@ -4722,7 +4933,7 @@ body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#125) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#126) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -4737,7 +4948,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 function teamKey(){let k="";const m=/[#&]k=([A-Za-z0-9]+)/.exec(location.hash||"");if(m){k=m[1];try{localStorage.setItem("tjs_key",k)}catch(e){}}if(!k){try{k=localStorage.getItem("tjs_key")||""}catch(e){}}return k}
-function showLocked(){$("emp").hidden=true;$("emp").replaceChildren();document.body.classList.remove("empCustom");lockedBoard=true;ver=0;previewBase=null;pendingCards=null;window.__tjsLoaded=false;$("sg-drill")?.close();try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
+function showLocked(){changedHTML($("gStats"),"");changedHTML($("gRail"),"");$("gActive").hidden=true;$("emp").hidden=true;$("emp").replaceChildren();document.body.classList.remove("empCustom");lockedBoard=true;ver=0;previewBase=null;pendingCards=null;window.__tjsLoaded=false;$("sg-drill")?.close();try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
@@ -4786,7 +4997,7 @@ function wirePicker(id){const s=$(id),i=$(id+"New"),hn=$(id+"Hint");if(!s)return
 function readProj(id){const s=$(id);if(!s||!s.value)return{err:"Pick the project from the list."};if(s.value!=="__new")return{p:s.value};
   const v=$(id+"New").value.trim().replace(/\s+/g," ");if(!v)return{err:"Type the new project name."};
   const m=projLike(v);if(m)return{err:`"${v}" looks like the existing project "${m}". Tap Use ${m}, or change the name.`};return{p:v}}
-function setProj(p){sgFold=false;proj=p;try{p?localStorage.setItem("tjs_proj",p):localStorage.removeItem("tjs_proj")}catch(e){}}
+function setProj(p){document.body.classList.remove("gToolsOpen","gTotals");sgFold=false;proj=p;try{p?localStorage.setItem("tjs_proj",p):localStorage.removeItem("tjs_proj")}catch(e){}}
 
 
 /* v70: five steps. Each step holds one or more of the 10 stages; one tap moves a job to the next step. */
@@ -5495,7 +5706,78 @@ window.addEventListener("beforeprint",()=>finishCards());
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||/^(End|PageDown|Tab|Arrow)/.test(e.key))finishCards();
 },true);
-function showGroups(root,groups,heading,card){
+
+// Category sections are scoped to each project. These are device-session UI
+// choices only; nothing is written back to the job or its type.
+const gSectionIds=new Map(),gFolded=new Set();
+let gLastFilter="";
+function gBuildSections(groups,heading,q,rollup){
+  // Changing the search or a filter reveals matches, including in previously
+  // folded categories. Server updates and card size changes keep the folds.
+  const scope=JSON.stringify([q,stage,ptype,myOnly,filter]);
+  if(scope!==gLastFilter){gFolded.clear();gLastFilter=scope}
+  const sections=new Map();
+  for(const [project,group] of groups){
+    let title=heading(project,group.length);
+    const brand=brandAttr(project)+' data-co-auto="'+esc(project)+'"';
+    const split=new Map();
+    if(CLEAN){
+      for(const type of JTYPES)split.set(type,[]);
+      // Input is already ordered by newest upload. A stable partition keeps it.
+      for(const row of group)split.get(jtype(row.j)).push(row);
+    }else split.set("",group);
+    // Reuse the full rollup when every job is visible. On a subset (search,
+    // finished jobs removed, etc.) the category figures must match its cards.
+    let totals=CLEAN?rollup?.get(project):null;
+    if(CLEAN&&totals?.get("")?.n!==group.length)totals=sgNumbers(group).get(project);
+    for(const [type,items] of split){
+      if(!items.length)continue;
+      const key=JSON.stringify([project,type]);
+      if(!gSectionIds.has(key))gSectionIds.set(key,"g-grid-"+(gSectionIds.size+1));
+      const id=gSectionIds.get(key);
+      const label=esc([project,type,"jobs"].filter(Boolean).join(" "));
+      const attrs=type?' id="'+id+'" data-group="'+esc(type)+'"':'';
+      const cls=type?" gGrid":"";
+      const shell=ovOn?`<section class="ov-block${cls}"${attrs} ${brand} aria-label="${label}">${ovColumns()}</section>`
+        :`<div class="list jobs-grid${cls}"${attrs} ${brand} aria-label="${label}"></div>`;
+      const rows=ovOn?ovOrdered(items):items;
+      if(type)title+=gCategoryHeader(project,type,id,totals.get(type));
+      sections.set(id,{title,shell,rows});
+      title=""; // The project header belongs above its first category only.
+    }
+  }
+  if(CLEAN)focusBoard.sgTrack(sections);
+  return sections;
+}
+function gCategoryHeader(project,type,id,stats){
+  const number=(value,partial)=>!value&&partial?"—":ovN(value)+(partial?"*":"");
+  const n=ovN(stats.n)+(stats.n===1?" job":" jobs");
+  const pcs=number(stats.qty,stats.noQty)+(stats.qty===1&&!stats.noQty?" pc":" pcs");
+  const area=number(stats.area/100,stats.missing)+" SFT";
+  const note=stats.noQty||stats.missing?"Some measurements or quantities are missing.":"";
+  const info=[project,type,n,pcs,area,note].filter(Boolean).join(", ");
+  return `<h3 class="gCategory" data-work="${esc(type)}"><button type="button" class="gToggle" data-g-toggle aria-controls="${id}" aria-expanded="${!gFolded.has(id)}" aria-label="${esc(info)}">
+    <span class="gLabel">${kindIcon(type)}${esc(type)}</span>
+    <span class="gStats"${note?' title="'+note+'"':""}><b>${n}</b><span>${pcs}</span><span>${area}</span></span>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  </button></h3>`;
+}
+$("list").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-g-toggle]");
+  if(!btn)return;
+  const id=btn.getAttribute("aria-controls"),grid=$(id);
+  if(!grid)return;
+  const fold=!grid.hidden;
+  if(fold)gFolded.add(id);else gFolded.delete(id);
+  grid.hidden=fold;
+  btn.setAttribute("aria-expanded",String(!fold));
+  // Never move selected jobs the user can no longer see.
+  if(fold&&selMode){
+    grid.querySelectorAll(".tk[data-id]").forEach(t=>SEL.delete(t.dataset.id));
+    selDraw();
+  }
+});
+function showGroups(root,sections,card){
   const batch=[];
   let remaining=CLEAN&&!ovOn&&!selMode&&LANG==="en"&&!document.hidden&&
     (window.scrollY||0)<100 ? (drawCache.viewport<=620?10:drawCache.viewport<=1350?15:24) : Infinity;
@@ -5505,15 +5787,17 @@ function showGroups(root,groups,heading,card){
     if(info?.project!=null)existing.set(info.project,{el,info});
   }
   const order=[];
-  for(const [project,group] of groups){
-    const title=heading(project,group.length);
-    const shell=ovOn?`<section class="ov-block" ${brandAttr(project)} data-co-auto="${esc(project)}" aria-label="${esc(project)} jobs">${ovColumns()}</section>`
-      :`<div class="list jobs-grid" ${brandAttr(project)} data-co-auto="${esc(project)}"></div>`;
-    const rows=ovOn?ovOrdered(group):group,draw=ovOn?ovJob:card;
+  const draw=ovOn?ovJob:card;
+  for(const [project,{title,shell,rows}] of sections){
     const prev=existing.get(project);
     const same=prev?.info.shell===shell;
     const header=prev?.info.title===title?prev.info.header:boardNodes(title);
     const grid=same?prev.el:boardNodes(shell)[0];
+    grid.hidden=gFolded.has(project);
+    // A live refresh can restore the original markup after a manual toggle.
+    // Keep the reused heading's accessibility state in sync with the grid.
+    const toggle=header[header.length-1]?.querySelector("[data-g-toggle]");
+    if(toggle)toggle.setAttribute("aria-expanded",String(!grid.hidden));
     const columns=same?prev.info.columns:Array.from(grid.children);
     const pool=new Map(),fresh=[],nodes=[];
     if(same)for(const node of grid.children){
@@ -5532,8 +5816,8 @@ function showGroups(root,groups,heading,card){
       const added=boardNodes(fresh.map(f=>f.html).join(""));
       fresh.forEach(({index,html},i)=>{nodes[index]=added[i];boardMarkup.set(added[i],html)});
     }
-    if(!same&&nodes.length>remaining+4){
-      batch.push([grid,nodes.splice(remaining)]);
+    if(!same&&nodes.length>(grid.hidden?0:remaining+4)){
+      batch.push([grid,nodes.splice(grid.hidden?0:remaining)]);
     }
     remaining=Math.max(0,remaining-nodes.length);
     boardOrder(grid,columns.concat(nodes));
@@ -5583,7 +5867,7 @@ function drawBoard(){
   const pmap=Object.create(null);liveAll.forEach(x=>{const p=projOf(x.j);(pmap[p]=pmap[p]||{n:0,hot:0}).n++;if(x.r.f==="stuck")pmap[p].hot++});
   const pnames=[...new Set(liveAll.map(({j})=>projOf(j)))];
   $("projs").classList.toggle("md-many",pnames.length>3);
-  changedHTML($("projs"),pnames.length?mdProjects(pnames,pmap,liveAll.length):"");
+  changedHTML($("projs"),(pnames.length||CLEAN)?mdProjects(pnames,pmap,liveAll.length):"");
 
   if(CLEAN){focusBoard.refreshOverview();focusBoard.refreshReview();sgListRefresh?.()}
   let rows=stage?live.filter(x=>inStep(x.j,stage)):live;
@@ -5614,6 +5898,7 @@ function drawBoard(){
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
   const byProject=ovSummary(liveAll,q);
   if(CLEAN)focusBoard.filters(q);
+  if(CLEAN)galleryScope(matched.get(proj||"")?.get(""),rows,q);
   if(CLEAN&&empDraw(rows,all,q)){focusBoard.sgTrack(null);$("list").replaceChildren();return}
   const rollup=CLEAN?matched:kindTotals(jobs,proj);
   const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n,rollup.get(p)?.get(""))+projectTypes(p,typeMatches.get(p),typeTotals.get(p),rollup.get(p));
@@ -5654,14 +5939,12 @@ function drawBoard(){
     groups.get(p).push(x);
   }
   const root=$("list");
-  if(CLEAN)focusBoard.sgTrack(groups);
-  if(root.insertBefore){showGroups(root,groups,heading,card);try{doneDraw(doneRows,card)}catch(e){}return}
-  root.innerHTML=[...groups].map(([p,g])=>{
-    const summary=heading(p,g.length);
-    const items=ovOn?`<section class="ov-block" ${brandAttr(p)} data-co-auto="${esc(p)}" aria-label="${esc(p)} jobs">${ovColumns()}${ovOrdered(g).map(ovJob).join("")}</section>`
-      :`<div class="list jobs-grid" ${brandAttr(p)} data-co-auto="${esc(p)}">${g.map(card).join("")}</div>`;
-    return summary+items;
-  }).join("");
+  const sections=gBuildSections(groups,heading,q,rollup);
+  if(root.insertBefore){showGroups(root,sections,card);try{doneDraw(doneRows,card)}catch(e){}return}
+  const closing=ovOn?"</section>":"</div>";
+  root.innerHTML=[...sections.values()].map(({title,shell,rows})=>
+    title+shell.slice(0,-closing.length)+rows.map(ovOn?ovJob:card).join("")+closing
+  ).join("");
   try{doneDraw(doneRows,card)}catch(e){}
 }
 
@@ -6260,7 +6543,7 @@ function heroTick(){if(CLEAN)return;const el=$("hero");if(!el)return;const L=job
   const parts=[];if(st)parts.push(`<span class="act">${st} job${st>1?"s are":" is"} stuck</span>`);if(ov)parts.push(`<span class="act">${ov} ${ov>1?"are":"is"} overdue</span>`);if(dt)parts.push(`${dt} due today`);
   el.innerHTML=`<em>${esc(g)}${n?", "+esc(n):""}.</em>`+(parts.length?parts.join(parts.length>2?", ":" and ").replace(/, ([^,]*)$/," and $1")+". Clear those first.":`<span class="okk">Everything is on track.</span> ${L.length} live job${L.length==1?"":"s"}.`);
   document.querySelectorAll(".counts .cnt b").forEach(b=>b.dataset.z=b.textContent.trim()==="0"?"0":"")}
-function close(){$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
+function close(){if($("gRail"))changedHTML($("gRail"),"");$("veil").classList.add("hide");$("sheet").dataset.view="";openId=null;openSig="";lastMsg=null;document.body.style.overflow=""}
 function show(html,view){const sh=$("sheet"),kp=window.__keepFor&&sh.dataset.job===window.__keepFor?sheetDirty():null;sh.dataset.job=window.__jobFor||"";window.__keepFor=null;window.__jobFor=null;sh.dataset.view=view||"";sh.innerHTML=html;if(kp)sheetRestore(kp);$("veil").classList.remove("hide");document.body.style.overflow="hidden"}
 $("veil").addEventListener("click",e=>{if(e.target.id==="veil"||e.target.closest(".x"))close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&!$("veil").classList.contains("hide")&&$("who").classList.contains("hide")&&$("rv").classList.contains("hide"))close()});
@@ -6279,22 +6562,52 @@ function sheetRestore(k){const sh=$("sheet");
   }
   Object.keys(k.v).forEach(id=>{const el=$(id);if(el&&sh.contains(el)&&!el.readOnly&&!el.disabled)el.value=k.v[id]});
   sh.scrollTop=k.st||0;if(k.f){const el=$(k.f);if(el&&sh.contains(el)){try{el.focus({preventScroll:true});if(k.s&&k.s[0]!=null)el.setSelectionRange(k.s[0],k.s[1])}catch(e){}}}}
+
+// One preview per open job, without preloading any expanded details in the grid.
+function galleryCurrent(j){
+  return (j.docs||[]).filter(d=>d?.id&&!d.deleted&&!d.removed&&isPic(d)&&!["QC","Install"].includes(d.stage)&&
+    !/^(before|after|reference|ref)$/i.test(d.tag||"")&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0)));
+}
+function galleryJobIntro(j){
+  const els=cleanEls(j.elements),first=ovText(els[0]?.name),type=jtype(j);
+  const title=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:ovText(j.items)||first||type;
+  const qty=pieces(j),sf=jobSft(j),one=els.length===1?els[0]:!els.length?j:null;
+  const size=one&&(fxwWH(one)?ovN(one.w??one.width)+" × "+ovN(one.h??one.height)+" "+(one.unit||"mm"):ovText(one.size));
+  const measures=[size,qty?ovN(qty)+(qty===1?" pc":" pcs"):"",sf?ovN(sf)+" SFT":""].filter(Boolean);
+  const current=(j.docs||[]).filter(d=>d?.id&&!d.deleted&&!d.removed&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0)));
+  const f=fxFileSet(j),pic=galleryCurrent(j).pop();
+  const proof=pic||[f.pdf,...f.lists.other,f.cdr].find(d=>d?.id)||current.filter(d=>/^pdf$/i.test(d.kind)).pop();
+  const preview=proof?.id;
+  const where=[projOf(j),ovFloor(j)].filter(Boolean).join(" · ");
+  return `<div class="gj-bar"><button class="x" type="button" aria-label="Back to gallery">${dashIcon("right",18)} Back to gallery</button>
+    <h2>${esc(j.no)}</h2></div>
+    <div class="gj-intro"><small>${esc(where)}</small>
+    <strong title="${esc(title)}">${esc(title)}</strong>
+    <div class="gj-measure"><span>${esc(measures.join(" · "))}</span><small>${esc(j.stage===PPC?"Pre-check":stShow(j.stage)||"No stage")}</small></div>
+    <button class="gj-art" type="button" data-gallery-expand="${esc(preview||"")}" aria-label="Full-screen artwork review for job ${esc(j.no)}" aria-haspopup="dialog">
+      ${preview?`<img alt="" src="${esc(imgUrl(preview,1100))}" referrerpolicy="no-referrer" decoding="async">`:""}<span class="gj-empty">${preview?"Preview unavailable · Open review":"Open artwork review"}</span>
+      <i>${refIcon("expand",19)}</i>
+    </button></div>`;
+}
+$("sheet").addEventListener("error",e=>{if(e.target?.matches?.(".gj-art img"))e.target.hidden=true},true);
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
   window.__keepFor=(openId===id&&(openSig!==""||window.__bgOpen)&&!$("veil").classList.contains("hide"))?id:null;window.__jobFor=id;window.__bgOpen=0;
   const sig=[JSON.stringify(refSaved(j)),fxProductionSignature(j),fxwSignature(j),JSON.stringify(fxFileSet(j)),j.due,j.pdf,j.floor||"",j.art||"",JSON.stringify(j.appr||0),JSON.stringify(j.check||0),j.rev||0,(j.prints||[]).length,(j.returns||[]).length,JSON.stringify(j.elements||[]),j.stage,j.stageAt,(j.history||[]).length,(j.docs||[]).map(d=>d.id).join(","),(j.links||[]).map(l=>l.url).join(" "),(j.materials||[]).map(m=>m.id).join(","),JSON.stringify(j.noMat||{}),JSON.stringify(j.noPic||{}),JSON.stringify(j.told||{}),JSON.stringify(j.site||{}),JSON.stringify(j.snags||[]),JSON.stringify(j.signoff||null),(j.docs||[]).map(d=>d.tag||"").join(""),j.quote||"",JSON.stringify(j.checks||{}),JSON.stringify(j.ckx||[]),JSON.stringify(j.pay||{}),!!shareCache,stuckDays].join("|");
   if(openId===id&&openSig===sig)return;
   if(openId!==id)matType=j.stage==="Print"?"Printing vinyl":"Acrylic";
+  const freshPanel=openId!==id||$("sheet").dataset.view!=="galleryJob"||$("veil").classList.contains("hide");
   openId=id;openSig=sig;const r=judge(j),si=STAGES.indexOf(j.stage),next=nextOf(j.stage);
   const hist=(j.history||[]).slice().reverse().map(x=>`<li><b>${esc(stShow(x.stage))}</b> · ${esc(nice(x.at))}<br><span>${esc(x.by||"")}</span></li>`).join("");
-  show(`<button class="x" aria-label="Close">×</button>
-  <h2>${workTypeIcon(j)}${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>
+  show(`${CLEAN?galleryJobIntro(j):`<button class="x" aria-label="Close">×</button>
+  <h2>${workTypeIcon(j)}${esc(j.no)}</h2><p class="sub">${esc(j.client)}</p>`}
+  ${j.stage==="Print"&&canWrite?qpHtml(j):""}
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${uploadLabel(j,"detail")}
   ${CLEAN?focusBoard.jobDetail(j,r):""}
   ${fxLinks(j,true)}${fxStatus(j,true)}${refDetail(j)}
   ${gateHtml(j)}
-  ${j.stage==="Print"&&canWrite?qpHtml(j)+fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · other material, change or remove</small>",matHtml(j)):`${matDone(j,j.stage)&&matHtml(j)?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · tap to add more</small>",matHtml(j)):matHtml(j)}
+  ${j.stage==="Print"&&canWrite?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · other material, change or remove</small>",matHtml(j)):`${matDone(j,j.stage)&&matHtml(j)?fold("mat","📦 Material used <small>"+((j.materials||[]).length?(j.materials||[]).length+" line"+((j.materials||[]).length>1?"s":""):"none")+" · tap to add more</small>",matHtml(j)):matHtml(j)}
   ${printHtml(j)}`}
   ${fxProduction(j)}${fxCheckForm(j)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>QC photo required before dispatch.</b> Add a clear photo of the finished work. It also appears on the client link.<br>${canWrite?'<button type="button" id="fxProof">Add QC photo</button>':""}</div>`:""}
@@ -6319,7 +6632,8 @@ function openJob(id){
   </details>
   ${fold("files","📎 Files, photos and client update",docsHtml(j.docs||[],canWrite!==false)+(assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:"")+prodHtml(j,canWrite!==false)+tellHtml(j)+costHtml(j))}
   ${fold("site","🧰 Site, checklist and payment",siteHtml(j)+ckHtml(j)+payHtml(j))}
-  ${fold("hist","🕘 History",`<label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`)}`);
+  ${fold("hist","🕘 History",`<label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`)}`,CLEAN?"galleryJob":"");
+  if(CLEAN){if(freshPanel){$("sheet").scrollTop=0;$("sheet").dataset.gEdited=""}galleryRail(j,freshPanel)}
   if(lastMsg&&lastMsg.id===id){$("eMsg").className=lastMsg.cls;$("eMsg").textContent=lastMsg.text}
   wirePicker("eProj");wireMat();if(canWrite&&STAGES.indexOf(j.stage)>=PRINT_IX&&$("qpBox"))qpWire();
   // Do not remount a job or discard typing when its client link arrives.
@@ -6369,6 +6683,8 @@ async function write(id,data,ok){
     say("msg err",(e&&e.message)?"Could not save: "+e.message:"Could not save. Check the connection and try again.")}
 }
 $("sheet").addEventListener("click",async e=>{
+  const expand=e.target.closest("[data-gallery-expand]");
+  if(expand&&openId){e.preventDefault();e.stopPropagation();focusBoard.sgReview(openId,[openId],null,expand.dataset.galleryExpand);return}
   if(e.target.closest("#waGo")){markTold(openId);return}
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.useproj){const s=$(b.dataset.for);s.value=b.dataset.useproj;$(b.dataset.for+"New").classList.add("hide");$(b.dataset.for+"Hint").textContent="";$(b.dataset.for+"Identity").hidden=true;return}
@@ -6485,10 +6801,10 @@ $("q").addEventListener("compositionend",()=>render());
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)render()});
 $("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("tk")){e.preventDefault();openJob(e.target.dataset.id)}});
 $("list").addEventListener("click",e=>{
-  const review=CLEAN&&e.target.closest(".sg-job .cover,.ov-job .ov-photo");
-  if(review&&!selMode){
-    const row=review.closest(".tk");
-    if(row){e.preventDefault();e.stopPropagation();focusBoard.sgReview(row.dataset.id);return}
+  const tapped=CLEAN&&e.target.closest(".sg-job .cover,.sg-job [data-gallery-print],.ov-job .ov-photo");
+  if(tapped&&!selMode){
+    const row=tapped.closest(".tk");
+    if(row){e.preventDefault();e.stopPropagation();openJob(row.dataset.id);return}
   }
   const ovPh=e.target.closest("[data-ov-photo]");
   if(ovPh){const j=jobs.find(x=>String(x._id)===ovPh.closest(".tk").dataset.id);const P=(j?.docs||[]).filter(isPic);if(P.length)lightbox(P,P.length-1);return}
@@ -7502,10 +7818,10 @@ function qpHtml(j){
       <label>Printing vinyl<select class="in" id="qpVin">
         ${prior.length?`<option value="" selected>Select vinyl</option>${prior.map(m=>`<option data-used="${+m.qty}" value="${esc("@"+m.id)}">Recorded · ${esc(m.item)} · ${+m.qty} SFT</option>`).join("")}<optgroup label="Deduct new stock">`:""}
         ${options(V,prior.length?null:d.vin)}${prior.length?"</optgroup>":""}</select></label>
-      <div class="qp-row">${input("Sft","Printed now (SFT)")}${input("Used","Vinyl used (SFT) +10%",wasteQ(left))}</div>
+      <div class="qp-row">${input("Sft","Printed now (SFT)")}${input("Used","Vinyl used (SFT)",wasteQ(left))}</div>
       <div class="qp-note" id="qpPrior" hidden>Stock already recorded. No further deduction.</div>
-      ${L.length?`<div class="qp-row" id="qpFilm"><label>Lamination<select class="in" id="qpLam"><option value="">No lamination</option>${options(L,d.lam)}</select></label>${input("LamUsed","Film used (SFT) +10%",wasteQ(left))}</div>`:""}
-      <div class="qp-bottom"><output id="qpLoss" aria-live="polite"></output><button type="button" class="btn" id="qpSave">Save</button></div></div>${complete?"</details>":""}`}
+      ${L.length?`<div class="qp-row" id="qpFilm"><label>Lamination<select class="in" id="qpLam"><option value="">No lamination</option>${options(L,d.lam)}</select></label>${input("LamUsed","Film used (SFT)",wasteQ(left))}</div>`:""}
+      <div class="qp-bottom"><output id="qpLoss" aria-live="polite"></output><button type="button" class="btn" id="qpSave">Save print record</button></div></div>${complete?"</details>":""}`}
     ${runs.length?`<details><summary>Print history (${runs.length})</summary>${runs.slice().reverse().map(x=>`<div class="pr-r"><b>${fxpNum(x.sft)}</b><span>SFT · ${esc(x.by||"")} · ${x.tmp?"sending…":esc(fmtT(x.t))}</span></div>`).join("")}</details>`:""}</div>`
 }
 function qpRead(){
@@ -7595,7 +7911,7 @@ async function qpSave(){
     for(const it of items)if(it.fn)qpShow(j,it);else Object.assign(j,it.data);
     const message=fxpNum(r.v)+" SFT printed · "+fxpNum(r.loss)+" SFT vinyl waste";
     lastMsg={id:j._id,cls:"msg ok",text:message};
-    toast(message);openSig="";flushOut();openJob(j._id);render()
+    toast(message);openSig="";$("sheet").dataset.gEdited="";flushOut();openJob(j._id);render()
   }finally{qpSaving=false;if($("qpLoss"))qpUpdate()}
 }
 // After losing a response, look for the recorded run before issuing any stock again.
@@ -7941,7 +8257,7 @@ setTimeout(()=>{langBtn();stationBar();if(LANG!=="en")trApply()},50);
    Everything else is one tap away under ☰ More (the original buttons are kept and clicked through, so nothing is lost).
    "Classic view" in More brings the old long home back on that phone. */
 var CLEAN=(()=>{try{return localStorage.getItem("tjs_classic")!=="1"}catch(e){return true}})();
-if(CLEAN)document.body.classList.add("clean","studio");
+if(CLEAN)document.body.classList.add("clean","studio","gallery");
 var MORE=[["scoreBtn","🏆","Scoreboard"],["myEdit","📍","My stations"],["flBtn","▦","Floor progress"],["planBtn","🛠️","Machine plan"],["repBtn","📦","Material report"],["woBtn","📄","Job from work order"],
   ["ownBtn","📊","Owner report"],["schBtn","📅","Schedule"],["monBtn","₹","Payments"],["actBtn","🕘","Activity"],["aprBtn","✅","Approvers"],["rvBtn","🗓️","Weekly review"],["tvBtn","📺","TV mode"],["delBtn","🗑️","Deleted jobs"],["nameBtn","👤","Change my name"],["langBtn","🌐","Language"]];
 function moreSheet(){if(CLEAN)return focusBoard.menu();show(`<button class="x" aria-label="Close">×</button><h2>More</h2>
@@ -8152,7 +8468,7 @@ function qchipsDraw(L){const el=document.getElementById("qchips");if(!el)return;
   }
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qf]");if(!b)return;const f=b.dataset.qf;
-  if(f==="clear"){stage=null;filter="live";myOnly=false;if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}dashJump();return}
+  if(f==="clear"){stage=null;filter="live";myOnly=false;setType(null);if($("q"))$("q").value="";render();try{myWorkTick()}catch(x){}dashJump();return}
   if(f==="my"){const m=$("myBtn");if(m)m.click();else{myOnly=!myOnly;render()}return}
   stage=null;filter=filter===f?"live":f;render();
   const l=$("list");if(l&&l.getBoundingClientRect().top<0)dashJump()});
@@ -8533,7 +8849,7 @@ document.getElementById("list").addEventListener("click",e=>{if(!selMode)return;
   const id=t.dataset.id;SEL.has(id)?SEL.delete(id):SEL.add(id);selDraw()},true);
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#selBar button");if(!b)return;
   if(b.id==="selX"){selMode=false;SEL.clear();render();return}
-  if(b.id==="selAll"){document.querySelectorAll("#list .tk").forEach(t=>SEL.add(t.dataset.id));selDraw();return}
+  if(b.id==="selAll"){finishCards();document.querySelectorAll("#list .tk").forEach(t=>{if(!t.closest(".gGrid[hidden]"))SEL.add(t.dataset.id)});selDraw();return}
   if(b.id!=="selGo")return;const ids=[...SEL];let moved=0,mat=0,done=0,qc=0;const appr=[];
   for(const id of ids){const j=jobs.find(x=>x._id===id);if(!j)continue;
     if(j.stage===PPC&&!j.appr){appr.push(quickAppr(id));moved++;continue}
@@ -10608,7 +10924,7 @@ function fxCover(j,photos){
   if(photos)return photos;
   const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);
   if(CLEAN){
-    const label='aria-label="Review artwork for job '+esc(j.no)+'"';
+    const label='aria-label="Open job details for '+esc(j.no)+'"';
     if(!a)return `<button type="button" class="cover none" ${label}><span>No preview yet</span></button>`;
     return `<button type="button" class="cover fx-cover" ${label}><img src="${esc(imgUrl(a.id,cardWidth()))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"><b>${a.type==="other"?"File":a.type.toUpperCase()}</b></button>`;
   }
@@ -10847,7 +11163,7 @@ function ovLayout(mode,persist){
   ovOn=mode==="overview";mdCards=!ovOn&&mode!=="cards";
   if(persist)try{localStorage.setItem(ovPref,ovOn?"overview":mdCards?"medium":"cards")}catch{}
 }
-try{ovLayout(localStorage.getItem(ovPref),false)}catch{}
+try{const size=localStorage.getItem(ovPref);ovLayout(CLEAN&&size==="overview"?"medium":size,false)}catch{}
 const mdTarget=location.hash.startsWith("#medium=");
 let ovTarget=mdTarget||location.hash.startsWith("#overview=")?new URLSearchParams(location.hash.slice(1)).get(mdTarget?"medium":"overview"):null;
 function mdProjects(names,map,total){
@@ -10902,6 +11218,7 @@ function ovReset(){
   stage=null;filter="live";myOnly=false;setType(null);$("q").value="";
 }
 function ovProject(p,home=false){
+  if(CLEAN)empView=1;
   ovBy="upload";ovDir=-1;
   if(selMode){SEL.clear();selMode=false}
   setProj(p||null);ovReset();render();myWorkTick();
@@ -11012,7 +11329,7 @@ function projectHeading(p,all,shown,totals){
   if(CLEAN)return focusBoard.projectHeader(p,all,shown,totals);
   const c=ovCount(all),name=esc(p),hasDate=all.length&&dlOf(p);
   const counts=`<span><b>${all.length}</b> ${all.length===1?"job":"jobs"}</span>${c.qty?`<span><b>${c.qty}</b> pieces</span>`:""}${c.stuck?`<span class="desk-stuck">${deskIcon("stuck",14)}${c.stuck} stuck</span>`:""}${c.late?`<span class="desk-late">${deskIcon("clock",14)}${c.late} overdue</span>`:""}`;
-  return `<div class="ph" ${brandAttr(p)} data-co-auto="${esc(p)}"><div class="project-ribbon">${companyMark(p)}
+  return `<div class="ph" data-g-solo="${!!proj}" ${brandAttr(p)} data-co-auto="${esc(p)}"><div class="project-ribbon">${companyMark(p)}
     <div class="project-caption"><h3>${name}</h3><div class="desk-metrics">${counts}${shown!==all.length||filter==="done"?`<span class="shown-count">${shown} shown</span>`:""}</div></div>
     <div class="desk-tools" role="group" aria-label="${name} actions">
       ${all.length&&!hasDate?dlPill(p,all):""}
@@ -11091,21 +11408,11 @@ function pickerIcon(key){
 	return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d[key]+'"/></svg>';
 }
 function projects(names,map,total){
-	const short=[...new Set([...pins.filter(p=>names.includes(p)),...names])].slice(0,3);
-	if(proj&&names.includes(proj)&&!short.includes(proj))short[2]=proj;
-	directory={names,map,total};
-	const tab=p=>{
-		const n=p?map[p].n:total,name=p||"All projects",ref=p&&coRef(p);
-		const repeated=p&&short.some(x=>x!==p&&coRef(x)===ref);
-		const site=repeated&&p.toLowerCase().startsWith(ref)?p.slice(ref.length).trim()||p:p;
-		const mark=p?companyMark(p):pickerIcon("all");
-		const title=esc(name+" · "+n+" "+(n===1?"job":"jobs"));
-		return `<button type="button" class="sg-project" ${brandAttr(p)} data-p="${esc(p)}" data-co-auto="${esc(p)}" aria-pressed="${p===(proj||"")}" aria-label="${title}" title="${title}">
-			<span class="sgp-mark ${!p?"sgp-all":repeated?"sgp-site":""}">${mark}<span>${esc(p?site:name)}</span></span>
-			<b class="sgp-count">${n}</b></button>`;
-	};
-	return tab("")+short.map(tab).join("")+`<button type="button" id="sg-project-open" aria-haspopup="dialog" aria-label="Search projects. Current project: ${esc(proj||"All projects")}" title="Search and pin projects">
-		${pickerIcon("find")}<span class="sgp-wide">Projects</span>${proj?companyMark(proj):""}<span class="sgp-now">${esc(proj||"All projects")}</span><b class="sgp-count">${proj?map[proj]?.n||0:total}</b>${dashIcon("more",18)}</button>`;
+ directory={names,map,total};
+ const p=proj||"",name=p||"All projects",ref=p&&coRef(p);
+ const short=ref&&cachedMark(ref)&&p.toLowerCase().startsWith(ref.toLowerCase()+" ")?p.slice(ref.length).trim():name;
+ return `<button type="button" id="sg-project-open" aria-haspopup="dialog" aria-label="Switch project. Current project: ${esc(name)}" title="Switch project">
+  ${p?companyMark(p):pickerIcon("all")}<span class="gProjectName">${esc(short)}</span>${dashIcon("more",20)}</button>`;
 }
 function openDirectory(){
 	if(!directory||!jobs.length||$("sg-projects"))return;
@@ -11225,8 +11532,8 @@ let sgGroups=null;
 function sgTrack(groups){sgGroups=groups}
 function sgReviewIds(){
 	const ids=[];
-	if(sgGroups)for(const group of sgGroups.values()){
-		for(const {j} of ovOn?ovOrdered(group):group)ids.push(String(j._id));
+	if(sgGroups)for(const [id,section] of sgGroups){
+		if(!gFolded.has(id))for(const {j} of section.rows)ids.push(String(j._id));
 	}
 	return ids;
 }
@@ -11460,7 +11767,7 @@ function openOverview(){
 // large image and a small window of thumbnails, even for a very long board.
 let sgReviewer=null;
 function refreshReview(){sgReviewer?.refresh()}
-function sgReview(id,orderedIds,leaveOverview){
+function sgReview(id,orderedIds,leaveOverview,initialProof){
 	const available=()=>new Map(jobs.filter(x=>!x.deleted).map(j=>[String(j._id),j]));
 	const byId=available();
 	let ids=[...new Set((orderedIds||sgReviewIds()).map(String))].filter(k=>byId.has(k));
@@ -11602,7 +11909,7 @@ function sgReview(id,orderedIds,leaveOverview){
 		get(".sgr-position").setAttribute("aria-label","Job "+j.no+", "+(n+1)+" of "+ids.length);
 		btn("prev").disabled=n<=0;btn("next").disabled=n===ids.length-1;
 		const {out,pdfs,f}=proofs(j);
-		files=out;paintProof();
+		files=out;if(initialProof){fileIndex=Math.max(0,out.findIndex(p=>String(p.id)===initialProof));initialProof=null}paintProof();
 		const count=Math.min(ids.length,window.innerWidth<=540?4:6),start=Math.max(0,Math.min(n-Math.floor(count/2),ids.length-count));
 		strip.innerHTML=ids.slice(start,start+count).map((k,i)=>{
 			const t=map.get(k),pic=k===current?out[0]:proofs(t).out[0];
@@ -11699,7 +12006,7 @@ function studioSetup(){
 	search.setAttribute("aria-controls","q");search.setAttribute("aria-expanded","false");
 	search.title="Search jobs, floors or people (Ctrl K)";
 	search.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
-	search.onclick=()=>findJobs(!finding);
+	search.insertAdjacentHTML("beforeend","<span>Search jobs or floors</span>");search.onclick=()=>findJobs(!finding);
 	const add=$("addBtn");
 	add.setAttribute("aria-label","New job");
 	add.innerHTML=add.querySelector("svg").outerHTML+"<span>New job</span>";
@@ -11770,7 +12077,7 @@ function studioKinds(project,keys,counts,totals){
 	const tab=`<div class="job-kinds sg-kinds" role="group" aria-label="${esc(project||"All projects")} progress by type" data-kind-project="${scope}">${cols}${chips}</div>`;
 	const all=totals?.get("")||{},partial=all.noQty||all.missing;
 	const foot=`<div class="sg-legend">${partial?`<span>* ${all.noQty?"Partial totals":"Partial SFT"} · — Missing</span>`:""}<span>Done = signed off or marked done</span></div>`;
-	return `<div class="sg-progress" data-sg-project="${scope}" data-sg-category="${active}">${panel}${tab}${foot}</div>`+head;
+	return `<div class="sg-progress" data-g-primary="${primary}" data-sg-project="${scope}" data-sg-category="${active}">${panel}${tab}${foot}</div>`+head;
 }
 
 
@@ -11780,6 +12087,7 @@ function filters(q){
 	document.body.classList.toggle("sg-query",!!q);
 	document.querySelectorAll(".sgMoreFilters").forEach(b=>b.setAttribute("aria-expanded",String(quick)));
 	document.body.classList.toggle("focus-filters",quick);
+	$("gFilters").setAttribute("aria-expanded",String(quick));
 	$("focusFilter").setAttribute("aria-expanded",String(quick));
 	$("focusFilter").classList.toggle("is-on",active||selMode);
 	if(selMode)$("focusFilter").setAttribute("aria-label","Selection filters");
@@ -11789,9 +12097,9 @@ function projectHeader(p,all,shown,totals){
 	const c=ovCount(all),name=esc(p),hasDate=all.length&&fxwDate(dlOf(p)),d=hasDate?dlOf(p):"",left=hasDate?days(today(),d):Infinity;
 	const {n=0,area=0,missing:partial,noQty,qty=0}=totals||{};
 	const count=`<b>${ovN(n)}</b> job${n===1?"":"s"}`;
-	return `<div class="ph" ${brandAttr(p)} data-co-auto="${esc(p)}">
+	return `<div class="ph" data-g-solo="${!!proj}" ${brandAttr(p)} data-co-auto="${esc(p)}">
 		<div class="focus-heading">
-			<div class="focus-project-name${proj?" solo":""}">${companyMark(p)}<h3>${name}</h3><span>${proj?`<button type="button" class="sg-reset" data-kf="live" aria-label="View all ${all.length} live jobs">${count}</button>`:count}${qty?`   /   <b>${ovN(qty)}${noQty?"*":""}</b> ${qty===1?"pc":"pcs"}`:""}${area?`   /   <b>${ovN(area/100)}${partial?"*":""}</b> SFT`:""}</span></div>
+			<div class="focus-project-name${proj?" solo":""}">${companyMark(p)}<h3>${name}</h3><span>${proj?`<button type="button" class="sg-reset" data-kf="live" aria-label="View all ${all.length} live jobs">${count}</button>`:count}${qty?`   /   <b>${ovN(qty)}${noQty?"*":""}</b> ${qty===1?"pc":"pcs"}`:""}${area?`   /   <b>${ovN(area/100)}${partial?"*":""}</b> SFT`:""} · <b>${totals?.up||0}</b> uploaded</span></div>
 			${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:`<span class="sg-undated">No deadline</span>`}
 			<button type="button" class="focus-client" data-share="${name}" aria-label="Client link for ${name}" aria-haspopup="dialog">${deskIcon("chain",17)}Client link</button>
 			<button class="focus-options" type="button" data-toggle-project="${name}" aria-expanded="${openProjects.has(p)}" aria-label="Project actions for ${name}" title="Project actions"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
@@ -11811,7 +12119,7 @@ function card(j,r){
 	// Retain the recorded description, even when the first line was entered as a dimension.
 	const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
 	const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
-	const pics=(j.docs||[]).filter(isPic),cover=fxCover(j,pics.length?`<button type="button" class="cover" data-ov-photo aria-label="Review artwork for job ${esc(j.no)}"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</button>`:"");
+	const pics=galleryCurrent(j),cover=fxCover(j,pics.length?`<button type="button" class="cover" data-ov-photo aria-label="Open job details for ${esc(j.no)}"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</button>`:"");
 	const stageName=j.stage===PPC?"Pre-check":stShow(j.stage)||"No stage";
 	const when=[j.due,dlOf(projOf(j))].filter(fxwDate).sort()[0]||"";
 	const site=j.stage==="Install",due=site?(siteOf(j).on||when):when;
@@ -11819,19 +12127,19 @@ function card(j,r){
 	const deadline=j.stage==="Invoiced"?"Closed":!fxwDate(due)?"No date":site?(siteOf(j).on?"Site ":"Due ")+nice(due):late?dateLabel(due):days(today(),due)===0?"Today":nice(due);
 	const held=r.f==="stuck";
 	const m=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),photo=needPic(j);
-	const action=m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark done ✓":"Move to "+next;
+	const recordPrint=j.stage==="Print"&&(!matDone(j,j.stage)||qpPlan(j).left>0);
+ const action=recordPrint?"Record print":m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark done ✓":"Move to "+next;
 	const id=String(j.no),type=jtype(j),tone=late?"late":held||deadline==="Today"?"waiting":"normal";
-	const badge=held?(due?"Stuck · "+deadline:"Stuck"):deadline;
-	const measure=(n,label,sq=false)=>`<em><b${sq?' class="sfb"':""}>${n?ovN(n):"—"}</b>${n?`<span>${label}</span>`:""}</em>`;
-	const trail=STEPS.map((x,i)=>`<i class="${j.stage==="Invoiced"||i<si?"d":i===si?"c":""}"></i>`).join("");
-	return `<div class="tk f-${r.f} focus-card sg-job" data-stage="${esc(j.stage||"")}" data-work="${esc(type)}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
-		<div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}<em class="sg-${tone}" title="${esc(due?nice(due):deadline)}">${esc(badge)}</em></div>
-		<div class="sg-name" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
-		<span class="qtyhi" ${measureLayout(qty?ovN(qty):"",sf?ovN(sf):"")}>${qty||sf?measure(qty,qty===1?"pc":"pcs")+"<i></i>"+measure(sf,"sq ft",true):'<small>Quantity not set</small>'}</span>
-		${siteDone(j)?closeHtml(j):`<div class="sg-stage"><span>${kindIcon(type)}${esc(type)}</span><span>${esc(stageName)}</span></div>
-		<span class="prog" aria-label="${esc(stepLbl(j.stage))}">${trail}</span>`}
-		${p.tracked?`<span class="focus-log sg-log">${ovN(p.done)}${p.total?" / "+ovN(p.total):""} pcs logged</span>`:""}
-		${next&&canWrite!==false?`<button type="button" class="qm" data-qm="${esc(j._id)}" data-to="${esc(next)}">${esc(action)} ${dashIcon("right",15)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",15)}</button>`}</div>`;
+	const badge=held?(due?"Stuck · "+deadline:"Stuck"):deadline==="Today"?"Due today":deadline;
+ const units=qty?ovN(qty)+(qty===1?" pc":" pcs"):"— pcs",size=sf?ovN(sf)+" SFT":"— SFT";
+ const closed=siteDone(j);
+ const direct=recordPrint?'data-gallery-print="'+esc(j._id)+'"':'data-qm="'+esc(j._id)+'" data-to="'+esc(next||"")+'"';
+ return `<div class="tk f-${r.f} focus-card sg-job" data-stage="${esc(j.stage||"")}" data-work="${esc(type)}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
+   <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}<em class="sg-${tone}" title="${esc(due?nice(due):deadline)}">${esc(badge)}</em></div>
+   <div class="sg-name" title="${esc(description)}">${kindIcon(type)}<span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
+   <div class="gMeasure"><span>${units}</span><span>${size}</span><b>${esc(stageName)}</b></div>
+   ${closed?closeHtml(j):""}
+   ${next&&canWrite!==false?`<button type="button" class="qm" ${direct}>${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`}</div>`;
 }
 function jobDetail(j,r){
 	const delay=delayOf(j),stuck=r.f==="stuck";
@@ -11843,6 +12151,7 @@ function jobDetail(j,r){
 }
 const sections=[
 	["Views",[
+    ["galleryHome","layers","Artwork gallery"],["galleryList","tasks","Production list"],["galleryStages","tasks","Stage board"],
 		["studioReview","layers","Artwork review"],["studioOverview","owner","Project overview"]
 	]],
 	["Work",[
@@ -11876,7 +12185,7 @@ function reviews(){
 function menu(){
 	$("fxNum").textContent=fxAlertList().length;
 	const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
-	const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews","studioReview","studioOverview"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
+	const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews","studioReview","studioOverview","galleryHome","galleryList","galleryStages"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
 	show(`<button class="x" aria-label="Close">×</button><h2>Menu</h2>
 		<div class="focus-size"><strong>Job size</strong><div>${size("Small","overview",ovOn)}${size("Medium","medium",mdCards)}${size("Large","cards",!ovOn&&!mdCards)}</div></div>
 		${sections.map(([group,links])=>`<h3>${group}</h3><div class="focus-grid">${links.map(item).join("")}</div>`).join("")}
@@ -11921,15 +12230,19 @@ if(CLEAN){
 			return;
 		}
 		if(key==="studioOverview"){openOverview();return}
+    if(key==="galleryHome"||key==="galleryList"||key==="galleryStages"){
+     if(key==="galleryHome"&&ovOn){ovLayout("medium",true);ovMode()}
+     empSwitch(key==="galleryHome"?1:key==="galleryList"?2:4);return
+    }
 		if(key==="studioReview"){
 			const queue=sgReviewIds();
 			if(!queue.length){toast("No jobs to review. Clear filters or choose a project.");return}
 			sgReview(queue[0],queue);return
 		}
 		if(key==="reviews"){reviews();return}
-		if(size){ovSetMode(size);return}
+		if(size){empView=1;ovSetMode(size);render();return}
 		if(key==="overview"){
-			quick=true;studioOverview=true;ovProject(null);$("ovSummary").scrollIntoView({block:"start"});return;
+			empView=1;quick=true;studioOverview=true;ovProject(null);$("ovSummary").scrollIntoView({block:"start"});return;
 		}
 		if(key==="daily"){
 			document.body.classList.add("focus-day");dlAlertDraw();rnTick();siteTodayTick();briefDraw();
@@ -11992,17 +12305,13 @@ ovMode();
 })();
 
 // Staff views share the board's project, permission and search boundaries.
-let empView=ovTarget!==null?1:0,empLane=-1,empIds=[],empSort="due",empRev=false;
-let empRole="";
-try{const saved=localStorage.getItem("tjs_role_view");if(/^[0-4]$/.test(saved||"")){empRole=saved;if(ovTarget===null)empView=+saved}}catch{}
-const empNames=["My shift","Artwork gallery","Production list","Print record","Stage board"];
-const empRoles=["Installation","Design","Coordination","Print operator","Management"];
+let empView=1,empLane=-1,empIds=[],empSort="due",empRev=false;
 function empDraw(rows,all,q){
  const v=selMode?1:empView,root=$("emp"),custom=v!==1;
  document.body.classList.toggle("empCustom",custom);
- root.hidden=false;
- const prefs=myStages(),mine=v===0&&prefs.length&&!stage&&!myOnly&&filter==="live"&&!q;
- let items=rows.filter(({j})=>(!mine||prefs.includes(j.stage))&&(v!==3||j.stage==="Print"));
+ root.hidden=!custom;
+ if(!custom){changedHTML(root,"");return false}
+ const items=rows.slice();
  const due=j=>fxwDate(j.due)?j.due:"9999";
  const val=j=>empSort==="pcs"?pieces(j)||0:empSort==="area"?jobSft(j)||0:empSort==="job"?String(j.no):empSort==="stage"?stepIx(j.stage):due(j);
  items.sort(({j:a},{j:b})=>v===2?(empRev?-1:1)*(typeof val(a)==="number"?val(a)-val(b):String(val(a)).localeCompare(String(val(b)),undefined,{numeric:true})):due(a).localeCompare(due(b)));
@@ -12016,27 +12325,11 @@ function empDraw(rows,all,q){
  const badge=({j,r})=>'<span class="eStatus '+(r.late?'eLate':r.f==="stuck"?'eHold':'')+'">'+esc([r.late?"Late":"",r.f==="stuck"?"Stuck":"",r.left===0?"Today":due(j)!=="9999"?nice(j.due):"No date"].filter(Boolean).join(" · "))+'</span>';
  const name=j=>'<strong>'+esc(j.no)+' · '+esc(jtype(j))+'</strong><small>'+locationText(j)+'</small>';
  const line=x=>{const j=x.j;return '<button class="eRow" data-ejob="'+id(j)+'"><span>'+name(j)+'</span><span>'+qty(j)+' pcs</span><span>'+area(j)+' SFT</span><span>'+stageText(j)+'</span>'+badge(x)+'</button>'};
- const feature=x=>{
-  const j=x.j,p=j.stage==="Print"?qpPlan(j):null;
-  return '<div class="eHero">'+art(j)+'<div><small>'+stageText(j)+' &nbsp; / &nbsp; '+badge(x)+'</small><h2>'+esc(j.no)+' · '+esc(ovFloor(j)||jtype(j))+'</h2>'+esc(projOf(j))+'<p>'+esc(jtype(j))+' · '+qty(j)+' pcs · '+area(j)+' SFT</p>'+(p?'<p>'+fxpNum(p.done)+' SFT printed · '+(p.plan?fxpNum(p.left)+' remaining':'Plan missing')+'</p>':'')+'<button class="eGo" data-ejob="'+id(j)+'">'+(p&&canWrite?(p.plan&&!p.left?'Review print':'Record print'):'Open job')+' →</button></div></div>'
- };
- const nav=empNames.map((s,i)=>'<button data-ev="'+i+'" aria-pressed="'+(v===i)+'">'+s+'</button>').join("");
- let html='<div class="eNav" role="group" aria-label="Employee views">'+nav+'</div>';
- html+='<div class="eHead"><div><b>'+empNames[v]+'</b><small>'+esc(proj||"All projects")+' · '+items.length+' jobs'+(mine?' · My stages':'')+'</small></div><div>'+(v===0?'<button data-estages>My stages</button>':'')+'<select aria-label="Choose default role view on this device" title="Default view on this device" id="empRole"><option value="">Default: My shift</option>'+empRoles.map((s,i)=>'<option value="'+i+'" '+(empRole===String(i)?"selected":"")+'>'+s+'</option>').join("")+'</select></div></div>';
- if(!custom){changedHTML(root,html);return false}
- if(q||stage||ptype||myOnly||filter!=="live")html+='<button data-eclear>'+esc($("showing").textContent)+' · Clear filters ×</button>';
- if(!items.length)html+='<p class="eBlank">'+(v===3?'No print jobs in this selection.':mine?'No jobs for your stages.':'No matching jobs.')+' <button data-ev="1">View gallery →</button></p>';
- else if(v===0){
-  const next=items.find(x=>!delayOf(x.j)&&!siteDone(x.j)&&x.r.f!=="closed"&&x.r.f!=="stuck");
-  const rest=items.filter(x=>x!==next),alert=x=>x.r.late||x.r.f==="stuck"||delayOf(x.j);
-  const urgent=rest.filter(alert),others=rest.filter(x=>!alert(x));
-  html+=(next?feature(next):'')+'<div class="eStats"><span>Uploaded <b>'+all.filter(x=>sgUploaded(x.j)).length+' / '+all.length+'</b></span><span>Signed off or invoiced <b>'+all.filter(x=>siteDone(x.j)).length+' / '+all.length+'</b></span><button data-ev="1">Project totals →</button></div>';
-  if(!next&&urgent.length)html+='<p class="eBlank">No clear next job. Review the flagged jobs below.</p>';
-  if(urgent.length)html+='<h3>Needs attention · '+urgent.length+'</h3>'+urgent.map(line).join("");
-  if(others.length)html+='<h3>Other jobs · '+others.length+'</h3>'+others.map(line).join("");
- }else if(v===2){
+ let html='<div class="eHead"><div><b>'+(v===2?'Production list':'Stage board')+'</b><small>'+esc(proj||"All projects")+' · '+items.length+' jobs</small></div><button data-ev="1">← Artwork gallery</button></div>';
+ if(!items.length)html+='<p class="eBlank">No matching jobs.</p>';
+ else if(v===2){
   html+='<div class="eRow eSort">'+["Job","Pcs","SFT","Stage","Due"].map((s,i)=>{let k=["job","pcs","area","stage","due"][i];return '<button data-esort="'+k+'">'+s+(empSort===k?(empRev?' ↓':' ↑'):'')+'</button>'}).join("")+'</div>'+items.map(line).join("");
- }else if(v===3)html+=feature(items[0])+items.slice(1).map(line).join("");
+ }
  else{
   const lanes=STEPS.map(([title],i)=>[title,items.filter(x=>stepIx(x.j.stage)===i)]);
   const other=items.filter(x=>stepIx(x.j.stage)<0);if(other.length)lanes.push(["Unassigned",other]);
@@ -12048,24 +12341,102 @@ function empDraw(rows,all,q){
 function empSwitch(v){
  if(selMode&&v!==1){toast("Exit selection first");return}
  empView=v;empLane=-1;
- if(v!==0)myOnly=false;
- render()
+ document.body.classList.remove("gTotals","gToolsOpen");
+ render();$("dashHome").scrollIntoView({block:"start"})
 }
-$("emp").onchange=e=>{if(e.target.id==="empRole"){
- empRole=e.target.value;
- try{localStorage.setItem("tjs_role_view",empRole);toast("Device homepage · "+empNames[+empRole])}catch{toast("Preference applies only to this session")}
- empSwitch(+empRole)}};
 $("emp").onclick=e=>{
  const b=e.target.closest("button");if(!b)return;
  const d=b.dataset;
  if(d.ev!=null)return empSwitch(+d.ev);
- if(d.estages!=null)return mySheet();
- if(d.eclear!=null){stage=null;filter="live";myOnly=false;setType(null);$("q").value="";return render()}
  if(d.esort){empRev=empSort===d.esort&&!empRev;empSort=d.esort;return render()}
  if(d.elane!=null){empLane=+d.elane;return render()}
- if(d.artjob)return focusBoard.sgReview(d.artjob,empIds);
+ if(d.artjob)return openJob(d.artjob);
  if(d.ejob){openJob(d.ejob);if(jobs.find(j=>j._id===d.ejob)?.stage==="Print")requestAnimationFrame(()=>$("qpBox")?.scrollIntoView({block:"center"}))}
 };
+
+// Project totals describe the full scope. Category headings describe visible jobs.
+function galleryScope(total,rows,q){
+ const t=total||{n:0,qty:0,area:0,up:0};
+ const metric=(v,partial)=>partial?(v?ovN(v)+"*":"—"):ovN(v);
+ const text=[ovN(t.n)+(t.n===1?" job":" jobs"),metric(t.qty,t.noQty)+(t.qty===1?" pc":" pcs"),metric(t.area/100,t.missing)+" SFT",ovN(t.up)+" uploaded"];
+ const b=$("gStats"),body=document.body.classList;
+ const expanded=body.contains("gTotals");
+ const note=(t.noQty||t.missing)?" · * Partial totals":"";
+ changedHTML(b,text.map((x,i)=>'<span>'+x+(i===3?dashIcon(expanded?"less":"more",17):"")+'</span>').join(""));
+ b.setAttribute("aria-expanded",String(expanded));
+ b.title=(expanded?"Hide":"Show")+" project progress"+note;
+ b.setAttribute("aria-label",b.title+" · "+text.join(", "));
+ b.disabled=!t.n;
+ $("gMine").setAttribute("aria-pressed",String(myOnly&&!stage));
+ $("gToolsMore").hidden=!proj||empView!==1;
+ $("gToolsMore").setAttribute("aria-expanded",String(body.contains("gToolsOpen")));
+ body.toggle("gSingle",!!proj);
+ const active=$("gActive");
+ active.hidden=!(q||stage||ptype||myOnly||filter!=="live");
+ if(!active.hidden)active.querySelector("span").textContent=$("showing").textContent.replace("My work","My jobs")+(q?" · Search results":"");
+}
+if(CLEAN){
+ $("gStats").onclick=()=>{
+  if(empView!==1){empView=1}
+  document.body.classList.toggle("gTotals");sgFold=false;render();
+ };
+ $("gMine").onclick=()=>{
+  if(stage||filter==="done"){stage=null;filter="live";myOnly=false}
+  $("myBtn").click()
+ };
+ $("gFilters").onclick=()=>$("focusFilter").click();
+ $("gToolsMore").onclick=()=>{
+  const on=document.body.classList.toggle("gToolsOpen");
+  $("gToolsMore").setAttribute("aria-expanded",String(on))
+ };
+ $("gReset").onclick=()=>{ovReset();render();myWorkTick()};
+}
+// In the job panel, keep the visible project thumbnails in their gallery order.
+function galleryRail(j,fresh){
+ const rail=$("gRail");
+ if(!rail||!window.matchMedia||!rail.querySelector)return;
+ if(empView!==1||!window.matchMedia("(min-width:760px)").matches){changedHTML(rail,"");return}
+ const project=projOf(j),byId=new Map(jobs.filter(x=>!x.deleted&&projOf(x)===project).map(x=>[String(x._id),x]));
+ const cards=new Map([...$("list").querySelectorAll(".sg-job[data-id]")].map(c=>[c.dataset.id,c]));
+ const ids=focusBoard.sgReviewIds().filter(id=>byId.has(id)&&cards.has(id));
+ if(!ids.includes(String(j._id))){changedHTML(rail,"");return}
+ const place=rail.scrollTop;
+ let seen="";
+ const html=ids.map(id=>{
+  const item=byId.get(id),card=cards.get(id),active=item===j;
+  const art=card.querySelector(".cover img"),src=art?.getAttribute("src"),kind=card.dataset.work;
+  const heading=seen===kind?"":'<h3>'+esc(kind)+'</h3>';
+  seen=kind;
+  const label=card.querySelector(".sg-name span")?.textContent||item.items||kind;
+  return heading+'<button type="button" data-g-pick="'+esc(id)+'" aria-pressed="'+active+'"><span class="gThumb">'+
+   (src?'<img alt="" loading="lazy" decoding="async" '+(art.hasAttribute("crossorigin")?'crossorigin="anonymous" ':'referrerpolicy="no-referrer" ')+'src="'+esc(src)+'">':"")+
+   '<span>No preview</span></span><span class="gKey"><b>'+esc(item.no)+'</b> '+esc(ovFloor(item))+'</span><strong>'+esc(label)+'</strong></button>'
+ }).join("");
+ changedHTML(rail,'<div class="gCap">'+esc(project||"Artwork")+'</div><div class="gChoices">'+html+'</div>');
+ rail.scrollTop=place;
+ if(fresh)requestAnimationFrame(()=>{
+  const button=rail.querySelector('[aria-pressed=true]');
+  if(!button||openId!==j._id)return;
+  const r=rail.getBoundingClientRect(),b=button.getBoundingClientRect();
+  if(b.top<r.top+50||b.bottom>r.bottom-10)rail.scrollTop+=b.top-r.top-(r.height-b.height)*.45
+ })
+}
+if(CLEAN&&$("gRail")){
+ const sheet=$("sheet");
+ sheet.addEventListener("input",()=>{if(sheet.dataset.view==="galleryJob")sheet.dataset.gEdited="yes"});
+ $("gRail").addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.hidden=true},true);
+ $("gRail").onclick=e=>{
+  const id=e.target.closest("[data-g-pick]")?.dataset.gPick;
+  if(!id||id===openId||sheet.dataset.view!=="galleryJob")return;
+  if(qpSaving){toast("Please wait for the print record to save.");return}
+  if(sheet.dataset.gEdited==="yes"&&!confirm("Discard your unsaved changes and open this job?"))return;
+  openJob(id);sheet.focus({preventScroll:true})
+ };
+ if(window.matchMedia)window.matchMedia("(min-width:760px)").addEventListener?.("change",()=>{
+   const j=sheet.dataset.view==="galleryJob"&&jobs.find(x=>x._id===openId);
+   if(j)galleryRail(j,true)
+ })
+}
 
 start();
 }
@@ -12166,9 +12537,9 @@ start();
     const panel=front();
     if(panel){
       if(e.key!=="Tab")return;
-      const buttons=stops(panel),first=buttons[0],end=buttons[buttons.length-1];
+      const container=panel===sheet?veil:panel,buttons=stops(container),first=buttons[0],end=buttons[buttons.length-1];
       if(!first){e.preventDefault();focus(panel);return}
-      if(!panel.contains(e.target)||e.target===panel||e.target===(e.shiftKey?first:end)){
+      if(!container.contains(e.target)||e.target===panel||e.target===(e.shiftKey?first:end)){
         e.preventDefault();(e.shiftKey?end:first).focus()
       }
       return;
