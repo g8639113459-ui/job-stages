@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190249">
+<meta name="tjs-build" content="202612190310">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5350,6 +5350,32 @@ body.gallery #dashHome .hd .plate img{width:clamp(91px,8.5vw,106px)}
 </style>
 <style>
 /* Scoped Stock dashboard, leaves every original gallery and report style intact. */
+
+/* Material reference photography. One locally hosted sprite, loaded only on opening Stock. */
+#stockDialog .stk-brand{flex:none;margin-left:auto;display:flex;align-items:center}
+#stockDialog .stk-brand img{display:block;width:clamp(100px,14vw,165px);height:auto;object-fit:contain}
+#stockDialog .stk-photo{display:block;flex:none;aspect-ratio:8/5;background-image:url("./stock-reference-v144.webp");background-size:600% 500%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;background-color:#fff}
+#stockDialog .stk-photo-thumb{width:64px;border:1px solid #e3e8ee;border-radius:8px;overflow:hidden;box-sizing:content-box}
+#stockDialog .stk-ref{margin:0;display:grid;min-width:0;gap:5px}
+#stockDialog .stk-refstage{border:1px solid #e4eaf0;background:#fff;overflow:hidden;border-radius:9px;height:clamp(116px,16vw,174px);display:flex;justify-content:center;align-items:center}
+#stockDialog .stk-refstage .stk-photo{width:clamp(185.6px,25.6vw,278.4px);max-width:100%;height:auto;aspect-ratio:8/5}
+#stockDialog .stk-ref figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#53657b;font-size:11px;line-height:1.35}
+#stockDialog .stk-ref figcaption a{font-weight:700;color:#164f91;text-decoration:underline;text-underline-offset:2px;padding:4px 0}
+#stockDialog .stk-ref-detail{padding:14px;background:#fff;border:1px solid var(--st-line);border-radius:12px}
+#stockDialog .stk-ref-detail .stk-refstage{height:clamp(160px,24vw,270px)}
+#stockDialog .stk-ref-detail .stk-photo{width:clamp(256px,38.4vw,432px)}
+#stockDialog .stk-cards article{align-content:stretch;grid-template-rows:auto auto auto auto 1fr;gap:10px}
+#stockDialog .stk-cards article>button:last-child{align-self:end}
+@media(max-width:650px){
+ #stockDialog .stk-brand img{width:clamp(74px,23vw,110px)}
+ #stockDialog .stk-top h1{font-size:clamp(18px,5.5vw,24px)} 
+ #stockDialog .stk-refstage{height:clamp(135px,40vw,180px)}
+ #stockDialog .stk-refstage .stk-photo{width:clamp(216px,64vw,288px)}
+ #stockDialog .stk-ref-detail .stk-refstage{height:clamp(160px,49vw,220px)}
+ #stockDialog .stk-ref-detail .stk-photo{width:clamp(256px,78.4vw,352px)}
+ #stockDialog .stk-photo-thumb{width:60px}
+}
+
 #stockOpen{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid #c9d7e3;border-radius:10px;background:#eef6f3;color:#126a56;font:750 15px/1.2 var(--ov-sans);white-space:nowrap;cursor:pointer}
 body.gallery #dashHome .hd #stockOpen{margin-left:auto}
 body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
@@ -13676,6 +13702,60 @@ function stockIcon(type){
  const paths={"Printing vinyl":"<rect x='6' y='4' width='12' height='16' rx='3'/><path d='M6 8h12M8 16h8'/>","Lamination":"<path d='M3 8 12 3l9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5'/>","Acrylic":"<path d='M4 7 16 3l4 14-12 4zM8 9l6-2M9 13l6-2'/>","Board":"<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M7 7v10m5-10v10m5-10v10'/>"};
  return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">'+(paths[type]||"<path d='M3 8 12 3l9 5v9l-9 4-9-4zM3 8l9 5 9-5M12 13v8'/>")+'</svg>';
 }
+const stockPhotoRefs={"black":{"name":"Black acrylic sheets","source":"https://www.cutplasticsheeting.co.uk/product/black-extruded-acrylic-html/","x":0.0,"y":0.0},"particle":{"name":"Particle board","source":"https://www.dongstar.com/raw-particle-board-hmr-chipboard-product/","x":20.0,"y":0.0},"3m4157":{"name":"3M overlaminate 4156 / 4157","source":"https://www.dpitechnology.com/products/3m-4156-4157","x":40.0,"y":0.0},"3m1220":{"name":"3M IJ1220 graphic film","source":"https://store.shopping.yahoo.co.jp/signcity-yshop/037390.html","x":60.0,"y":0.0},"canvas":{"name":"Printable cotton canvas roll","source":"https://www.inkjetprintmedia.com/sale-12279353-pigment-dye-inks-inkjet-cotton-canvas-waterproof-matte-surface-360gsm.html","x":80.0,"y":0.0},"clear":{"name":"Clear acrylic sheets","source":"https://www.walglasgroup.com/info/3mm-and-5mm-clear-acrylic-sheet-application-so-102884640.html","x":100.0,"y":0.0},"opal":{"name":"Opal white acrylic","source":"https://mitleeplastics.co.uk/products/5mm-opaque-acrylic-2440mm-x-1220mm","x":0.0,"y":25.0},"frosted":{"name":"Frosted acrylic","source":"https://robertsonplastics.com/collections/frosted-matte","x":20.0,"y":25.0},"mirror":{"name":"Mirror acrylic samples","source":"https://www.etsy.com/listing/1701816172/mirror-acrylic-sheet-3mm-acrylic-gold","x":40.0,"y":25.0},"colour":{"name":"Coloured acrylic samples","source":"https://laminasdeacrilico.mx/","x":60.0,"y":25.0},"acp":{"name":"Aluminium composite panels","source":"https://gelibao.en.made-in-china.com/product/ORHYeZqcEaku/China-Aluminum-Composite-Panel-ACP-Acm-2mm-3mm-4mm-1220-2240-PVDF-PE-Aluminum-Composite-Panels-for-Construction.html","x":80.0,"y":25.0},"foam":{"name":"White PVC foam sheets","source":"https://foamcore.com/collections/palight","x":100.0,"y":25.0},"mdf":{"name":"MDF panels","source":"https://www.canterburytimbers.com.au/products/mdf-sheet-2400-x-1200-x-18mm","x":0.0,"y":50.0},"ply":{"name":"Plywood sheet stack","source":"https://www.e-wood.fr/panneau-contreplaque-bois-bouleau-choix-s-bb-21-mm-bords-droits-21-1525-3050-certifie-fsc-mix-70-1/","x":20.0,"y":50.0},"vinyl":{"name":"White printable vinyl roll","source":"https://m.made-in-china.com/product/Waterproof-Matt-White-Self-Adhesive-Vinyl-Rolls-Printable-Vinyl-with-A4-Sample-1966537785.html","x":40.0,"y":50.0},"vision":{"name":"Perforated window film","source":"https://kgsupplies.com/contra-vision-performance-white-on-black-60-40-perforated-window-film-60-x-150-roll/","x":60.0,"y":50.0},"backlit":{"name":"Translucent backlit print film","source":"https://ntprinting.com/products/white-translucent-backlit-film","x":80.0,"y":50.0},"reflective":{"name":"Prismatic reflective vinyl","source":"https://tienda.suministrosag.mx/cd/categorias/vinil-autoadherible/vinil-autoadherible/vinil-autoadherible-reflejante-grado-ingenieria-61/","x":100.0,"y":50.0},"wallpaper":{"name":"Inkjet printable wallpaper roll","source":"https://inkjetcanvas.en.made-in-china.com/product/BXrmLIpdHVhE/China-Inkjet-Printable-Non-Woven-Wallpaper-Blank-Rolls-Fit-for-Latex-UV-Eco-Solvent-Printing-Machines.html","x":0.0,"y":75.0},"fabric":{"name":"Printable polyester fabric","source":"https://www.tanotis.com/products/hp-light-fabric-60-x-150-roll","x":20.0,"y":75.0},"flex":{"name":"PVC flex banner rolls","source":"https://asianen.en.made-in-china.com/product/RdVtGHTjJpYh/China-PVC-Flex-Banner-Cold-Laminated-Waterproof-Printable-PVC-Vinyl-Flex-Roll-Banner.html","x":40.0,"y":75.0},"frostfilm":{"name":"Frosted glass film roll","source":"https://www.coralbestdeals.store.ro/folie-pentru-geam/https-www-coralbestdeals-store-ro-folie-geam-autoadeziv%C4%83-mat%C4%83-intimitate-protec%C8%9Bie-uv-reutilizabil%C4%83-60x200-cm-html.html","x":60.0,"y":75.0},"stencil":{"name":"Semi-transparent stencil masking film","source":"https://www.ebay.com/itm/302977591084","x":80.0,"y":75.0},"cutfilm":{"name":"Coloured cut vinyl rolls","source":"https://ezedichi.com/shop/category/vinilos-adhesivo-corte-380","x":100.0,"y":75.0},"floorlam":{"name":"Textured anti-slip floor laminate","source":"https://www.sign-in-global.us/products/28056/54in_by_50yd_matte_textured_printable_anti_slip.html","x":0.0,"y":100.0},"avery":{"name":"Avery Dennison printable vinyl roll (brand reference)","source":"https://www.crescersign.com.br/impressao-digital/avery/0-10mm/vinil-adesivo-avery-dennison-0-10","x":20.0,"y":100.0},"matte":{"name":"Clear cold lamination film (material reference)","source":"https://www.depodanucuza.com/urun/laminasyon-folyosu-60-mic","x":40.0,"y":100.0},"gloss":{"name":"Gloss cold lamination roll","source":"https://fr.made-in-china.com/co_zgfortune/product_Long-Durability-Whiteboard-Glossy-Cold-Lamination-Film-for-Digital-Prints-Laminated-Protection_ysurrgihig.html","x":60.0,"y":100.0},"ultra":{"name":"Optically clear vinyl roll","source":"https://www.finecoss.com/products/protech-clear-printable-vinyl","x":80.0,"y":100.0}};
+
+function stockPhotoRef(item){
+ const n=String(item.name||"").toLowerCase().trim(),t=item.type;
+ let key="",label="Material reference";
+ if(t==="Acrylic"){
+  if(/\bblack\b/.test(n))key="black";
+  else if(/\bmirror\b/.test(n))key="mirror";
+  else if(/\bfrost(ed)?\b/.test(n))key="frosted";
+  else if(/\b(clear|transparent)\b/.test(n))key="clear";
+  else if(/\b(white|opal)\b/.test(n))key="opal";
+  else if(/\b(colou?r|colou?red)\b/.test(n))key="colour";
+ }else if(t==="Board"){
+  if(/\b(particle|chipboard)\b/.test(n))key="particle";
+  else if(/\b(acp|acm)\b|composite panel/.test(n))key="acp";
+  else if(/sunboard|sun board|foam board|foamex|sintra/.test(n))key="foam";
+  else if(/\bmdf\b/.test(n))key="mdf";
+  else if(/\bplywood\b|\bply board\b/.test(n))key="ply";
+ }else if(t==="Printing vinyl"){
+  if(/\bij\s*1220\b/.test(n)){key="3m1220";label="Product reference"}
+  else if(/\bavery\b/.test(n)){key="avery";label="Brand reference"}
+  else if(/ultra\s*clear|\bclear\b/.test(n))key="ultra";
+  else if(/one[ -]?way|perforat/.test(n))key="vision";
+  else if(/backlit/.test(n))key="backlit";
+  else if(/reflective/.test(n))key="reflective";
+  else if(/wallpaper/.test(n))key="wallpaper";
+  else if(/canvas/.test(n))key="canvas";
+  else if(/fabric/.test(n))key="fabric";
+  else if(/\bflex\b/.test(n))key="flex";
+  else if(/^(print|printing|white) vinyl$/.test(n))key="vinyl";
+ }else if(t==="Lamination"){
+  if(/\b4157\b/.test(n)){key="3m4157";label="Product reference"}
+  else if(/anti[ -]?slip|floor/.test(n))key="floorlam";
+  else if(/gloss/.test(n))key="gloss";
+  else if(/matte|matt|\bdol\b/.test(n))key="matte";
+ }else if(t==="Cut film"){
+  if(/frost/.test(n))key="frostfilm";
+  else if(/stencil|mask/.test(n))key="stencil";
+  else if(/colou?r|cut vinyl/.test(n))key="cutfilm";
+ }
+ return key&&stockPhotoRefs[key]?{...stockPhotoRefs[key],label}:null;
+}
+function stockSymbol(i){return '<span class="stk-symbol" data-type="'+esc(i.type)+'">'+stockIcon(i.type)+'</span>'}
+function stockPhoto(i,thumb=false){
+ const r=stockPhotoRef(i);
+ if(!r)return stockSymbol(i);
+ return '<span class="stk-photo'+(thumb?' stk-photo-thumb':'')+'" role="img" aria-label="'+esc(r.label+': '+r.name)+'" style="--sx:'+r.x+'%;--sy:'+r.y+'%"></span>';
+}
+function stockPhotoFigure(i,detail=false){
+ const r=stockPhotoRef(i);
+ if(!r)return '<figure class="stk-ref'+(detail?' stk-ref-detail':'')+'"><div class="stk-refstage">'+stockSymbol(i)+'</div><figcaption>Reference photo not available</figcaption></figure>';
+ return '<figure class="stk-ref'+(detail?' stk-ref-detail':'')+'"><div class="stk-refstage">'+stockPhoto(i)+'</div><figcaption><span>'+esc(r.label)+' · not actual stock</span><a href="'+esc(r.source)+'" target="_blank" rel="noopener noreferrer" aria-label="Open photo source for '+esc(i.name)+'">Source ↗</a></figcaption>'+(detail?'<p class="stk-note">Confirm the exact product, finish and thickness against the physical stock.</p>':'')+'</figure>';
+}
+
 function stockValue(v,u){return '<strong>'+esc(stockFmt(v))+'</strong>'+(v===null?'':' <small>'+esc(stockUnitLabel(u))+'</small>')}
 function stockTile(title,v,unit,sub,cls=""){return '<div class="stk-tile '+cls+'"><span>'+esc(title)+'</span><div>'+stockValue(v,unit)+'</div><small>'+esc(sub)+'</small></div>'}
 function stockBlank(label){return '<div class="stk-empty">'+esc(label)+'</div>'}
@@ -13697,7 +13777,7 @@ function stockRender(keep=false){
  const controls='<div class="stk-controls"><label>Project<select id="stockProject"><option value="">All projects</option>'+model.projects.map(p=>'<option value="'+esc(p.name)+'" '+(stockScope===p.name?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></label><label>Material type<select id="stockType"><option value="">All materials</option>'+types.map(t=>'<option '+(t===stockFilter?"selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label><label>Search material<input id="stockSearch" type="search" placeholder="Name or code" value="'+esc(stockSearch)+'"></label><label>Show<select id="stockMode"><option value="used" '+(stockListMode==="used"?"selected":"")+'>Recorded / estimated</option><option value="all" '+(stockListMode==="all"?"selected":"")+'>Full catalog</option></select></label></div>';
  const sumType=(t,u)=>model.items.filter(i=>i.type===t&&i.unit===u).reduce((n,i)=>n+amount(i),0);
  const totalSheets=model.items.filter(i=>i.unit==="sheet").reduce((n,i)=>n+amount(i),0);
- const itemLink=i=>'<button class="stk-material" type="button" data-stock-item="'+esc(i.key)+'"><span class="stk-symbol" data-type="'+esc(i.type)+'">'+stockIcon(i.type)+'</span><span><b>'+esc(i.name)+'</b><small>'+esc(i.type)+' · '+esc(stockUnitLabel(i.unit))+'</small></span></button>';
+ const itemLink=(i,thumb=true)=>'<button class="stk-material" type="button" data-stock-item="'+esc(i.key)+'">'+(thumb?stockPhoto(i,true):stockSymbol(i))+'<span><b>'+esc(i.name)+'</b><small>'+esc(i.type)+' · '+esc(stockUnitLabel(i.unit))+'</small></span></button>';
  const col=(title,v,u,cls="")=>'<div class="stk-cell '+cls+'"><span>'+esc(title)+'</span>'+stockValue(v,u)+'</div>';
  const matrix='<div class="stk-matrix"><div class="stk-matrixhead"><span>Material</span><span>On hand</span><span>Est. artwork need</span><span>Available / short</span><span>Recorded use</span></div>'+rows.map(i=>'<div class="stk-matrixrow">'+itemLink(i)+col("On hand",null,i.unit)+col("Est. artwork need",plan(i)||null,i.unit)+col("Available / short",null,i.unit)+col("Recorded use",amount(i),i.unit,"stk-used")+'</div>').join("")+(rows.length?"":stockBlank("No matching materials. Choose Full catalog to see every material."))+'</div>';
  const history=entries=>'<div class="stk-history">'+entries.map(l=>'<div><div><b>'+esc(l.item)+'</b><small>'+esc(l.project)+' · Job '+esc(l.job)+' · '+esc(stockDate(l.at))+(l.deleted?' · Deleted job':'')+'</small></div><div class="stk-historyqty">'+stockValue(l.qty,l.unit)+(l.waste!==null?'<small>Waste '+esc(stockFmt(l.waste))+'</small>':'')+'</div>'+(l.deleted?"":'<button type="button" data-stock-job="'+esc(l.job)+'">Open job ›</button>')+'</div>').join("")+(entries.length?"":stockBlank("No material use recorded."))+'</div>';
@@ -13705,7 +13785,7 @@ function stockRender(keep=false){
  if(stockTab==="overview"){
   html=alert+'<div class="stk-tiles">'+stockTile("Printing media used",sumType("Printing vinyl","sq ft"),"sq ft","Recorded job material","blue")+stockTile("Lamination used",sumType("Lamination","sq ft"),"sq ft","Separate material, not added to print","teal")+stockTile("Sheets used",totalSheets,"sheet","Boards and acrylic","purple")+stockTile("Unverified stock",null,"","Physical count required","amber")+'</div><div class="stk-section"><div class="stk-heading"><h2>Stock control matrix</h2><small>All recorded jobs in the board</small></div>'+controls+matrix+'<p class="stk-note">— = not known. Estimated artwork need uses only exact catalog matches and measured pre-production artwork; it is not reserved stock. '+missing+' active jobs need material or usage review. Recorded use includes waste; corrections are removed once. Older archived jobs may not be included.</p></div>';
  }else if(stockTab==="materials"){
-  html=alert+(selected?'<div class="stk-heading"><h2>'+esc(selected.name)+'</h2><button data-stock-action="allmaterials" type="button">All materials</button></div><div class="stk-tiles">'+stockTile("Recorded use",amount(selected),selected.unit,selected.type,"blue")+stockTile("Measured waste",selected.rows.some(r=>r.waste!==null&&(!scope||r.project===scope.name))?selected.rows.filter(r=>!scope||r.project===scope.name).reduce((n,r)=>n+(r.waste??0),0):null,selected.unit,"Subset of material used","amber")+stockTile("Waste measured on",selected.rows.filter(r=>r.waste!==null&&(!scope||r.project===scope.name)).reduce((n,r)=>n+r.qty,0)||null,selected.unit,"Only recorded measurements","teal")+stockTile("On hand",null,selected.unit,"Count required")+'</div><div class="stk-section"><h2>Material history</h2>'+history(selected.rows.filter(r=>!scope||r.project===scope.name).sort((a,b)=>String(b.at).localeCompare(String(a.at))))+'</div>':'<div class="stk-section"><h2>Material library</h2>'+controls+'<div class="stk-cards">'+rows.map(i=>'<article>'+itemLink(i)+'<div class="stk-cardnums">'+col("Used",amount(i),i.unit,"stk-used")+col("On hand",null,i.unit)+'</div><small>'+esc(i.code||"Catalog item")+'</small><button type="button" data-stock-item="'+esc(i.key)+'">View usage ›</button></article>').join("")+'</div>'+(rows.length?"":stockBlank("No matching materials."))+'</div>');
+  html=alert+(selected?'<div class="stk-heading"><h2>'+esc(selected.name)+'</h2><button data-stock-action="allmaterials" type="button">All materials</button></div>'+stockPhotoFigure(selected,true)+'<div class="stk-tiles">'+stockTile("Recorded use",amount(selected),selected.unit,selected.type,"blue")+stockTile("Measured waste",selected.rows.some(r=>r.waste!==null&&(!scope||r.project===scope.name))?selected.rows.filter(r=>!scope||r.project===scope.name).reduce((n,r)=>n+(r.waste??0),0):null,selected.unit,"Subset of material used","amber")+stockTile("Waste measured on",selected.rows.filter(r=>r.waste!==null&&(!scope||r.project===scope.name)).reduce((n,r)=>n+r.qty,0)||null,selected.unit,"Only recorded measurements","teal")+stockTile("On hand",null,selected.unit,"Count required")+'</div><div class="stk-section"><h2>Material history</h2>'+history(selected.rows.filter(r=>!scope||r.project===scope.name).sort((a,b)=>String(b.at).localeCompare(String(a.at))))+'</div>':'<div class="stk-section"><h2>Material library</h2>'+controls+'<div class="stk-cards">'+rows.map(i=>'<article>'+stockPhotoFigure(i)+itemLink(i,false)+'<div class="stk-cardnums">'+col("Used",amount(i),i.unit,"stk-used")+col("On hand",null,i.unit)+'</div><small>'+esc(i.code||"Catalog item")+'</small><button type="button" data-stock-item="'+esc(i.key)+'">View usage ›</button></article>').join("")+'</div>'+(rows.length?"":stockBlank("No matching materials."))+'</div>');
  }else if(stockTab==="projects"){
   html='<div class="stk-section"><div class="stk-heading"><h2>Project requirements</h2><small>Active jobs · artwork area is not stock</small></div><div class="stk-projects">'+model.projects.filter(p=>p.jobs||p.used.size).map(p=>'<article><h3>'+esc(p.name)+'</h3><div class="stk-cardnums">'+col("Active jobs",p.jobs*100,"jobs")+col("Artwork area"+(p.missing?"*":""),p.area||null,"sq ft")+'</div><p class="stk-note">'+p.unassigned+' jobs need material / production review'+(p.missing?' · * Missing sizes':'')+'</p><div class="stk-projectlist">'+[...p.used].map(([k,n])=>{const i=model.items.find(o=>o.key===k);return '<div><span>'+esc(i.name)+'</span><b>'+esc(stockFmt(n))+' '+esc(stockUnitLabel(i.unit))+'</b></div>'}).join("")+(!p.used.size?'<small>No recorded material use</small>':'')+'</div><button type="button" data-stock-project="'+esc(p.name)+'">View material matrix ›</button></article>').join("")+'</div></div>'+alert;
  }else if(stockTab==="stores"){
@@ -13719,6 +13799,8 @@ function stockRender(keep=false){
 function stockSetup(){
  const d=document.createElement("dialog");d.id="stockDialog";d.setAttribute("aria-labelledby","stockTitle");
  d.innerHTML='<div class="stk-top"><button type="button" id="stockBack" aria-label="Back to Job Stages">‹ <span>Jobs</span></button><div><h1 id="stockTitle">Stock control</h1><span id="stockLive" role="status">Loading job records</span></div><span class="stk-brand">TACTILE</span></div><nav id="stockTabs" aria-label="Stock views">'+stockTabs.map(([id,name])=>'<button type="button" data-stock-tab="'+id+'" aria-pressed="false">'+name+'</button>').join("")+'</nav><div id="stockBody"></div>';
+ const logo=document.querySelector("#dashHome .plate img");
+ if(logo){const copy=logo.cloneNode(true);copy.removeAttribute("id");copy.alt="Tactile Artworks";d.querySelector(".stk-brand").replaceChildren(copy)}
  document.body.append(d);
  const b=document.createElement("button");b.type="button";b.id="stockOpen";b.title="Stock dashboard";b.setAttribute("aria-label","Open stock dashboard");b.innerHTML=stockIcon("Other")+'<span>Stock</span>';b.onclick=stockOpen;
  const anchor=$("sgSearch")||$("moreBtn");anchor.before(b);
