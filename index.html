@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181625">
+<meta name="tjs-build" content="202612181745">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -3774,6 +3774,20 @@ body.ov-on #list.list .tk.ov-job[data-work]:not(.ov-held){box-shadow:inset 3px 0
 @media(max-width:390px){#qpFilm{grid-template-columns:1fr}#qpUse label{font-size:12px}.qp-row{gap:7px}#qpSave{min-width:80px}}
 
 #doneList{margin:26px 0 8px}#doneList[hidden]{display:none}.done-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#e7f4ec;color:#1f7a4d;font-size:18px}.done-h b{font-size:18px}.done-h small{margin-left:auto;font-size:13px;font-weight:600}.done-grid>*{opacity:.82}
+/* v123 close-out list on done cards (px sizes only, TJS-P1-001) */
+#list .cl4{list-style:none;margin:2px 0 6px;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+#list .cl4 li{margin:0;padding:0;min-width:0}
+#list .cl4 li>button,#list .cl4 li>.cl4-s{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;margin:0;padding:7px 11px;border:1px solid #dce3eb;border-radius:10px;background:#fff;color:#536279;font:650 15px/1.2 Inter,system-ui,sans-serif;text-align:left;letter-spacing:0;box-shadow:none}
+#list .cl4 li>button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#list .cl4 li>button:hover,#list .cl4 li>button:focus-visible{border-color:#1f7a4d;outline:none}
+#list .cl4 i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:2px solid #b9c4d0;border-radius:50%;font:800 13px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:#fff}
+#list .cl4 span{min-width:0;overflow-wrap:anywhere}
+#list .cl4 small{margin-left:auto;padding-left:6px;font-size:12px;font-weight:600;white-space:nowrap;color:inherit}
+#list .cl4 li.on>button,#list .cl4 li.on>.cl4-s{background:#e7f4ec;border-color:#bfe3cd;color:#1f7a4d}
+#list .cl4 li.on i{background:#1f7a4d;border-color:#1f7a4d}
+.done-grid>*:has(.cl4){opacity:1}
+@media(max-width:620px){body.studio.md-cards #list.list .jobs-grid .tk.sg-job .cl4{grid-column:1/-1;grid-row:7;margin:4px 0 0}
+#list .cl4 li>button,#list .cl4 li>.cl4-s{min-height:38px;padding:6px 10px;font-size:14px;gap:8px}}
 /* TJS-P1-001 lock: these rules stay last and win, so a later change cannot blank cards or resize numbers by container units on Safari. */
 #list .tk,#list .focus-card,#list .jobs-grid .focus-card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 </style>
@@ -6853,6 +6867,28 @@ let picTag="",picTagAt=0;
 function siteOf(j){return j.site||{}}
 function snagsOpen(j){return (j.snags||[]).filter(x=>!x.done).length}
 function siteDone(j){return !!j.signoff||j.stage==="Invoiced"}
+/* v123 (Gowtham, 18 Dec): a done job shows four close-out lines, one under the other:
+   Production done (always, the job reached Done), Installation done, Certification done, Invoice done.
+   One tap ticks a line (name + date saved in j.closeout); a tap on a ticked line takes it off.
+   A client sign-off already recorded in the Site box counts as installed and certified. */
+const CL4=[["prod","Production done"],["inst","Installation done"],["cert","Certification done"],["inv","Invoice done"]];
+function closeOf(j){const c=j.closeout||{},so=j.signoff,sd=so?String(so.at||"").slice(0,10):"";
+  const h=(j.history||[]).filter(x=>x&&x.stage==="Invoiced").pop();
+  return{prod:{at:(h&&h.at)||(j.stage==="Invoiced"?j.stageAt:"")||sd,auto:1},
+    inst:c.inst||(so?{at:sd,by:so.by||"",auto:1}:null),
+    cert:c.cert||(so?{at:sd,by:so.name||"",auto:1}:null),
+    inv:c.inv||null}}
+function closeHtml(j){const o=closeOf(j),ed=canWrite!==false;
+  return `<ol class="cl4" aria-label="Close-out for job ${esc(j.no)}">${CL4.map(([k,l])=>{const v=o[k],on=!!v,d=on&&v.at?nice(v.at):"";
+    const inner=`<i aria-hidden="true">${on?"✓":""}</i><span>${esc(l)}</span>${d?`<small>${esc(d)}</small>`:""}`;
+    return `<li class="${on?"on":""}">${k!=="prod"&&ed&&!(v&&v.auto)?`<button type="button" data-cl="${k}" data-clid="${esc(j._id)}" aria-pressed="${on}" title="${on?"Ticked by "+esc(v.by||"")+". Tap to take it off.":"Tap when "+esc(l.toLowerCase())}">${inner}</button>`:`<span class="cl4-s" title="${k==="prod"?"Production finished":on?"From the client sign-off in the Site box":""}">${inner}</span>`}</li>`}).join("")}</ol>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cl]");if(!b||selMode)return;
+  e.stopPropagation();e.preventDefault();
+  const id=b.dataset.clid,k=b.dataset.cl,j=jobs.find(x=>x._id===id);if(!j||canWrite===false)return;
+  const L=(CL4.find(x=>x[0]===k)||[])[1];if(!L||k==="prod")return;
+  (async()=>{const me=await myName();const c=Object.assign({},j.closeout||{});
+    if(c[k]){delete c[k];await write(id,{closeout:c,byName:me},L+" taken off.");toast(`Job ${j.no}: ${L} taken off.`)}
+    else{c[k]={at:today(),by:me,t:new Date().toISOString()};await write(id,{closeout:c,byName:me},L+" ✓");toast(`Job ${j.no}: ${L} ✓`)}})()},true);
 function telHref(p){return "tel:"+String(p||"").replace(/[^\d+]/g,"")}
 function mapHref(s){return s.map&&/^https?:\/\//i.test(s.map)?s.map:(s.addr?MAPS+encodeURIComponent(s.addr):"")}
 function fmtAt(iso){try{const d=new Date(iso);return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}catch(e){return iso||""}}
@@ -11588,8 +11624,8 @@ function card(j,r){
 		<div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}<em class="sg-${tone}" title="${esc(due?nice(due):deadline)}">${esc(badge)}</em></div>
 		<div class="sg-name" title="${esc(description)}"><span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
 		<span class="qtyhi" ${measureLayout(qty?ovN(qty):"",sf?ovN(sf):"")}>${qty||sf?measure(qty,qty===1?"pc":"pcs")+"<i></i>"+measure(sf,"sq ft",true):'<small>Quantity not set</small>'}</span>
-		<div class="sg-stage"><span>${kindIcon(type)}${esc(type)}</span><span>${esc(stageName)}</span></div>
-		<span class="prog" aria-label="${esc(stepLbl(j.stage))}">${trail}</span>
+		${siteDone(j)?closeHtml(j):`<div class="sg-stage"><span>${kindIcon(type)}${esc(type)}</span><span>${esc(stageName)}</span></div>
+		<span class="prog" aria-label="${esc(stepLbl(j.stage))}">${trail}</span>`}
 		${p.tracked?`<span class="focus-log sg-log">${ovN(p.done)}${p.total?" / "+ovN(p.total):""} pcs logged</span>`:""}
 		${next&&canWrite!==false?`<button type="button" class="qm" data-qm="${esc(j._id)}" data-to="${esc(next)}">${esc(action)} ${dashIcon("right",15)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",15)}</button>`}</div>`;
 }
