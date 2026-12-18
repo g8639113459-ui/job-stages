@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612180930">
+<meta name="tjs-build" content="202612181145">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -3791,11 +3791,11 @@ body.studio #sgTop:not([hidden]){position:fixed;z-index:22;display:grid;place-it
 body.studio #list.list{padding-block:0;gap:0;display:block;margin:0;background:none}
 body.studio #list.list .ph{display:block;position:static;padding:0;margin:32px 0 0;border:none;box-shadow:none;background:none;min-width:0}
 body.studio #list.list .ph:first-child{margin-top:var(--sg-gap)}
-body.studio #list.list .ph[data-project-tone] .focus-heading{min-height:128px;border:0;padding:18px 22px;gap:14px;display:flex;align-items:center;box-shadow:none;border-radius:21px;position:relative;isolation:isolate}
-body.studio #list.list .ph[data-project-tone=amazon] .focus-heading{background:#162739}
+body.studio #list.list .ph[data-project-tone] .focus-heading{min-height:112px;border:0;padding:16px 22px;gap:14px;display:flex;align-items:center;box-shadow:none;border-radius:21px;position:relative;isolation:isolate}
+body.studio #list.list .ph[data-project-tone=amazon] .focus-heading{background:#14253b}
 body.studio #list.list .ph[data-project-tone=experian] .focus-heading{background:#342567}
 body.studio #list.list .ph[data-project-tone] .focus-heading::before,body.studio #list.list .ph[data-project-tone] .focus-heading::after{display:none}
-body.studio #list.list .ph .focus-heading .sg-art{position:absolute;inset:auto auto 0 41%;width:28%;height:100%;z-index:-1;pointer-events:none}
+
 body.studio #list.list .ph .focus-heading .focus-project-name{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;flex:1 1 auto;min-width:0;padding:0;margin:0;order:0;overflow-wrap:anywhere}
 body.studio #list.list .ph .focus-heading .focus-project-name h3{font:730 clamp(21px,2.9vw,32px)/1.18 var(--ov-sans);color:white;letter-spacing:-.036em;max-width:100%}
 body.studio #list.list .ph .focus-heading .focus-project-name>span{font:520 clamp(14px,1.72vw,19px)/1.35 var(--ov-sans);color:#e2eaf4;max-width:100%;font-variant-numeric:tabular-nums}
@@ -3819,16 +3819,16 @@ body.studio #stops .sg-tone-1{--sg-tone:#df8e21}
 body.studio #stops .sg-tone-2{--sg-tone:#895bd1}
 body.studio #stops .sg-tone-3{--sg-tone:#0a9482}
 body.studio #stops .sg-tone-4{--sg-tone:#267597}
-body.studio .dash-panel #stops .sg-meter{display:flex;align-items:center;width:100%;grid-column:1/-1;padding:5px 0;background:none;border:0;gap:4px;min-height:20px;cursor:pointer}
-body.studio #stops .sg-meter i{background:var(--sg-tone);height:9px;border-radius:6px;min-width:3px}
-body.studio .dash-panel #stops.stops .stop.sg-step{all:unset;display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;min-width:0;gap:6px;padding:4px clamp(8px,1.1vw,18px);min-height:45px;cursor:pointer;border-radius:10px;position:relative}
-body.studio .dash-panel #stops.stops .stop.sg-step+.sg-step::before{content:"";position:absolute;inset:20% auto 20% 0;width:1px;background:var(--sg-hair)}
-body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child{display:block;color:var(--sg-tone);width:20px;height:20px;flex:none}
-body.studio .dash-panel #stops.stops .stop.sg-step small{all:unset;font:620 clamp(12px,1.35vw,16px)/1.2 var(--ov-sans);color:var(--sg-fade);min-width:0;letter-spacing:-.018em}
-body.studio .dash-panel #stops.stops .stop.sg-step small span{display:inline;position:static;font:inherit;color:inherit}
-body.studio .dash-panel #stops.stops .stop.sg-step small span+span{display:none}
-body.studio .dash-panel #stops.stops .stop.sg-step b{all:unset;font:740 clamp(19px,2.35vw,26px)/1 var(--ov-sans);margin-left:auto;color:var(--sg-navy);font-variant-numeric:tabular-nums}
-body.studio .dash-panel #stops.stops .stop.sg-step:is(:hover,:focus-visible,[aria-pressed=true],.over){box-shadow:inset 0 0 0 2px var(--sg-tone);background:#f4f7fa}
+
+
+
+
+
+
+
+
+
+
 body.studio #list.list .list.jobs-grid{margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 body.studio.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:1150px){body.studio:not(.md-cards) #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -3969,26 +3969,26 @@ body.studio #list.list .ph .focus-heading .focus-project-name h3{font-size:clamp
 body.studio #list.list .ph .focus-heading .focus-project-name>span{font-size:15px}
 body.studio :is(#list.list,section[aria-label=Rule]) .dash-panel{padding:6px 12px;border-radius:14px}
 body.studio .dash-panel #stops.stops{gap:0}
-body.studio .dash-panel #stops.stops .stop.sg-step{padding:4px 9px;gap:5px}
+
 body.studio #list.list .list.jobs-grid{gap:14px}}
 @media(max-width:950px){body.studio #dashHome .hd.wrap{gap:8px}
 body.studio #dashHome .hd :is(#addBtn,#moreBtn){padding:7px 13px;font-size:15px;gap:5px}
 body.studio #dashHome .hd #focusAlerts{gap:4px}
 body.studio #dashHome #focusAlerts button{padding:6px;font-size:14px;gap:4px}
 body.studio #list.list .ph .focus-heading .focus-client{font-size:15px;padding-inline:14px}
-body.studio #list.list .ph .focus-heading .sg-art{left:41%;width:20%}
-body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child{width:17px;height:17px}
-body.studio .dash-panel #stops.stops .stop.sg-step{padding:4px 7px}}
+
+
+}
 @media(max-width:820px){body.studio #dashHome .hd #moreBtn span{display:none}
 body.studio #dashHome .hd #focusAlerts svg{display:none}
-body.studio #list.list .ph .focus-heading .sg-art{opacity:.32}}
+}
 @media(max-width:759px){body.studio #dashHome .hd #addBtn span{display:none}
 body.studio #dashHome .hd :is(#addBtn,#sgSearch,#moreBtn){padding:5px!important;min-width:44px!important;min-height:44px}
 body.studio #list.list .ph .focus-heading .co-logo{width:83px;height:38px}
 body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo){gap:6px 8px}
-body.studio .dash-panel #stops.stops .stop.sg-step small span:first-child{display:none}
-body.studio .dash-panel #stops.stops .stop.sg-step small span+span{display:inline}
-body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child{display:none}}
+
+
+}
 @media(max-width:620px){body.clean.studio{--sg-gap:10px;--sg-head:60px;--sg-pad:14px}
 body.studio #dashHome .hd.wrap{gap:7px}
 body.studio #dashHome .hd .plate{padding-right:6px}
@@ -4005,17 +4005,17 @@ body.studio #list.list .ph[data-project-tone] .focus-heading{padding:12px 13px;g
 body.studio #list.list .ph[data-project-tone] .focus-heading .focus-project-name{grid-area:1/1/2/-1;gap:6px}
 body.studio #list.list .ph .focus-heading .focus-project-name h3{font-size:20px}
 body.studio #list.list .ph .focus-heading .focus-project-name>span{font-size:13px}
-body.studio #list.list .ph .focus-heading .sg-art{opacity:.33;left:59%;width:42%}
+
 body.studio #list.list .ph[data-project-tone] .focus-heading :is(.sg-undated,.focus-deadline){grid-area:2/1;align-items:flex-start;text-align:left;padding:1px 0;justify-self:start;font-size:14px;gap:3px}
 body.studio #list.list .ph .focus-heading .focus-deadline b{font-size:13px}
 body.studio #list.list .ph .focus-heading :is(.focus-options,.focus-client,.focus-deadline){min-height:44px;min-width:44px;border-radius:10px}
-body.studio #list.list .ph .focus-heading .focus-client{grid-area:2/2;gap:6px;padding:5px 12px;font-size:14px}
-body.studio #list.list .ph .focus-heading .focus-options{grid-area:2/3}
+body.studio #list.list .ph .focus-heading .focus-client{grid-area:2/2/3/4;gap:6px;padding:5px 12px;font-size:14px}
+body.studio #list.list .ph .focus-heading .focus-options{grid-area:1/3;align-self:start}
 body.studio :is(#list.list,section[aria-label=Rule]) .dash-panel{padding:5px 6px}
-body.studio #stops .sg-meter i{height:6px}
-body.studio .dash-panel #stops.stops .stop.sg-step{flex-direction:column-reverse;gap:4px;justify-content:center;padding:5px 1px;min-height:48px}
-body.studio .dash-panel #stops.stops .stop.sg-step b{margin:0;font-size:18px}
-body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:clamp(10px,2.9vw,13px)}
+
+
+
+
 body.studio.md-cards #list.list .list.jobs-grid,body.studio #list.list .list.jobs-grid{grid-template-columns:minmax(0,1fr);gap:11px}}
 @media(min-width:621px){body.studio #projs #sg-project-open .co-logo{display:none}}
 @media(max-width:374px){body.clean.studio{--sg-pad:9px}
@@ -4030,10 +4030,10 @@ body.studio #list.list .ph .focus-heading .focus-project-name h3{align-self:init
 body.studio #dashHome .hd .plate{display:inline-flex;align-items:center;flex:none}
 body.studio #dashHome .hd #addBtn{height:46px}
 body.studio #list.list .sg-job .cover:not(.none) img{width:100%;height:100%;object-fit:contain}
-body.studio #list.list .ph .focus-heading:has(.co-logo) .sg-art{opacity:.35;left:49%;width:20%}
+
 body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo) h3{align-self:end}
-body.studio .dash-panel #stops .sg-meter:focus-visible{outline:2px solid #244a96;outline-offset:1px}
-@media(min-width:760px) and (max-width:950px){body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:12px}
+
+@media(min-width:760px) and (max-width:950px){
 body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:142px;--sg-gap:6px}}
 @media(max-height:900px) and (orientation:landscape){body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:144px}
 body.studio #list.list .ph[data-project-tone] .focus-heading{min-height:86px;padding-block:10px}}
@@ -4043,11 +4043,11 @@ body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo)>span
 body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo){grid-template-rows:auto auto;grid-template-columns:64px minmax(0,1fr)}
 body.studio #dashHome .hd .plate{display:flex!important}
 body.studio #dashHome .hd #addBtn{height:44px}
-body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:clamp(10px,2.7vw,12px);letter-spacing:-.035em}}
+}
 @media(max-width:359px){body.studio #dashHome .hd .plate{display:none!important}
-body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:9px}}
-body.studio #list.list .ph .focus-heading .sg-art{max-width:calc(57% - 327px)}
-body.studio #list.list .ph .focus-heading:has(.co-logo) .sg-art{max-width:calc(50% - 330px)}
+}
+
+
 body.studio #list.list .ph .focus-heading .focus-project-name>span{overflow-wrap:normal}
 body.studio #ovSummary .ov-matrix{max-height:min(55vh,520px);overflow:auto;overscroll-behavior:contain}
 body.studio #ovSummary .ov-label{position:sticky;top:0;background:#fff;z-index:1}
@@ -4055,8 +4055,8 @@ body.studio #list.list .ph .focus-heading .focus-deadline:focus-visible{outline:
 body.studio .sg-project[data-p=""] .sgp-mark{letter-spacing:-.025em}
 @media(max-height:790px) and (min-width:760px) and (orientation:landscape){body.studio.md-cards #list.list .jobs-grid .tk.sg-job[data-work]{--sg-cover:124px;--sg-gap:5px}
 body.studio #list.list .ph[data-project-tone] .focus-heading{min-height:78px;padding-block:8px}}
-@media(max-width:620px){body.studio #list.list .ph .focus-heading .sg-art,body.studio #list.list .ph .focus-heading:has(.co-logo) .sg-art{max-width:44%}}
-@media(max-width:400px){}
+
+
 
 </style>
 <style id="studio-views">
@@ -4353,61 +4353,81 @@ html:has(#sg-review[open]),body:has(#sg-review[open]){overflow:hidden}
 
 </style>
 <style id="studio-tabs">
-/* v112 · Visible quantities, upload coverage and production measures */
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(6px,.8vw,14px);align-items:stretch;overflow:visible;position:static;border:0;box-shadow:none;background:transparent;padding:0;margin:var(--sg-gap) 0 0;min-width:0}
-body.studio #sgAllKinds:empty{display:none}
-body.studio #sgAllKinds .job-kinds.sg-kinds{margin:0 0 var(--sg-gap)}
-body.studio .sg-chip{--tone:#192a41}
-body.studio .sg-chip[data-t=Signage]{--tone:#1556ae}
-body.studio .sg-chip[data-t=Graphics]{--tone:#904600}
-body.studio .sg-chip[data-t=Frames]{--tone:#6531a5}
-body.studio .sg-chip[data-t=Frosting]{--tone:#785100}
-body.studio .sg-chip[data-t=Other]{--tone:#116a33}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds .sg-chip.kind-pick[data-t]{all:unset;box-sizing:border-box;grid-column:auto!important;cursor:pointer;display:flex;flex-direction:column;padding:clamp(8px,.87vw,14px);gap:4px;--kind-bg:#fff;--ink:#172940;--muted:#53657b;--track:#e7edf3;--accent:var(--tone);background:var(--kind-bg);border-radius:14px;border:1px solid var(--sg-hair);color:var(--ink);font:570 clamp(13px,1.17vw,15px)/1.23 var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:left}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds .sg-chip.kind-pick[data-t][aria-pressed=true]{--kind-bg:var(--tone);--accent:#fff;--ink:#fff;--muted:#ffffffe8;--track:#ffffff38;border-color:transparent}
+/* v114 · Comparison rows */
+body.studio #list.list .ph .focus-heading .focus-project-name button.sg-reset{all:unset;cursor:pointer;position:relative}
+body.studio #list.list .ph .focus-heading .focus-project-name button.sg-reset:before{content:"";position:absolute;inset:-10px 0}
+body.studio #list.list .ph .focus-heading .focus-project-name button.sg-reset:is(:focus-visible,:hover){text-decoration:underline;outline:1px solid}
+body.studio .dash-panel #stops.stops .stop.sg-step{all:unset;box-sizing:border-box;display:flex;position:relative;align-items:center;gap:6px;min-width:0;cursor:pointer;border-radius:9px;--pad:clamp(7px,1vw,16px);padding:6px var(--pad) 26px}
+body.studio .dash-panel #stops.stops .stop.sg-step+.sg-step:before{content:"";position:absolute;inset:6% auto 6% 0;width:1px;background:var(--sg-hair)}
+body.studio .dash-panel #stops.stops .stop.sg-step:after{content:"";position:absolute;inset:auto var(--pad) 4px;height:7px;border-radius:5px;background:linear-gradient(to right,var(--sg-tone) var(--ratio),#e6edf4 var(--ratio))}
+body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child{display:block;color:var(--sg-tone);width:20px;height:20px;flex:none}
+body.studio .dash-panel #stops.stops .stop.sg-step small{all:unset;font:660 clamp(12px,1.5vw,16px)/1.2 var(--ov-sans);color:#495f7b;letter-spacing:-.02em}
+body.studio .dash-panel #stops.stops .stop.sg-step b{all:unset;font:730 clamp(19px,2.4vw,25px)/1 var(--ov-sans);margin-left:auto;color:var(--sg-navy)}
+body.studio .dash-panel #stops.stops .stop.sg-step:is(:hover,:focus-visible,[aria-pressed=true],.over){box-shadow:inset 0 0 0 2px var(--sg-tone);background:#f4f7fa}
+@media(max-width:1050px){
+body.studio .dash-panel #stops.stops .stop.sg-step svg:first-child,body.studio #list.list .ph .focus-heading .focus-project-name.solo .co-logo{display:none}
+body.studio #list.list .ph .focus-heading .focus-project-name.solo:has(.co-logo){display:flex;align-items:start;gap:6px}
+body.studio #list.list .ph .focus-heading .focus-project-name.solo:has(.co-logo) h3{align-self:start;font-size:clamp(18px,2.8vw,24px)}
+body.studio #list.list .ph .focus-heading .focus-project-name.solo:has(.co-logo)>span{font-size:clamp(13px,1.8vw,16px)}}
+@media(max-width:620px){
+body.studio #list.list .ph .focus-heading .focus-project-name:has(.co-logo) h3{padding-right:37px}
+body.studio #list.list .ph .focus-heading .focus-project-name.solo:has(.co-logo) h3{font-size:clamp(16px,4.9vw,21px)}
+body.studio #list.list .ph .focus-heading .focus-options{background:none;border:0;margin:-9px -6px 0 0}
+body.studio #list.list .ph[data-project-tone] .focus-heading .focus-deadline{flex-direction:row;gap:7px;align-items:center;flex-wrap:wrap}
+body.studio #list.list .ph .focus-heading .focus-deadline svg:first-child{display:block}}
+body.studio #sgAllKinds:empty,.sg-mobile{display:none}
+body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{display:block;overflow:visible;position:static;border:1px solid var(--sg-hair);border-radius:16px;box-shadow:none;background:white;padding:7px 5px;margin:var(--sg-gap) 0 0;min-width:0;--columns:19% 7% 9% 14% 16% 7% 11% 17%;--in:clamp(9px,1vw,17px);--text:clamp(14px,1.77vw,19px);--sub:#455d7b;--sent:#006c61}
+.sg-cols{display:grid;grid-template-columns:var(--columns);row-gap:6px;align-items:center;text-align:right;font:680 max(13px,calc(var(--text)*.85))/1.25 var(--ov-sans);color:var(--sub);padding:0 var(--in) 6px}
+.sg-cols em{font:inherit;grid-column:2/5;background:#e9eff6;color:var(--sg-navy);border-radius:6px;text-align:center;padding:4px}
+.sg-cols em+em{grid-column:6/9;background:#def3ec;color:var(--sent)}
+.sg-cols span:first-of-type{text-align:left}
+.sg-cols span:nth-of-type(5){text-align:center}
+.sg-cols span{grid-row:2}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:var(--columns);align-items:center;width:100%;min-height:clamp(55px,6vw,66px);padding:6px var(--in);--tone:#172b46;--tint:#e9eff6;--kind-bg:var(--tint);color:var(--sg-navy);font:690 var(--text)/1.24 var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:right;box-shadow:inset 0 1px var(--sg-hair)}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Signage]{--tone:#145bb8;--tint:#e6efff}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Graphics]{--tone:#9b4600;--tint:#fff0d4}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Frames]{--tone:#7435b9;--tint:#f3eaff}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Frosting]{--tone:#785100;--tint:#fff5c7}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Other]{--tone:#007053;--tint:#def6ec}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][aria-pressed=true]{background:var(--tint);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--tone),inset 5px 0 var(--tone)}
 body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]:disabled{cursor:default;opacity:.66}
-body.studio :is(#list,#sgAllKinds) :is(.sg-chip[data-t],.sgMoreFilters):is(:hover,:focus-visible,[aria-expanded=true]){outline:2px solid #5081c2;outline-offset:1px}
-.sg-kinds .sg-chip :is(strong,em){display:flex;align-items:baseline;justify-content:space-between;gap:2px 5px;flex-wrap:wrap;font:inherit;color:inherit;min-width:0}
-.sg-kinds .sg-chip strong{align-items:center;justify-content:start;color:var(--accent);font-weight:750;font-size:1.1em;margin-bottom:1px}
-.sg-kinds .sg-chip strong svg{width:1.24em;height:1.24em;flex:none}
-.sg-kinds .sg-chip :is(i,small){font:inherit;color:inherit}
-.sg-kinds .sg-chip strong i{margin-left:auto;font-size:.92em;color:var(--ink)}
-.sg-kinds .sg-chip em:not([class]){font-size:1.05em;font-weight:720}
-.sg-kinds .sg-chip em small{font-size:.85em;font-weight:520}
-.sg-kinds .sg-chip em[class],.sg-kinds .sg-chip em:last-child{font-size:.96em;color:var(--muted);font-weight:560}
-.sg-kinds .sg-chip .sg-up i{color:var(--ink);font-weight:690}
-.sg-kinds .sg-chip .sg-sent{color:var(--accent);font-weight:660}
-.sg-kinds .sg-chip u{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--pct),var(--track) var(--pct));margin:1px 0 2px}
-body.studio .sg-latest{min-width:0;margin:10px 0;display:flex;align-items:center;gap:5px 15px;flex-wrap:wrap;text-align:left}
-body.studio .sg-latest h3{font:750 clamp(18px,2.38vw,26px)/1.2 var(--ov-sans);letter-spacing:-.035em;margin:0;color:var(--sg-navy)}
-body.studio .sg-latest>span{font:500 clamp(13px,1.35vw,16px)/1.3 var(--ov-sans);color:#52647b}
-body.studio .sgMoreFilters{margin-left:auto;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:44px;background:white;border:1px solid var(--sg-hair);border-radius:11px;padding:6px 14px;color:var(--sg-navy);font:680 15px var(--ov-sans)}
-@media(min-width:1031px){body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds:has(>:nth-child(6)){grid-template-columns:minmax(0,1.11fr) repeat(5,minmax(0,1fr))}}
-@media(max-width:1100px) and (min-width:760px),(max-width:389px){body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds .sg-chip.kind-pick[data-t]{padding:7px;gap:4px;font-size:13px}
-.sg-kinds .sg-chip strong,.sg-kinds .sg-chip em:not([class]){gap:3px}
-.sg-kinds .sg-chip strong svg{width:15px;height:15px}
-.sg-kinds .sg-chip em:not([class]){font-size:13px;letter-spacing:-.035em}}
-@media(max-width:1030px){body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds:has(>:nth-child(6)){--cols:3!important}
-.sg-kinds .sg-chip strong svg{width:16px;height:16px}}
-@media(min-width:520px) and (max-width:759px){body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds:has(>:nth-child(5):last-child) .sg-chip.kind-pick[data-t]{grid-column:span 2!important}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds:has(>:nth-child(5):last-child) .sg-chip.kind-pick[data-t]:nth-child(n+4){grid-column:span 3!important}}
-@media(max-width:759px){body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{grid-template-columns:repeat(min(3,var(--cols)),minmax(0,1fr))}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:519px){body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds:has(>:nth-child(odd):last-child) .sg-chip.kind-pick[data-t=""]{grid-column:1/-1!important;display:grid;grid-template-columns:1fr 4px 1fr;column-gap:9px;align-items:center}
-body.studio .sg-chip[data-t=""] u{grid-area:1/2/4/3}
-body.studio .sg-chip[data-t=""] .sg-sent{grid-area:1/3/2/4}
-body.studio .sg-chip[data-t=""] em:last-child{grid-area:2/3/4/4}
-body.studio :is(#list,#sgAllKinds) .job-kinds:has(>:nth-child(odd):last-child) .sg-chip[data-t=""] u{height:100%;background:var(--track);margin:0}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds .sg-chip.kind-pick[data-t]{gap:4px 8px;padding:8px}
-body.studio .sg-latest{margin:6px 0}
-body.studio .sg-latest>span{order:3;width:100%;font-size:12px}}
-@media(max-width:354px),(min-width:760px) and (max-width:900px){.sg-kinds .sg-chip em:not([class]) i{display:flex;flex-direction:column}
-.sg-kinds .sg-chip em:not([class]) i:last-child{align-items:end}}
-@media(max-width:369px){.sg-kinds .sg-chip strong svg{display:none}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds .sg-chip.kind-pick[data-t]{font-size:12px;box-sizing:border-box;padding:7px}}
-#sgAllKinds .sg-chip em:not([class]){font-size:.98em;letter-spacing:-.035em;gap:2px}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]:focus-visible{outline:3px solid #2562cb;outline-offset:-3px}
+@media(hover:hover){body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]:enabled:hover{background:var(--tint)}}
+.sg-chip strong{display:flex;align-items:center;gap:.36em;line-height:1.3;text-align:left;color:var(--tone)}
+.sg-chip strong svg{width:1.8em;height:1.8em;padding:.28em;background:var(--tint);border-radius:.45em;flex:none}
+.sg-chip[aria-pressed=true] strong:after{content:"✓";margin-left:auto;color:white;background:var(--tone);border-radius:50%;font:700 .78em/1.4 system-ui;width:1.4em;flex:none;text-align:center}
+.sg-chip .sg-up{text-align:center;font-size:.95em}
+.sg-up:after{content:"";display:block;width:58%;height:4px;margin:5px auto 0;border-radius:4px;background:linear-gradient(to right,currentColor var(--pct),#e4ecf3 var(--pct))}
+.sg-chip .sg-up~span{color:var(--sent);font-weight:480}
+.sg-chip[data-sent="0"] .sg-up~span{color:var(--sub)}
+.sg-chip:is([data-t=""],[aria-pressed=true]) .sg-up~span{font-weight:680}
+.sg-legend,.sg-latest{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:10px 1px;font:480 clamp(13px,1.35vw,15px)/1.3 var(--ov-sans);color:#455d7b}
+.sg-latest .sg-clear{color:#1556ae;border:0;background:none;font:inherit;cursor:pointer;text-decoration:underline;min-height:44px;margin-left:auto}
+.sg-latest h3{font:720 clamp(16px,2.2vw,21px)/1.25 var(--ov-sans);letter-spacing:-.02em;margin:0;color:var(--sg-navy)}
+body.studio .sgMoreFilters{cursor:pointer;display:flex;align-items:center;gap:7px;min-height:44px;background:white;border:1px solid var(--sg-hair);border-radius:11px;padding:6px 14px;color:var(--sg-navy);font:680 14px var(--ov-sans)}
+@media(max-width:759px){
+body.studio .dash-panel #stops.stops .stop.sg-step{flex-direction:column-reverse;gap:4px;justify-content:flex-end;--pad:4px;padding:16px 1px 3px;text-align:center}
+body.studio .dash-panel #stops.stops .stop.sg-step+.sg-step:before,.sg-cols em,.sg-cols span:nth-of-type(n+5),.sg-up:after,.sg-legend .sg-mobile+span,.sg-legend .sg-note{display:none}
+body.studio .dash-panel #stops.stops .stop.sg-step:after{top:4px;height:5px}
+body.studio .dash-panel #stops.stops .stop.sg-step b{margin:0;font-size:20px}
+body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:clamp(9px,2.97vw,14px);letter-spacing:-.035em}
+body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{--columns:30% 15% 20% 35%;--text:clamp(13px,3.85vw,17px);--in:clamp(6px,2vw,12px);padding-top:9px}
+.sg-cols{row-gap:0;padding-bottom:0}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]{min-height:91px;row-gap:6px;padding-block:8px}
+.sg-cols{padding-bottom:4px}
+.sg-chip strong{grid-column:span 2}
+.sg-chip strong svg{width:1.25em;height:1.25em;background:none;padding:0}
+.sg-chip[aria-pressed=true] strong:after{margin-left:4px}
+.sg-chip .sg-up{grid-area:1/3/2/-1;text-align:right;font-size:.92em}
+.sg-mobile{display:inline}
+.sg-chip>span.sg-mobile,.sg-chip .sg-up~span{color:var(--sub)}
+.sg-chip>span.sg-mobile{font-size:.95em;text-align:left;font-weight:660}
+.sg-legend{justify-content:start;gap:4px 12px;font-size:12px}
+body.studio .sgMoreFilters{font-size:13px;padding-inline:10px;gap:5px}}
+@media(max-width:364px){
+.sg-latest h3{font-size:14px}
+body.studio .sgMoreFilters svg,body.studio #list.list .ph .focus-heading .focus-deadline svg:first-child{display:none}
+body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
 </style>
 </head>
 <body>
@@ -10503,15 +10523,13 @@ function dock(){
 function stageBar(live,n,icons){
 	const stops=$("stops"),total=live.length;
 	const caption=["Design","Pre-check","Production","QC & dispatch","Install & invoice"];
-	const short=["Design","Pre-check","Production","QC","Install"];
-	const meter=n.map((v,i)=>v?`<i style="flex:${v}" class="sg-tone-${i}"></i>`:"").join("");
 	const buttons=STEPS.map(([nm,L],i)=>{
 		const hot=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;
 		const detail=L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ");
-		return `<button type="button" aria-label="${nm}, ${n[i]} jobs${hot?", "+hot+" stuck":""}" class="stop sg-step sg-tone-${i}" data-s="${L[0]}" aria-pressed="${!!stage&&stepIx(stage)===i}" title="${esc(detail)}">
-		${dashIcon(icons[i],20)}<small><span>${caption[i]}</span><span>${short[i]}</span></small><b>${n[i]}</b></button>`;
+		return `<button type="button" aria-label="${nm}, ${n[i]} jobs${hot?", "+hot+" stuck":""}" class="stop sg-step sg-tone-${i}" style="--ratio:${total?n[i]*100/total:0}%" data-s="${L[0]}" aria-pressed="${!!stage&&stepIx(stage)===i}" title="${esc(detail)}">
+		${dashIcon(icons[i],20)}<small>${caption[i]}</small><b>${n[i]}</b></button>`;
 	}).join("");
-	changedHTML(stops,`<button type="button" data-kf="live" class="sg-meter" aria-label="View all ${total} live jobs" title="All ${total} live jobs">${meter}</button>${buttons}`);
+	changedHTML(stops,buttons);
 }
 let finding=false;
 function findJobs(on){
@@ -11038,19 +11056,6 @@ function studioSetup(){
 	window.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(topTick)},{passive:true});
 	topTick();
 }
-function artwork(p){
-	const tone=projectTone(p);
-	if(tone==="amazon"){
-		const waves=Array.from({length:12},(_,i)=>`<path transform="translate(0 ${i*9})" stroke-opacity="${.14+.038*i}" d="M-8 30 C60 84 114 50 160 6 S230 -27 290 -14"/>`).join("");
-		return `<svg class="sg-art" aria-hidden="true" viewBox="0 0 270 134" fill="none" stroke="#ffa91b" stroke-width="1.45" preserveAspectRatio="xMidYMid slice">${waves}</svg>`;
-	}
-	if(tone==="experian")return `<svg class="sg-art" aria-hidden="true" viewBox="0 0 270 134" preserveAspectRatio="xMidYMid slice">
-	<rect x="16" y="95" width="35" height="35" rx="9" fill="#505fba"/><rect x="52" y="26" width="29" height="29" rx="7" fill="#374f9f"/>
-	<rect x="95" y="64" width="66" height="66" rx="16" fill="#7c38a0"/><rect x="173" y="40" width="46" height="46" rx="11" fill="#c3117a"/>
-	<rect x="217" y="4" width="24" height="24" rx="6" fill="#9633a2"/><rect x="209" y="81" width="34" height="34" rx="9" fill="#ec378c"/>
-	<g fill="none" stroke="#b893db" stroke-width="1.7"><rect x="70" y="47" width="39" height="39" rx="8"/><rect x="121" y="107" width="39" height="39" rx="8"/><rect x="184" y="66" width="39" height="39" rx="8"/></g></svg>`;
-	return "";
-}
 function studioKinds(project,keys,counts,totals){
 	const active=ptype||"",aggregate=!project;
 	const partial=totals?.get("")?.missing||totals?.get("")?.noQty;
@@ -11059,24 +11064,25 @@ function studioKinds(project,keys,counts,totals){
 		const chosen=t===active,label=t||"All";
 		const jobs=n=>ovN(n)+(n===1?" job":" jobs");
 		const measure=(v,missing)=>missing?(v?ovN(v)+"*":"—"):ovN(v);
-		const line=(p,a,x,y)=>`<em><i>${measure(p,x)} <small>${p===1?"pc":"pcs"}</small></i><i>${measure(a/100,y)} <small>sq ft</small></i></em>`;
 		const description=`${label}, ${jobs(n)}, ${measure(qty,noQty)} pieces, ${measure(area/100,missing)} sq ft. ${up} of ${n} jobs with uploaded or linked files. ${jobs(sent)} sent to production, ${measure(pq,sentNoQty)} pieces, ${measure(pa/100,sentMissing)} sq ft.`;
 		return `<button type="button" class="kind-pick sg-chip" data-t="${t}" aria-pressed="${chosen}" aria-label="${esc(description)}" data-jobs="${n}" data-pcs="${qty}" data-sqft="${area/100}" data-uploaded="${up}" data-sent="${sent}" data-sentpcs="${pq}" data-sentsqft="${pa/100}"${t&&!n&&!chosen?" disabled":""}>
-			<strong>${kindIcon(t)}${label}<i>${jobs(n)}</i></strong>
-			${line(qty,area,noQty,missing)}
-			<em class="sg-up">Uploaded<i>${ovN(up)} / ${ovN(n)}</i></em>
-			<u aria-hidden="true" style="--pct:${n?100*up/n:0}%"></u>
-			<em class="sg-sent"><i>${ovN(sent)} sent to production</i></em>
-			${line(pq,pa,sentNoQty,sentMissing)}
+			<strong>${kindIcon(t)}${label}</strong>
+			<span class="sg-mobile">Total</span><span>${ovN(n)}</span><span>${measure(qty,noQty)}</span><span>${measure(area/100,missing)}</span>
+			<span class="sg-up" style="--pct:${n?100*up/n:0}%;color:${up<n?"#9c4900":n?"#006c61":"inherit"}"><span class="sg-mobile">Uploaded </span>${ovN(up)} / ${ovN(n)}</span>
+			<span class="sg-mobile">Sent</span><span>${ovN(sent)}</span><span>${measure(pq,sentNoQty)}</span><span>${measure(pa/100,sentMissing)}</span>
 		</button>`;
 	}).join("");
-	const sorted=ovOn&&ovBy!=="upload",search=$("q").value.trim();
-	const title=aggregate?"All projects":search?"Search results":sorted?"Jobs":filter==="done"?"Finished jobs":"Latest jobs";
-	const detail=partial?"* Partial total · — Not recorded":aggregate?"Jobs by type":sorted?"":ovOn&&ovDir===1?"Oldest uploads first":"Newest uploads first";
+	const filtered=stage||myOnly||filter!=="live"||$("q").value.trim();
+	const group=filtered?"Filtered totals":aggregate?"Combined totals":"Project totals";
+	const shown=totals?.get(active)?.n||0;
+	const labels="<span>Jobs</span><span>Pcs</span><span>Sq ft</span>";
+	const cols=`<div class="sg-cols" aria-hidden="true"><em>${group}</em><em>Sent to production</em><span>Category</span>${labels}<span>Uploaded</span>${labels}</div>`;
 	const more=`<button type="button" class="sgMoreFilters" aria-controls="qchips" aria-expanded="${quick}">${$("focusFilter").querySelector("svg").outerHTML}Filters</button>`;
-	const head=`<div class="sg-latest" data-sg-scope="${esc(project)}"><h3>${title}</h3><span>${detail}</span>${more}</div>`;
-	const tabs=`<div class="job-kinds sg-kinds" role="group" aria-label="${esc(project||"All projects")} job types" data-kind-project="${esc(project)}" style="--cols:${keys.length+1}">${chips}</div>`;
-	return aggregate?head+tabs:tabs+head;
+	const head=`<div class="sg-latest" data-sg-scope="${esc(project)}"><h3>${active||(aggregate?"All projects":"All categories")}  /  ${ovN(shown)} job${shown===1?"":"s"} shown</h3>${aggregate&&filtered?'<button type="button" class="sg-clear" data-kf="live">Reset</button>':""}${more}</div>`;
+	const tabs=`<div class="job-kinds sg-kinds" role="group" aria-label="${esc(project||"All projects")} job types" data-kind-project="${esc(project)}">${cols}${chips}</div>`;
+	const unknown=[...(totals?.values()||[])].some(v=>v.noQty&&!v.qty||v.missing&&!v.area||v.sentMissing&&!v.pa||v.sentNoQty&&!v.pq);
+	const note=partial?(totals.get("").noQty?"* Partial total":'* Partial area<span class="sg-note">. Some dimensions are missing.</span>'):"";
+	return tabs+`<div class="sg-legend"><span>${note}${unknown?" · — Missing":""}</span><span>Sent <span class="sg-mobile">= sent to production</span><span>includes QC, dispatch and installation.</span></span></div>`+head;
 }
 
 function filters(q){
@@ -11092,12 +11098,17 @@ function filters(q){
 }
 function projectHeader(p,all,shown,totals){
 	const c=ovCount(all),name=esc(p),hasDate=all.length&&fxwDate(dlOf(p)),d=hasDate?dlOf(p):"",left=hasDate?days(today(),d):Infinity;
-	const extra=shown!==all.length||filter==="done";
-	const fullArea=all.reduce((s,x)=>s+Math.round(jobSft(x.j)*100),0)/100;
+	let area=0,partial=false,noQty=false;
+	for(const {j} of all){
+		const items=j.elements||[],a=Math.round(jobSft(j)*100);
+		area+=a;
+		if(!a||items.some(e=>!(+e.sft||sftOf(e))))partial=true;
+		if(!items.length||items.some(e=>!(+e.qty>0)))noQty=true;
+	}
+	const count=`<b>${all.length}</b> job${all.length===1?"":"s"}`;
 	return `<div class="ph" ${brandAttr(p)} data-co-auto="${esc(p)}">
 		<div class="focus-heading">
-			<div class="focus-project-name">${proj?"":companyMark(p)}<h3>${name}</h3><span><b>${all.length}</b> job${all.length===1?"":"s"}${c.qty?`   /   <b>${ovN(c.qty)}</b> ${c.qty===1?"pc":"pcs"}`:""}${fullArea?`   /   <b>${ovN(fullArea)}</b> sq ft`:""}${extra?` · ${shown} shown`:""}</span></div>
-			${artwork(p)}
+			<div class="focus-project-name${proj?" solo":""}">${companyMark(p)}<h3>${name}</h3><span>${proj?`<button type="button" class="sg-reset" data-kf="live" aria-label="View all ${all.length} live jobs">${count}</button>`:count}${c.qty?`   /   <b>${ovN(c.qty)}${noQty?"*":""}</b> ${c.qty===1?"pc":"pcs"}`:""}${area?`   /   <b>${ovN(area/100)}${partial?"*":""}</b> sq ft`:""}</span></div>
 			${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:`<span class="sg-undated">No deadline</span>`}
 			<button type="button" class="focus-client" data-share="${name}" aria-label="Client link for ${name}" aria-haspopup="dialog">${deskIcon("chain",17)}Client link</button>
 			<button class="focus-options" type="button" data-toggle-project="${name}" aria-expanded="${openProjects.has(p)}" aria-label="Project actions for ${name}" title="Project actions"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
