@@ -1,8 +1,8 @@
-/* Job Stages v114. Keep the existing offline copy, including on an upgrade.
+/* Job Stages v115. Keep the existing offline copy, including on an upgrade.
    Version links, explicit refreshes and outdated copies check the network first.
    The normal, current board still opens instantly. Job data is never cached here. */
 const PAGE="tjs-page-v43",IMG="tjs-img-v1",FONT="tjs-font-v1";
-const MIN_BUILD="202612181145";
+const MIN_BUILD="202612181339";
 const root=new URL("./",self.registration.scope).href;
 const entry=new URL("index.html",root).href;
 const board=url=>{const u=new URL(url);u.search=u.hash="";return u.href===root||u.href===entry};

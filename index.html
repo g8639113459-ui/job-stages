@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612181145">
+<meta name="tjs-build" content="202612181339">
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
 function idle(){var v=document.getElementById("veil");return (!v||v.classList.contains("hide"))&&!document.querySelector("dialog[open]")}
 var lastCheck=0;
@@ -4068,7 +4068,7 @@ body.studio #list :is(.sg-job .cover,.ov-job .ov-photo){cursor:zoom-in}
 body.studio #list .sg-job button.cover.none{cursor:pointer;background:#f5f8fb;width:100%;font:inherit;color:#526178}
 body.studio #list .ov-job button.ov-photo{padding:0}
 body.studio #list .ov-job .ov-photo .ov-blank{width:100%;height:100%;border:none}
-html:has(body.studio dialog:is(#sg-overview,#sg-review)[open]),body.studio:has(dialog:is(#sg-overview,#sg-review)[open]){overflow:hidden;overscroll-behavior:none}
+html:has(body.studio dialog:is(#sg-overview,#sg-review,#sg-drill)[open]),body.studio:has(dialog:is(#sg-overview,#sg-review,#sg-drill)[open]){overflow:hidden;overscroll-behavior:none}
 @media(max-width:1079px){body.studio #dashHome .hd #sgOverview span{display:none}
 body.studio #dashHome .hd #sgOverview{padding:7px}}
 @media(max-width:699px){body.studio #dashHome .hd #sgOverview{display:none}}
@@ -4353,7 +4353,7 @@ html:has(#sg-review[open]),body:has(#sg-review[open]){overflow:hidden}
 
 </style>
 <style id="studio-tabs">
-/* v114 · Comparison rows */
+/* v115 · Compare and focus */
 body.studio #list.list .ph .focus-heading .focus-project-name button.sg-reset{all:unset;cursor:pointer;position:relative}
 body.studio #list.list .ph .focus-heading .focus-project-name button.sg-reset:before{content:"";position:absolute;inset:-10px 0}
 body.studio #list.list .ph .focus-heading .focus-project-name button.sg-reset:is(:focus-visible,:hover){text-decoration:underline;outline:1px solid}
@@ -4376,14 +4376,13 @@ body.studio #list.list .ph .focus-heading .focus-options{background:none;border:
 body.studio #list.list .ph[data-project-tone] .focus-heading .focus-deadline{flex-direction:row;gap:7px;align-items:center;flex-wrap:wrap}
 body.studio #list.list .ph .focus-heading .focus-deadline svg:first-child{display:block}}
 body.studio #sgAllKinds:empty,.sg-mobile{display:none}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{display:block;overflow:visible;position:static;border:1px solid var(--sg-hair);border-radius:16px;box-shadow:none;background:white;padding:7px 5px;margin:var(--sg-gap) 0 0;min-width:0;--columns:19% 7% 9% 14% 16% 7% 11% 17%;--in:clamp(9px,1vw,17px);--text:clamp(14px,1.77vw,19px);--sub:#455d7b;--sent:#006c61}
+body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{display:block;overflow:visible;position:static;border:1px solid var(--sg-hair);border-radius:16px;box-shadow:none;background:white;padding:7px 5px;margin:10px 0 0;min-width:0;--columns:20% 8% 8% 9% 19% 18% 18%;--in:clamp(9px,1vw,17px);--text:clamp(14px,1.77vw,19px);--sub:#455d7b;--sent:#006c61}
 .sg-cols{display:grid;grid-template-columns:var(--columns);row-gap:6px;align-items:center;text-align:right;font:680 max(13px,calc(var(--text)*.85))/1.25 var(--ov-sans);color:var(--sub);padding:0 var(--in) 6px}
-.sg-cols em{font:inherit;grid-column:2/5;background:#e9eff6;color:var(--sg-navy);border-radius:6px;text-align:center;padding:4px}
-.sg-cols em+em{grid-column:6/9;background:#def3ec;color:var(--sent)}
-.sg-cols span:first-of-type{text-align:left}
-.sg-cols span:nth-of-type(5){text-align:center}
+.sg-cols em{font:inherit;grid-column:2/5;background:#e3eefd;color:#1858ae;margin-right:6px;border-radius:6px;text-align:center;padding:4px}
+.sg-cols em+em{grid-column:5/8;margin:0 0 0 6px;background:#def3ec;color:var(--sent)}
+.sg-cols span:first-of-type{text-align:left;justify-self:start;white-space:nowrap}
 .sg-cols span{grid-row:2}
-body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:var(--columns);align-items:center;width:100%;min-height:clamp(55px,6vw,66px);padding:6px var(--in);--tone:#172b46;--tint:#e9eff6;--kind-bg:var(--tint);color:var(--sg-navy);font:690 var(--text)/1.24 var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:right;box-shadow:inset 0 1px var(--sg-hair)}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:var(--columns);align-items:center;width:100%;min-height:clamp(55px,6vw,66px);padding:6px var(--in);--tone:#172b46;--tint:#e9eff6;--kind-bg:var(--tint);color:var(--sg-navy);font:540 var(--text)/1.24 var(--ov-sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:right;box-shadow:inset 0 1px var(--sg-hair)}
 body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Signage]{--tone:#145bb8;--tint:#e6efff}
 body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Graphics]{--tone:#9b4600;--tint:#fff0d4}
 body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t][data-t=Frames]{--tone:#7435b9;--tint:#f3eaff}
@@ -4395,39 +4394,94 @@ body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]:focus-visible{outl
 @media(hover:hover){body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]:enabled:hover{background:var(--tint)}}
 .sg-chip strong{display:flex;align-items:center;gap:.36em;line-height:1.3;text-align:left;color:var(--tone)}
 .sg-chip strong svg{width:1.8em;height:1.8em;padding:.28em;background:var(--tint);border-radius:.45em;flex:none}
-.sg-chip[aria-pressed=true] strong:after{content:"✓";margin-left:auto;color:white;background:var(--tone);border-radius:50%;font:700 .78em/1.4 system-ui;width:1.4em;flex:none;text-align:center}
-.sg-chip .sg-up{text-align:center;font-size:.95em}
-.sg-up:after{content:"";display:block;width:58%;height:4px;margin:5px auto 0;border-radius:4px;background:linear-gradient(to right,currentColor var(--pct),#e4ecf3 var(--pct))}
-.sg-chip .sg-up~span{color:var(--sent);font-weight:480}
-.sg-chip[data-sent="0"] .sg-up~span{color:var(--sub)}
-.sg-chip:is([data-t=""],[aria-pressed=true]) .sg-up~span{font-weight:680}
 .sg-legend,.sg-latest{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:10px 1px;font:480 clamp(13px,1.35vw,15px)/1.3 var(--ov-sans);color:#455d7b}
-.sg-latest .sg-clear{color:#1556ae;border:0;background:none;font:inherit;cursor:pointer;text-decoration:underline;min-height:44px;margin-left:auto}
 .sg-latest h3{font:720 clamp(16px,2.2vw,21px)/1.25 var(--ov-sans);letter-spacing:-.02em;margin:0;color:var(--sg-navy)}
 body.studio .sgMoreFilters{cursor:pointer;display:flex;align-items:center;gap:7px;min-height:44px;background:white;border:1px solid var(--sg-hair);border-radius:11px;padding:6px 14px;color:var(--sg-navy);font:680 14px var(--ov-sans)}
 @media(max-width:759px){
 body.studio .dash-panel #stops.stops .stop.sg-step{flex-direction:column-reverse;gap:4px;justify-content:flex-end;--pad:4px;padding:16px 1px 3px;text-align:center}
-body.studio .dash-panel #stops.stops .stop.sg-step+.sg-step:before,.sg-cols em,.sg-cols span:nth-of-type(n+5),.sg-up:after,.sg-legend .sg-mobile+span,.sg-legend .sg-note{display:none}
 body.studio .dash-panel #stops.stops .stop.sg-step:after{top:4px;height:5px}
 body.studio .dash-panel #stops.stops .stop.sg-step b{margin:0;font-size:20px}
 body.studio .dash-panel #stops.stops .stop.sg-step small{font-size:clamp(9px,2.97vw,14px);letter-spacing:-.035em}
-body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{--columns:30% 15% 20% 35%;--text:clamp(13px,3.85vw,17px);--in:clamp(6px,2vw,12px);padding-top:9px}
-.sg-cols{row-gap:0;padding-bottom:0}
-body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]{min-height:91px;row-gap:6px;padding-block:8px}
-.sg-cols{padding-bottom:4px}
-.sg-chip strong{grid-column:span 2}
+body.studio .dash-panel #stops.stops .stop.sg-step+.sg-step:before,.sg-cols em,.sg-cols span:nth-of-type(n+5){display:none}
+body.studio :is(#list,#sgAllKinds) .job-kinds.sg-kinds{--columns:18% 26% 27% 29%;--text:clamp(13px,3.76vw,17px);--in:clamp(6px,2vw,12px);padding-top:8px}
+.sg-cols{row-gap:0;padding-bottom:4px}
+body.studio :is(#list,#sgAllKinds) .sg-kinds .sg-chip[data-t]{min-height:80px;row-gap:5px;padding-block:7px}
+.sg-chip strong{grid-column:1/-1}
 .sg-chip strong svg{width:1.25em;height:1.25em;background:none;padding:0}
-.sg-chip[aria-pressed=true] strong:after{margin-left:4px}
-.sg-chip .sg-up{grid-area:1/3/2/-1;text-align:right;font-size:.92em}
-.sg-mobile{display:inline}
-.sg-chip>span.sg-mobile,.sg-chip .sg-up~span{color:var(--sub)}
-.sg-chip>span.sg-mobile{font-size:.95em;text-align:left;font-weight:660}
-.sg-legend{justify-content:start;gap:4px 12px;font-size:12px}
+.sg-mobile{display:inline;font-weight:580;text-align:left;color:var(--sub);font-size:.92em}
+.sg-chip strong .sg-mobile{margin-left:auto;font-weight:500}
+.sg-legend{justify-content:start;gap:4px 10px;font-size:12px}
 body.studio .sgMoreFilters{font-size:13px;padding-inline:10px;gap:5px}}
 @media(max-width:364px){
 .sg-latest h3{font-size:14px}
 body.studio .sgMoreFilters svg,body.studio #list.list .ph .focus-heading .focus-deadline svg:first-child{display:none}
 body.studio #list.list .ph .focus-heading .focus-client{padding:5px 8px}}
+.sg-progress{margin-top:var(--sg-gap);scroll-margin-top:10px;font-family:var(--ov-sans);color:var(--sg-navy);font-variant-numeric:tabular-nums}
+.sg-progress .sc-0{color:var(--sg-navy)}
+.sg-progress .sc-1{color:#006758}
+.sg-progress .sc-2{color:#984200;font-weight:710}
+.sg-chip:is([data-t=""],[aria-pressed=true]) span:not(.sg-mobile){font-weight:730}
+.sg-chip .sc-2.sg-zero{color:var(--sub);font-weight:600}
+.sg-chip[data-t=""]:not([aria-pressed=true]){background:#f5f8fb}
+.sg-chip strong:after,.sg-fold:after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 6px 0 auto;flex:none}
+.sg-chip[aria-pressed=true] strong:after,.sg-fold[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
+.sg-focus,.sg-progress>.sg-fold{background:#fff;border:1px solid var(--sg-hair);border-radius:16px}
+.sg-focus{padding:0 11px}
+.sg-fold,.sg-split button,.sg-handoff button{background:none;padding:0;border:none;cursor:pointer;letter-spacing:-.02em;font:inherit}
+.sg-progress .sg-fold{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px;--kind-bg:#fff;color:var(--sg-navy);font-size:clamp(16px,1.7vw,20px);font-weight:740;text-align:left}
+.sg-progress>.sg-fold{padding:8px 15px;font-size:16px;color:#1858ae}
+.sg-fold svg{width:1.3em;height:1.3em;flex:none}
+.sg-fold span,.sg-fold small{font-weight:530;font-size:.83em;color:var(--sg-fade)}
+.sg-fold small{margin-left:auto}
+.sg-fold[aria-expanded=true]:after{margin-left:4px}
+.sg-splits{display:grid;grid-template-columns:41fr 59fr;gap:11px}
+.sg-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;padding:13px 6px 11px;color:#165ab6;background:#edf4fe;border-radius:12px;row-gap:12px}
+.sg-split+.sg-split{color:#00675c;background:#e4f6ef}
+.sg-split div,.sg-split i{grid-column:1/-1;margin:0 9px}
+.sg-split div{display:flex;align-items:center;justify-content:space-between;font-size:clamp(17px,1.95vw,21px);font-weight:720}
+.sg-split small{font-size:.82em}
+.sg-split i{height:8px;border-radius:5px;background:linear-gradient(to right,currentColor var(--fill),#1a405b24 var(--fill))}
+.sg-split button{min-height:54px;line-height:1.3;font-size:clamp(14px,1.56vw,16px);font-weight:650;min-width:0}
+.sg-split button+button{border-left:1px solid #396f8d38}
+.sg-split button b{display:block;font:745 clamp(21px,2.65vw,32px)/1.25 var(--ov-sans);overflow-wrap:anywhere;letter-spacing:-.034em;margin-top:6px}
+.sg-handoff{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px}
+.sg-handoff button{min-height:44px;color:#345574;font-size:clamp(13px,1.58vw,16px);font-weight:630}
+.sg-handoff button span{font-weight:490}
+.sg-progress button:focus-visible,.sd-list button:focus-visible{outline:3px solid #2861b7;outline-offset:-3px}
+@media(hover:hover){.sg-split button:hover,.sg-fold:hover,.sd-list button:hover{background:#26455a0b}.sg-handoff button:hover{text-decoration:underline}}
+@media(min-width:760px){
+.sg-chip strong{padding-right:4px}
+.sg-chip span:nth-last-child(3),.sg-cols span:nth-last-child(3){margin-left:10px;border-left:1px solid #c9d6df}}
+@media(max-width:759px){
+.sg-chip strong:after{margin-left:7px}
+.sg-splits{grid-template-columns:1fr;gap:7px}
+.sg-focus{padding:0 7px}
+.sg-focus .sg-fold{min-height:46px;padding:4px;gap:6px}
+.sg-split{grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 3px;gap:3px 0;position:relative}
+.sg-split div{font-size:15px;margin:0 6px}
+.sg-split i{position:absolute;top:13px;left:42px;right:117px;height:6px}
+.sg-split i[data-unknown]{display:none}
+.sg-split button{font-size:13px;min-height:45px}
+.sg-split button b{margin-top:1px;font-size:clamp(16px,4.72vw,22px)}
+.sg-handoff button{font-size:clamp(12px,3.4vw,14px)}
+.sg-handoff button span{display:none}
+.sg-cols span:first-of-type{font-size:12px}}
+@media(max-width:365px){
+.sg-focus .sg-fold{gap:5px;font-size:14px}
+.sg-handoff{justify-content:space-around}
+.sg-handoff button{font-size:11.5px}
+.sg-cols span:first-of-type{font-size:11px}}
+#sg-drill{padding:0;border:0;width:min(640px,96vw);margin:auto;max-height:85vh;background:#fff;color:#14253b;border-radius:18px;font:15px/1.4 Inter,system-ui,sans-serif;overscroll-behavior:contain}
+#sg-drill::backdrop{background:#101f35a6}
+.sd-head{position:sticky;top:0;background:#14253b;color:white;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sd-head h2{color:white;font:700 19px/1.3 Inter,system-ui,sans-serif;margin:0}
+.sd-head button{background:white;color:#14253b;border:none;padding:0 16px;min-height:44px;border-radius:10px;cursor:pointer;font:inherit;font-weight:700}
+.sd-list{padding:14px 16px;overflow-wrap:anywhere}
+.sd-list p{font-weight:700;margin:0 0 4px}
+.sd-list small{display:block;margin:3px 0;color:#52647a;font-size:13px}
+.sd-list>small{margin-bottom:13px}
+.sd-list button{display:flex;align-items:center;width:100%;gap:10px;justify-content:space-between;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:58px;padding:11px 0;border:0;border-top:1px solid #d9e1eb;background:none}
+.sd-list strong{font-variant-numeric:tabular-nums;text-align:right;flex:none;max-width:40%;color:#00675c}
 </style>
 </head>
 <body>
@@ -4562,7 +4616,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 function teamKey(){let k="";const m=/[#&]k=([A-Za-z0-9]+)/.exec(location.hash||"");if(m){k=m[1];try{localStorage.setItem("tjs_key",k)}catch(e){}}if(!k){try{k=localStorage.getItem("tjs_key")||""}catch(e){}}return k}
-function showLocked(){try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
+function showLocked(){$("sg-drill")?.close();try{localStorage.removeItem("tjs_state");localStorage.removeItem("tjs_cache")}catch(e){}jobs=[];const L=$("list");if(L)L.innerHTML=`<div class="lock"><b>This board is for the Tactile team.</b>Open it from the team link or scan the team QR code.</div>`;try{sync(false,"Team link needed")}catch(e){}}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
@@ -4611,7 +4665,7 @@ function wirePicker(id){const s=$(id),i=$(id+"New"),hn=$(id+"Hint");if(!s)return
 function readProj(id){const s=$(id);if(!s||!s.value)return{err:"Pick the project from the list."};if(s.value!=="__new")return{p:s.value};
   const v=$(id+"New").value.trim().replace(/\s+/g," ");if(!v)return{err:"Type the new project name."};
   const m=projLike(v);if(m)return{err:`"${v}" looks like the existing project "${m}". Tap Use ${m}, or change the name.`};return{p:v}}
-function setProj(p){proj=p;try{p?localStorage.setItem("tjs_proj",p):localStorage.removeItem("tjs_proj")}catch(e){}}
+function setProj(p){sgFold=false;proj=p;try{p?localStorage.setItem("tjs_proj",p):localStorage.removeItem("tjs_proj")}catch(e){}}
 
 
 /* v70: five steps. Each step holds one or more of the 10 stages; one tap moves a job to the next step. */
@@ -4720,7 +4774,8 @@ const identityAssets={"google":"data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS
 const companySites={google:"google.com",amazon:"amazon.com",experian:"experian.com",microsoft:"microsoft.com"};
 const companyPalette={google:"4285f4.fbbc05",amazon:"232f3e.ff9900",experian:"1d4f91.e80070",microsoft:"00adef.80cc28"};
 // Name -> public file slug, sourced from github.com/gilbarbara/logos (logos.json).
-const companyFiles={"net":"dotnet","100tb":"100tb","500px":"500px","activecampaign":"active-campaign","activeloop":"activeloop","adobe":"adobe","adobeaftereffects":"adobe-after-effects","adobeanimate":"adobe-animate","adobedreamweaver":"adobe-dreamweaver","adobeillustrator":"adobe-illustrator","adobeincopy":"adobe-incopy","adobeindesign":"adobe-indesign","adobelightroom":"adobe-lightroom","adobephotoshop":"adobe-photoshop","adobepremiere":"adobe-premiere","adobexd":"adobe-xd","adonis":"adonisjs","adroll":"adroll","adyen":"adyen","aerogear":"aerogear","aerospike":"aerospike","aha":"aha","aider":"aider","airbnb":"airbnb","airbrake":"airbrake","airbyte":"airbyte","airflow":"airflow","airtable":"airtable","aix":"aix","akamai":"akamai","akka":"akka","alfresco":"alfresco","algolia":"algolia","alpinejs":"alpinejs","altair":"altair","amazonbedrock":"aws-bedrock","amazonchime":"amazon-chime","amazonconnect":"amazon-connect","amd":"amd","americanexpress":"amex","amp":"amp","ampersandjs":"ampersand","amplication":"amplication","amplitude":"amplitude","analog":"analog","android":"android","angellist":"angellist","angular":"angular","ansible":"ansible","antdesign":"ant-design","anthropic":"anthropic","antigravity":"antigravity","apacheaurora":"apache-aurora","apachecamel":"apache-camel","apachecloudstack":"apache-cloudstack","apachehttp":"apache-http","apachesedona":"apache-sedona","apachesoftwarefoundation":"apache-software-foundation","apachetomcat":"tomcat","apiary":"apiary","apidog":"apidog","apify":"apify","apollo":"apollostack","apostrophe":"apostrophe","appcenter":"appcenter","appbase":"appbaseio","appcircle":"appcircle","appcode":"appcode","appdynamics":"appdynamics","appium":"appium","apple":"apple","appleiosappstore":"apple-app-store","applepay":"apple-pay","applitools":"applitools","appsignal":"appsignal","apptentive":"apptentive","appveyor":"appveyor","appwrite":"appwrite","arangodb":"arangodb","arc":"arc","architect":"architect","archlinux":"archlinux","arduino":"arduino","argo":"argo","arm":"arm","armory":"armory","asana":"asana","asciidoctor":"asciidoctor","assembla":"assembla","astro":"astro","astronomer":"astronomer","asyncapi":"async-api-icon","atlassian":"atlassian","atom":"atom","atomic":"atomic","atomico":"atomicojs-icon","aurelia":"aurelia","auth0":"auth0","authy":"authy","autoit":"autoit","autoprefixer":"autoprefixer","ava":"ava","awesome":"awesome","aws":"aws","awsamplify":"aws-amplify","awsapigateway":"aws-api-gateway","awsappmesh":"aws-app-mesh","awsappflow":"aws-appflow","awsappsync":"aws-appsync","awsathena":"aws-athena","awsaurora":"aws-aurora","awsbackup":"aws-backup","awsbatch":"aws-batch","awscertificatemanager":"aws-certificate-manager","awscloudformation":"aws-cloudformation","awscloudfront":"aws-cloudfront","awscloudsearch":"aws-cloudsearch","awscloudtrail":"aws-cloudtrail","awscloudwatch":"aws-cloudwatch","awscodebuild":"aws-codebuild","awscodecommit":"aws-codecommit","awscodedeploy":"aws-codedeploy","awscodepipeline":"aws-codepipeline","awscodestar":"aws-codestar","awscognito":"aws-cognito","awsconfig":"aws-config","awsdocumentdb":"aws-documentdb","awsdynamodb":"aws-dynamodb","awsec2elasticcomputecloud":"aws-ec2","awsecselasticcontainerservice":"aws-ecs","awsekselastickubernetesservice":"aws-eks","awselasticbeanstalk":"aws-elastic-beanstalk","awselasticache":"aws-elasticache","awselbelasticloadbalancing":"aws-elb","awseventbridge":"aws-eventbridge","awsfargate":"aws-fargate","awsglacier":"aws-glacier","awsglue":"aws-glue","awsiamidentityandaccessmanagement":"aws-iam","awskeyspaces":"aws-keyspaces","awskinesis":"aws-kinesis","awskmskeymanagementservice":"aws-kms","awslakeformation":"aws-lake-formation","awslambda":"aws-lambda","awslightsail":"aws-lightsail","awsmq":"aws-mq","awsmskmanagedstreamingforkafka":"aws-msk","awsneptune":"aws-neptune","awsopensearch":"aws-open-search","awsopworks":"aws-opsworks","awsquicksight":"aws-quicksight","awsrdsrelationaldatabaseservice":"aws-rds","awsredshift":"aws-redshift","awsroute53":"aws-route53","awss3simplestorageservice":"aws-s3","awssecretsmanager":"aws-secrets-manager","awssessimpleemailservice":"aws-ses","awsshield":"aws-shield","awssnssimplenotificationservice":"aws-sns","awssqssimplequeueservice":"aws-sqs","awsstepfunctions":"aws-step-functions","awssystemsmanager":"aws-systems-manager","awstimestream":"aws-timestream","awsvpcvirtualprivatecloud":"aws-vpc","awswafwebapplicationfirewall":"aws-waf","awsxray":"aws-xray","axios":"axios","babel":"babel","backbone":"backbone","backerkit":"backerkit","bakerstreet":"baker-street","balena":"balena","bamboo":"bamboo","basecamp":"basecamp","basekit":"basekit","baseline":"baseline","baseten":"baseten","bash":"bash","batch":"batch","bazel":"bazel","beats":"beats","behance":"behance","bem":"bem","bigpanda":"bigpanda","bing":"bing","biome":"biomejs","bitbar":"bitbar","bitbucket":"bitbucket","bitcoin":"bitcoin","bitnami":"bitnami","bitrise":"bitrise","blender":"blender","blitz":"blitzjs-icon","blocs":"blocs","blogger":"blogger","blossom":"blossom","blueprint":"blueprint","bluesky":"bluesky","bluetooth":"bluetooth","bolt":"bolt","booqable":"booqable","bootstrap":"bootstrap","bosun":"bosun","botanalytics":"botanalytics","bourbon":"bourbon","bower":"bower","brackets":"brackets","brainjs":"brainjs","brandfolder":"brandfolder","brave":"brave","braze":"braze","broadcom":"broadcom","broccoli":"broccoli","brotli":"brotli","browserbase":"browserbase","browserify":"browserify","browserling":"browserling","browserslist":"browserslist","browserstack":"browserstack","browsersync":"browsersync","brunch":"brunch","bubble":"bubble","buck":"buck","buddy":"buddy","buffer":"buffer","bugherd":"bugherd","bugsee":"bugsee","bugsnag":"bugsnag","builder":"builder-io","buildkite":"buildkite","bulma":"bulma","bun":"bun","bunny":"bunny-net","csharpc":"c-sharp","cachet":"cachet","cakephp":"cakephp","calibre":"calibre","campaignmonitor":"campaignmonitor","canjs":"canjs","capacitor":"capacitorjs","capistrano":"capistrano","carbide":"carbide","cardano":"cardano","cartesia":"cartesia","cassandra":"cassandra","centos":"centos","cerebras":"cerebras","certbot":"certbot","ceylon":"ceylon","chai":"chai","chalk":"chalk","chargebee":"chargebee","chartjs":"chartjs","chef":"chef","chevereto":"chevereto","chroma":"chroma","chromatic":"chromatic","chrome":"chrome","chromewebstore":"chrome-web-store","cinder":"cinder","circleci":"circleci","cirrus":"cirrus-ci","claude":"claude","claudecode":"claude-code","clerk":"clerk","clickhouse":"clickhouse","clickup":"clickup","cline":"cline","clio":"clio-lang","clion":"clion","clojure":"clojure","clojurescript":"cljs","close":"close","cloud9":"cloud9","cloudacademy":"cloudacademy","cloudcraft":"cloudcraft","cloudflare":"cloudflare","cloudflareworkers":"cloudflare-workers","cloudinary":"cloudinary","cloudlinux":"cloudlinux","cobalt":"cobalt","cockpit":"cockpit","cocoapods":"cocoapods","coda":"coda","codacy":"codacy","codeclimate":"codeclimate","codesandbox":"codesandbox","codebase":"codebase","codebeat":"codebeat","codecademy":"codecademy","codeception":"codeception","codecov":"codecov","codefactor":"codefactor","codeigniter":"codeigniter","codepen":"codepen","coderabbit":"coderabbit","codersrank":"codersrank","coderwall":"coderwall","codesee":"codesee","codex":"codex","codio":"codio","codium":"codium","coffeescript":"coffeescript","cohere":"cohere","commitizen":"commitizen","compass":"compass","componentkit":"componentkit","compose":"compose","composemultiplatform":"compose-multiplatform","composer":"composer","composio":"composio","conan":"conan-io","concourse":"concourse","concretecms":"concretecms","conda":"conda","confluence":"confluence","consul":"consul","contentful":"contentful","convox":"convox","copyleft":"copyleft","corda":"corda","cordova":"cordova","coreweave":"coreweave","couchbase":"couchbase","couchdb":"couchdb","coursera":"coursera","coveralls":"coveralls","cpanel":"cpanel","craft":"craftcms","crashlytics":"crashlytics","crateio":"crateio","createreactapp":"create-react-app","createjs":"createjs","crewai":"crewai","crossplane":"crossplane","crucible":"crucible","crystal":"crystal","css":"css","cube":"cube","cucumber":"cucumber","curl":"curl","cursor":"cursor","customerio":"customerio","cyclejs":"cyclejs","cypress":"cypress","daily":"daily","dailydev":"dailydev","danfojs":"danfo","dart":"dart","dashlane":"dashlane","datastation":"data-station","databaselabs":"database-labs","databricks":"databricks","datadog":"datadog","datagrip":"datagrip","datasette":"datasette","dataspell":"dataspell","datocms":"datocms","dbt":"dbt","dcos":"dcos","debian":"debian","deepgram":"deepgram","deepinfra":"deepinfra","deepseek":"deepseek","delighted":"delighted","deno":"deno","dependabot":"dependabot","deployhq":"deployhq","derby":"derby","descript":"descript","designernews":"designernews","deviantart":"deviantart","devin":"devin","dgraph":"dgraph","dialogflow":"dialogflow","dify":"dify","digitalocean":"digital-ocean-icon","dimer":"dimer","dinersclub":"dinersclub","discord":"discord","discourse":"discourse","discover":"discover","disqus":"disqus","django":"django","dockbit":"dockbit","docker":"docker","doctrine":"doctrine","docusaurus":"docusaurus","dojo":"dojo","dojotoolkit":"dojo-toolkit","dokploy":"dokploy","dolt":"dolt","dovetail":"dovetail","dreamhost":"dreamhost","dribbble":"dribbble","drift":"drift","drip":"drip","driverjs":"driverjs","drizzle":"drizzle","drizzleorm":"drizzle-orm","drone":"drone","drools":"drools","dropbox":"dropbox","dropmark":"dropmark","dropzone":"dropzone","drupal":"drupal","dspy":"dspy","duckdb":"duckdb","duckduckgo":"duckduckgo","dyn":"dyndns","dynatrace":"dynatrace","ebanx":"ebanx","eclipse":"eclipse","ecma":"ecma","edgedb":"edgedb","edgio":"edgio","editorconfig":"editorconfig","effect":"effect","effector":"effector","egghead":"egghead","elasticpath":"elasticpath","elasticsearch":"elasticsearch","electron":"electron","element":"element","elementalui":"elemental-ui","elementaryos":"elementary","elevenlabs":"elevenlabs","eleventy":"eleventy","elixir":"elixir","ello":"ello","elm":"elm","elo":"elo","emacs":"emacs","embedly":"embedly","ember":"ember","emmet":"emmet","enact":"enact","engineyard":"engine-yard","envato":"envato","envoy":"envoy","envoyer":"envoyer","eraser":"eraser","erlang":"erlang","esbuild":"esbuild","esdoc":"esdoc","eslint":"eslint","eta":"eta","etcd":"etcd","ethereum":"ethereum","ethers":"ethers","ethnio":"ethnio","eventbrite":"eventbrite","eventsentry":"eventsentry","evergreen":"evergreen","exa":"exa","exedev":"exe-icon","expo":"expo","express":"express","fabric":"fabric","facebook":"facebook","faker":"faker","fal":"fal","falcor":"falcor","falkordb":"falkordb","fastapi":"fastapi","fastify":"fastify","fastlane":"fastlane","fastly":"fastly","fauna":"fauna","feathersjs":"feathersjs","fedora":"fedora","fetch":"fetch","ffmpeg":"ffmpeg","figma":"figma","firebase":"firebase","firecrawl":"firecrawl","firefox":"firefox","fireworks":"fireworks-ai","flannel":"flannel","flarum":"flarum","flask":"flask","flatui":"flat-ui","flattr":"flattr","fleep":"fleep","flickr":"flickr","flight":"flight","flink":"apache-flink-icon","floodio":"floodio","flow":"flow","flowxo":"flowxo","floydhub":"floydhub","flutter":"flutter","flux":"flux","fluxxor":"fluxxor","fly":"fly","fogbugz":"fogbugz","fomo":"fomo","fontawesome":"font-awesome","forest":"forest","forever":"forever","formkeep":"formkeep","fortran":"fortran","foundation":"foundation","foundationdb":"foundationdb","framer":"framer","framework7":"framework7","freeculturalworks":"freedomdefined","freebsd":"freebsd","freedcamp":"freedcamp","fresh":"fresh","front":"frontapp","fuchsia":"fuchsia","galliumos":"galliumos","gameanalytics":"game-analytics","ganache":"ganache","gatsby":"gatsby","geekbot":"geekbot","geetest":"geetest","getyourguide":"getyourguide","ghost":"ghost","giantswarm":"giantswarm","gin":"gin","git":"git","gitboard":"gitboard","github":"github","githubactions":"github-actions","githubcopilot":"github-copilot","gitkraken":"gitkraken","gitlab":"gitlab","gitter":"gitter","gitup":"gitup","glamorous":"glamorous","gleam":"gleam","glimmer":"glimmerjs","glint":"glint","glitch":"glitch","gnome":"gnome","gnu":"gnu","gnunet":"gnu-net","gnupg":"gnupg","gocd":"gocd","godot":"godot","gohorse":"gohorse","goland":"goland","google":"google","google360suite":"google-360suite","googleadmob":"google-admob","googleads":"google-ads","googleadsense":"google-adsense","googleaistudio":"google-aistudio","googleanalytics":"google-analytics","googlebard":"google-bard","googlecalendar":"google-calendar","googlecloud":"google-cloud","googlecloudfunctions":"google-cloud-functions","googlecloudrun":"google-cloud-run","googledatastudio":"google-data-studio","googledevelopers":"google-developers","googledomains":"google-domains","googledrive":"google-drive","googlefit":"google-fit","googlefonts":"google-fonts","googlegemini":"google-gemini","googlegmail":"google-gmail","googlehome":"google-home","googlekeep":"google-keep","googlemaps":"google-maps","googlemarketingplatform":"google-marketing-platform","googlemeet":"google-meet","googleone":"google-one","googleoptimize":"google-optimize","googlepalm":"google-palm","googlepay":"google-pay","googlephotos":"google-photos","googleplay":"google-play","googleplayconsole":"google-play-console","googlesearchconsole":"google-search-console","googletagmanager":"google-tag-manager","googleworkspace":"google-workspace","gradio":"gradio","gradium":"gradium","gradle":"gradle","grafana":"grafana","grails":"grails","grain":"grain-lang","grammarly":"grammarly","graphene":"graphene","graphql":"graphql","grav":"grav","gravatar":"gravatar","graylog":"graylog","gridsome":"gridsome","grok":"grok","grommet":"grommet","groove":"groovehq","groq":"groq","grove":"grove","growthbook":"growth-book","grpc":"grpc","grunt":"grunt","gsap":"gsap","gulp":"gulp","gun":"gunjs","gunicorn":"gunicorn","gusto":"gusto","gwt":"gwt","hack":"hack","hackerone":"hacker-one","hadoop":"hadoop","haiku":"haiku","haml":"haml","hanami":"hanami","handlebars":"handlebars","hapi":"hapi","hardhat":"hardhat","harness":"harness","hashicorp":"hashicorp","hashnode":"hashnode","haskell":"haskell","hasura":"hasura","haxe":"haxe","haxl":"haxl","hbase":"hbase","hcaptcha":"hcaptcha","headlessui":"headlessui","heap":"heap","helm":"helm","helpscout":"helpscout","herdr":"herdr","hermes":"hermes","hermesagent":"hermes-agent","heroku":"heroku","herokuredis":"heroku-redis","hexo":"hexo","hhvm":"hhvm","hibernate":"hibernate","higgsfield":"higgsfield","highcharts":"highcharts","hipercard":"hipercard","homebrew":"homebrew","hono":"hono","hookstate":"hookstate","hootsuite":"hootsuite","hostedgraphite":"hosted-graphite","hostgator":"hostgator","hotjar":"hotjar","hound":"houndci","html5":"html-5","html5boilerplate":"html5-boilerplate","htmx":"htmx","httpie":"httpie","hubspot":"hubspot","huggingface":"hugging-face","huggy":"huggy","hugo":"hugo","hume":"hume","humongous":"humongous","hyper":"hyper","hyperapp":"hyperapp","ibm":"ibm","ieee":"ieee","ietf":"ietf","ifttt":"ifttt","imagemin":"imagemin","imba":"imba","immer":"immer","immutable":"immutable","impala":"impala","importio":"importio","inception":"inceptionlabs","incident":"incident","infer":"infer","inferno":"inferno","influxdb":"influxdata-icon","ink":"ink","insomnia":"insomnia","instagram":"instagram","intel":"intel","intellijidea":"intellij-idea","intercom":"intercom","internetcomputer":"internet-computer-icon","internetexplorer":"internetexplorer","invision":"invision","ionic":"ionic","ios":"ios","iron":"iron","itsalive":"itsalive","jade":"jade","jamstack":"jamstack","jasmine":"jasmine","java":"java","javascriptjs":"javascript","jax":"jax","jcb":"jcb","jekyll":"jekyll","jenkins":"jenkins","jest":"jest","jetbrains":"jetbrains","jetbrainsspace":"jetbrains-space","jfrog":"jfrog","jhipster":"jhipster","jinaai":"jina","jira":"jira","joomla":"joomla","jotai":"jotai","jquery":"jquery","jquerymobile":"jquery-mobile","jruby":"jruby","jsbin":"jsbin","jsdelivr":"jsdelivr","jsdom":"jsdom","jsfiddle":"jsfiddle","json":"json","jsonschema":"json-schema","jsonld":"json-ld","jspm":"jspm","jss":"jss","juju":"juju","julia":"julia","jupyter":"jupyter","jwt":"jwt","kafka":"kafka","kaios":"kaios","kallithea":"kallithea","karma":"karma","katalon":"katalon","kde":"kde","keenio":"keen","kemal":"kemal","keycdn":"keycdn","keydb":"keydb","keystonejs":"keystonejs","kibana":"kibana","kickstarter":"kickstarter","kilo":"kilo","kimi":"kimi","kinto":"kinto","kirby":"kirby","kiro":"kiro","knexjs":"knex","knockout":"knockout","koa":"koa","kong":"kong","kops":"kops","kore":"koreio","kotlin":"kotlin","kraken":"kraken","krakenjs":"krakenjs","ktor":"ktor","kubernetes":"kubernetes","kustomer":"kustomer","lancedb":"lancedb","langchain":"langchain","langfuse":"langfuse","languagetool":"languagetool","laravel":"laravel","lastfm":"lastfm","lateral":"lateral","launchdarkly":"launchdarkly","launchrock":"launchrock","leaflet":"leaflet","leankit":"leankit","lerna":"lerna","less":"less","letscloud":"lets-cloud","letsencrypt":"letsencrypt","leveldb":"leveldb","lexical":"lexical","lift":"liftweb","lighthouse":"lighthouse","lightstep":"lightstep","lighttpd":"lighttpd","linear":"linear","linkedin":"linkedin","linkerd":"linkerd","linode":"linode","linuxmint":"linux-mint","linuxtux":"linux-tux","lit":"lit","litmus":"litmus","livekit":"livekit","llamaindex":"llama-index","loader":"loader","lodash":"lodash","logentries":"logentries","logstash":"logstash","lookback":"lookback","looker":"looker","loom":"loom","loopback":"loopback","losant":"losant","lovable":"lovable","lua":"lua","lucene":"lucene","luma":"luma","lumen":"lumen","madge":"madge","maestro":"maestro","mageia":"mageia","mailchimp":"mailchimp","maildeveloper":"maildeveloper","mailgun":"mailgun","mailjet":"mailjet","malinajs":"malinajs","manjaro":"manjaro","mantine":"mantine","mapbox":"mapbox","mapsme":"maps-me","mapzen":"mapzen","mariadb":"mariadb","marionettejs":"marionette","markdown":"markdown","marko":"marko","marvel":"marvel","mastercard":"mastercard","mastodon":"mastodon","materialui":"material-ui","materialize":"materializecss","matomo":"matomo","matplotlib":"matplotlib","matter":"matter","mattermost":"mattermost","mautic":"mautic","maven":"maven","mcpmodelcontextprotocol":"model-context-protocol-icon","mdn":"mdn","mdx":"mdx","medium":"medium","medusa":"medusa","meilisearch":"meilisearch","mem0":"mem0","memcached":"memcached","memgraph":"memgraph","mention":"mention","mercurial":"mercurial","mermaid":"mermaid","mesos":"mesos","messenger":"messenger","meta":"meta","metaai":"meta-ai","metabase":"metabase","metamask":"metamask","meteor":"meteor","micro":"micro","microcosm":"microcosm","micron":"micron","micropython":"micro-python","microsoft":"microsoft","microsoftazure":"microsoft-azure","microsoftcopilot":"microsoft-copilot","microsoftedge":"microsoft-edge","microsoftonedrive":"microsoft-onedrive","microsoftpowerbi":"microsoft-power-bi","microsoftteams":"microsoft-teams","microsoftwindows":"microsoft-windows","mida":"mida","middleman":"middleman","midjourney":"midjourney","milligram":"milligram","million":"million","milvus":"milvus","mindsdb":"mindsdb","minimax":"minimax","mint":"mint-lang","mio":"mio","miro":"miro","mistio":"mist","mistralai":"mistral-ai","mithril":"mithril","mixmax":"mixmax","mixpanel":"mixpanel","mlab":"mlab","mobx":"mobx","mocha":"mocha","mockflow":"mockflow","modernizr":"modernizr","modx":"modx","momentjs":"momentjs","monday":"monday","monero":"monero","mongodb":"mongodb","mono":"mono","moon":"moon","moonshotai":"moonshot-ai","mootools":"mootools","morpheus":"morpheus","mozilla":"mozilla","mparticle":"mparticle","mps":"mps","mswmockserviceworker":"msw","multipass":"multipass","muse":"meta-muse","mysql":"mysql","n8n":"n8n","naiveui":"naiveui","namecheap":"namecheap","nanonets":"nanonets","nativescript":"nativescript","nats":"nats","neat":"neat","neo4j":"neo4j","neon":"neon","neovim":"neovim","nestjs":"nestjs","netbeans":"netbeans","netflix":"netflix","netlify":"netlify","netwideassemblernasm":"nasm","neverinstall":"neverinstall","newrelic":"new-relic","nextjs":"nextjs","nextflow":"nextflow","nginx":"nginx","ngrok":"ngrok","nhost":"nhost","nightwatchjs":"nightwatch","nim":"nim-lang","nocodb":"nocodb","nodal":"nodal","nodeos":"nodeos","nodesass":"node-sass","nodejs":"nodejs","nodebots":"nodebots","nodemon":"nodemon","nomad":"nomad","notebooklm":"notebook-lm","notion":"notion","noysi":"noysi","npm":"npm","nuclide":"nuclide","nuget":"nuget","numpy":"numpy","nuxt":"nuxt","nvidia":"nvidia","nvm":"nvm","nwjsakanodewebkit":"nodewebkit","oreilly":"oreilly","oauth":"oauth","observable":"observablehq","obsidian":"obsidian","ocaml":"ocaml","octelium":"octelium","octodns":"octodns","octopusdeploy":"octopus-deploy","okta":"okta","olark":"olark","ollama":"ollama","onesignal":"onesignal","openai":"openai","opencollective":"opencollective","opengl":"opengl","opengraph":"open-graph","opensourcehardwareassociation":"oshw","opensourceinitiative":"opensource","openapi":"openapi","opencart":"opencart","openclaw":"openclaw","opencode":"opencode","opencv":"opencv","openframeworks":"openframeworks","openjsfoundation":"openjs-foundation","openlayers":"openlayers","openrouter":"openrouter","opensearch":"opensearch","openshift":"openshift","openstack":"openstack","opentelemetry":"opentelemetry","openzeppelin":"open-zeppelin","opera":"opera","opsgenie":"opsgenie","optimizely":"optimizely","oracle":"oracle","origami":"origami","origin":"origin","ory":"ory","osquery":"osquery","otter":"otter-ai","overloop":"overloop","oxc":"oxc","p5js":"p5js","packer":"packer","pagekit":"pagekit","pagekite":"pagekite","pagerduty":"pagerduty","panda":"pandacss","pandas":"pandas","pangolin":"pangolin","parcel":"parcel","parse":"parse","parsehub":"parsehub","partytown":"partytown","passbolt":"passbolt","passport":"passport","patreon":"patreon","payload":"payload","paypal":"paypal","peer5":"peer5","penpot":"penpot","pepperoni":"pepperoni","percona":"percona","percy":"percy","perfrocks":"perf-rocks","perl":"perl","perplexity":"perplexity","phalcon":"phalcon","phoenix":"phoenix","php":"php","phpstorm":"phpstorm","picocss":"pico-css","pinecone":"pinecone","pinia":"pinia","pinterest":"pinterest","pipecat":"pipecat","pipedream":"pipedream","pipedrive":"pipedrive","pipefy":"pipefy","pixijs":"pixijs","pkg":"pkg","planetscale":"planetscale","planless":"planless","plantuml":"plantuml","plasmic":"plasmic","plasticscm":"plastic-scm","platformio":"platformio","play":"play","playwright":"playwright","pluralsight":"pluralsight","pm2":"pm2","pnpm":"pnpm","pocketbase":"pocket-base","poeditor":"poeditor","polymer":"polymer","postcss":"postcss","postgraphile":"postgraphile","postgresql":"postgresql","posthog":"posthog","postman":"postman","pouchdb":"pouchdb","preact":"preact","precursor":"precursor","prerender":"prerender","prestashop":"prestashop","presto":"presto","prettier":"prettier","prisma":"prisma","prismic":"prismic","processing":"processing","processwire":"processwire","producthunt":"producthunt","productboard":"productboard","progress":"progress","prometheus":"prometheus","promisesa":"promises","proofy":"proofy","protoio":"protoio","protonet":"protonet","protractor":"protractor","prott":"prott","pug":"pug","pulumi":"pulumi","pumpkindb":"pumpkindb","puppet":"puppet","puppeteer":"puppeteer","purescript":"purescript","pushbullet":"pushbullet","pusher":"pusher","pwa":"pwa","pycharm":"pycharm","pydantic":"pydantic","pypi":"pypi","pyscript":"pyscript","python":"python","pytorch":"pytorch","pyup":"pyup","qdrant":"qdrant","qlik":"qlik","qoder":"qoder","qodo":"qodo","qualcomm":"qualcomm","quarkus":"quarkus","quay":"quay","quobyte":"quobyte","quora":"quora","qwen":"qwen-icon","qwencode":"qwen-code","qwik":"qwik","rlanguage":"r-lang","rabbitmq":"rabbitmq","rackspace":"rackspace","radixui":"radix","ragflow":"ragflow","rails":"rails","railway":"railway","ramda":"ramda","raml":"raml","rancher":"rancher","raphal":"raphael","raspberrypi":"raspberry-pi","rax":"rax","react":"react","reactquery":"react-query","reactspring":"react-spring","reactstyleguidist":"react-styleguidist","reactrouter":"react-router","reactivexrxjs":"reactivex","realm":"realm","reapp":"reapp","reasonml":"reasonml","recaptcha":"recaptcha","recoil":"recoil","reddit":"reddit","redhat":"redhat","redis":"redis","redsmin":"redsmin","redux":"redux","reduxobservable":"redux-observable","reduxsaga":"redux-saga","redwoodjs":"redwoodjs","reindex":"reindex","relay":"relay","release":"release","remix":"remix","renovate":"renovatebot","replay":"replay","replit":"replit","requirejs":"require","rescript":"rescript","resend":"resend","restli":"rest-li","retell":"retell","rethinkdb":"rethinkdb","retool":"retool","riak":"riak","rider":"rider","riot":"riot","riscv":"risc-v","risingwave":"risingwave","rocketchat":"rocket-chat","rocksdb":"rocksdb","rockylinux":"rocky-linux","rollbar":"rollbar","rolldown":"rolldown","rollupjs":"rollupjs","ros":"ros","rsa":"rsa","rsmq":"rsmq","rubocop":"rubocop","ruby":"ruby","rubygems":"rubygems","rubymine":"rubymine","rudderstack":"rudderstack","rum":"rum","runable":"runable","runscope":"runscope","runway":"runway","rush":"rush","rust":"rust","rxdb":"rxdb","safari":"safari","sagui":"sagui","sails":"sails","salesforce":"salesforce","sameroom":"sameroom","samsung":"samsung","sanity":"sanity","sap":"sap","sass":"sass","sassdoc":"sass-doc","saucelabs":"saucelabs","scala":"scala","scaleai":"scale-ai","scaledrone":"scaledrone","scribd":"scribd","seaborn":"seaborn","section":"section-icon","segment":"segment","selenium":"selenium","semanticui":"semantic-ui","semanticweb":"semantic-web","semanticrelease":"semantic-release","semaphore":"semaphoreci","senchatouch":"sencha","sendgrid":"sendgrid","seneca":"seneca","sensu":"sensu","sentry":"sentry","sequelize":"sequelize","serverless":"serverless","sherlock":"sherlock","shieldsio":"shields","shipit":"shipit","shogun":"shogun","shopify":"shopify","shortcut":"shortcut-icon","sidekiq":"sidekiq","signal":"signal","signoz":"signoz","sigstore":"sigstore","sinatra":"sinatra","singlestore":"singlestore","sitepoint":"sitepoint","skhynix":"sk-hynix","skaffolder":"skaffolder","sketch":"sketch","skylight":"skylight","skype":"skype","slack":"slack","slides":"slides","slidev":"slidev","slim":"slim","smartling":"smartling","smashingmagazine":"smashingmagazine","snapsvg":"snap-svg","snaplet":"snaplet","snowflake":"snowflake","snowpack":"snowpack","snyk":"snyk","solarwinds":"solarwinds","solid":"solidjs","solidity":"solidity","solr":"solr","sonarcloud":"sonarcloud","sonarlint":"sonarlint","sonarqube":"sonarqube","soundcloud":"soundcloud","sourcegraph":"sourcegraph","sourcetree":"sourcetree","spark":"apache-spark","sparkpost":"sparkpost","speakerdeck":"speakerdeck","speechmatics":"speechmatics","speedcurve":"speedcurve","spidermonkey":"spidermonkey","spinnaker":"spinnaker","splunk":"splunk","spotify":"spotify","spreecommerce":"spree","spring":"spring","sqlite":"sqlite","squarespace":"squarespace","sst":"sst","stabilityai":"stability-ai","stackoverflow":"stackoverflow","stackbit":"stackbit","stackblitz":"stackblitz","stackshare":"stackshare","stately":"stately","statuspage":"statuspage","stdlib":"stdlib","steam":"steam","stencil":"stenciljs","stetho":"stetho","stickermule":"stickermule","stigg":"stigg","stimulus":"stimulus","stitch":"stitch","stoplight":"stoplight","storyblocks":"storyblocks","storyblok":"storyblok","storybook":"storybook","strapi":"strapi","streamlit":"streamlit","strider":"strider","stripe":"stripe","struts":"struts","styleci":"styleci","stylefmt":"stylefmt","stylelint":"stylelint","stylex":"stylex","stylis":"stylis","stylus":"stylus","stytch":"stytch","sublimetext":"sublimetext","subversion":"subversion","sugarss":"sugarss","suno":"suno","supabase":"supabase","superset":"apache-superset","supertokens":"supertokens","surge":"surge","surrealdb":"surrealdb","survicate":"survicate","suse":"suse","susy":"susy","svelte":"svelte","sveltekit":"svelte-kit","svg":"svg","svgator":"svgator","swagger":"swagger","swc":"swc","swift":"swift","swiftype":"swiftype","swimm":"swimm","swr":"swr","symfony":"symfony","sysdig":"sysdig","tableau":"tableau","taiga":"taiga","tailscale":"tailscale","tailwindcss":"tailwindcss","tapcart":"tapcart","taskade":"taskade","tastejs":"tastejs","tauri":"tauri","tavily":"tavily","tealium":"tealium","teamcity":"teamcity","teamgrid":"teamgrid","teamwork":"teamwork","telegram":"telegram","telnyx":"telnyx","temporal":"temporal","tensorflow":"tensorflow","terminal":"terminal","terraform":"terraform","terser":"terser","testcafe":"testcafe","testinglibrary":"testing-library","testlodge":"testlodge","threads":"threads","threejs":"threejs","thymeleaf":"thymeleaf","tidal":"tidal","tigergraph":"tigergraph","tiktok":"tiktok","tnw":"tnw","todoist":"todoist","todomvc":"todomvc","togetherai":"togetherai","toml":"toml","tor":"tor","traackr":"traackr","trac":"trac","traefikproxy":"traefik-proxy","travisci":"travis-ci","treasuredata":"treasuredata","treehouse":"treehouse","trello":"trello","trpc":"trpc","truffle":"truffle","tsnode":"tsnode","tsmc":"tsmc","tsuru":"tsuru","tumblr":"tumblr","tunein":"tunein","tuple":"tuple","turbopack":"turbopack","turbopuffer":"turbopuffer","turborepo":"turborepo","turret":"turret","twilio":"twilio","twitch":"twitch","twitter":"twitter","typeform":"typeform","typeorm":"typeorm","typesafeai":"typesafe-ai","typescript":"typescript","typesense":"typesense","typo3":"typo3","ubuntu":"ubuntu","udacity":"udacity","udemy":"udemy","uikit":"uikit","umu":"umu","unbounce":"unbounce","undertow":"undertow","unionpay":"unionpay","unitjs":"unitjs","unito":"unito","unity":"unity","unjs":"unjs","unocss":"unocss","unrealengine":"unrealengine","upcase":"upcase","upstash":"upstash","upwork":"upwork","usertesting":"user-testing","uservoice":"uservoice","uwsgi":"uwsgi","vaadin":"vaadin","vaddy":"vaddy","vagrant":"vagrant","valkey":"valkey","vapi":"vapi","vault":"vault","vector":"vector","vercel":"vercel","vercelaisdk":"vercel-ai-sdk","verdaccio":"verdaccio","vernemq":"vernemq","vim":"vim","vimeo":"vimeo","visa":"visa","visaelectron":"visaelectron","visualstudio":"visual-studio","visualstudiocode":"visual-studio-code","vite":"viteplus","vitess":"vitess","vitest":"vitest","vivaldi":"vivaldi","vmware":"vmware","void":"void","volar":"volar","vuejs":"vue","vuetify":"vuetifyjs","vueuse":"vueuse","vulkan":"vulkan","vultr":"vultr","vwo":"vwo","w3c":"w3c","waffle":"waffle","wagtail":"wagtail","wakatime":"wakatime","walkme":"walkme","watchman":"watchman","waypoint":"waypoint","wayscript":"wayscript","wearos":"wearos","weave":"weave","weaviate":"weaviate","web3js":"web3js","webassembly":"webassembly","webcomponents":"webcomponents","webdriverio":"webdriverio","webflow":"webflow","webgpu":"webgpu","webhint":"webhint","webhooks":"webhooks","webix":"webix","webkit":"webkit","webmin":"webmin","webpack":"webpack","webplatform":"webplatform","webrtc":"webrtc","websocket":"websocket","webstorm":"webstorm","webtorrent":"webtorrent","weebly":"weebly","weightsbiases":"wandb","whalar":"whalar","whatsapp":"whatsapp","whatwg":"whatwg","wifi":"wifi","wicket":"wicket","wildfly":"wildfly","windicss":"windi-css","wing":"winglang","wire":"wire","wix":"wix","wmr":"wmr","woocommerce":"woocommerce","woopra":"woopra","wordpress":"wordpress","workboard":"workboard","workos":"workos","workplace":"workplace","wpengine":"wpengine","wufoo":"wufoo","xcart":"xcart","xai":"x-ai","xamarin":"xamarin","xampp":"xampp","xata":"xata","xcode":"xcode","xero":"xero","xray":"xray-for-jira","xstate":"xstate","xtend":"xtend","xwiki":"xwiki","yahoo":"yahoo","yaml":"yaml","yammer":"yammer","yandex":"yandex-ru","yarn":"yarn","ycombinator":"ycombinator","yeoman":"yeoman","yii":"yii","youtrack":"youtrack","youtube":"youtube","yugabytedb":"yugabyte","zwave":"zwave","zai":"z-ai","zabbix":"zabbix","zapier":"zapier","zed":"zed","zendframework":"zend-framework","zendesk":"zendesk","zenhub":"zenhub","zeplin":"zeplin","zeroheight":"zeroheight","zig":"zig","zod":"zod","zoho":"zoho","zoom":"zoom","zorinos":"zorin-os","zsh":"zsh","zube":"zube","zulip":"zulip"};
+// Each entry is a name, or name:slug where the two differ.
+const companyFiles=Object.fromEntries("net:dotnet 100tb 500px activecampaign:active-campaign activeloop adobe adobeaftereffects:adobe-after-effects adobeanimate:adobe-animate adobedreamweaver:adobe-dreamweaver adobeillustrator:adobe-illustrator adobeincopy:adobe-incopy adobeindesign:adobe-indesign adobelightroom:adobe-lightroom adobephotoshop:adobe-photoshop adobepremiere:adobe-premiere adobexd:adobe-xd adonis:adonisjs adroll adyen aerogear aerospike aha aider airbnb airbrake airbyte airflow airtable aix akamai akka alfresco algolia alpinejs altair amazonbedrock:aws-bedrock amazonchime:amazon-chime amazonconnect:amazon-connect amd americanexpress:amex amp ampersandjs:ampersand amplication amplitude analog android angellist angular ansible antdesign:ant-design anthropic antigravity apacheaurora:apache-aurora apachecamel:apache-camel apachecloudstack:apache-cloudstack apachehttp:apache-http apachesedona:apache-sedona apachesoftwarefoundation:apache-software-foundation apachetomcat:tomcat apiary apidog apify apollo:apollostack apostrophe appcenter appbase:appbaseio appcircle appcode appdynamics appium apple appleiosappstore:apple-app-store applepay:apple-pay applitools appsignal apptentive appveyor appwrite arangodb arc architect archlinux arduino argo arm armory asana asciidoctor assembla astro astronomer asyncapi:async-api-icon atlassian atom atomic atomico:atomicojs-icon aurelia auth0 authy autoit autoprefixer ava awesome aws awsamplify:aws-amplify awsapigateway:aws-api-gateway awsappmesh:aws-app-mesh awsappflow:aws-appflow awsappsync:aws-appsync awsathena:aws-athena awsaurora:aws-aurora awsbackup:aws-backup awsbatch:aws-batch awscertificatemanager:aws-certificate-manager awscloudformation:aws-cloudformation awscloudfront:aws-cloudfront awscloudsearch:aws-cloudsearch awscloudtrail:aws-cloudtrail awscloudwatch:aws-cloudwatch awscodebuild:aws-codebuild awscodecommit:aws-codecommit awscodedeploy:aws-codedeploy awscodepipeline:aws-codepipeline awscodestar:aws-codestar awscognito:aws-cognito awsconfig:aws-config awsdocumentdb:aws-documentdb awsdynamodb:aws-dynamodb awsec2elasticcomputecloud:aws-ec2 awsecselasticcontainerservice:aws-ecs awsekselastickubernetesservice:aws-eks awselasticbeanstalk:aws-elastic-beanstalk awselasticache:aws-elasticache awselbelasticloadbalancing:aws-elb awseventbridge:aws-eventbridge awsfargate:aws-fargate awsglacier:aws-glacier awsglue:aws-glue awsiamidentityandaccessmanagement:aws-iam awskeyspaces:aws-keyspaces awskinesis:aws-kinesis awskmskeymanagementservice:aws-kms awslakeformation:aws-lake-formation awslambda:aws-lambda awslightsail:aws-lightsail awsmq:aws-mq awsmskmanagedstreamingforkafka:aws-msk awsneptune:aws-neptune awsopensearch:aws-open-search awsopworks:aws-opsworks awsquicksight:aws-quicksight awsrdsrelationaldatabaseservice:aws-rds awsredshift:aws-redshift awsroute53:aws-route53 awss3simplestorageservice:aws-s3 awssecretsmanager:aws-secrets-manager awssessimpleemailservice:aws-ses awsshield:aws-shield awssnssimplenotificationservice:aws-sns awssqssimplequeueservice:aws-sqs awsstepfunctions:aws-step-functions awssystemsmanager:aws-systems-manager awstimestream:aws-timestream awsvpcvirtualprivatecloud:aws-vpc awswafwebapplicationfirewall:aws-waf awsxray:aws-xray axios babel backbone backerkit bakerstreet:baker-street balena bamboo basecamp basekit baseline baseten bash batch bazel beats behance bem bigpanda bing biome:biomejs bitbar bitbucket bitcoin bitnami bitrise blender blitz:blitzjs-icon blocs blogger blossom blueprint bluesky bluetooth bolt booqable bootstrap bosun botanalytics bourbon bower brackets brainjs brandfolder brave braze broadcom broccoli brotli browserbase browserify browserling browserslist browserstack browsersync brunch bubble buck buddy buffer bugherd bugsee bugsnag builder:builder-io buildkite bulma bun bunny:bunny-net csharpc:c-sharp cachet cakephp calibre campaignmonitor canjs capacitor:capacitorjs capistrano carbide cardano cartesia cassandra centos cerebras certbot ceylon chai chalk chargebee chartjs chef chevereto chroma chromatic chrome chromewebstore:chrome-web-store cinder circleci cirrus:cirrus-ci claude claudecode:claude-code clerk clickhouse clickup cline clio:clio-lang clion clojure clojurescript:cljs close cloud9 cloudacademy cloudcraft cloudflare cloudflareworkers:cloudflare-workers cloudinary cloudlinux cobalt cockpit cocoapods coda codacy codeclimate codesandbox codebase codebeat codecademy codeception codecov codefactor codeigniter codepen coderabbit codersrank coderwall codesee codex codio codium coffeescript cohere commitizen compass componentkit compose composemultiplatform:compose-multiplatform composer composio conan:conan-io concourse concretecms conda confluence consul contentful convox copyleft corda cordova coreweave couchbase couchdb coursera coveralls cpanel craft:craftcms crashlytics crateio createreactapp:create-react-app createjs crewai crossplane crucible crystal css cube cucumber curl cursor customerio cyclejs cypress daily dailydev danfojs:danfo dart dashlane datastation:data-station databaselabs:database-labs databricks datadog datagrip datasette dataspell datocms dbt dcos debian deepgram deepinfra deepseek delighted deno dependabot deployhq derby descript designernews deviantart devin dgraph dialogflow dify digitalocean:digital-ocean-icon dimer dinersclub discord discourse discover disqus django dockbit docker doctrine docusaurus dojo dojotoolkit:dojo-toolkit dokploy dolt dovetail dreamhost dribbble drift drip driverjs drizzle drizzleorm:drizzle-orm drone drools dropbox dropmark dropzone drupal dspy duckdb duckduckgo dyn:dyndns dynatrace ebanx eclipse ecma edgedb edgio editorconfig effect effector egghead elasticpath elasticsearch electron element elementalui:elemental-ui elementaryos:elementary elevenlabs eleventy elixir ello elm elo emacs embedly ember emmet enact engineyard:engine-yard envato envoy envoyer eraser erlang esbuild esdoc eslint eta etcd ethereum ethers ethnio eventbrite eventsentry evergreen exa exedev:exe-icon expo express fabric facebook faker fal falcor falkordb fastapi fastify fastlane fastly fauna feathersjs fedora fetch ffmpeg figma firebase firecrawl firefox fireworks:fireworks-ai flannel flarum flask flatui:flat-ui flattr fleep flickr flight flink:apache-flink-icon floodio flow flowxo floydhub flutter flux fluxxor fly fogbugz fomo fontawesome:font-awesome forest forever formkeep fortran foundation foundationdb framer framework7 freeculturalworks:freedomdefined freebsd freedcamp fresh front:frontapp fuchsia galliumos gameanalytics:game-analytics ganache gatsby geekbot geetest getyourguide ghost giantswarm gin git gitboard github githubactions:github-actions githubcopilot:github-copilot gitkraken gitlab gitter gitup glamorous gleam glimmer:glimmerjs glint glitch gnome gnu gnunet:gnu-net gnupg gocd godot gohorse goland google google360suite:google-360suite googleadmob:google-admob googleads:google-ads googleadsense:google-adsense googleaistudio:google-aistudio googleanalytics:google-analytics googlebard:google-bard googlecalendar:google-calendar googlecloud:google-cloud googlecloudfunctions:google-cloud-functions googlecloudrun:google-cloud-run googledatastudio:google-data-studio googledevelopers:google-developers googledomains:google-domains googledrive:google-drive googlefit:google-fit googlefonts:google-fonts googlegemini:google-gemini googlegmail:google-gmail googlehome:google-home googlekeep:google-keep googlemaps:google-maps googlemarketingplatform:google-marketing-platform googlemeet:google-meet googleone:google-one googleoptimize:google-optimize googlepalm:google-palm googlepay:google-pay googlephotos:google-photos googleplay:google-play googleplayconsole:google-play-console googlesearchconsole:google-search-console googletagmanager:google-tag-manager googleworkspace:google-workspace gradio gradium gradle grafana grails grain:grain-lang grammarly graphene graphql grav gravatar graylog gridsome grok grommet groove:groovehq groq grove growthbook:growth-book grpc grunt gsap gulp gun:gunjs gunicorn gusto gwt hack hackerone:hacker-one hadoop haiku haml hanami handlebars hapi hardhat harness hashicorp hashnode haskell hasura haxe haxl hbase hcaptcha headlessui heap helm helpscout herdr hermes hermesagent:hermes-agent heroku herokuredis:heroku-redis hexo hhvm hibernate higgsfield highcharts hipercard homebrew hono hookstate hootsuite hostedgraphite:hosted-graphite hostgator hotjar hound:houndci html5:html-5 html5boilerplate:html5-boilerplate htmx httpie hubspot huggingface:hugging-face huggy hugo hume humongous hyper hyperapp ibm ieee ietf ifttt imagemin imba immer immutable impala importio inception:inceptionlabs incident infer inferno influxdb:influxdata-icon ink insomnia instagram intel intellijidea:intellij-idea intercom internetcomputer:internet-computer-icon internetexplorer invision ionic ios iron itsalive jade jamstack jasmine java javascriptjs:javascript jax jcb jekyll jenkins jest jetbrains jetbrainsspace:jetbrains-space jfrog jhipster jinaai:jina jira joomla jotai jquery jquerymobile:jquery-mobile jruby jsbin jsdelivr jsdom jsfiddle json jsonschema:json-schema jsonld:json-ld jspm jss juju julia jupyter jwt kafka kaios kallithea karma katalon kde keenio:keen kemal keycdn keydb keystonejs kibana kickstarter kilo kimi kinto kirby kiro knexjs:knex knockout koa kong kops kore:koreio kotlin kraken krakenjs ktor kubernetes kustomer lancedb langchain langfuse languagetool laravel lastfm lateral launchdarkly launchrock leaflet leankit lerna less letscloud:lets-cloud letsencrypt leveldb lexical lift:liftweb lighthouse lightstep lighttpd linear linkedin linkerd linode linuxmint:linux-mint linuxtux:linux-tux lit litmus livekit llamaindex:llama-index loader lodash logentries logstash lookback looker loom loopback losant lovable lua lucene luma lumen madge maestro mageia mailchimp maildeveloper mailgun mailjet malinajs manjaro mantine mapbox mapsme:maps-me mapzen mariadb marionettejs:marionette markdown marko marvel mastercard mastodon materialui:material-ui materialize:materializecss matomo matplotlib matter mattermost mautic maven mcpmodelcontextprotocol:model-context-protocol-icon mdn mdx medium medusa meilisearch mem0 memcached memgraph mention mercurial mermaid mesos messenger meta metaai:meta-ai metabase metamask meteor micro microcosm micron micropython:micro-python microsoft microsoftazure:microsoft-azure microsoftcopilot:microsoft-copilot microsoftedge:microsoft-edge microsoftonedrive:microsoft-onedrive microsoftpowerbi:microsoft-power-bi microsoftteams:microsoft-teams microsoftwindows:microsoft-windows mida middleman midjourney milligram million milvus mindsdb minimax mint:mint-lang mio miro mistio:mist mistralai:mistral-ai mithril mixmax mixpanel mlab mobx mocha mockflow modernizr modx momentjs monday monero mongodb mono moon moonshotai:moonshot-ai mootools morpheus mozilla mparticle mps mswmockserviceworker:msw multipass muse:meta-muse mysql n8n naiveui namecheap nanonets nativescript nats neat neo4j neon neovim nestjs netbeans netflix netlify netwideassemblernasm:nasm neverinstall newrelic:new-relic nextjs nextflow nginx ngrok nhost nightwatchjs:nightwatch nim:nim-lang nocodb nodal nodeos nodesass:node-sass nodejs nodebots nodemon nomad notebooklm:notebook-lm notion noysi npm nuclide nuget numpy nuxt nvidia nvm nwjsakanodewebkit:nodewebkit oreilly oauth observable:observablehq obsidian ocaml octelium octodns octopusdeploy:octopus-deploy okta olark ollama onesignal openai opencollective opengl opengraph:open-graph opensourcehardwareassociation:oshw opensourceinitiative:opensource openapi opencart openclaw opencode opencv openframeworks openjsfoundation:openjs-foundation openlayers openrouter opensearch openshift openstack opentelemetry openzeppelin:open-zeppelin opera opsgenie optimizely oracle origami origin ory osquery otter:otter-ai overloop oxc p5js packer pagekit pagekite pagerduty panda:pandacss pandas pangolin parcel parse parsehub partytown passbolt passport patreon payload paypal peer5 penpot pepperoni percona percy perfrocks:perf-rocks perl perplexity phalcon phoenix php phpstorm picocss:pico-css pinecone pinia pinterest pipecat pipedream pipedrive pipefy pixijs pkg planetscale planless plantuml plasmic plasticscm:plastic-scm platformio play playwright pluralsight pm2 pnpm pocketbase:pocket-base poeditor polymer postcss postgraphile postgresql posthog postman pouchdb preact precursor prerender prestashop presto prettier prisma prismic processing processwire producthunt productboard progress prometheus promisesa:promises proofy protoio protonet protractor prott pug pulumi pumpkindb puppet puppeteer purescript pushbullet pusher pwa pycharm pydantic pypi pyscript python pytorch pyup qdrant qlik qoder qodo qualcomm quarkus quay quobyte quora qwen:qwen-icon qwencode:qwen-code qwik rlanguage:r-lang rabbitmq rackspace radixui:radix ragflow rails railway ramda raml rancher raphal:raphael raspberrypi:raspberry-pi rax react reactquery:react-query reactspring:react-spring reactstyleguidist:react-styleguidist reactrouter:react-router reactivexrxjs:reactivex realm reapp reasonml recaptcha recoil reddit redhat redis redsmin redux reduxobservable:redux-observable reduxsaga:redux-saga redwoodjs reindex relay release remix renovate:renovatebot replay replit requirejs:require rescript resend restli:rest-li retell rethinkdb retool riak rider riot riscv:risc-v risingwave rocketchat:rocket-chat rocksdb rockylinux:rocky-linux rollbar rolldown rollupjs ros rsa rsmq rubocop ruby rubygems rubymine rudderstack rum runable runscope runway rush rust rxdb safari sagui sails salesforce sameroom samsung sanity sap sass sassdoc:sass-doc saucelabs scala scaleai:scale-ai scaledrone scribd seaborn section:section-icon segment selenium semanticui:semantic-ui semanticweb:semantic-web semanticrelease:semantic-release semaphore:semaphoreci senchatouch:sencha sendgrid seneca sensu sentry sequelize serverless sherlock shieldsio:shields shipit shogun shopify shortcut:shortcut-icon sidekiq signal signoz sigstore sinatra singlestore sitepoint skhynix:sk-hynix skaffolder sketch skylight skype slack slides slidev slim smartling smashingmagazine snapsvg:snap-svg snaplet snowflake snowpack snyk solarwinds solid:solidjs solidity solr sonarcloud sonarlint sonarqube soundcloud sourcegraph sourcetree spark:apache-spark sparkpost speakerdeck speechmatics speedcurve spidermonkey spinnaker splunk spotify spreecommerce:spree spring sqlite squarespace sst stabilityai:stability-ai stackoverflow stackbit stackblitz stackshare stately statuspage stdlib steam stencil:stenciljs stetho stickermule stigg stimulus stitch stoplight storyblocks storyblok storybook strapi streamlit strider stripe struts styleci stylefmt stylelint stylex stylis stylus stytch sublimetext subversion sugarss suno supabase superset:apache-superset supertokens surge surrealdb survicate suse susy svelte sveltekit:svelte-kit svg svgator swagger swc swift swiftype swimm swr symfony sysdig tableau taiga tailscale tailwindcss tapcart taskade tastejs tauri tavily tealium teamcity teamgrid teamwork telegram telnyx temporal tensorflow terminal terraform terser testcafe testinglibrary:testing-library testlodge threads threejs thymeleaf tidal tigergraph tiktok tnw todoist todomvc togetherai toml tor traackr trac traefikproxy:traefik-proxy travisci:travis-ci treasuredata treehouse trello trpc truffle tsnode tsmc tsuru tumblr tunein tuple turbopack turbopuffer turborepo turret twilio twitch twitter typeform typeorm typesafeai:typesafe-ai typescript typesense typo3 ubuntu udacity udemy uikit umu unbounce undertow unionpay unitjs unito unity unjs unocss unrealengine upcase upstash upwork usertesting:user-testing uservoice uwsgi vaadin vaddy vagrant valkey vapi vault vector vercel vercelaisdk:vercel-ai-sdk verdaccio vernemq vim vimeo visa visaelectron visualstudio:visual-studio visualstudiocode:visual-studio-code vite:viteplus vitess vitest vivaldi vmware void volar vuejs:vue vuetify:vuetifyjs vueuse vulkan vultr vwo w3c waffle wagtail wakatime walkme watchman waypoint wayscript wearos weave weaviate web3js webassembly webcomponents webdriverio webflow webgpu webhint webhooks webix webkit webmin webpack webplatform webrtc websocket webstorm webtorrent weebly weightsbiases:wandb whalar whatsapp whatwg wifi wicket wildfly windicss:windi-css wing:winglang wire wix wmr woocommerce woopra wordpress workboard workos workplace wpengine wufoo xcart xai:x-ai xamarin xampp xata xcode xero xray:xray-for-jira xstate xtend xwiki yahoo yaml yammer yandex:yandex-ru yarn ycombinator yeoman yii youtrack youtube yugabytedb:yugabyte zwave zai:z-ai zabbix zapier zed zendframework:zend-framework zendesk zenhub zeplin zeroheight zig zod zoho zoom zorinos:zorin-os zsh zube zulip".split(" ").map(word=>{const [name,slug=name]=word.split(":");return [name,slug]}));
 const companySlugs=new Set(Object.values(companyFiles));
 const knownSites={"3m":"3m.com",infosys:"infosys.com",tcs:"tcs.com",tataconsultancyservices:"tcs.com",wipro:"wipro.com",deloitte:"deloitte.com",accenture:"accenture.com",cognizant:"cognizant.com",qualcomm:"qualcomm.com",jpmorgan:"jpmorgan.com",jpmorganchase:"jpmorganchase.com",wellsfargo:"wellsfargo.com",goldmansachs:"goldmansachs.com",hsbc:"hsbc.com",pepsico:"pepsico.com",tata:"tata.com",flipkart:"flipkart.com",swiggy:"swiggy.com",ikea:"ikea.com",novartis:"novartis.com",servicenow:"servicenow.com",hcltech:"hcltech.com",kpmg:"kpmg.com",pwc:"pwc.com",salesforce:"salesforce.com",oracle:"oracle.com",adobe:"adobe.com",nvidia:"nvidia.com"};
 const markStore=new Map(),markTasks=new Map(),projectMarks=new Map(),markFailures=new Map();
@@ -5253,7 +5308,6 @@ function render(){
   $("nOver").textContent=live.filter(x=>x.r.late).length;
   $("nUnk").textContent=live.filter(x=>x.r.f==="unk").length;
   $("rule").textContent="Stuck = over 3 working days at Design or Approval, 1 at Pre-production check, Approved, Print, Cut, QC or Dispatch, 2 at Install (Sundays not counted)";
-  if(CLEAN)focusBoard.dock();
   dashStages(live);
   if(CLEAN)focusBoard.summary(live);
   dashQueue();
@@ -5264,7 +5318,7 @@ function render(){
   $("projs").classList.toggle("md-many",pnames.length>3);
   changedHTML($("projs"),pnames.length?mdProjects(pnames,pmap,liveAll.length):"");
 
-  if(CLEAN){focusBoard.refreshOverview();focusBoard.refreshReview()}
+  if(CLEAN){focusBoard.refreshOverview();focusBoard.refreshReview();sgListRefresh?.()}
   let rows=stage?live.filter(x=>inStep(x.j,stage)):live;
   if(myOnly&&!stage){const S=myStages();rows=rows.filter(x=>S.includes(x.j.stage))}
   $("projList").innerHTML=[...new Set(ALL.map(x=>projOf(x.j)))].sort().map(p=>`<option value="${esc(p)}">`).join("");
@@ -5276,14 +5330,15 @@ function render(){
   if(!stage&&filter==="done")rows=all.filter(isDone7);
   try{qchipsDraw(live)}catch(e){}
   if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))})}
-  const typeBase=!stage&&filter==="done"?all.filter(isDone7):live;
+  // Project progress uses the full scope, independently of the live artwork filters.
+  const typeBase=CLEAN?all:!stage&&filter==="done"?all.filter(isDone7):live;
   if(ptype&&!typeBase.some(x=>jtype(x.j)===ptype))setType(null);
   const typeMatches=typeCounts(rows),typeTotals=typeCounts(typeBase);
-  const matched=CLEAN?sgNumbers(rows):null;
+  const matched=CLEAN?sgNumbers(all):null;
   if(CLEAN){
     const both=!proj&&typeBase.length;
     const types=both?JTYPES.filter(t=>t===ptype||typeBase.some(x=>jtype(x.j)===t)):[];
-    changedHTML($("sgAllKinds"),both?focusBoard.studioKinds("",types,null,matched.get("")):"");
+    changedHTML($("sgAllKinds"),both?focusBoard.studioKinds("",types,{total:ptype?rows.filter(x=>jtype(x.j)===ptype).length:rows.length},matched.get("")):"");
   }
   allTypesPicker(rows,typeBase);
   if(ptype)rows=rows.filter(x=>jtype(x.j)===ptype);
@@ -5294,7 +5349,7 @@ function render(){
   if(CLEAN)focusBoard.filters(q);
   const rollup=CLEAN?matched:kindTotals(jobs,proj);
   const heading=(p,n=0)=>projectHeading(p,byProject.get(p)||[],n,rollup.get(p)?.get(""))+projectTypes(p,typeMatches.get(p),typeTotals.get(p),rollup.get(p));
-  if(!rows.length){if(CLEAN)focusBoard.sgTrack(null);$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);if(CLEAN)focusBoard.dock();return}
+  if(!rows.length){if(CLEAN)focusBoard.sgTrack(null);$("list").innerHTML=(proj?heading(proj):"")+(jobs.length?`<div class="empty"><b>Nothing here.</b>No job matches.</div>`:`<div class="empty"><b>No jobs on the board yet.</b>Press + New job to add the first one.</div>`);return}
   const card=({j,r})=>{
     if(CLEAN)return focusBoard.card(j,r);
     const si=stepIx(j.stage);
@@ -5323,7 +5378,7 @@ function render(){
   }
   const root=$("list");
   if(CLEAN)focusBoard.sgTrack(groups);
-  if(root.insertBefore){showGroups(root,groups,heading,card);if(CLEAN)focusBoard.dock();return}
+  if(root.insertBefore){showGroups(root,groups,heading,card);return}
   root.innerHTML=[...groups].map(([p,g])=>{
     const summary=heading(p,g.length);
     const items=ovOn?`<section class="ov-block" ${brandAttr(p)} data-co-auto="${esc(p)}" aria-label="${esc(p)} jobs">${ovColumns()}${ovOrdered(g).map(ovJob).join("")}</section>`
@@ -7665,7 +7720,8 @@ const JT_RE=[["Frosting",/frost|etch|manifestation|glass|privacy film|gradient f
 function jtypeAuto(j){const t=[j.items,(j.elements||[]).map(e=>(e.name||"")+" "+(e.mat||"")).join(" ")].join(" ").toLowerCase();let best="Other",bn=0;JT_RE.forEach(([k,re,w])=>{const n=(t.match(re)||[]).length*w;if(n>bn){bn=n;best=k}});return best}
 function jtype(j){return JTYPES.includes(j.type)?j.type:jtypeAuto(j)}
 let ptype=null;try{ptype=localStorage.getItem("tjs_type")||null}catch(e){}
-function setType(t){ptype=t;try{t?localStorage.setItem("tjs_type",t):localStorage.removeItem("tjs_type")}catch(e){}}
+let sgFold=false;
+function setType(t){sgFold=false;ptype=t;try{t?localStorage.setItem("tjs_type",t):localStorage.removeItem("tjs_type")}catch(e){}}
 /* Filters between each project's countdown and its jobs. The total and
    mix are based on matches BEFORE the type filter is applied. */
 function kindIcon(type){
@@ -7683,7 +7739,7 @@ function workTypeIcon(j){
   const t=jtype(j);
   return `<i class="work-mark" data-category="${esc(t)}" role="img" aria-label="${esc(t)}" title="${esc(t)}">${kindIcon(t)}</i>`;
 }
-// v112. Match the same queue as the cards, before the category filter.
+// v115. Project totals cover all recorded work, including invoiced jobs.
 // A job with several attachments still counts as one job with an upload.
 function sgUploaded(j){
   const current=d=>d&&!d.deleted&&!d.removed&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0));
@@ -7696,17 +7752,18 @@ function sgNumbers(rows){
   const out=new Map();
   for(const {j} of rows){
     const p=projOf(j),kind=jtype(j),qty=pieces(j),area=Math.round(jobSft(j)*100);
-    const sent=stepIx(j.stage)>=2,up=sgUploaded(j);
+    const sent=stepIx(j.stage)>=2,up=sgUploaded(j),done=siteDone(j);
     const items=j.elements||[],partial=!area||items.some(e=>!(+e.sft||sftOf(e)));
     const noQty=!qty||items.some(e=>!(+e.qty>0));
     for(const name of proj?[p]:[p,""]){
       if(!out.has(name))out.set(name,new Map());
       const group=out.get(name);
       for(const key of ["",kind]){
-        if(!group.has(key))group.set(key,{n:0,up:0,qty:0,area:0,sent:0,pq:0,pa:0});
+        if(!group.has(key))group.set(key,{n:0,up:0,qty:0,area:0,sent:0,pq:0,pa:0,done:0,da:0});
         const o=group.get(key);
         o.n++;o.qty+=qty;o.area+=area;if(up)o.up++;
-        if(partial)o.missing=true;
+        if(done){o.done++;o.da+=area}
+        if(partial){o.missing=true;o[done?"doneMissing":"todoMissing"]=true}
         if(noQty)o.noQty=true;
         if(sent){
           o.sent++;o.pq+=qty;o.pa+=area;
@@ -7762,7 +7819,7 @@ function projectTypes(project,counts,source,totals){
   const empty={pcs:0,sf:0,pcsP:0,sfP:0};
   const total=counts?.total||0;
   const keys=JTYPES.filter(t=>counts?.[t]||source?.[t]||t===ptype);
-  if(CLEAN)return focusBoard.studioKinds(project,keys,counts,totals);
+  if(CLEAN)return focusBoard.studioKinds(project,keys,{total:ptype?counts?.[ptype]||0:total},totals);
   if(!keys.length)return "";
   function item(t){
     const name=t||"All types",num=t?counts?.[t]||0:total;
@@ -7785,10 +7842,79 @@ function allTypesPicker(rows,base){
   el.hidden=keys.length<2&&!ptype;
   el.innerHTML=["",...keys].map(t=>`<option value="${t}"${t===(ptype||"")?" selected":""}>${t||"All types"} (${t?numbers[t]||0:rows.length})</option>`).join("");
 }
+function sgReveal(p,t,keyboard){
+  const element=$(p?"list":"sgAllKinds").querySelector(".sg-progress");
+  if(!element)return;
+  const target=element.querySelector(t==null?"[data-sg-fold]":`.sg-chip[data-t="${t}"]`);
+  if(keyboard)target?.focus({preventScroll:true});
+  const rect=element.getBoundingClientRect();
+  if(keyboard&&target)target.scrollIntoView({block:"nearest"});
+  else if(rect.top<0||rect.top>innerHeight*.52)element.scrollIntoView({block:"start",behavior:"instant"});
+}
+
+let sgListRefresh=null;
+function sgShowJobs(origin,p,type,key){
+  if($("sg-drill"))return;
+  const label={all:"Total",done:"Done",todo:"To do",uploaded:"Uploaded",sent:"Sent to production"}[key];
+  const dialog=document.createElement("dialog");
+  dialog.id="sg-drill";dialog.setAttribute("aria-labelledby","sg-drill-title");
+  dialog.innerHTML=`<div class="sd-head"><h2 id="sg-drill-title">${esc(type||"All categories")} · ${label}</h2><button type="button" data-dismiss autofocus>Close</button></div><div class="sd-list"></div>`;
+  const list=dialog.querySelector(".sd-list");
+  function refresh(){
+    const rows=newestUploads(jobs.filter(j=>!j.deleted&&(!p||projOf(j)===p)&&(!type||jtype(j)===type)&&
+      (key==="all"|| (key==="uploaded"?sgUploaded(j):key==="sent"?stepIx(j.stage)>=2:siteDone(j)===(key==="done")))));
+    const area=rows.reduce((a,j)=>a+Math.round(jobSft(j)*100),0);
+    const incomplete=j=>!jobSft(j)||(j.elements||[]).some(e=>!(+e.sft||sftOf(e)));
+    const sf=(a,missing)=>!a&&missing?"—":ovN(a)+(missing?"*":"");
+    const sub=key==="uploaded"?"Jobs with a current file or artwork link.":key==="sent"?"Includes production, QC, dispatch, installation and invoicing.":"Done includes signed-off or invoiced jobs.";
+    const title=`<p>${esc(p||"All projects")} · ${rows.length} job${rows.length===1?"":"s"} · ${sf(area/100,rows.some(incomplete))} SFT</p><small>${sub}${rows.some(incomplete)?" * Missing dimensions.":""}</small>`;
+    changedHTML(list,title+(rows.length?rows.map(j=>{
+      const desc=ovText(j.elements?.[0]?.name)||ovText(j.items)||jtype(j);
+      return `<button type="button" data-sd-id="${esc(j._id)}"><span><b>${esc(j.no)}  ·  ${esc(desc)}</b><small>${p?"":esc(projOf(j))+" · "}${esc(ovFloor(j)||jtype(j))} · ${esc(j.stage||"No stage")}${j.signoff?" · Signed off":""}</small></span><strong>${sf(jobSft(j),incomplete(j))} SFT</strong></button>`;
+    }).join(""):"<p>No jobs in this group.</p>"));
+  }
+  dialog.addEventListener("keydown",e=>e.stopPropagation());
+  dialog.addEventListener("click",e=>{
+    const button=e.target.closest("button");if(!button)return;
+    const id=button.dataset.sdId;
+    dialog.close();
+    if(id&&jobs.some(j=>!j.deleted&&j._id===id))openJob(id);
+  });
+  dialog.addEventListener("close",()=>{
+    sgListRefresh=null;dialog.remove();
+    if(origin.isConnected&&!openId)origin.focus({preventScroll:true});
+  });
+  document.body.appendChild(dialog);
+  sgListRefresh=refresh;refresh();dialog.showModal();
+}
+for(const container of [$("list"),$("sgAllKinds")])container.addEventListener("click",e=>{
+  const b=e.target.closest("[data-sg-stat],[data-sg-fold]");if(!b)return;
+  const box=b.closest("[data-sg-project]"),p=box.dataset.sgProject,t=box.dataset.sgCategory;
+  if(b.dataset.sgStat){sgShowJobs(b,p,t,b.dataset.sgStat);return}
+  if(p&&(proj||"")!==p){
+    if(selMode){SEL.clear();selMode=false}
+    setProj(p);myWorkTick();
+  }
+  sgFold=b.getAttribute("aria-expanded")==="true";
+  render();sgReveal(p,null,e.detail===0);
+});
+
+
 function pickJobType(e){
   const btn=e.target.closest(".kind-pick");if(!btn||btn.disabled)return;
   const bar=btn.closest("[data-kind-project]"),p=bar.dataset.kindProject;
   const t=btn.dataset.t||null,top=bar.getBoundingClientRect().top;
+  if(CLEAN){
+    const change=(proj||"")!==p,fold=!change&&!sgFold&&t===ptype;
+    if(change){
+      if(selMode){SEL.clear();selMode=false}
+      setProj(p||null);
+    }
+    setType(fold?null:t);sgFold=fold;
+    render();if(change)myWorkTick();
+    sgReveal(p,t,e.detail===0);
+    return
+  }
   if(!p){
     setType(t===ptype?null:t);render();
     if(e.detail===0)$("sgAllKinds").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -10510,16 +10636,6 @@ if(CLEAN)$("projs").addEventListener("click",e=>{
 	const tab=e.target.closest(".sg-project");
 	if(tab)ovProject(tab.dataset.p||null,true);
 });
-// Keep the original controls and event listeners when moving between all jobs
-// and a single project. Only one set of stage buttons is mounted on the board.
-const stageHome=document.querySelector('section[aria-label="Rule"]');
-const panel=stageHome?.querySelector(".dash-panel");
-function dock(){
-	if(!CLEAN||!panel)return;
-	const dest=(proj&&$("list").querySelector(".ph"))||stageHome;
-	if(panel.parentNode!==dest)dest.appendChild(panel);
-	stageHome.hidden=dest!==stageHome;
-}
 function stageBar(live,n,icons){
 	const stops=$("stops"),total=live.length;
 	const caption=["Design","Pre-check","Production","QC & dispatch","Install & invoice"];
@@ -10591,7 +10707,7 @@ function sgSetUpViews(search){
 	search.before(button);
 	// Do not import dropped files onto the underlying board during a review.
 	for(const key of ["dragenter","dragover","drop"])document.addEventListener(key,e=>{
-		if(!document.querySelector("#sg-overview[open],#sg-review[open]"))return;
+		if(!document.querySelector("#sg-overview[open],#sg-review[open],#sg-drill[open]"))return;
 		e.preventDefault();e.stopPropagation();
 		if(e.dataTransfer)e.dataTransfer.dropEffect="none";
 	},true);
@@ -11056,34 +11172,48 @@ function studioSetup(){
 	window.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(topTick)},{passive:true});
 	topTick();
 }
+// Jobs and measured area share the same state partition. Round at the job level, in hundredths.
 function studioKinds(project,keys,counts,totals){
-	const active=ptype||"",aggregate=!project;
-	const partial=totals?.get("")?.missing||totals?.get("")?.noQty;
+	const active=ptype||"",aggregate=!project,primary=aggregate||!!proj;
+	const folded=!primary||sgFold,selected=totals?.get(active)||totals?.get("")||{};
+	const measure=(v,missing)=>missing?(v?ovN(v)+"*":"—"):ovN(v);
+	const values=o=>[[o.n,o.done,o.n-o.done].map(ovN),
+		[measure(o.area/100,o.missing),measure(o.da/100,o.doneMissing),measure((o.area-o.da)/100,o.todoMissing)]];
+	const labels=["Total","Done","To do"],stats=["all","done","todo"],units=["Jobs","SFT"];
 	const chips=["",...keys].map(t=>{
-		const {n=0,qty=0,area=0,up=0,sent=0,pq=0,pa=0,missing,noQty,sentMissing,sentNoQty}=totals?.get(t)||{};
-		const chosen=t===active,label=t||"All";
-		const jobs=n=>ovN(n)+(n===1?" job":" jobs");
-		const measure=(v,missing)=>missing?(v?ovN(v)+"*":"—"):ovN(v);
-		const description=`${label}, ${jobs(n)}, ${measure(qty,noQty)} pieces, ${measure(area/100,missing)} sq ft. ${up} of ${n} jobs with uploaded or linked files. ${jobs(sent)} sent to production, ${measure(pq,sentNoQty)} pieces, ${measure(pa/100,sentMissing)} sq ft.`;
-		return `<button type="button" class="kind-pick sg-chip" data-t="${t}" aria-pressed="${chosen}" aria-label="${esc(description)}" data-jobs="${n}" data-pcs="${qty}" data-sqft="${area/100}" data-uploaded="${up}" data-sent="${sent}" data-sentpcs="${pq}" data-sentsqft="${pa/100}"${t&&!n&&!chosen?" disabled":""}>
-			<strong>${kindIcon(t)}${label}</strong>
-			<span class="sg-mobile">Total</span><span>${ovN(n)}</span><span>${measure(qty,noQty)}</span><span>${measure(area/100,missing)}</span>
-			<span class="sg-up" style="--pct:${n?100*up/n:0}%;color:${up<n?"#9c4900":n?"#006c61":"inherit"}"><span class="sg-mobile">Uploaded </span>${ovN(up)} / ${ovN(n)}</span>
-			<span class="sg-mobile">Sent</span><span>${ovN(sent)}</span><span>${measure(pq,sentNoQty)}</span><span>${measure(pa/100,sentMissing)}</span>
+		const o=totals?.get(t)||{n:0,qty:0,area:0,up:0,sent:0,pq:0,pa:0,done:0,da:0};
+		const {n,qty,area,up,sent,pq,pa,done,da}=o,label=t||"All",chosen=t===active&&!folded;
+		const nums=values(o),pieces=measure(qty,o.noQty);
+		const text=`${label}, ${n} jobs, ${done} done, ${n-done} to do. ${nums[1][0]} SFT, ${nums[1][1]} done, ${nums[1][2]} to do. ${pieces} pieces, ${up} uploaded, ${sent} sent to production.`;
+		return `<button type="button" class="kind-pick sg-chip" data-t="${t}" aria-pressed="${chosen}" aria-label="${esc(text)}" data-jobs="${n}" data-pcs="${qty}" data-sqft="${area/100}" data-uploaded="${up}" data-sent="${sent}" data-sentpcs="${pq}" data-sentsqft="${pa/100}" data-done="${done}" data-donesqft="${da/100}" data-todo="${n-done}" data-todosqft="${(area-da)/100}">
+			<strong>${kindIcon(t)}${label}<span class="sg-mobile">${pieces} ${qty===1?"pc":"pcs"}</span></strong>
+			${nums.map((row,j)=>`<span class="sg-mobile">${units[j]}</span>`+row.map((num,k)=>`<span class="sc-${k}${k===2&&num==="0"?" sg-zero":""}">${num}</span>`).join("")).join("")}
 		</button>`;
 	}).join("");
-	const filtered=stage||myOnly||filter!=="live"||$("q").value.trim();
-	const group=filtered?"Filtered totals":aggregate?"Combined totals":"Project totals";
-	const shown=totals?.get(active)?.n||0;
-	const labels="<span>Jobs</span><span>Pcs</span><span>Sq ft</span>";
-	const cols=`<div class="sg-cols" aria-hidden="true"><em>${group}</em><em>Sent to production</em><span>Category</span>${labels}<span>Uploaded</span>${labels}</div>`;
+	const names=labels.map((v,k)=>`<span class="sc-${k}">${v}</span>`).join("");
+	const cols=`<div class="sg-cols" aria-hidden="true"><em>Jobs</em><em>SFT</em><span>Category</span>${names}${names}</div>`;
+	const scope=esc(project),t=selected,label=active||"All";
+	function split(row,j){
+		const base=j?t.area:t.n,part=j?t.da:t.done;
+		const pc=base?Math.round(1000*part/base)/10:0;
+		const info=base?pc+"% done"+(j&&t.missing?"*":""):j?"No measurements":"No jobs";
+		return `<div class="sg-split"><div>${units[j]}<small>${info}</small></div><i style="--fill:${pc}%"${j&&!base?" data-unknown":""}></i>${row.map((v,k)=>`<button type="button" class="sc-${k}" data-sg-stat="${stats[k]}" aria-haspopup="dialog" aria-label="${label} · ${units[j]} · ${labels[k]} ${v}">${labels[k]}<b>${v}</b></button>`).join("")}</div>`;
+	}
+	const expand=`<button type="button" class="sg-fold" data-sg-fold aria-expanded="false">${kindIcon(active)}Show ${active||"project"} progress</button>`;
+	const panel=folded?expand:`<div class="sg-focus">
+		<button type="button" data-sg-fold class="sg-fold" aria-expanded="true">${kindIcon(active)}${label} <span>·  ${measure(t.qty,t.noQty)} ${t.qty===1?"pc":"pcs"}</span><small>Collapse</small></button>
+		<div class="sg-splits">${values(t).map(split).join("")}</div>
+		<div class="sg-handoff"><button type="button" data-sg-stat="uploaded">Uploaded  ${t.up} / ${t.n}</button><button type="button" data-sg-stat="sent">Sent to production  ${t.sent} <span>·  ${measure(t.pq,t.sentNoQty)} pcs   ·  ${measure(t.pa/100,t.sentMissing)} SFT</span></button></div>
+	</div>`;
+	const shown=counts?.total||0;
 	const more=`<button type="button" class="sgMoreFilters" aria-controls="qchips" aria-expanded="${quick}">${$("focusFilter").querySelector("svg").outerHTML}Filters</button>`;
-	const head=`<div class="sg-latest" data-sg-scope="${esc(project)}"><h3>${active||(aggregate?"All projects":"All categories")}  /  ${ovN(shown)} job${shown===1?"":"s"} shown</h3>${aggregate&&filtered?'<button type="button" class="sg-clear" data-kf="live">Reset</button>':""}${more}</div>`;
-	const tabs=`<div class="job-kinds sg-kinds" role="group" aria-label="${esc(project||"All projects")} job types" data-kind-project="${esc(project)}">${cols}${chips}</div>`;
-	const unknown=[...(totals?.values()||[])].some(v=>v.noQty&&!v.qty||v.missing&&!v.area||v.sentMissing&&!v.pa||v.sentNoQty&&!v.pq);
-	const note=partial?(totals.get("").noQty?"* Partial total":'* Partial area<span class="sg-note">. Some dimensions are missing.</span>'):"";
-	return tabs+`<div class="sg-legend"><span>${note}${unknown?" · — Missing":""}</span><span>Sent <span class="sg-mobile">= sent to production</span><span>includes QC, dispatch and installation.</span></span></div>`+head;
+	const head=`<div class="sg-latest" data-sg-scope="${scope}"><h3>${active||(aggregate?"All projects":"All categories")}  /  ${ovN(shown)} job${shown===1?"":"s"} shown</h3>${more}</div>`;
+	const tab=`<div class="job-kinds sg-kinds" role="group" aria-label="${esc(project||"All projects")} progress by type" data-kind-project="${scope}">${cols}${chips}</div>`;
+	const all=totals?.get("")||{},partial=all.noQty||all.missing;
+	const foot=`<div class="sg-legend">${partial?`<span>* ${all.noQty?"Partial totals":"Partial SFT"} · — Missing</span>`:""}<span>Done = signed off or invoiced</span></div>`;
+	return `<div class="sg-progress" data-sg-project="${scope}" data-sg-category="${active}">${panel}${tab}${foot}</div>`+head;
 }
+
 
 function filters(q){
 	const active=!!(q||stage||ptype||myOnly||filter!=="live");
@@ -11098,17 +11228,11 @@ function filters(q){
 }
 function projectHeader(p,all,shown,totals){
 	const c=ovCount(all),name=esc(p),hasDate=all.length&&fxwDate(dlOf(p)),d=hasDate?dlOf(p):"",left=hasDate?days(today(),d):Infinity;
-	let area=0,partial=false,noQty=false;
-	for(const {j} of all){
-		const items=j.elements||[],a=Math.round(jobSft(j)*100);
-		area+=a;
-		if(!a||items.some(e=>!(+e.sft||sftOf(e))))partial=true;
-		if(!items.length||items.some(e=>!(+e.qty>0)))noQty=true;
-	}
-	const count=`<b>${all.length}</b> job${all.length===1?"":"s"}`;
+	const {n=0,area=0,missing:partial,noQty,qty=0}=totals||{};
+	const count=`<b>${ovN(n)}</b> job${n===1?"":"s"}`;
 	return `<div class="ph" ${brandAttr(p)} data-co-auto="${esc(p)}">
 		<div class="focus-heading">
-			<div class="focus-project-name${proj?" solo":""}">${companyMark(p)}<h3>${name}</h3><span>${proj?`<button type="button" class="sg-reset" data-kf="live" aria-label="View all ${all.length} live jobs">${count}</button>`:count}${c.qty?`   /   <b>${ovN(c.qty)}${noQty?"*":""}</b> ${c.qty===1?"pc":"pcs"}`:""}${area?`   /   <b>${ovN(area/100)}${partial?"*":""}</b> sq ft`:""}</span></div>
+			<div class="focus-project-name${proj?" solo":""}">${companyMark(p)}<h3>${name}</h3><span>${proj?`<button type="button" class="sg-reset" data-kf="live" aria-label="View all ${all.length} live jobs">${count}</button>`:count}${qty?`   /   <b>${ovN(qty)}${noQty?"*":""}</b> ${qty===1?"pc":"pcs"}`:""}${area?`   /   <b>${ovN(area/100)}${partial?"*":""}</b> SFT`:""}</span></div>
 			${hasDate?`<button class="focus-deadline ${left<=0?"urgent":""}" data-toggle-date="${name}" aria-expanded="${openDates.has(p)}" type="button">${deskIcon("date",15)}<span>${esc(nice(d))}</span><b>${esc(dateLabel(d))}</b>${dashIcon("more",15)}</button>`:`<span class="sg-undated">No deadline</span>`}
 			<button type="button" class="focus-client" data-share="${name}" aria-label="Client link for ${name}" aria-haspopup="dialog">${deskIcon("chain",17)}Client link</button>
 			<button class="focus-options" type="button" data-toggle-project="${name}" aria-expanded="${openProjects.has(p)}" aria-label="Project actions for ${name}" title="Project actions"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
@@ -11258,7 +11382,7 @@ if(CLEAN){
 		if(e.key==="Escape"&&quick&&!selMode)$("focusFilter").click()
 	});
 }
-return {projects,summary,filters,card,jobDetail,menu,projectHeader,stageBar,dock,findJobs,studioKinds,
+return {projects,summary,filters,card,jobDetail,menu,projectHeader,stageBar,findJobs,studioKinds,
 	sgDrill,sgTrack,sgJobAction,sgReviewIds,sgReview,refreshReview,openOverview,refreshOverview};
 })();
 
