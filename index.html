@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182301">
+<meta name="tjs-build" content="202612182316">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -6438,11 +6438,13 @@ $("list").addEventListener("click",e=>{
     selDraw();
   }
 });
+/* v142 speed: page scroll kept from scroll events, so drawing never stops to measure the page */
+let pageY=window.scrollY||0;addEventListener("scroll",()=>{pageY=window.scrollY||0},{passive:true});
 function showGroups(root,sections,card){
   const batch=[];
-  let priority=CLEAN&&!ovOn&&empView===1&&!selMode&&!document.hidden&&(window.scrollY||0)<100?(drawCache.viewport<=620?1:drawCache.viewport<760?2:drawCache.viewport<1280?3:4):0;
+  let priority=CLEAN&&!ovOn&&empView===1&&!selMode&&!document.hidden&&pageY<100?(drawCache.viewport<=620?1:drawCache.viewport<760?2:drawCache.viewport<1280?3:4):0;
   let remaining=CLEAN&&!ovOn&&!selMode&&LANG==="en"&&!document.hidden&&
-    (window.scrollY||0)<100 ? (drawCache.viewport<=620?5:drawCache.viewport<=1279?9:12) : Infinity;
+    pageY<100 ? (drawCache.viewport<=620?5:drawCache.viewport<=1279?9:12) : Infinity;
   const existing=new Map();
   for(const el of root.children||[]){
     const info=boardMarkup.get(el);
@@ -7314,7 +7316,7 @@ function openJob(id){
   ${fold("files","📎 Files, photos and client update",docsHtml(j.docs||[],canWrite!==false)+(assets&&canWrite!==false?`<button class="dz" id="dzJob" style="margin-bottom:14px">+ Add photos or documents <span style="font-weight:500">or drag them onto this panel</span></button>`:"")+prodHtml(j,canWrite!==false)+tellHtml(j)+costHtml(j))}
   ${fold("site","🧰 Site, checklist and payment",siteHtml(j)+ckHtml(j)+payHtml(j))}
   ${fold("hist","🕘 History",`<label>History</label>${hist?`<ul class="hist">${hist}</ul>`:`<p style="color:var(--soft);font-size:14px">No moves yet.</p>`}`)}`,CLEAN?"galleryJob":"");
-  if(CLEAN){if(freshPanel){$("sheet").scrollTop=0;$("sheet").dataset.gEdited=""}galleryRail(j,freshPanel)}
+  if(CLEAN){if(freshPanel){const sh=$("sheet");requestAnimationFrame(()=>{if(sh.scrollTop)sh.scrollTop=0});sh.dataset.gEdited=""}galleryRail(j,freshPanel)}/* v142 speed */
   if(lastMsg&&lastMsg.id===id){$("eMsg").className=lastMsg.cls;$("eMsg").textContent=lastMsg.text}
   wirePicker("eProj");wireMat();if(canWrite&&STAGES.indexOf(j.stage)>=PRINT_IX&&$("qpBox"))qpWire();
   // Do not remount a job or discard typing when its client link arrives.
@@ -9218,17 +9220,20 @@ document.addEventListener("keydown",e=>{const t=e.target,typing=t&&(/INPUT|TEXTA
 /* Account for the sticky job toolbar when jumping to a job. */
 (function(){const b=document.querySelector("section[aria-label=\"Jobs\"] .bar");if(!b||!window.ResizeObserver)return;
   const tabs=CLEAN?$("gProjects"):$("projs"),status=$("gStatus"),search=$("q"),hint=search.placeholder;
+  /* v142 speed: measure everything first, then write only the values that changed.
+     Each write to the page's top-level size settings made the browser restyle the whole board before the next measurement. */
+  const setV=(root,k,v)=>{if(root.getPropertyValue(k)!==v)root.setProperty(k,v)};
   const update=()=>{
-    const width=search.clientWidth;
-    search.placeholder=width<160?"Search":width<300?"Search jobs":hint;
-    const root=document.documentElement.style;
-    root.setProperty("--barH",b.offsetHeight+"px");
+    const width=search.clientWidth,barH=b.offsetHeight;
     const top=getComputedStyle(tabs).position==="sticky"?tabs.offsetHeight:0;
-    root.setProperty("--gTabsH",top+"px");
     const sh=CLEAN?(status.offsetHeight||status.querySelector(".gBar")?.offsetHeight||0):0;
     const kinds=CLEAN?$("gKinds"):null,kh=kinds?.offsetHeight||0;
-    root.setProperty("--gStatusH",sh+"px");
-    root.setProperty("--projectH",(top+sh+kh)+"px");
+    const ph=width<160?"Search":width<300?"Search jobs":hint;if(search.placeholder!==ph)search.placeholder=ph;
+    const root=document.documentElement.style;
+    setV(root,"--barH",barH+"px");
+    setV(root,"--gTabsH",top+"px");
+    setV(root,"--gStatusH",sh+"px");
+    setV(root,"--projectH",(top+sh+kh)+"px");
   };
   const sizes=new ResizeObserver(update);sizes.observe(b);sizes.observe(tabs);if(CLEAN){sizes.observe(status);sizes.observe(status.querySelector(".gBar"));sizes.observe($("gKinds"))}update()})();
 
@@ -13181,7 +13186,8 @@ function gGoBack(restore){
  if(window.scrollTo)window.scrollTo({top:y,left:0,behavior:"instant"});
  requestAnimationFrame(()=>{if(sequence===gSequence)gRestoring=false});
 }
-function gCenter(){
+function gCenter(){requestAnimationFrame(gCenter0)}/* v142 speed: centre after the frame is drawn */
+function gCenter0(){
  const row=$("projs").querySelector?.(".gStrip");
  if(!row?.getBoundingClientRect)return;
  const btn=row.querySelector('[aria-pressed="true"]');
@@ -13232,7 +13238,10 @@ if(CLEAN){
 }
 
 // v128. Category tabs show actual matches within the current project and status.
-function gKindCenter(){
+/* v142 speed: the type strip's scroll is kept from scroll events; centring waits for the next frame */
+let gKSc=0;
+function gKindCenter(){requestAnimationFrame(gKindCenter0)}
+function gKindCenter0(){
  const strip=$("gKindTabs")?.querySelector?.(".gKindStrip");
  const button=strip?.querySelector('[aria-pressed="true"]');
  if(!button||!strip.getBoundingClientRect)return;
@@ -13263,11 +13272,10 @@ function gKindRefresh(full,rows){
   const t=total?.get(type),n=t?.n||0,label=type||"All",selected=(ptype||"")===type;
   return '<button type="button" data-kind-tab="'+esc(type)+'" data-kind="'+esc(type)+'" aria-pressed="'+selected+'" aria-controls="list" title="'+esc(label+" · "+gKindText(t))+'">'+kindIcon(type)+'<span>'+label+'</span><b>'+ovN(n)+'</b></button>';
  };
- const was=tabs.querySelector?.(".gKindStrip")?.scrollLeft||0;
+ const was=gKSc,before=boardMarkup.get(tabs);
  const html=category("")+'<div class="gKindStrip">'+keys.map(category).join("")+'</div>';
  changedHTML(tabs,html);
- const strip=tabs.querySelector?.(".gKindStrip");
- if(strip&&strip.scrollLeft!==was)strip.scrollLeft=was;
+ if(was&&boardMarkup.get(tabs)!==before)requestAnimationFrame(()=>{const strip=tabs.querySelector?.(".gKindStrip");if(strip&&strip.scrollLeft!==was)strip.scrollLeft=was});
  nav.hidden=!full?.get("")?.n;
  const current=total?.get(ptype||"");
  summary.hidden=nav.hidden||filter==="done";
@@ -13277,6 +13285,7 @@ function gKindRefresh(full,rows){
  document.body.classList.toggle("gKindSelected",!!ptype);
 }
 if(CLEAN&&$("gKindTabs")){
+ $("gKindTabs").addEventListener("scroll",e=>{if(e.target.classList?.contains("gKindStrip"))gKSc=e.target.scrollLeft},{capture:true,passive:true});
  $("gKindTabs").addEventListener("click",e=>{
   const button=e.target.closest("[data-kind-tab]");
   if(!button)return;
@@ -13447,7 +13456,7 @@ function galleryRail(j,fresh){
  const cards=new Map([...$("list").querySelectorAll(".sg-job[data-id]")].map(c=>[c.dataset.id,c]));
  const ids=focusBoard.sgReviewIds().filter(id=>byId.has(id)&&cards.has(id));
  if(!ids.includes(String(j._id))){changedHTML(rail,"");return}
- const place=rail.scrollTop;
+ const place=rail.__sc||0;/* v142 speed: scroll position kept from scroll events */
  let seen="";
  const html=ids.map(id=>{
   const item=byId.get(id),card=cards.get(id),active=item===j;
@@ -13460,7 +13469,7 @@ function galleryRail(j,fresh){
    '<span>No preview</span></span><span class="gKey"><b>'+esc(item.no)+'</b> '+esc(ovFloor(item))+'</span><strong>'+esc(label)+'</strong></button>'
  }).join("");
  changedHTML(rail,'<div class="gCap">'+esc(project||"Artwork")+'</div><div class="gChoices">'+html+'</div>');
- rail.scrollTop=place;
+ if(place)requestAnimationFrame(()=>{rail.scrollTop=place});
  if(fresh)requestAnimationFrame(()=>{
   const button=rail.querySelector('[aria-pressed=true]');
   if(!button||openId!==j._id)return;
@@ -13471,6 +13480,7 @@ function galleryRail(j,fresh){
 if(CLEAN&&$("gRail")){
  const sheet=$("sheet");
  sheet.addEventListener("input",()=>{if(sheet.dataset.view==="galleryJob")sheet.dataset.gEdited="yes"});
+ $("gRail").addEventListener("scroll",e=>{e.currentTarget.__sc=e.currentTarget.scrollTop},{passive:true});
  $("gRail").addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.hidden=true},true);
  $("gRail").onclick=e=>{
   const id=e.target.closest("[data-g-pick]")?.dataset.gPick;
@@ -13548,7 +13558,7 @@ start();
   const shown=el=>!el.classList.contains("hide");
   const front=()=>shown(who)?who:shown(photo)?photo:shown(veil)?sheet:null;
   const other=()=>document.querySelector("dialog[open],#rv:not(.hide)");
-  const focus=el=>el?.focus({preventScroll:true});
+  const focus=el=>{if(el)requestAnimationFrame(()=>{if(el.isConnected)el.focus({preventScroll:true})})};/* v142 speed */
   const targets='a[href],button,input,select,textarea,summary,[tabindex]';
   function stops(panel){
     return [...panel.querySelectorAll(targets)].filter(t=>t.tabIndex>=0&&!t.disabled&&t.getClientRects().length&&getComputedStyle(t).visibility!=="hidden");
