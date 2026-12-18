@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182316">
+<meta name="tjs-build" content="202612190249">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5348,6 +5348,112 @@ body.gallery #dashHome .hd .plate img{width:clamp(91px,8.5vw,106px)}
  body.gallery #dashHome .hd .plate img{width:clamp(68px,20vw,85px)}
 }
 </style>
+<style>
+/* Scoped Stock dashboard, leaves every original gallery and report style intact. */
+#stockOpen{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid #c9d7e3;border-radius:10px;background:#eef6f3;color:#126a56;font:750 15px/1.2 var(--ov-sans);white-space:nowrap;cursor:pointer}
+body.gallery #dashHome .hd #stockOpen{margin-left:auto}
+body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
+@media(max-width:720px){#stockOpen{padding-inline:8px;min-width:44px;font-size:12px;gap:3px}#stockOpen svg{width:19px;height:19px}}
+@media(max-width:360px){#stockOpen span{display:none}}
+#stockDialog{--st-ink:#132843;--st-muted:#53657b;--st-line:#dce4ed;position:fixed;inset:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;box-sizing:border-box;padding:0;border:0;background:#f3f6fa;color:var(--st-ink);font:500 15px/1.45 var(--ov-sans);overflow:hidden;z-index:9999;text-align:left}
+#stockDialog[open]{display:flex;flex-direction:column}
+#stockDialog *{box-sizing:border-box}
+#stockDialog::backdrop{background:#16284288}
+#stockDialog button,#stockDialog input,#stockDialog select{font:inherit}
+#stockDialog button{cursor:pointer}
+#stockDialog :is(button,input,select):focus-visible{outline:3px solid #2467c7;outline-offset:2px}
+#stockDialog h1,#stockDialog h2,#stockDialog h3,#stockDialog p{margin:0}
+#stockDialog h1{font-size:clamp(22px,2.1vw,30px);font-weight:800;line-height:1.13;letter-spacing:-.04em}
+#stockDialog h2{font-size:22px;font-weight:780;letter-spacing:-.025em}
+#stockDialog h3{font-size:19px;font-weight:760}
+#stockDialog small{font-size:13px;color:var(--st-muted);line-height:1.35}
+#stockDialog .stk-top{flex:none;display:flex;align-items:center;gap:16px;padding:14px clamp(14px,3vw,40px);padding-top:max(14px,env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--st-line)}
+#stockDialog #stockBack{background:#132843;color:white;border:0;border-radius:10px;min-height:44px;padding:0 15px;font-weight:750}
+#stockDialog #stockLive{font-size:12px;color:#12694f}
+#stockDialog .stk-brand{margin-left:auto;color:#ab263e;font-weight:850;letter-spacing:.1em}
+#stockTabs{display:flex;gap:6px;background:white;padding:8px clamp(14px,3vw,40px);overflow-x:auto;flex:none;border-bottom:1px solid var(--st-line);scrollbar-width:thin}
+#stockTabs button{flex:0 0 auto;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:transparent;color:#4c6078;font-weight:740;font-size:15px;white-space:nowrap}
+#stockTabs button[aria-pressed=true]{background:#142b45;color:white}
+#stockBody{flex:1;min-height:0;overflow-y:auto;padding:20px clamp(14px,3vw,40px) max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;overscroll-behavior:contain}
+#stockBody>*{flex:none;width:100%;max-width:1500px;margin:0 auto}
+#stockDialog .stk-alert{display:flex;gap:12px;align-items:flex-start;background:#fff7e9;border:1px solid #eccf99;border-radius:12px;padding:14px 17px;color:#72440b}
+#stockDialog .stk-alert-icon{display:grid;place-items:center;background:#f3d6a1;color:#744a13;border-radius:50%;width:26px;height:26px;flex:none;font-weight:850}
+#stockDialog .stk-alert b{font-size:16px}
+#stockDialog .stk-alert p{font-size:14px}
+#stockDialog .stk-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#stockDialog .stk-tile{min-width:0;border:1px solid var(--st-line);border-radius:14px;background:#fff;padding:17px;display:grid;gap:7px}
+#stockDialog .stk-tile>span{font-weight:750;font-size:15px}
+#stockDialog .stk-tile strong{font-size:clamp(24px,3.15vw,40px);letter-spacing:-.035em;line-height:1.16;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#stockDialog .stk-tile small{font-weight:600}
+#stockDialog .blue{background:#eaf1fc;color:#164f91}#stockDialog .teal{background:#e7f4ef;color:#116c56}#stockDialog .purple{background:#f2edfb;color:#64439b}#stockDialog .amber{background:#fff3df;color:#884c0d}
+#stockDialog .stk-section{border:1px solid var(--st-line);border-radius:16px;background:white;padding:18px;display:grid;gap:14px}
+#stockDialog .stk-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#stockDialog .stk-controls{display:grid;grid-template-columns:1.35fr 1fr 1.25fr 1.1fr;gap:10px}
+#stockDialog .stk-controls label{display:grid;font-size:12px;color:var(--st-muted);font-weight:720;min-width:0;gap:5px}
+#stockDialog .stk-controls select,#stockDialog .stk-controls input{width:100%;min-width:0;min-height:44px;border:1px solid #cdd8e5;background:#f8fafc;color:var(--st-ink);padding:8px;border-radius:8px;font-size:14px}
+#stockDialog .stk-matrix{border:1px solid var(--st-line);border-radius:11px;overflow:hidden}
+#stockDialog .stk-matrixrow,#stockDialog .stk-matrixhead{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr));align-items:center;gap:10px;padding:12px 14px}
+#stockDialog .stk-matrixhead{background:#eff3f8;color:#51647d;font-size:13px;font-weight:750}
+#stockDialog .stk-matrixhead span:not(:first-child){text-align:right}
+#stockDialog .stk-matrixrow{border-top:1px solid var(--st-line)}
+#stockDialog .stk-material{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:0;color:var(--st-ink);min-width:0;min-height:44px}
+#stockDialog .stk-material>span:last-child{min-width:0;overflow-wrap:anywhere}
+#stockDialog .stk-material b,#stockDialog .stk-material small{display:block}
+#stockDialog .stk-symbol{display:grid;place-items:center;background:#e8edf3;border-radius:10px;width:42px;height:42px;flex:none;color:#385774}
+#stockDialog .stk-symbol[data-type="Printing vinyl"]{background:#fff0da;color:#92530b}
+#stockDialog .stk-symbol[data-type="Lamination"]{background:#e3f4ed;color:#146e56}
+#stockDialog .stk-symbol[data-type="Acrylic"]{background:#e9effc;color:#255ca5}
+#stockDialog .stk-cell{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+#stockDialog .stk-cell>span{display:none}
+#stockDialog .stk-cell strong{font-size:clamp(16px,1.8vw,24px);font-weight:780;line-height:1.2;overflow-wrap:anywhere}
+#stockDialog .stk-used{color:#116a53}
+#stockDialog .stk-note{font-size:13px;color:var(--st-muted)}
+#stockDialog .stk-cards,#stockDialog .stk-projects,#stockDialog .stk-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#stockDialog article{min-width:0;background:#fff;border:1px solid var(--st-line);border-radius:12px;padding:15px;display:grid;align-content:start;gap:12px}
+#stockDialog .stk-cardnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:#f1f5f9;border-radius:8px}
+#stockDialog .stk-cardnums .stk-cell{text-align:left}
+#stockDialog .stk-cardnums .stk-cell>span{display:block;color:var(--st-muted);font-size:12px;font-weight:700}
+#stockDialog :is(article,.stk-heading,.stk-history)>button:not(.stk-material),#stockDialog .stk-history button{border:1px solid #cbd7e6;border-radius:8px;padding:9px 12px;min-height:44px;background:#f3f7fc;color:#164f91;font-weight:750;white-space:normal}
+#stockDialog .stk-projectlist{display:grid;gap:8px}
+#stockDialog .stk-projectlist>div{display:flex;gap:8px;justify-content:space-between;font-size:13px}
+#stockDialog .stk-projectlist b{text-align:right;white-space:nowrap}
+#stockDialog .stk-disabled{font-weight:720;color:#8a520d;background:#fff3df;border-radius:6px;padding:10px;text-align:center}
+#stockDialog .stk-history>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto) auto;align-items:center;gap:12px;border-bottom:1px solid var(--st-line);padding:12px 0}
+#stockDialog .stk-history>div:last-child{border-bottom:0}
+#stockDialog .stk-history b,#stockDialog .stk-history small{display:block}
+#stockDialog .stk-historyqty{text-align:right;color:#126a56;font-variant-numeric:tabular-nums}
+#stockDialog .stk-historyqty strong{font-size:20px}
+#stockDialog .stk-empty{color:var(--st-muted);padding:22px;text-align:center}
+@media(max-width:900px){#stockDialog .stk-cards,#stockDialog .stk-projects,#stockDialog .stk-ops{grid-template-columns:repeat(2,minmax(0,1fr))}#stockDialog .stk-tile{padding:13px}#stockDialog .stk-matrixrow,#stockDialog .stk-matrixhead{gap:7px;padding-inline:10px}}
+@media(max-width:650px){
+ #stockDialog .stk-top{padding:10px 12px;gap:10px}#stockDialog .stk-brand{font-size:11px}
+ #stockTabs{padding:6px 8px;gap:3px}#stockTabs button{padding:8px 9px;font-size:13px}
+ #stockBody{padding:12px 10px 22px;gap:12px}
+ #stockDialog .stk-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #stockDialog .stk-tile{padding:12px;gap:5px}#stockDialog .stk-tile strong{font-size:27px}#stockDialog .stk-tile>span{font-size:13px}
+ #stockDialog .stk-section{padding:12px;gap:10px}#stockDialog h2{font-size:19px}
+ #stockDialog .stk-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #stockDialog .stk-matrix{border:0;display:grid;gap:10px;border-radius:0;overflow:visible}
+ #stockDialog .stk-matrixhead{display:none}
+ #stockDialog .stk-matrixrow{border:1px solid var(--st-line);border-radius:10px;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:9px}
+ #stockDialog .stk-matrixrow .stk-material{grid-column:1/-1;border-bottom:1px solid var(--st-line);padding-bottom:8px}
+ #stockDialog .stk-cell{text-align:left;background:#f4f7fa;border-radius:6px;padding:7px}#stockDialog .stk-cell>span{display:block;font-size:11px;color:var(--st-muted);font-weight:700}
+ #stockDialog .stk-cell strong{font-size:20px}#stockDialog .stk-cell small{font-size:11px}
+ #stockDialog .stk-cards,#stockDialog .stk-projects,#stockDialog .stk-ops{grid-template-columns:1fr}
+ #stockDialog .stk-history>div{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #stockDialog .stk-history button{grid-column:1/-1;text-align:center}
+ #stockDialog .stk-historyqty strong{font-size:18px}
+}
+
+@media(max-width:620px){
+ body.gallery #dashHome .hd.wrap{gap:4px}
+ body.gallery #dashHome .hd .plate img{width:60px}
+ body.gallery #dashHome .hd h1{font-size:15px;letter-spacing:-.035em}
+ #stockOpen{padding:0;width:44px;flex:0 0 44px}
+ #stockOpen span{display:none}
+}
+
+</style>
 </head>
 <body>
 
@@ -7872,7 +7978,7 @@ $("nameBtn").addEventListener("click",()=>myName(true).then(n=>toast("Saved: "+n
 /* the board: polled every 12 s (60 s when the page is hidden), at once after any change */
 let ver=0,pollT=null,busy=false,lockedBoard=false,previewBase=null;
 function apply(st,cached){
-  if(!st)return;fxStateFiles(st);if(st.brief!==undefined)window.__brief=st.brief;
+  if(!st)return;try{stockObserve(st,cached)}catch(e){console.warn("Stock projection",e)};fxStateFiles(st);if(st.brief!==undefined)window.__brief=st.brief;
   stuckDays=+st.stuckDays>=1?+st.stuckDays:2;$("setDays").value=stuckDays;
   const hadM=mats.length;if(st.materials&&st.materials.length)mats=st.materials;
   if(!cached&&!mats.length&&!Array.isArray(st.materials)&&!window.__matF){window.__matF=1;api("getState",0).then(f=>{window.__matF=0;if(f&&f.materials&&f.materials.length){mats=f.materials;matReady()}}).catch(()=>{window.__matF=0})}
@@ -12960,7 +13066,7 @@ const sections=[
 	["Work",[
 		["daily","tasks","Today’s actions", "WhatsApp, site visits and daily AI plan"],
 		["fxChecks","check","Production checks"],["woBtn","pen","Job from work order"],["overview","layers","Project totals"],
-		["flBtn","layers","Floor progress"],["schBtn","calendar","Schedule"],["fxPlan","machine","Machine plan"],["fxMaterials","box","Material & waste"]
+		["flBtn","layers","Floor progress"],["schBtn","calendar","Schedule"],["fxPlan","machine","Machine plan"],["stockOpen","box","Stock control"],["fxMaterials","box","Material & waste"]
 	]],
 	["Management",[
 		["fxOwner","owner","Owner dashboard"],["ownBtn","calendar","Daily report"],["monBtn","owner","Payments"],
@@ -13494,6 +13600,143 @@ if(CLEAN&&$("gRail")){
    if(j)galleryRail(j,true)
  })
 }
+
+/* v143 Stock: a read-only projection of the confirmed job/material ledger.
+   No new persistence, Firebase subscriptions, material writes or Dispatch calls. */
+const stockTabs=[["overview","Stock"],["materials","Materials"],["projects","Projects"],["stores","Stores"],["purchase","Purchasing"]];
+const stockText=x=>String(x??"").trim();
+const stockUnit=x=>/^(?:sheet|sheets)$/i.test(stockText(x))?"sheet":/^(?:sq\s*ft|sft|ft²|sqft)$/i.test(stockText(x))?"sq ft":stockText(x)||"unknown";
+const stockKey=m=>JSON.stringify([stockText(m.type),stockText(m.item||m.name),stockUnit(m.unit)]);
+const stockN=x=>x!==null&&x!==undefined&&stockText(x)!==""&&Number.isFinite(+x)?+x:null;
+const stockC=x=>Math.round(x*100);
+const stockFmt=x=>x==null?"—":(x/100).toLocaleString("en-IN",{maximumFractionDigits:2});
+const stockUnitLabel=u=>u==="sheet"?"sheets":u==="sq ft"?"SFT":u;
+const stockDate=x=>Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"}).format(new Date(x)):"Date not recorded";
+function stockCompute(input,catalog){
+ const items=new Map(),projects=new Map(),lines=[],seen=new Set();let issues=0;
+ const ensure=m=>{const key=stockKey(m);if(!items.has(key))items.set(key,{key,name:stockText(m.item||m.name),type:stockText(m.type)||"Other",unit:stockUnit(m.unit),code:stockText(m.code||m.spec),used:0,waste:0,measured:0,count:0,planned:0,planCount:0,rows:[],catalog:false});return items.get(key)};
+ const pr=p=>{if(!projects.has(p))projects.set(p,{name:p,jobs:0,unassigned:0,area:0,missing:0,used:new Map(),plan:new Map()});return projects.get(p)};
+ for(const m of catalog||[])if(stockText(m?.name)){ensure(m).catalog=true}
+ const lookup=(name,lam)=>[...items.values()].filter(i=>i.catalog&&i.unit==="sq ft"&&i.name.toLowerCase()===stockText(name).toLowerCase()&&(!lam||i.type==="Lamination"));
+ for(const j of input||[]){
+  if(!j)continue;const p=pr(projOf(j));
+  for(const m of j.materials||[]){
+   const qty=stockN(m?.qty),unit=stockUnit(m?.unit);
+   if(!m?.id||!stockText(m.item)||qty===null||qty<=0||unit==="unknown"){issues++;continue}
+   const id=String(j.no)+"|"+String(m.id);if(seen.has(id)){issues++;continue}seen.add(id);
+   const row=ensure(m),q=stockC(qty),loss=j["fxpLoss_"+m.id],w=stockN(loss?.qty);
+   const valid=w!==null&&w>=0&&w<=qty&&stockUnit(loss?.unit)===unit;
+   const entry={job:String(j.no),project:p.name,item:row.name,type:row.type,unit,qty:q,waste:valid?stockC(w):null,at:m.at,by:m.by,deleted:!!j.deleted,key:row.key,spec:m.spec};
+   row.used+=q;row.count++;if(valid){row.waste+=entry.waste;row.measured+=q}
+   row.rows.push(entry);lines.push(entry);p.used.set(row.key,(p.used.get(row.key)||0)+q);
+  }
+  if(j.deleted||siteDone(j))continue;
+  const elements=Array.isArray(j.elements)?j.elements:[];
+  p.jobs++;let unknown=!elements.length,miss=!elements.length;
+  for(const e of elements){
+   const q=stockN(e.qty),s=stockN(e.sft),w=stockN(e.w),h=stockN(e.h);
+   const a=s>0?s:(w>0&&h>0&&q>0?Math.round(w*h*q/92903*100)/100:0);
+   if(a>0)p.area+=stockC(a);else miss=true;
+   const primary=lookup(e.mat,false),lam=stockText(e.lam),lams=lam?lookup(lam,true):[];
+   // Only full pre-production artwork with an exact catalog item is a usable area estimate.
+   // It is not reserved stock, and is not a sheet requirement or a material issue.
+   const early=["Design","Approval","Pre-production check","Approved"].includes(j.stage)&&!(j.materials||[]).length&&!(j.prints||[]).length;
+   if(!early||!a||primary.length!==1||lam&&lams.length!==1){unknown=true;continue}
+   for(const i of [...new Set([...primary,...lams])]){
+    const n=stockC(a);i.planned+=n;i.planCount++;p.plan.set(i.key,(p.plan.get(i.key)||0)+n)
+   }
+  }
+  if(unknown)p.unassigned++;if(miss)p.missing++;
+ }
+ const list=[...items.values()].sort((a,b)=>Number(b.used>0)-Number(a.used>0)||a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
+ const sums=(type,unit)=>list.filter(i=>(!type||i.type===type)&&i.unit===unit).reduce((a,i)=>a+i.used,0);
+ return {items:list,projects:[...projects.values()].sort((a,b)=>b.jobs-a.jobs||a.name.localeCompare(b.name)),lines:lines.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))),issues,sums};
+}
+let stockSnapshot=null,stockConfirmed=false,stockTab="overview",stockScope="",stockFilter="",stockSearch="",stockItem="",stockListMode="used";
+function stockObserve(st,cached){
+ // Sheets-confirmed state only, never the optimistic Firestore preview or queued edit.
+ if(!st)return;
+ if(st.same){if(!cached&&stockSnapshot)stockConfirmed=true}
+ else if(Array.isArray(st.jobs)&&(!cached||!stockSnapshot)){
+  stockSnapshot={jobs:JSON.parse(JSON.stringify(st.jobs.map(j=>{const out={no:j.no,project:j.project,client:j.client,stage:j.stage,signoff:j.signoff,deleted:j.deleted,elements:j.elements,materials:j.materials,prints:j.prints};for(const k of Object.keys(j))if(k.startsWith("fxpLoss_"))out[k]=j[k];return out}))),catalog:JSON.parse(JSON.stringify(st.materials||mats||[]))};
+  stockConfirmed=!cached;
+ }
+ if(document.getElementById("stockDialog")?.open){
+  if(st.same){$("stockLive").textContent=stockConfirmed?"Live job records":"Last confirmed copy";return}
+  if(!document.activeElement?.matches("#stockBody input,#stockBody select"))stockRender(true);
+ }
+}
+function stockOpen(){
+ if(lockedBoard)return;
+ stockTab="overview";stockScope="";stockFilter="";stockSearch="";stockItem="";stockListMode="used";
+ const d=$("stockDialog");if(!d.open)d.showModal();stockRender();$("stockBack").focus({preventScroll:true});
+}
+function stockClose(){const d=$("stockDialog");if(d.open)d.close()}
+function stockIcon(type){
+ const paths={"Printing vinyl":"<rect x='6' y='4' width='12' height='16' rx='3'/><path d='M6 8h12M8 16h8'/>","Lamination":"<path d='M3 8 12 3l9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5'/>","Acrylic":"<path d='M4 7 16 3l4 14-12 4zM8 9l6-2M9 13l6-2'/>","Board":"<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M7 7v10m5-10v10m5-10v10'/>"};
+ return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">'+(paths[type]||"<path d='M3 8 12 3l9 5v9l-9 4-9-4zM3 8l9 5 9-5M12 13v8'/>")+'</svg>';
+}
+function stockValue(v,u){return '<strong>'+esc(stockFmt(v))+'</strong>'+(v===null?'':' <small>'+esc(stockUnitLabel(u))+'</small>')}
+function stockTile(title,v,unit,sub,cls=""){return '<div class="stk-tile '+cls+'"><span>'+esc(title)+'</span><div>'+stockValue(v,unit)+'</div><small>'+esc(sub)+'</small></div>'}
+function stockBlank(label){return '<div class="stk-empty">'+esc(label)+'</div>'}
+function stockRender(keep=false){
+ const d=$("stockDialog"),body=$("stockBody");if(!d.open)return;
+ $("stockTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stockTab===stockTab)));
+ $("stockLive").textContent=stockSnapshot?(stockConfirmed&&$("dot").classList.contains("on")?"Live job records":"Last confirmed copy"):"Loading job records";
+ if(!stockSnapshot){body.innerHTML=stockBlank("Waiting for the existing Job Stages data. No stock values have been assumed.");return}
+ const model=stockCompute(stockSnapshot.jobs,stockSnapshot.catalog);
+ const scope=stockScope?model.projects.find(p=>p.name===stockScope):null;
+ const selected=stockItem?model.items.find(i=>i.key===stockItem):null;
+ const amount=i=>scope?(scope.used.get(i.key)||0):i.used;
+ const plan=i=>scope?(scope.plan.get(i.key)||0):i.planned;
+ const filter=i=>(!stockFilter||i.type===stockFilter)&&(!stockSearch||(i.name+" "+i.type+" "+i.code).toLowerCase().includes(stockSearch.toLowerCase()))&&(stockListMode==="all"||amount(i)>0||plan(i)>0);
+ const rows=model.items.filter(filter);
+ const missing=scope?scope.unassigned:model.projects.reduce((n,p)=>n+p.unassigned,0);
+ const alert='<aside class="stk-alert"><span class="stk-alert-icon">!</span><div><b>Physical inventory not verified</b><p>Opening stock, receipts and counts are not available in this live feed. On hand, available and shortages are unknown — not zero.</p></div></aside>';
+ const types=[...new Set(model.items.map(i=>i.type))].sort();
+ const controls='<div class="stk-controls"><label>Project<select id="stockProject"><option value="">All projects</option>'+model.projects.map(p=>'<option value="'+esc(p.name)+'" '+(stockScope===p.name?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></label><label>Material type<select id="stockType"><option value="">All materials</option>'+types.map(t=>'<option '+(t===stockFilter?"selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label><label>Search material<input id="stockSearch" type="search" placeholder="Name or code" value="'+esc(stockSearch)+'"></label><label>Show<select id="stockMode"><option value="used" '+(stockListMode==="used"?"selected":"")+'>Recorded / estimated</option><option value="all" '+(stockListMode==="all"?"selected":"")+'>Full catalog</option></select></label></div>';
+ const sumType=(t,u)=>model.items.filter(i=>i.type===t&&i.unit===u).reduce((n,i)=>n+amount(i),0);
+ const totalSheets=model.items.filter(i=>i.unit==="sheet").reduce((n,i)=>n+amount(i),0);
+ const itemLink=i=>'<button class="stk-material" type="button" data-stock-item="'+esc(i.key)+'"><span class="stk-symbol" data-type="'+esc(i.type)+'">'+stockIcon(i.type)+'</span><span><b>'+esc(i.name)+'</b><small>'+esc(i.type)+' · '+esc(stockUnitLabel(i.unit))+'</small></span></button>';
+ const col=(title,v,u,cls="")=>'<div class="stk-cell '+cls+'"><span>'+esc(title)+'</span>'+stockValue(v,u)+'</div>';
+ const matrix='<div class="stk-matrix"><div class="stk-matrixhead"><span>Material</span><span>On hand</span><span>Est. artwork need</span><span>Available / short</span><span>Recorded use</span></div>'+rows.map(i=>'<div class="stk-matrixrow">'+itemLink(i)+col("On hand",null,i.unit)+col("Est. artwork need",plan(i)||null,i.unit)+col("Available / short",null,i.unit)+col("Recorded use",amount(i),i.unit,"stk-used")+'</div>').join("")+(rows.length?"":stockBlank("No matching materials. Choose Full catalog to see every material."))+'</div>';
+ const history=entries=>'<div class="stk-history">'+entries.map(l=>'<div><div><b>'+esc(l.item)+'</b><small>'+esc(l.project)+' · Job '+esc(l.job)+' · '+esc(stockDate(l.at))+(l.deleted?' · Deleted job':'')+'</small></div><div class="stk-historyqty">'+stockValue(l.qty,l.unit)+(l.waste!==null?'<small>Waste '+esc(stockFmt(l.waste))+'</small>':'')+'</div>'+(l.deleted?"":'<button type="button" data-stock-job="'+esc(l.job)+'">Open job ›</button>')+'</div>').join("")+(entries.length?"":stockBlank("No material use recorded."))+'</div>';
+ let html="";
+ if(stockTab==="overview"){
+  html=alert+'<div class="stk-tiles">'+stockTile("Printing media used",sumType("Printing vinyl","sq ft"),"sq ft","Recorded job material","blue")+stockTile("Lamination used",sumType("Lamination","sq ft"),"sq ft","Separate material, not added to print","teal")+stockTile("Sheets used",totalSheets,"sheet","Boards and acrylic","purple")+stockTile("Unverified stock",null,"","Physical count required","amber")+'</div><div class="stk-section"><div class="stk-heading"><h2>Stock control matrix</h2><small>All recorded jobs in the board</small></div>'+controls+matrix+'<p class="stk-note">— = not known. Estimated artwork need uses only exact catalog matches and measured pre-production artwork; it is not reserved stock. '+missing+' active jobs need material or usage review. Recorded use includes waste; corrections are removed once. Older archived jobs may not be included.</p></div>';
+ }else if(stockTab==="materials"){
+  html=alert+(selected?'<div class="stk-heading"><h2>'+esc(selected.name)+'</h2><button data-stock-action="allmaterials" type="button">All materials</button></div><div class="stk-tiles">'+stockTile("Recorded use",amount(selected),selected.unit,selected.type,"blue")+stockTile("Measured waste",selected.rows.some(r=>r.waste!==null&&(!scope||r.project===scope.name))?selected.rows.filter(r=>!scope||r.project===scope.name).reduce((n,r)=>n+(r.waste??0),0):null,selected.unit,"Subset of material used","amber")+stockTile("Waste measured on",selected.rows.filter(r=>r.waste!==null&&(!scope||r.project===scope.name)).reduce((n,r)=>n+r.qty,0)||null,selected.unit,"Only recorded measurements","teal")+stockTile("On hand",null,selected.unit,"Count required")+'</div><div class="stk-section"><h2>Material history</h2>'+history(selected.rows.filter(r=>!scope||r.project===scope.name).sort((a,b)=>String(b.at).localeCompare(String(a.at))))+'</div>':'<div class="stk-section"><h2>Material library</h2>'+controls+'<div class="stk-cards">'+rows.map(i=>'<article>'+itemLink(i)+'<div class="stk-cardnums">'+col("Used",amount(i),i.unit,"stk-used")+col("On hand",null,i.unit)+'</div><small>'+esc(i.code||"Catalog item")+'</small><button type="button" data-stock-item="'+esc(i.key)+'">View usage ›</button></article>').join("")+'</div>'+(rows.length?"":stockBlank("No matching materials."))+'</div>');
+ }else if(stockTab==="projects"){
+  html='<div class="stk-section"><div class="stk-heading"><h2>Project requirements</h2><small>Active jobs · artwork area is not stock</small></div><div class="stk-projects">'+model.projects.filter(p=>p.jobs||p.used.size).map(p=>'<article><h3>'+esc(p.name)+'</h3><div class="stk-cardnums">'+col("Active jobs",p.jobs*100,"jobs")+col("Artwork area"+(p.missing?"*":""),p.area||null,"sq ft")+'</div><p class="stk-note">'+p.unassigned+' jobs need material / production review'+(p.missing?' · * Missing sizes':'')+'</p><div class="stk-projectlist">'+[...p.used].map(([k,n])=>{const i=model.items.find(o=>o.key===k);return '<div><span>'+esc(i.name)+'</span><b>'+esc(stockFmt(n))+' '+esc(stockUnitLabel(i.unit))+'</b></div>'}).join("")+(!p.used.size?'<small>No recorded material use</small>':'')+'</div><button type="button" data-stock-project="'+esc(p.name)+'">View material matrix ›</button></article>').join("")+'</div></div>'+alert;
+ }else if(stockTab==="stores"){
+  html=alert+'<div class="stk-section"><h2>Stock operations</h2><div class="stk-ops"><article><b>Record material used</b><p>Use the existing job workflow. The stock bridge receives the material once.</p><button type="button" data-stock-action="gallery">Open artwork gallery ›</button></article><article><b>Receive stock / stock count</b><p>Requires the shared opening balances and receipt register. Not connected yet.</p><span class="stk-disabled">Setup required</span></article><article><b>Material &amp; waste report</b><p>Open the original report for filtering and export.</p><button type="button" data-stock-action="report">Open report ›</button></article></div></div><div class="stk-section"><div class="stk-heading"><h2>Recorded use history</h2><small>Newest first · IST</small></div>'+history(model.lines)+'</div>';
+ }else{
+  html=alert+'<div class="stk-tiles">'+stockTile("Jobs to review",missing*100,"jobs","Material needs not fully specified","amber")+stockTile("Purchase quantity",null,"","Cannot calculate until stock is counted")+stockTile("Reorder alerts",null,"","Stock and minimum levels needed")+'</div><div class="stk-section"><h2>Purchasing review</h2><p class="stk-note">Review exact material specifications and opening stock before placing orders. The table shows estimated pre-production artwork only when the material and size are known.</p>'+controls+matrix+'</div>';
+ }
+ if(model.issues)html+='<p class="stk-note">'+model.issues+' incomplete or duplicate material records excluded for review.</p>';
+ const y=body.scrollTop;body.innerHTML=html;body.scrollTop=keep?y:0;
+}
+function stockSetup(){
+ const d=document.createElement("dialog");d.id="stockDialog";d.setAttribute("aria-labelledby","stockTitle");
+ d.innerHTML='<div class="stk-top"><button type="button" id="stockBack" aria-label="Back to Job Stages">‹ <span>Jobs</span></button><div><h1 id="stockTitle">Stock control</h1><span id="stockLive" role="status">Loading job records</span></div><span class="stk-brand">TACTILE</span></div><nav id="stockTabs" aria-label="Stock views">'+stockTabs.map(([id,name])=>'<button type="button" data-stock-tab="'+id+'" aria-pressed="false">'+name+'</button>').join("")+'</nav><div id="stockBody"></div>';
+ document.body.append(d);
+ const b=document.createElement("button");b.type="button";b.id="stockOpen";b.title="Stock dashboard";b.setAttribute("aria-label","Open stock dashboard");b.innerHTML=stockIcon("Other")+'<span>Stock</span>';b.onclick=stockOpen;
+ const anchor=$("sgSearch")||$("moreBtn");anchor.before(b);
+ d.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="stockBack"){stockClose();return}
+  if(b.dataset.stockTab){stockTab=b.dataset.stockTab;stockItem="";stockSearch="";stockFilter="";stockListMode=stockTab==="materials"?"all":"used";stockRender();return}
+  if(b.dataset.stockItem){stockItem=b.dataset.stockItem;stockTab="materials";stockRender();return}
+  if(b.dataset.stockProject){stockScope=b.dataset.stockProject;stockTab="overview";stockSearch="";stockFilter="";stockListMode="used";stockRender();return}
+  if(b.dataset.stockJob){const j=jobs.find(o=>o._id===b.dataset.stockJob);if(j){stockClose();openJob(j._id)}return}
+  if(b.dataset.stockAction==="allmaterials"){stockItem="";stockListMode="all";stockRender();return}
+  if(b.dataset.stockAction==="gallery"){stockClose();return}
+  if(b.dataset.stockAction==="report"){stockClose();repSheet();return}
+ });
+ d.addEventListener("change",e=>{if(e.target.id==="stockProject")stockScope=e.target.value;else if(e.target.id==="stockType")stockFilter=e.target.value;else if(e.target.id==="stockMode")stockListMode=e.target.value;else if(e.target.id==="stockSearch")stockSearch=e.target.value;else return;stockRender(true)});
+ d.addEventListener("close",()=>b.focus({preventScroll:true}));
+}
+stockSetup();
 
 start();
 }
