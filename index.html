@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612182220">
+<meta name="tjs-build" content="202612182225">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5166,6 +5166,15 @@ body.gallery #list.list .sg-job .gMeasure .gAreaValue{font:780 clamp(23px,2.25vw
 body.gallery #list.list .sg-job .gMeasure .gAreaUnit{font:730 14px/1.2 var(--ov-sans);letter-spacing:.01em;color:#445b77;white-space:nowrap}
 body.gallery #list.list .sg-job .gMeasure>b{padding-left:0;font-size:14px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 @media(max-width:620px){body.gallery #list.list .sg-job .gMeasure .gAreaValue{font-size:27px}body.gallery #list.list .sg-job .gMeasure .gAreaUnit{font-size:15px}}
+/* v133: two readable metadata lines, while SFT remains the visual priority. */
+body.gallery #list.list .sg-job .gDates{margin:1px var(--gutter) 2px;padding:7px 0;border-top:1px solid #e2e9f1;border-bottom:1px solid #e2e9f1;display:grid;gap:3px;min-width:0;color:#475a72;font:560 14px/1.32 var(--ov-sans);font-variant-numeric:tabular-nums}
+body.gallery #list.list .sg-job .gDate{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;row-gap:1px;min-width:0}
+body.gallery #list.list .sg-job .gDate>span{flex:0 0 65px;color:#52647a}
+body.gallery #list.list .sg-job .gDate>b{flex:1;min-width:0;color:#263b55;font-weight:670;overflow-wrap:anywhere}
+body.gallery #list.list .sg-job .gDate:last-child>b{color:#124d7d;font-weight:740}
+body.gallery #list.list .sg-job .gDate small{font-size:12px;font-weight:500;color:#52647a}
+@media(max-width:620px){body.gallery #list.list .sg-job .gDates{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -5367,7 +5376,7 @@ body.gallery #list.list .sg-job .gMeasure>b{padding-left:0;font-size:14px;max-wi
 <div id="whoList" class="whol"></div><input class="in" id="whoIn" autocomplete="name" placeholder="New name, e.g. Kiran"><p id="whoHint" style="font-size:13px;color:var(--amb);margin:6px 0 0"></p><div class="row"><button class="btn" id="whoOk">Save</button></div></div></div>
 
 <footer><div class="wrap brandfoot"><img id="bfLogo" width="90" height="40" alt="Tactile Artworks"><p><b>TACTILE ARTWORKS</b><br>Environmental graphic design · design, fabrication and installation · Hyderabad</p></div><div class="wrap">
-  <span>Tactile Artworks · Factory AI · Job stage tracker (#132) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
+  <span>Tactile Artworks · Factory AI · Job stage tracker (#133) · no login needed · <button class="btn ghost" id="nameBtn" style="height:32px;font-size:13px;padding:0 12px">Change my name</button></span>
   <span><button class="btn ghost" id="schBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Schedule</button> <button class="btn ghost" id="monBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Payments</button> <button class="btn ghost" id="ownBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Owner report</button> <button class="btn ghost" id="actBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Activity</button> <button class="btn ghost" id="aprBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Approvers</button> <button class="btn ghost" id="tvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">TV mode</button> <button class="btn ghost" id="rvBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Weekly review</button> <button class="btn ghost hide" id="delBtn" type="button" style="height:32px;font-size:13px;padding:0 12px">Deleted jobs</button></span>
   <span class="alerts" id="alertsTxt"></span>
   <span id="setWrap" class="hide">Stuck after <input id="setDays" aria-label="Stuck after how many days" type="number" min="1" max="30" inputmode="numeric"> days <button class="btn ghost" id="setSave" style="height:40px">Save</button></span>
@@ -6063,6 +6072,37 @@ function newestUploads(list){
   return list.map((j,index)=>({j,index,ms:jobUpload(j)?.ms||0}))
     .sort((a,b)=>b.ms-a.ms||b.index-a.index).map(row=>row.j);
 }
+// Gallery timestamps use the real saved job/attachment times, not due dates.
+function galleryActivity(j){
+  const cache=drawCache?.updates;
+  if(cache?.has(j))return cache.get(j);
+  let best=jobUpload(j);
+  const add=value=>{
+    const stamp=parseUpload(value);
+    if(stamp&&(!best||stamp.ms>best.ms||stamp.ms===best.ms&&best.dayOnly&&!stamp.dayOnly))best=stamp;
+  };
+  add(j.updated);add(j.updatedAt);add(j.modifiedAt);
+  for(const d of galleryCurrent(j)){add(d.uploadedAt);add(d.updatedAt);add(d.at)}
+  if(cache)cache.set(j,best);
+  return best;
+}
+function newestGalleryUpdates(rows){
+  return rows.map((row,index)=>({row,index,ms:galleryActivity(row.j)?.ms||0}))
+    .sort((a,b)=>b.ms-a.ms||a.index-b.index).map(x=>x.row);
+}
+const galleryMinuteFormat=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",hour12:true});
+function galleryDates(j){
+  const format=(label,stamp)=>{
+    if(!stamp)return '<span class="gDate"><span>'+label+'</span><b>Not recorded</b></span>';
+    const {ms,dayOnly}=stamp,year=uploadFullFormat.format(ms).slice(-4);
+    const date=year===today().slice(0,4)?uploadDayFormat.format(ms):uploadFullFormat.format(ms);
+    const iso=new Date(ms+(dayOnly?19800000:0)).toISOString();
+    const time=dayOnly?'':galleryMinuteFormat.format(ms).toUpperCase();
+    const full=uploadFullFormat.format(ms)+(time?' · '+time+' IST':' · Time not recorded');
+    return '<time class="gDate" datetime="'+(dayOnly?iso.slice(0,10):iso)+'" aria-label="'+esc(label+' '+full)+'" title="'+esc(label+' '+full)+'"><span>'+label+'</span><b>'+esc(date)+(time?' · '+esc(time):' <small>· Time unavailable</small>')+'</b></time>';
+  };
+  return '<div class="gDates">'+format("Uploaded",jobUpload(j))+format("Updated",galleryActivity(j))+'</div>';
+}
 const uploadDayFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short"});
 const uploadFullFormat=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric"});
 const uploadTimeFormat=new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});
@@ -6271,7 +6311,7 @@ let searchTimer;
 let drawCache=null;
 function render(){
   const outer=drawCache;
-  drawCache={types:new WeakMap(),uploads:new WeakMap(),areas:new WeakMap(),viewport:window.innerWidth||390};
+  drawCache={types:new WeakMap(),uploads:new WeakMap(),updates:new WeakMap(),areas:new WeakMap(),viewport:window.innerWidth||390};
   try{return drawBoard()}finally{drawCache=outer}
 }
 function drawBoard(){
@@ -6336,6 +6376,7 @@ function drawBoard(){
   allTypesPicker(rows,typeBase);
   if(CLEAN)gKindRefresh(matched.get(proj||""),rows);
   if(ptype)rows=rows.filter(x=>jtype(x.j)===ptype);
+  if(CLEAN&&empView===1&&!ovOn)rows=newestGalleryUpdates(rows);
   if(q){const ex=rows.findIndex(x=>String(x.j.no).toLowerCase()===q);if(ex>0)rows.unshift(rows.splice(ex,1)[0])}
   const what=stage?`At ${stepName(stage)}`:{live:"All live jobs",stuck:"Stuck jobs",over:"Late jobs",unk:"Jobs with no stage date",today:"Due today",week:"Due this week",done:"Jobs done"}[filter];
   $("showing").textContent=`${myOnly&&!stage?"My work · ":""}${ptype?ptype+" · ":""}${what} · ${rows.length}`;
@@ -7477,7 +7518,7 @@ function addPending(files,read){
 async function uploadAll(files,me){
   const out=[];if(!assets)return out;
   for(const f of files){if(!STORABLE(f)||f.size>MAXUP)continue;
-    try{const r=await assets.upload(f,{type:typeOf(f)});out.push({id:r.id,name:f.name.slice(0,120),kind:KIND(f),size:r.sizeBytes,at:today(),by:me||""})}
+    try{const r=await assets.upload(f,{type:typeOf(f)});out.push({id:r.id,name:f.name.slice(0,120),kind:KIND(f),size:r.sizeBytes,at:today(),uploadedAt:new Date().toISOString(),by:me||""})}
     catch(e){toast(`${f.name}: `+(e&&e.code==="too_large"?"too large (500 MB max).":e&&e.code==="unsupported_type"?(e.message||"this kind of file can't be kept."):"could not be saved."))}}
   return out;
 }
@@ -12617,6 +12658,7 @@ function card(j,r){
  return `<div class="tk f-${closed?"closed":r.f} focus-card sg-job" data-stage="${esc(j.stage||"")}" data-work="${esc(type)}" role="group" aria-label="Job ${esc(j.no)}" tabindex="0" data-id="${esc(j._id)}"${canWrite!==false&&db?' draggable="true"':""}>${cover}
    <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<span title="${esc(floor)}">${esc(floor)}</span>`:""}<em class="sg-${closed?"normal":tone}" title="${esc(closed?completion.label:due?nice(due):deadline)}">${esc(closed?completion.date:badge)}</em></div>
    <div class="sg-name" title="${esc(description)}">${kindIcon(type)}<span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
+   ${galleryDates(j)}
    <div class="gMeasure"><span class="gQuantity">${units}</span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span>${closed?"":"<b>"+esc(stageName)+"</b>"}</div>
    ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:next&&canWrite!==false?`<button type="button" class="qm" ${direct}>${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`}</div>`;
 }
@@ -13075,7 +13117,7 @@ function galleryScope(total,rows,q){
  const head=$("gGalleryHead");
  head.hidden=!total?.n||empView!==1||ovOn;
  $("gGalleryCount").textContent=ovN(rows.length);
- $("gGallerySort").textContent=filter==="done"?"Recently completed":proj?"Latest uploads first":"Latest uploads by project";
+ $("gGallerySort").textContent=proj?"Latest updates first · IST":"Latest updates by project · IST";
  const t=total||{n:0,qty:0,area:0,up:0};
  const metric=(v,partial)=>partial?(v?ovN(v)+"*":"—"):ovN(v);
  const text=[ovN(t.n)+(t.n===1?" job":" jobs"),metric(t.qty,t.noQty)+(t.qty===1?" pc":" pcs"),metric(t.area/100,t.missing)+" SFT",ovN(t.up)+" uploaded"];
