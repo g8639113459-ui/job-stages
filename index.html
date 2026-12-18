@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190310">
+<meta name="tjs-build" content="202612190333">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5347,6 +5347,26 @@ body.gallery #dashHome .hd .plate img{width:clamp(91px,8.5vw,106px)}
  body.gallery #dashHome .hd.wrap{min-height:50px;padding-block:2px}
  body.gallery #dashHome .hd .plate img{width:clamp(68px,20vw,85px)}
 }
+</style>
+<style id="gallery145">
+/* Two premium work surfaces: mist blue for project planning, porcelain for artwork.
+   Scoped to the employee gallery only; stock, job details and other views retain their styles. */
+body.clean.studio.gallery{--sg-dashboard-surface:#E5EDF7;--sg-gallery-surface:#F6F4EF;--sg-bg:var(--sg-dashboard-surface)}
+body.gallery section[aria-label=Jobs].wrap{
+  --sg-bg:var(--sg-gallery-surface);--bg:var(--sg-gallery-surface);
+  position:relative;isolation:isolate;background:var(--sg-gallery-surface);
+  padding-top:9px;
+}
+body.gallery section[aria-label=Jobs].wrap::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--sg-gallery-surface);
+  box-shadow:0 0 0 100vmax var(--sg-gallery-surface);
+  clip-path:inset(0 -100vmax);border-top:1px solid #e0ded7;
+}
+body.gallery #gMiniProgress .gp-card:not(.gp-area),
+body.gallery #gProgress .gp-card:not(.gp-area){background:#fff;border-color:#cfdaea}
+body.gallery #gGalleryCount{background:#e9e6df;color:#43566e}
+@media(max-width:720px){body.gallery section[aria-label=Jobs].wrap{padding-top:6px}}
 </style>
 <style>
 /* Scoped Stock dashboard, leaves every original gallery and report style intact. */
