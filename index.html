@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190915">
+<meta name="tjs-build" content="202612190930">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5542,6 +5542,25 @@ body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
 #sheet .plan button[data-mach]{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;padding:5px 10px;flex-wrap:wrap;white-space:normal}
 #sheet .plan img.machine150{width:54px;margin-right:6px;border-radius:6px}
 @media(max-width:520px){#sheet .plan button[data-mach]{flex:1 1 43%;flex-direction:column;font-size:13px;padding:6px 2px;gap:3px}#sheet .plan img.machine150{margin:0}#sheet .fxp-queue .fxp-head{flex-wrap:wrap}}
+</style><style>
+body .art151,#sheet .art151,#op146 .art151{display:inline-flex;align-items:center;justify-content:center;position:relative;vertical-align:middle;flex:none;width:60px;height:48px;background:white;border:1px solid #d6e0ea;border-radius:8px;overflow:hidden;color:#844400;font:700 11px/1.18 system-ui;text-align:center;white-space:normal;box-sizing:border-box;letter-spacing:normal;text-transform:none;margin-right:6px}
+body .art151 img,#sheet .art151 img,#op146 .art151 img{width:100%;height:100%;object-fit:contain;display:block;margin:0}
+body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#fff4db;border-color:#edcd91}
+#op146 .job151{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+#op146 .job151 .art151{width:clamp(100px,16vw,156px);height:96px;font-size:14px;margin:0}
+#op146 .job151 small{display:block;font-weight:600;margin:3px 0;line-height:1.3}
+#rightNow .rn-r>.art151{width:100%;font-size:9px;overflow-wrap:anywhere}#sheet .pl1 .art151{width:100px;height:72px}
+#sheet .srow>span:not(.art151){min-width:0}
+#sheet .el.has151{grid-template-columns:60px 2.6em minmax(0,1fr);align-items:center}
+#sheet .er .art151{margin-bottom:5px}
+@media(max-width:560px){
+#op146 .job151{grid-template-columns:auto 1fr;gap:7px}
+#op146 .job151 .art151{width:86px;height:78px;font-size:12px}
+#op146 .job151 button{grid-column:1/-1}
+#sheet .srow{flex-wrap:wrap;gap:6px}#sheet .srow>span:not(.art151){flex:1 1 90px;white-space:normal;overflow-wrap:anywhere}
+#sheet .pl1 .art151{width:74px;height:55px}
+#sheet .mt-open{gap:5px;flex-wrap:wrap}
+}
 </style></head>
 <body>
 
@@ -5856,9 +5875,9 @@ async function quickApprCore(id){const j=jobs.find(x=>x._id===id);if(!j||j.appr)
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#apQuick");if(b&&openId){e.stopPropagation();quickAppr(openId)}},true);
 
 /* v78: a picture of the job in Right now, so people know which job it is at a glance */
-function rnPic(j,icon){const p=refPics(j)[0];
-  if(!p)return `<span class="rn-i" aria-hidden="true">${icon}</span>`;
-  return `<button type="button" class="rn-th" data-rno="${esc(j._id)}" aria-label="Open job ${esc(j.no)}"><img src="${esc(imgUrl(p.id,200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('nopic')"><span class="rn-i">${icon}</span></button>`}
+function rnPic(j,icon){const p=artwork151(j)[0];
+  if(!p)return art151(j);
+  return `<button type="button" class="rn-th" data-rno="${esc(j._id)}" aria-label="Open job ${esc(j.no)}"><img src="${esc(imgUrl(p.id||p,200))}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('nopic')"><span class="rn-i">${icon}</span></button>`}
 
 /* v79: project deadlines */
 function dlOf(p){const d=window.__dl&&window.__dl[p];return d&&d.date||""}
@@ -6972,14 +6991,14 @@ function mrWaste(rows){
      <div class="mr-wtop"><h3>Measured waste</h3><b>${n} of ${mrCount(rows.length,"entry","entries")}</b></div>
      <div class="mr-track" role="progressbar" aria-label="Entries measured" aria-valuemax="${rows.length}" aria-valuenow="${n}"><i style="width:${pct}%"></i></div>
      ${n?`<details><summary><strong>${fxpNum(waste)} sq ft · ${fxpNum(rate)}%</strong> of ${fxpNum(used)} sq ft measured ${mrIcon("down",16)}</summary>
-      ${measured.map(({j,m,r})=>`<div class="mr-wline"><span>${esc(m.item)}${m.spec?" · "+esc(m.spec):""}<small>Job ${esc(j.no)} · ${esc(r.by)} · ${esc(r.date)}</small></span><b>${fxpNum(r.qty)} ${fxpUnit(m)}<small>${fxpNum(r.area)} sq ft · ${fxpNum(100*r.qty/m.qty)}%</small></b></div>`).join("")}</details>`:
+      ${measured.map(({j,m,r})=>`<div class="mr-wline"><span>${art151(j)}${esc(m.item)}${m.spec?" · "+esc(m.spec):""}<small>Job ${esc(j.no)} · ${esc(r.by)} · ${esc(r.date)}</small></span><b>${fxpNum(r.qty)} ${fxpUnit(m)}<small>${fxpNum(r.area)} sq ft · ${fxpNum(100*r.qty/m.qty)}%</small></b></div>`).join("")}</details>`:
     '<p>No measurements yet. Record waste under Production in a job.</p>'}
     </div></section>`;
 }
 function mrEntry({j,m}){
   const d=mrDay(m.at),day=d?d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Undated";
   const info=[day,m.stage,m.by].filter(Boolean).join(" · ");
-  return `<div class="mr-entry"><span><b>Job ${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(info)}</small></span>
+  return `<div class="mr-entry"><span>${art151(j)}<b>Job ${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(info)}</small></span>
     <b>${fxpNum(m.qty)} ${esc(mrUnit(m))}<small>${mrArea(m)==null?"Area unavailable":fxpNum(mrArea(m))+" sq ft"}</small></b></div>`;
 }
 function mrList(rows,items,total,group){
@@ -7257,7 +7276,7 @@ function ownerSheet(){const now=new Date(),mo=ownMonth||today().slice(0,7);const
   <h3 class="sh3">Material used (sq ft)</h3>${Object.keys(D.mats).length?`<ul class="rules">${Object.entries(D.mats).map(([t,s])=>`<li><span>${esc(t)}</span><b>${s.toFixed(1)}</b></li>`).join("")}</ul>`:`<p class="msg">No material entered this month.</p>`}
   ${(()=>{const P={};jobs.forEach(j=>(j.materials||[]).forEach(m=>{if(dayOf(m.at).slice(0,7)!==mo)return;const r=rateOf(m.item);if(!r)return;const p=projOf(j);P[p]=(P[p]||0)+(m.unit==="sheet"?+m.qty:+m.sqft)*r}));const L=Object.entries(P).sort((a,b)=>b[1]-a[1]);return `<h3 class="sh3">Material cost by project (estimate)</h3>`+(L.length?`<ul class="rules">${L.map(([p,c])=>`<li><span>${esc(p)}</span><b>${inr(c)}</b></li>`).join("")}</ul><p class="note">Provisional rates from the stock register (Rework Rates tab). Material only.</p>`:`<p class="msg">No priced material this month.</p>`)})()}
   ${top.length?`<h3 class="sh3">Top performers</h3><ul class="rules">${top.map((o,i)=>`<li><span>${["🥇","🥈","🥉"][i]} ${esc(o.name)}</span><b>${o.pts} pts</b></li>`).join("")}</ul>`:""}
-  <h3 class="sh3">Late jobs finished</h3>${D.done.filter(x=>x.dated&&!x.on).length?`<ul class="rules">${D.done.filter(x=>x.dated&&!x.on).map(x=>`<li><span>${esc(x.j.no)} · ${esc(projOf(x.j))}</span><b>${x.late} day${x.late==1?"":"s"} late</b></li>`).join("")}</ul>`:`<p class="msg">None.</p>`}
+  <h3 class="sh3">Late jobs finished</h3>${D.done.filter(x=>x.dated&&!x.on).length?`<ul class="rules">${D.done.filter(x=>x.dated&&!x.on).map(x=>`<li><span>${art151(x.j)}${esc(x.j.no)} · ${esc(projOf(x.j))}</span><b>${x.late} day${x.late==1?"":"s"} late</b></li>`).join("")}</ul>`:`<p class="msg">None.</p>`}
   <div class="row"><button class="btn" type="button" id="owWa">Copy morning message</button><button class="btn ghost" type="button" id="owTv">Open TV mode</button><button class="btn ghost" type="button" id="owRv">Weekly review</button></div>`,"owner");
   $("owM").onchange=e=>{ownMonth=e.target.value;ownerSheet()};
   $("owWa").onclick=()=>{const t=morningText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied. Paste it in the team WhatsApp group."),()=>toast("Could not copy on this phone."))};
@@ -7267,10 +7286,10 @@ let tvT=null,tvI=0;
 function tvSlides(){const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>x.r.f!=="closed"),B=scoreBoard();
   const rail=`<div class="tvrail">${STEPS.map(([nm,L])=>{const n=live.filter(x=>L.includes(x.j.stage)).length,h=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;return `<div class="${h?"hot":n?"has":""}"><b>${n}</b><span>${nm}</span>${h?`<em>${h} stuck</em>`:""}</div>`}).join("")}</div>`;
   const stuck=live.filter(x=>x.r.f==="stuck"||x.r.late).slice(0,8);
-  const s1=`<h2>Where the work is</h2>${rail}<h3>${stuck.length?"Needs action now":"Nothing stuck or late 👏"}</h3><div class="tvlist">${stuck.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))} · ${x.r.f==="stuck"?x.r.at+" days":""}${x.r.late?" overdue":""}</span><span>${esc((delayOf(x.j)||{}).reason||x.j.owner||"")}</span></div>`).join("")}</div>`;
+  const s1=`<h2>Where the work is</h2>${rail}<h3>${stuck.length?"Needs action now":"Nothing stuck or late 👏"}</h3><div class="tvlist">${stuck.map(x=>`<div><b>${art151(x.j)}${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))} · ${x.r.f==="stuck"?x.r.at+" days":""}${x.r.late?" overdue":""}</span><span>${esc((delayOf(x.j)||{}).reason||x.j.owner||"")}</span></div>`).join("")}</div>`;
   const s2=`<h2>🏆 Star of ${esc(new Date().toLocaleString("en-IN",{month:"long"}))}</h2><p class="tvp">${esc(game.prize||"")}</p><div class="tvlb">${B.L.filter(o=>o.pts>0).slice(0,6).map((o,i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(o.name)}</b><em>${o.pts}</em></div>`).join("")||"<p>No points yet this month.</p>"}</div><h3>Team today: ${B.teamToday} of ${B.goal} job moves</h3><div class="bar10 big${B.teamToday>=B.goal?" done":""}"><em style="width:${Math.min(100,Math.round(100*B.teamToday/B.goal))}%"></em></div>`;
   const wk=live.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7&&!["Install","Invoiced"].includes(x.j.stage)).sort((a,b)=>a.r.left-b.r.left).slice(0,8);
-  const s3=`<h2>Due in the next 7 days</h2><div class="tvlist">${wk.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))}</span><span>${x.r.left===0?"today":x.r.left+" day"+(x.r.left==1?"":"s")}</span></div>`).join("")||"<p>Nothing due this week.</p>"}</div>`;
+  const s3=`<h2>Due in the next 7 days</h2><div class="tvlist">${wk.map(x=>`<div><b>${art151(x.j)}${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))}</span><span>${x.r.left===0?"today":x.r.left+" day"+(x.r.left==1?"":"s")}</span></div>`).join("")||"<p>Nothing due this week.</p>"}</div>`;
   return[s1,s2,s3]}
 function tvDraw(){const el=$("tv");if(!el||el.classList.contains("hide"))return;const S=tvSlides();el.querySelector(".tvin").innerHTML=S[tvI%S.length]+`<p class="tvft">Tactile Job Stages · ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} · tap to exit</p>`}
 function tvOn(){$("tv").classList.remove("hide");tvI=0;tvDraw();clearInterval(tvT);tvT=setInterval(()=>{tvI++;tvDraw()},20000);try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
@@ -7328,9 +7347,9 @@ function reviewSlides(){const W=weekRange(rvWk),inW=d=>d&&d>=W.from&&d<=W.to;
   return[
    hd("The week in numbers")+`<div class="rvnum"><div><b>${moves.length}</b><span>job moves</span></div><div><b>${done.length}</b><span>jobs finished</span></div><div><b>${on===null?"–":on+"%"}</b><span>on time</span></div><div><b>${stuck.length}</b><span>stuck now</span></div><div><b>${cost?inr(cost):"–"}</b><span>material used (est.)</span></div></div>`,
    hd("Days per stage")+(avg.length?`<div class="rvbars">${avg.map(a=>`<div><span>${esc(a.s)}</span><i style="width:${Math.round(80*a.a/mx)}%"></i><b>${a.a.toFixed(1)} d</b></div>`).join("")}</div><p class="tvp">Slowest: <b>${esc(avg.slice().sort((a,b)=>b.a-a.a)[0].s)}</b></p>`:`<p class="tvp">No stage finished this week yet.</p>`),
-   hd("Why jobs got stuck")+(Object.keys(rs).length?`<div class="tvlb">${Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<div><span>•</span><b>${esc(r)}</b><em>${n}</em></div>`).join("")}</div>`:`<p class="tvp">No reasons given this week.</p>`)+(stuck.length?`<h3>Stuck right now</h3><div class="tvlist">${stuck.slice(0,6).map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))} · ${x.r.at} d</span><span>${esc((delayOf(x.j)||{}).reason||"no reason given")}</span></div>`).join("")}</div>`:""),
+   hd("Why jobs got stuck")+(Object.keys(rs).length?`<div class="tvlb">${Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<div><span>•</span><b>${esc(r)}</b><em>${n}</em></div>`).join("")}</div>`:`<p class="tvp">No reasons given this week.</p>`)+(stuck.length?`<h3>Stuck right now</h3><div class="tvlist">${stuck.slice(0,6).map(x=>`<div><b>${art151(x.j)}${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))} · ${x.r.at} d</span><span>${esc((delayOf(x.j)||{}).reason||"no reason given")}</span></div>`).join("")}</div>`:""),
    hd("Top performers")+(top.length?`<div class="tvlb">${top.map(([k,p],i)=>`<div><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(names[k])}</b><em>${p}</em></div>`).join("")}</div>`:`<p class="tvp">No points this week.</p>`)+`<p class="tvp">${esc(game.prize||"")}</p>`,
-   hd("Due next 7 days")+(nxt.length?`<div class="tvlist">${nxt.map(x=>`<div><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))}</span><span>${x.r.left===0?"today":"in "+x.r.left+" d"}</span></div>`).join("")}</div>`:`<p class="tvp">Nothing due in the next 7 days.</p>`)]}
+   hd("Due next 7 days")+(nxt.length?`<div class="tvlist">${nxt.map(x=>`<div><b>${art151(x.j)}${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span><span>${esc(stShow(x.j.stage))}</span><span>${x.r.left===0?"today":"in "+x.r.left+" d"}</span></div>`).join("")}</div>`:`<p class="tvp">Nothing due in the next 7 days.</p>`)]}
 function rvDraw(){const S=reviewSlides();rvI=Math.max(0,Math.min(S.length-1,rvI));$("rv").querySelector(".tvin").innerHTML=S[rvI]+`<div class="rvnav"><button type="button" data-rvw="1">◀ Week before</button><span>${rvI+1} / ${S.length} · tap right side for next, left for back</span><button type="button" data-rvw="0">This week</button><button type="button" data-rvx="1">Close ✕</button></div>`}
 function rvOn(){rvI=0;rvWk=(new Date().getDay()===1)?1:0;$("rv").classList.remove("hide");rvDraw();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
 function rvOff(){$("rv").classList.add("hide");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
@@ -7379,7 +7398,7 @@ function planSheet(){
   const names=["HP Latex 700W","UV printer","Biesse CNC router","Laser cutter","Plotter cutter","By hand","Cut · machine not set"].filter(n=>groups[n]);
   const sq=j=>fxRunArea(j).remaining;
   const card=(x,m)=>{const s=sq(x.j),hrs=s&&SPEED[m]?s/SPEED[m]:0;
-    return `<li><div class="pl1"><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span>${x.r.late?`<em>late</em>`:x.r.left!==null?`<span>due ${esc(nice(x.j.due))}</span>`:`<span>no due date</span>`}</div>
+    return `<li><div class="pl1">${art151(x.j)}<b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span>${x.r.late?`<em>late</em>`:x.r.left!==null?`<span>due ${esc(nice(x.j.due))}</span>`:`<span>no due date</span>`}</div>
     <div class="pl2">${esc(((x.j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||x.j.items||"")}${s?` · ${s.toFixed(0)} sq ft${hrs?` ≈ ${hrs<1?Math.round(hrs*60)+" min":hrs.toFixed(1)+" h"}`:""}`:""} · ${x.r.at} day${x.r.at==1?"":"s"} here</div>
     <div class="chips">${MACH[x.j.stage].map(k=>`<button class="chip" type="button" data-mach="${esc(k)}" data-mj="${esc(x.j._id)}" aria-pressed="${x.j.machine===k}">${machinePhoto150(k)}${esc(k)}</button>`).join("")}</div></li>`};
   const next=jobs.filter(j=>j.stage==="Approval").length,nextCut=jobs.filter(j=>j.stage==="Print").length;
@@ -7430,6 +7449,32 @@ function sheetRestore(k){const sh=$("sheet");
   sh.scrollTop=k.st||0;if(k.f){const el=$(k.f);if(el&&sh.contains(el)){try{el.focus({preventScroll:true});if(k.s&&k.s[0]!=null)el.setSelectionRange(k.s[0],k.s[1])}catch(e){}}}}
 
 // One preview per open job, without preloading any expanded details in the grid.
+function artwork151(j){
+ if(!j)return [];
+ const usable=d=>d&&!d.deleted&&!d.removed&&!["QC","Install"].includes(d.stage)&&!/^(before|after|reference|ref)$/i.test(d.tag||"")&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0));
+ const valid={...j,docs:(j.docs||[]).filter(usable),links:(j.links||[]).filter(usable)};
+ const f=fxFileSet(valid).lists;
+ return [...new Set([...galleryCurrent(valid).reverse(),...f.pdf,...f.other.filter(x=>x.source==="Artwork"||/\.(png|webp|jpe?g|gif)$/i.test(x.name)),...f.cdr].filter(x=>x.id&&x.source!=="Drive match").map(x=>x.id))];
+}
+function art151(j,ids=artwork151(j)){
+ if(!ids.length)return '<span class="art151 miss151">Artwork needed</span>';
+ const urls=ids.slice(0,5).map(id=>imgUrl(id,320));
+ return `<span class="art151"><img loading="lazy" decoding="async" alt="Job artwork ${esc(j.no)}" referrerpolicy="no-referrer" data-next151="${esc(JSON.stringify(urls.slice(1)))}" src="${esc(urls[0])}"></span>`;
+}
+document.addEventListener("error",e=>{
+ const im=e.target;if(!im.matches?.("img[data-next151]"))return;
+ const next=JSON.parse(im.dataset.next151);
+ if(next.length){im.src=next.shift();im.dataset.next151=JSON.stringify(next);return}
+ const wrap=im.parentElement;if(wrap){wrap.classList.add("miss151");wrap.textContent="Preview unavailable"}
+},true);
+function project151(project){
+ const j=jobs.find(x=>!x.deleted&&projOf(x)===project&&artwork151(x).length);
+ return art151(j)
+}
+function lookup151(no,project){
+ const matches=jobs.filter(j=>String(j.no)===String(no)&&(!project||projOf(j)===project));
+ return matches.length===1?matches[0]:null;
+}
 function galleryCurrent(j){
   return (j.docs||[]).filter(d=>d?.id&&!d.deleted&&!d.removed&&isPic(d)&&!["QC","Install"].includes(d.stage)&&
     !/^(before|after|reference|ref)$/i.test(d.tag||"")&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0)));
@@ -7746,9 +7791,9 @@ $("addBtn").addEventListener("click",()=>{if(!db)return;newForm()});
 const qn=v=>{const n=Math.round(+v);return Number.isFinite(n)&&n>=0?n:0};
 function cleanEls(a){return (Array.isArray(a)?a:[]).filter(e=>e&&(e.name||e.qty))}
 function boldQty(t){return esc(t).replace(/(^|[,;:(]\s*|\band\s+)(\d{1,5})(?=\s+(?!(?:mm|cm|m|in|inch|inches|ft|feet|x|X)\b)[A-Za-z])/g,"$1<b>$2</b>")}
-function elList(a,max){a=cleanEls(a);if(!a.length)return "";const show=max?a.slice(0,max):a,sum=a.reduce((s,e)=>s+qn(e.qty),0);
+function elList(a,max,job151){a=cleanEls(a);if(!a.length)return "";const show=max?a.slice(0,max):a,sum=a.reduce((s,e)=>s+qn(e.qty),0);
   const sf=Math.round(a.reduce((s,e)=>s+(+e.sft||sftOf(e)),0)*100)/100;
-  return `<span class="els">${show.map(e=>`<span class="el"><b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}${!max&&(e.mat||e.lam)?` <small>· ${esc([e.mat,e.lam].filter(Boolean).join(" + "))}</small>`:""}${!max&&(+e.sft||sftOf(e))?` <small>· ${+e.sft||sftOf(e)} SFT</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more item${a.length-max>1?"s":""}</span>`:""}${a.length>1||sf?`<span class="tot"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:""}</span>`}
+  return `<span class="els">${show.map(e=>`<span class="el${job151?" has151":""}">${job151?art151(job151):""}<b>${qn(e.qty)}</b><span>${esc(e.name)}${e.size?` <small>${esc(e.size)}</small>`:""}${!max&&(e.mat||e.lam)?` <small>· ${esc([e.mat,e.lam].filter(Boolean).join(" + "))}</small>`:""}${!max&&(+e.sft||sftOf(e))?` <small>· ${+e.sft||sftOf(e)} SFT</small>`:""}</span></span>`).join("")}${max&&a.length>max?`<span class="more">+ ${a.length-max} more item${a.length-max>1?"s":""}</span>`:""}${a.length>1||sf?`<span class="tot"><b>${sum}</b><span>pcs${sf?` · ${sf} SFT`:""}</span></span>`:""}</span>`}
 // Set space for the text as it is displayed, including any grouping separators.
 function measureLayout(count,area){
   const length=n=>String(n||"").length,pc=length(count),sf=length(area);
@@ -7772,7 +7817,7 @@ function itemPanel(j){
       <span class="item-action">${label}${dashIcon("right",17)}</span></summary>
     ${editable?'<div class="eled" id="eEls"></div>':
       (locked?'<p class="elk">Locked after approval. Tap Edit in Approval to change.</p>':"")+
-      (elList(rows)||`<p class="it">${boldQty(j.items)}</p>`)}
+      (elList(rows,null,j)||`<p class="it">${boldQty(j.items)}</p>`)}
   </details>`;
 }
 $("sheet").addEventListener("toggle",e=>{
@@ -7781,6 +7826,7 @@ $("sheet").addEventListener("toggle",e=>{
   const box=panel.querySelector("#eEls"),job=jobs.find(x=>x._id===openId);
   if(!box||box.firstElementChild||!job||isLocked(job)||canWrite===false)return;
   box.innerHTML=elEditor(job.elements||[],true);
+  for(const row of box.querySelectorAll(".er"))row.insertAdjacentHTML("afterbegin",'<div>'+art151(job)+'Job artwork</div>');
   box._source=JSON.stringify(job.elements||[]);
 },true);
 function showItemError(box){
@@ -8184,7 +8230,7 @@ function myTodayTick(){if(CLEAN)return;const el=document.getElementById("myToday
     const at=r.at===null?"":`${r.at} day${r.at==1?"":"s"} here`;
     const due=r.left===null?"":r.left<0?`<span class="lt">${-r.left} day${r.left==-1?"":"s"} late</span>`:r.left===0?`<span class="lt">Due today</span>`:`Due ${nice(j.due)}`;
     return `<div class="mt-row${r.f==="stuck"?" stk":""}" data-stage="${esc(j.stage||"")}" data-open="${esc(j._id)}">
-      <button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${esc(j.no)}</span>
+      <button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${art151(j)}${esc(j.no)}</span>
       <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(stepLbl(j.stage))}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span></button>
       ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":j.stage===PPC?"✓ Approve →":(nx==="Invoiced"?"Mark done ✓":"Move to "+esc(nx===PPC?"Pre-check":nx)+" →")}</button>`:`<span></span>`}</div>`};
   const top=mine.slice(0,5);
@@ -8380,7 +8426,7 @@ function siteTodayTick(){if(dailyHidden())return;const el=document.getElementByI
   const nT=L.filter(j=>siteOf(j).on===t).length,nL=L.filter(j=>siteOf(j).on<t).length,nM=L.length-nT-nL;
   el.innerHTML=`<div class="mt-h"><span class="ey">Site today</span><span class="nm">${esc(new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}))}</span><span class="ct">${[nT?nT+" today":"",nL?nL+" missed":"",nM?nM+" tomorrow":""].filter(Boolean).join(" · ")}</span></div>`+
   L.map(j=>{const s=siteOf(j),w=siteWhen(j),n=snagsOpen(j),m=mapHref(s);
-    return `<div class="st-row" data-stage="${esc(j.stage||"")}"><button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${esc(j.no)}</span><span class="mt-mid"><b>${esc(projOf(j))}</b><span><span class="sitec ${w.cls}">${s.on===t?"Today":s.on<t?"Missed · "+esc(nice(s.on)):"Tomorrow"}</span><i class="st">${esc(j.stage||"")}</i>${s.addr?`<span>${esc(s.addr.split("\n")[0].slice(0,60))}</span>`:""}${s.crew?`<span>Crew: ${esc(s.crew)}</span>`:""}${n?`<span class="hot">${n} snag${n>1?"s":""}</span>`:""}</span></span></button>
+    return `<div class="st-row" data-stage="${esc(j.stage||"")}"><button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${art151(j)}${esc(j.no)}</span><span class="mt-mid"><b>${esc(projOf(j))}</b><span><span class="sitec ${w.cls}">${s.on===t?"Today":s.on<t?"Missed · "+esc(nice(s.on)):"Tomorrow"}</span><i class="st">${esc(j.stage||"")}</i>${s.addr?`<span>${esc(s.addr.split("\n")[0].slice(0,60))}</span>`:""}${s.crew?`<span>Crew: ${esc(s.crew)}</span>`:""}${n?`<span class="hot">${n} snag${n>1?"s":""}</span>`:""}</span></span></button>
     <span class="st-act">${m?`<a class="btn ghost" href="${esc(m)}" target="_blank" rel="noopener" aria-label="Map for job ${esc(j.no)}">Map</a>`:""}${s.cphone?`<a class="btn ghost" href="${esc(telHref(s.cphone))}" aria-label="Call ${esc(s.cname||"site contact")} for job ${esc(j.no)}">Call</a>`:""}</span></div>`}).join("");
 }
 document.getElementById("siteToday").addEventListener("click",e=>{const r=e.target.closest("[data-open]");if(r){openJob(r.dataset.open);setTimeout(()=>{const b=$("siteBox");if(b){b.open=true;b.scrollIntoView({behavior:"smooth",block:"start"})}},150)}});
@@ -8396,7 +8442,7 @@ function delUndo(no){gUndo=null;let el=document.getElementById("undoBar");
   el.querySelector("button").onclick=async()=>{el.classList.add("hide");try{await setDeleted(no,false);toast("Job "+no+" is back on the board.")}catch(e){toast("Could not undo: "+(e&&e.message||"try again"))}}}
 function showDeleted(){
   show(`<button class="x" aria-label="Close">×</button><h2>Deleted jobs</h2><p class="sub">These are off the board. Restore puts a job back where it was.</p>
-  ${delJobs.length?`<ul class="dlist">${delJobs.map(j=>`<li><div><b>${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(((j.elements||[]).filter(e=>e.name).map(e=>e.name).join(", ")||j.items||"").slice(0,80))} · ${esc(stShow(j.stage))} · deleted ${esc(String(j.deleted&&j.deleted.at||"").slice(0,10))}${j.deleted&&j.deleted.by?" by "+esc(j.deleted.by):""}</small></div><button class="btn ghost" type="button" data-restore="${esc(j.no)}">Restore</button></li>`).join("")}</ul>`:`<p class="msg">No deleted jobs.</p>`}`,"deleted")}
+  ${delJobs.length?`<ul class="dlist">${delJobs.map(j=>`<li><div>${art151(j)}<b>${esc(j.no)}</b> · ${esc(projOf(j))}<small>${esc(((j.elements||[]).filter(e=>e.name).map(e=>e.name).join(", ")||j.items||"").slice(0,80))} · ${esc(stShow(j.stage))} · deleted ${esc(String(j.deleted&&j.deleted.at||"").slice(0,10))}${j.deleted&&j.deleted.by?" by "+esc(j.deleted.by):""}</small></div><button class="btn ghost" type="button" data-restore="${esc(j.no)}">Restore</button></li>`).join("")}</ul>`:`<p class="msg">No deleted jobs.</p>`}`,"deleted")}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="eDel"){$("eDelC").classList.remove("hide");b.classList.add("hide");$("eDelYes").focus();return}
@@ -8459,7 +8505,7 @@ function showSchedule(){
   const ev=[];live.forEach(j=>{if(j.due&&pd(j.due)&&!["Install","Invoiced"].includes(j.stage))ev.push({d:j.due,j,k:"Due"});const s=siteOf(j);if(s.on&&pd(s.on))ev.push({d:s.on,j,k:"Install"})});
   const late=ev.filter(x=>x.k==="Due"&&days(x.d,t)>0).sort((a,b)=>a.d<b.d?-1:1);
   const next=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);const k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());next.push({k,d,items:ev.filter(x=>x.d===k)})}
-  const row=x=>`<button type="button" class="srow" data-jopen="${esc(x.j._id)}"><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))} · ${esc(((x.j.elements||[]).find(e=>e.name)||{}).name||x.j.items||"")}</span><em class="${x.k==="Install"?"ins":""}">${x.k==="Install"?"Install":esc(x.j.stage)}</em></button>`;
+  const row=x=>`<button type="button" class="srow" data-jopen="${esc(x.j._id)}"><b>${art151(x.j)}${esc(x.j.no)}</b><span>${esc(projOf(x.j))} · ${esc(((x.j.elements||[]).find(e=>e.name)||{}).name||x.j.items||"")}</span><em class="${x.k==="Install"?"ins":""}">${x.k==="Install"?"Install":esc(x.j.stage)}</em></button>`;
   const nodate=live.filter(j=>!j.due).length;
   show(`<button class="x" aria-label="Close">×</button><h2>Schedule</h2><p class="sub">Due dates and install days for the next 2 weeks. Tap a job to open it.</p>
   ${late.length?`<h3 class="sh late">Late (${late.length})</h3>${late.map(x=>row(x).replace("</em>",` · ${days(x.d,t)}d late</em>`)).join("")}`:""}
@@ -8472,7 +8518,7 @@ function showMoney(){
   const T=rows.reduce((s,x)=>({q:s.q+x.p.q,I:s.I+x.p.I,R:s.R+x.p.R}),{q:0,I:0,R:0});
   show(`<button class="x" aria-label="Close">×</button><h2>Payments</h2><p class="sub">From the Payments box on each job.</p>
   <div class="pgrid"><div><small>Quoted</small><b>${rupee(T.q)}</b></div><div><small>Invoiced</small><b>${rupee(T.I)}</b></div><div><small>Received</small><b>${rupee(T.R)}</b></div><div><small>To collect</small><b class="due">${rupee(Math.max(0,T.I-T.R))}</b></div></div>
-  ${Object.keys(by).sort((a,b)=>(by[b].I-by[b].R)-(by[a].I-by[a].R)).map(k=>{const g=by[k];return `<h3 class="sh">${esc(k)} <span>${rupee(Math.max(0,g.I-g.R))} to collect</span></h3>${g.list.filter(x=>x.p.due>0||x.p.I).map(x=>`<button type="button" class="srow" data-jopen="${esc(x.j._id)}"><b>${esc(x.j.no)}</b><span>Invoiced ${rupee(x.p.I)} · received ${rupee(x.p.R)}</span><em class="${x.p.due>0?"lt":""}">${x.p.due>0?rupee(x.p.due):"Paid"}</em></button>`).join("")||`<p class="none">Quoted ${rupee(g.q)}, nothing invoiced yet</p>`}`}).join("")||`<p class="msg">No quotes or invoices on the board yet. Open a job and use its Payments box.</p>`}`,"money")}
+  ${Object.keys(by).sort((a,b)=>(by[b].I-by[b].R)-(by[a].I-by[a].R)).map(k=>{const g=by[k];return `<h3 class="sh">${esc(k)} <span>${rupee(Math.max(0,g.I-g.R))} to collect</span></h3>${g.list.filter(x=>x.p.due>0||x.p.I).map(x=>`<button type="button" class="srow" data-jopen="${esc(x.j._id)}"><b>${art151(x.j)}${esc(x.j.no)}</b><span>Invoiced ${rupee(x.p.I)} · received ${rupee(x.p.R)}</span><em class="${x.p.due>0?"lt":""}">${x.p.due>0?rupee(x.p.due):"Paid"}</em></button>`).join("")||`<p class="none">Quoted ${rupee(g.q)}, nothing invoiced yet</p>`}`}).join("")||`<p class="msg">No quotes or invoices on the board yet. Open a job and use its Payments box.</p>`}`,"money")}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="schBtn"){showSchedule();return}
   if(b.id==="monBtn"){showMoney();return}
@@ -8511,7 +8557,7 @@ function showFloors(){
   if(!flProj||!P.includes(flProj))flProj=(proj&&P.includes(proj))?proj:P.slice().sort((a,b)=>jobs.filter(j=>projOf(j)===b&&j.stage!=="Invoiced").length-jobs.filter(j=>projOf(j)===a&&j.stage!=="Invoiced").length)[0];
   const J=jobs.filter(j=>projOf(j)===flProj),by={};J.forEach(j=>{const a=areaOf(j);(by[a]=by[a]||[]).push(j)});
   const A=Object.keys(by).sort((a,b)=>flKey(a)-flKey(b)||a.localeCompare(b)),T=flStat(J);
-  const row=j=>`<button type="button" class="srow" data-jopen="${esc(j._id)}"><b>${esc(j.no)}</b><span>${esc(((j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||j.items||j.client||"")}</span><em class="${flGrp(j.stage)}">${esc(stShow(j.stage))}</em></button>`;
+  const row=j=>`<button type="button" class="srow" data-jopen="${esc(j._id)}"><b>${art151(j)}${esc(j.no)}</b><span>${esc(((j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||j.items||j.client||"")}</span><em class="${flGrp(j.stage)}">${esc(stShow(j.stage))}</em></button>`;
   show(`<button class="x" aria-label="Close">×</button><h2>Floor progress</h2><p class="sub">Each day's batch, added up by floor. Tap a floor to see its batches.</p>
   ${P.length>1?`<div class="flp">${P.map(p=>`<button type="button" class="pj" data-flp="${esc(p)}" aria-pressed="${p===flProj}">${esc(p)}</button>`).join("")}</div>`:""}
   <div class="flsum"><b>${T.pct}%</b><span><strong>${esc(flProj)}</strong>${flLine(T)}</span></div>${flBar(T)}
@@ -8892,7 +8938,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 /* ----- Activity log ----- */
 async function activitySheet(){show(`<button class="x" aria-label="Close">×</button><h2>Activity</h2><p class="sub">Who did what, when, on which job. Newest first.</p><p class="msg" id="acMsg">Loading…</p><div id="acL"></div>`,"activity");
   try{const L=await api("getLog",200);$("acMsg").textContent="";const f=s=>{try{return new Date(s).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return s}};
-    $("acL").innerHTML=`<input class="in" id="acQ" placeholder="Filter: job no, name or action">`+`<div id="acRows">${L.map(x=>`<div class="ac-r" data-q="${esc((x.no+" "+x.what+" "+x.by).toLowerCase())}"><time>${esc(f(x.t))}</time><div>${x.no?`<button type="button" class="ac-no" data-jopen="${esc(x.no)}">Job ${esc(x.no)}</button> `:""}${esc(x.what)}<small>${esc(x.by||"")}</small></div></div>`).join("")}</div>`;
+    $("acL").innerHTML=`<input class="in" id="acQ" placeholder="Filter: job no, name or action">`+`<div id="acRows">${L.map(x=>`<div class="ac-r" data-q="${esc((x.no+" "+x.what+" "+x.by).toLowerCase())}"><time>${esc(f(x.t))}</time><div>${x.no?`<button type="button" class="ac-no" data-jopen="${esc(x.no)}">${art151(lookup151(x.no))}Job ${esc(x.no)}</button> `:""}${esc(x.what)}<small>${esc(x.by||"")}</small></div></div>`).join("")}</div>`;
     $("acQ").addEventListener("input",()=>{const q=$("acQ").value.trim().toLowerCase();document.querySelectorAll(".ac-r").forEach(r=>r.classList.toggle("hide",!!q&&!r.dataset.q.includes(q)))})}
   catch(e){$("acMsg").className="msg err";$("acMsg").textContent="Could not load the activity log. Try again."}}
 /* ----- Approvers (admin, no PIN by Gowtham's choice) ----- */
@@ -9706,7 +9752,7 @@ function sgShowJobs(origin,p,type,key){
     const title=`<p>${esc(p||"All projects")} · ${rows.length} job${rows.length===1?"":"s"} · ${sf(area/100,rows.some(incomplete))} SFT</p><small>${sub}${rows.some(incomplete)?" * Missing dimensions.":""}</small>`;
     changedHTML(list,title+(rows.length?rows.map(j=>{
       const desc=ovText(j.elements?.[0]?.name)||ovText(j.items)||jtype(j);
-      return `<button type="button" data-sd-id="${esc(j._id)}"><span><b>${esc(j.no)}  ·  ${esc(desc)}</b><small>${p?"":esc(projOf(j))+" · "}${esc(ovFloor(j)||jtype(j))} · ${esc(j.stage||"No stage")}${j.signoff?" · Signed off":""}</small></span><strong>${sf(jobSft(j),incomplete(j))} SFT</strong></button>`;
+      return `<button type="button" data-sd-id="${esc(j._id)}"><span>${art151(j)}<b>${esc(j.no)}  ·  ${esc(desc)}</b><small>${p?"":esc(projOf(j))+" · "}${esc(ovFloor(j)||jtype(j))} · ${esc(j.stage||"No stage")}${j.signoff?" · Signed off":""}</small></span><strong>${sf(jobSft(j),incomplete(j))} SFT</strong></button>`;
     }).join(""):"<p>No jobs in this group.</p>"));
   }
   dialog.addEventListener("keydown",e=>e.stopPropagation());
@@ -11887,10 +11933,10 @@ function fxCover(j,photos){
   const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);
   if(CLEAN){
     const label='aria-label="Open job details for '+esc(j.no)+'"';
-    if(!a)return `<button type="button" class="cover none" ${label}><span>No preview yet</span></button>`;
+    if(!a)return `<button type="button" class="cover none" ${label}><span>Artwork needed</span></button>`;
     return `<button type="button" class="cover fx-cover" ${label}><img src="${esc(imgUrl(a.id,cardWidth()))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"><b>${a.type==="other"?"File":a.type.toUpperCase()}</b></button>`;
   }
-  if(!a)return '<span class="cover none"><span>No preview yet</span></span>';
+  if(!a)return '<span class="cover none"><span>Artwork needed</span></span>';
   return `<a class="cover fx-cover" href="${esc(a.url)}" rel="noopener noreferrer" target="_blank" draggable="false"><img src="${esc(imgUrl(a.id,cardWidth()))}" alt="Open ${esc(a.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false"><b>Open ${a.type==="other"?"file":a.type.toUpperCase()}</b></a>`;
 }
 function fxFlag(j,r){
@@ -11971,7 +12017,7 @@ function refDetail(j){
   return `<div class="rf-detail rf" data-rf-job="${esc(j._id)}"><div class="rf-line">${pics.length?refThumb(j,pics):refIcon("photo",21)}<b>Reference photos${pics.length?" · "+pics.length:""}</b>${refControl(j)}</div>${refEditor(j)}</div>`;
 }
 function fxAlerts(){
-  const list=fxAlertList().map(({j})=>({j,pics:refPics(j)}));
+  const list=fxAlertList().map(({j})=>{const pics=refPics(j),id=artwork151(j)[0];if(id)pics.sort((a,b)=>Number(b.id===id)-Number(a.id===id));return {j,pics}});
   if(openId)close();
   const photos=list.filter(x=>x.pics[0]?.photo).length,files=list.filter(x=>x.pics.length&&!x.pics[0].photo).length;
   show(`<div class="rf" id="refChecks"><div class="rf-head">
@@ -12710,7 +12756,7 @@ function openOverview(){
 	function showDone(d){
 		if(!d.open||!d.dataset.p)return;
 		const items=finished.find(([p])=>d.dataset.p===p)?.[1]||[];
-		changedHTML(d.querySelector(".sgo-finished"),items.map(({j})=>`<button type="button" data-a="job" data-id="${esc(j._id)}">#${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))} ${dashIcon("right",15)}</button>`).join(""));
+		changedHTML(d.querySelector(".sgo-finished"),items.map(({j})=>`<button type="button" data-a="job" data-id="${esc(j._id)}">${art151(j)}#${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))} ${dashIcon("right",15)}</button>`).join(""));
 	}
 	function recent(){
 		if(!current){changedHTML($("sgo-recent"),"");return}
@@ -12724,7 +12770,7 @@ function openOverview(){
 			const tone=r.late?"late":r.f==="stuck"||r.left===0?"warn":"";
 			const unit=[qty?ovN(qty)+(qty===1?" pc":" pcs"):"",sf?ovN(sf)+" sq ft":""].filter(Boolean).join(" · ");
 			return `<button type="button" data-a="review" data-id="${esc(j._id)}" class="sgo-card" aria-label="Review artwork for job ${esc(j.no)}, ${esc(title)}">
-				<span class="sgo-art">No preview yet${id?`<img alt="" src="${esc(imgUrl(id,400))}" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:""}</span>
+				<span class="sgo-art">Artwork needed${id?`<img alt="" src="${esc(imgUrl(id,400))}" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:""}</span>
 				<span class="sgo-info"><strong>${/^\d+$/.test(j.no)?"#":""}${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))}</strong>${due?`<em class="sgo-${tone}">${esc(due)}</em>`:""}</span>
 				<b title="${esc(title)}">${esc(title)}</b>
 				<span class="sgo-sub">${esc(unit||jtype(j))}<strong>${esc(stageName)}</strong></span>
@@ -13197,7 +13243,7 @@ function reviews(){
 		if(!art&&!qc&&!j.sizeread&&!j.make)continue;
 		const label=(c,name)=>!c?"":name+(c.verdict==="ok"?" checked":c.verdict==="none"?" unavailable":" to review");
 		const info=[label(art,"Artwork"),label(qc,"QC photo"),j.sizeread?"Sizes":"",j.make?"Production steps":""].filter(Boolean);
-		rows.push(`<button type="button" data-focus-review="${esc(j._id)}"><span>Job ${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))}${proj?"":" · "+esc(projOf(j))}<small>${esc(info.join(" · "))}</small></span>${dashIcon("right",16)}</button>`);
+		rows.push(`<button type="button" data-focus-review="${esc(j._id)}"><span>${art151(j)}Job ${esc(j.no)} · ${esc(ovFloor(j)||jtype(j))}${proj?"":" · "+esc(projOf(j))}<small>${esc(info.join(" · "))}</small></span>${dashIcon("right",16)}</button>`);
 	}
 	show(`<button class="x" aria-label="Close">×</button><h2>AI reviews</h2><p class="sub">${esc(proj||"All projects")} · Saved results for live jobs</p><div class="focus-reviews">${rows.join("")||"<p>No saved reviews yet. Open a job to see available artwork and QC checks.</p>"}</div>`,"focusMenu");
 	$("sheet").scrollTop=0;
@@ -13391,7 +13437,7 @@ function empDraw(rows,all,q){
  const name=j=>'<strong>'+esc(j.no)+' · '+esc(jtype(j))+'</strong><small>'+locationText(j)+'</small>';
  const thumb=j=>{
   const pic=galleryCurrent(j).pop(),files=pic?null:fxFileSet(j),doc=pic||files.pdf||files.cdr;
-  return '<span class="eThumb">'+(doc?.id?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Artwork preview" src="'+esc(imgUrl(doc.id,320))+'">':'No preview')+'</span>'
+  return '<span class="eThumb">'+(doc?.id?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Artwork preview" src="'+esc(imgUrl(doc.id,320))+'">':'Artwork needed')+'</span>'
  };
  const line=x=>{const j=x.j;return '<button class="eRow" data-ejob="'+id(j)+'"><span class="eItem">'+thumb(j)+'<span>'+name(j)+'</span></span><span>'+qty(j)+' pcs</span><span>'+area(j)+' SFT</span><span>'+stageText(j)+'</span>'+badge(x)+'</button>'};
  let html='<div class="eHead"><div><b>'+(v===2?'Production list':'Stage board')+'</b><small>'+esc(proj||"All projects")+' · '+items.length+' jobs</small></div>'+view148(v)+'</div>';
@@ -13743,7 +13789,7 @@ function galleryRail(j,fresh){
   const label=card.querySelector(".sg-name span")?.textContent||item.items||kind;
   return heading+'<button type="button" data-g-pick="'+esc(id)+'" aria-pressed="'+active+'"><span class="gThumb">'+
    (src?'<img alt="" loading="lazy" decoding="async" '+(art.hasAttribute("crossorigin")?'crossorigin="anonymous" ':'referrerpolicy="no-referrer" ')+'src="'+esc(src)+'">':"")+
-   '<span>No preview</span></span><span class="gKey"><b>'+esc(item.no)+'</b> '+esc(ovFloor(item))+'</span><strong>'+esc(label)+'</strong></button>'
+   '<span>Artwork needed</span></span><span class="gKey"><b>'+esc(item.no)+'</b> '+esc(ovFloor(item))+'</span><strong>'+esc(label)+'</strong></button>'
  }).join("");
  changedHTML(rail,'<div class="gCap">'+esc(project||"Artwork")+'</div><div class="gChoices">'+html+'</div>');
  if(place)requestAnimationFrame(()=>{rail.scrollTop=place});
@@ -13925,14 +13971,14 @@ function stockRender(keep=false){
  const itemLink=(i,thumb=true)=>'<button class="stk-material" type="button" data-stock-item="'+esc(i.key)+'">'+(thumb?stockPhoto(i,true):stockSymbol(i))+'<span><b>'+esc(i.name)+'</b><small>'+esc(i.type)+' · '+esc(stockUnitLabel(i.unit))+'</small></span></button>';
  const col=(title,v,u,cls="")=>'<div class="stk-cell '+cls+'"><span>'+esc(title)+'</span>'+stockValue(v,u)+'</div>';
  const matrix='<div class="stk-matrix"><div class="stk-matrixhead"><span>Material</span><span>On hand</span><span>Est. artwork need</span><span>Available / short</span><span>Recorded use</span></div>'+rows.map(i=>'<div class="stk-matrixrow">'+itemLink(i)+col("On hand",null,i.unit)+col("Est. artwork need",plan(i)||null,i.unit)+col("Available / short",null,i.unit)+col("Recorded use",amount(i),i.unit,"stk-used")+'</div>').join("")+(rows.length?"":stockBlank("No matching materials. Choose Full catalog to see every material."))+'</div>';
- const history=entries=>'<div class="stk-history">'+entries.map(l=>'<div><div><b>'+esc(l.item)+'</b><small>'+esc(l.project)+' · Job '+esc(l.job)+' · '+esc(stockDate(l.at))+(l.deleted?' · Deleted job':'')+'</small></div><div class="stk-historyqty">'+stockValue(l.qty,l.unit)+(l.waste!==null?'<small>Waste '+esc(stockFmt(l.waste))+'</small>':'')+'</div>'+(l.deleted?"":'<button type="button" data-stock-job="'+esc(l.job)+'">Open job ›</button>')+'</div>').join("")+(entries.length?"":stockBlank("No material use recorded."))+'</div>';
+ const history=entries=>'<div class="stk-history">'+entries.map(l=>'<div><div>'+art151(l.deleted?null:lookup151(l.job,l.project))+'<b>'+esc(l.item)+'</b><small>'+esc(l.project)+' · Job '+esc(l.job)+' · '+esc(stockDate(l.at))+(l.deleted?' · Deleted job':'')+'</small></div><div class="stk-historyqty">'+stockValue(l.qty,l.unit)+(l.waste!==null?'<small>Waste '+esc(stockFmt(l.waste))+'</small>':'')+'</div>'+(l.deleted?"":'<button type="button" data-stock-job="'+esc(l.job)+'">Open job ›</button>')+'</div>').join("")+(entries.length?"":stockBlank("No material use recorded."))+'</div>';
  let html="";
  if(stockTab==="overview"){
   html=alert+'<div class="stk-tiles">'+stockTile("Printing media used",sumType("Printing vinyl","sq ft"),"sq ft","Recorded job material","blue")+stockTile("Lamination used",sumType("Lamination","sq ft"),"sq ft","Separate material, not added to print","teal")+stockTile("Sheets used",totalSheets,"sheet","Boards and acrylic","purple")+stockTile("Unverified stock",null,"","Physical count required","amber")+'</div><div class="stk-section"><div class="stk-heading"><h2>Stock control matrix</h2><small>All recorded jobs in the board</small></div>'+controls+matrix+'<p class="stk-note">— = not known. Estimated artwork need uses only exact catalog matches and measured pre-production artwork; it is not reserved stock. '+missing+' active jobs need material or usage review. Recorded use includes waste; corrections are removed once. Older archived jobs may not be included.</p></div>';
  }else if(stockTab==="materials"){
   html=alert+(selected?'<div class="stk-heading"><h2>'+esc(selected.name)+'</h2><button data-stock-action="allmaterials" type="button">All materials</button></div>'+stockPhotoFigure(selected,true)+'<div class="stk-tiles">'+stockTile("Recorded use",amount(selected),selected.unit,selected.type,"blue")+stockTile("Measured waste",selected.rows.some(r=>r.waste!==null&&(!scope||r.project===scope.name))?selected.rows.filter(r=>!scope||r.project===scope.name).reduce((n,r)=>n+(r.waste??0),0):null,selected.unit,"Subset of material used","amber")+stockTile("Waste measured on",selected.rows.filter(r=>r.waste!==null&&(!scope||r.project===scope.name)).reduce((n,r)=>n+r.qty,0)||null,selected.unit,"Only recorded measurements","teal")+stockTile("On hand",null,selected.unit,"Count required")+'</div><div class="stk-section"><h2>Material history</h2>'+history(selected.rows.filter(r=>!scope||r.project===scope.name).sort((a,b)=>String(b.at).localeCompare(String(a.at))))+'</div>':'<div class="stk-section"><h2>Material library</h2>'+controls+'<div class="stk-cards">'+rows.map(i=>'<article>'+stockPhotoFigure(i)+itemLink(i,false)+'<div class="stk-cardnums">'+col("Used",amount(i),i.unit,"stk-used")+col("On hand",null,i.unit)+'</div><small>'+esc(i.code||"Catalog item")+'</small><button type="button" data-stock-item="'+esc(i.key)+'">View usage ›</button></article>').join("")+'</div>'+(rows.length?"":stockBlank("No matching materials."))+'</div>');
  }else if(stockTab==="projects"){
-  html='<div class="stk-section"><div class="stk-heading"><h2>Project requirements</h2><small>Active jobs · artwork area is not stock</small></div><div class="stk-projects">'+model.projects.filter(p=>p.jobs||p.used.size).map(p=>'<article><h3>'+esc(p.name)+'</h3><div class="stk-cardnums">'+col("Active jobs",p.jobs*100,"jobs")+col("Artwork area"+(p.missing?"*":""),p.area||null,"sq ft")+'</div><p class="stk-note">'+p.unassigned+' jobs need material / production review'+(p.missing?' · * Missing sizes':'')+'</p><div class="stk-projectlist">'+[...p.used].map(([k,n])=>{const i=model.items.find(o=>o.key===k);return '<div><span>'+esc(i.name)+'</span><b>'+esc(stockFmt(n))+' '+esc(stockUnitLabel(i.unit))+'</b></div>'}).join("")+(!p.used.size?'<small>No recorded material use</small>':'')+'</div><button type="button" data-stock-project="'+esc(p.name)+'">View material matrix ›</button></article>').join("")+'</div></div>'+alert;
+  html='<div class="stk-section"><div class="stk-heading"><h2>Project requirements</h2><small>Active jobs · artwork area is not stock</small></div><div class="stk-projects">'+model.projects.filter(p=>p.jobs||p.used.size).map(p=>'<article><h3>'+project151(p.name)+esc(p.name)+'</h3><div class="stk-cardnums">'+col("Active jobs",p.jobs*100,"jobs")+col("Artwork area"+(p.missing?"*":""),p.area||null,"sq ft")+'</div><p class="stk-note">'+p.unassigned+' jobs need material / production review'+(p.missing?' · * Missing sizes':'')+'</p><div class="stk-projectlist">'+[...p.used].map(([k,n])=>{const i=model.items.find(o=>o.key===k);return '<div><span>'+esc(i.name)+'</span><b>'+esc(stockFmt(n))+' '+esc(stockUnitLabel(i.unit))+'</b></div>'}).join("")+(!p.used.size?'<small>No recorded material use</small>':'')+'</div><button type="button" data-stock-project="'+esc(p.name)+'">View material matrix ›</button></article>').join("")+'</div></div>'+alert;
  }else if(stockTab==="stores"){
   html=alert+'<div class="stk-section"><h2>Stock operations</h2><div class="stk-ops"><article><b>Record material used</b><p>Use the existing job workflow. The stock bridge receives the material once.</p><button type="button" data-stock-action="gallery">Open artwork gallery ›</button></article><article><b>Receive stock / stock count</b><p>Requires the shared opening balances and receipt register. Not connected yet.</p><span class="stk-disabled">Setup required</span></article><article><b>Material &amp; waste report</b><p>Open the original report for filtering and export.</p><button type="button" data-stock-action="report">Open report ›</button></article></div></div><div class="stk-section"><div class="stk-heading"><h2>Recorded use history</h2><small>Newest first · IST</small></div>'+history(model.lines)+'</div>';
  }else{
@@ -14031,8 +14077,9 @@ function opOpen(tab="Overview",art=null){
  let html="";
  if(tab==="Overview"){
  const list=active.map(j=>({j,r:judge(j)})).filter(x=>x.r.late||x.r.f==="stuck"||x.r.left===0).sort((a,b)=>(a.r.left??Infinity)-(b.r.left??Infinity));
+ const missing151=active.filter(j=>!artwork151(j).length).map(j=>({j,r:judge(j)}));
  const filters={All:x=>true,Late:x=>x.r.late,Stuck:x=>x.r.f==="stuck",Today:x=>x.r.left===0};
- html='<h2>Operations overview</h2>'+tiles([["Active jobs",active.length],["Known SFT",fmt(active.reduce((a,j)=>a+stockC(jobSft(j)||0),0))],["Needs attention",list.length],["Over capacity",fxpLoad(fxpGetHours()).filter(l=>l.over).length]])+'<h2>Needs attention</h2><p>All projects · Tap a job to review</p><div class="spread">'+Object.entries(filters).map(([k,f])=>`<button aria-pressed="${priority===k}" data-risk="${k}">${k} ${list.filter(f).length}</button>`).join("")+'</div>'+(list.filter(filters[priority]).map(({j,r})=>panel('<div class="spread"><div><strong>'+esc(projOf(j))+' · '+esc(j.no)+'</strong><br>'+esc(j.stage)+' · '+[r.late?-r.left+"d late":"",r.f==="stuck"?"Stuck":"",r.left===0?"Due today":""].filter(Boolean).join(" · ")+'</div>'+'<button data-act="job" data-job="'+esc(j._id)+'">View job</button>'+'</div>')).join("")||panel("No matching jobs."));
+ html='<h2>Operations overview</h2>'+tiles([["Active jobs",active.length],["Known SFT",fmt(active.reduce((a,j)=>a+stockC(jobSft(j)||0),0))],["Needs attention",list.length],["Over capacity",fxpLoad(fxpGetHours()).filter(l=>l.over).length]])+'<h2>Needs attention</h2><p>All projects · Tap a job to review</p><div class="spread">'+Object.entries(filters).map(([k,f])=>`<button aria-pressed="${priority===k}" data-risk="${k}">${k} ${list.filter(f).length}</button>`).join("")+'<button aria-pressed="'+(priority==="Artwork")+'" data-risk="Artwork">Artwork needed · '+missing151.length+' active</button></div>'+(priority==="Artwork"?"<p>All active jobs without linked artwork</p>":"")+((priority==="Artwork"?missing151:list.filter(filters[priority])).map(({j,r})=>panel('<div class="job151">'+art151(j)+'<div><strong>'+esc(projOf(j))+' · '+esc(j.no)+'</strong><small>'+esc([ovFloor(j),cleanEls(j.elements)[0]?.name||j.items||jtype(j)].filter(Boolean).join(" · "))+'</small>'+esc(j.stage)+[r.late?-r.left+"d late":"",r.f==="stuck"?"Stuck":"",r.left===0?"Due today":""].filter(Boolean).map(x=>" · "+x).join("")+'</div>'+'<button data-act="job" data-job="'+esc(j._id)+'">View job</button>'+'</div>')).join("")||panel("No matching jobs."));
  }else if(tab==="Production")html=fxCapacityHtml();
  else if(tab==="Team"){
  const map=new Map(),row=k=>{if(!map.has(k))map.set(k,[0,0]);return map.get(k)};
