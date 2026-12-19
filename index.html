@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190820">
+<meta name="tjs-build" content="202612190905">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5509,7 +5509,7 @@ body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
 #sheet .tiles148 small{font:500 14px/1.3 var(--ov-sans);color:var(--fm)}
 #sheet .home148{background:#142b46;color:white;width:100%}
 #sheet .home148 svg:last-child{margin-left:auto}
-#sheet .links148{margin-top:12px;grid-template-columns:1fr}
+#sheet .links148{margin-top:12px}
 #sheet .links148 button,#sheet .focus-size button{min-height:44px}
 #sheet .tiles148 button:hover{border-color:#638bbb}
 #back148{padding:8px 14px}
@@ -5522,6 +5522,21 @@ body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
 #fold148 span{display:flex;align-items:center;gap:6px}
 @media(max-width:760px){#gGallerySort{display:none}#gGalleryHead h2{font-size:16px;gap:4px}#sheet .tiles148{gap:8px}#sheet .tiles148 button{padding:11px;font-size:15px}#sheet .tiles148 small{font-size:13px}}
 @media(max-height:750px){#sheet .tiles148 button{gap:4px;padding:9px 12px}#sheet .tiles148 span{height:32px;width:32px}}
+</style><style>
+#sheet[data-view=focusMenu] .head149{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 46px 14px 0;line-height:1.12}
+#sheet #back148{flex:none;width:44px;height:44px;padding:0;justify-content:center}
+#sheet .tiles148 .count149{position:absolute;top:19px;right:15px;font:800 24px/1.15 var(--ov-sans);font-variant-numeric:tabular-nums}
+#sheet .tiles148 button{min-width:0;overflow-wrap:anywhere;touch-action:manipulation}
+#sheet .tiles148 button:focus-visible,#sheet #back148:focus-visible{outline:3px solid #2667ae;outline-offset:2px}
+@media(min-width:960px) and (orientation:landscape){
+ #sheet[data-view=focusMenu]:has(.tiles148){width:min(840px,94vw);max-width:94vw}
+ #sheet .tiles148{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ #sheet[data-view=focusMenu] .head149{font-size:21px;gap:8px}
+ #sheet .tiles148 .count149{right:11px;top:16px;font-size:21px}
+ #sheet .tiles148 strong{font-size:clamp(13px,3.9vw,16px);line-height:1.24}
+}
 </style></head>
 <body>
 
@@ -9185,6 +9200,14 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* Project dashboard. Only the job list changes density. */
 function dashIcon(key,size=20){
   const paths={
+    person149:"M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2",
+    back149:"M20 12H4m7-7-7 7 7 7",
+    photo149:"M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15 8h1",
+    spark149:"M10 3l2.5 7 6.5 2-6.5 2.5L10 21l-2.5-6.5L1 12l6.5-2zM19 2v6m-3-3h6",
+    cash149:"M5 4h14M5 8h14M6 4h4a5 5 0 0 1 0 10H6l8 7",
+    tv149:"M2 4h20v13H2zM12 17v4M7 21h10",
+    trash149:"M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
+    help149:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17v.3",
     gallery148:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     list148:"M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1",
     board148:"M3 3h18v18H3zM9 3v18M15 3v18",
@@ -13171,11 +13194,9 @@ function reviews(){
 function menu(group=-1){
 	$("fxNum").textContent=fxAlertList().length;
 	const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
-	const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews","studioReview","studioOverview","galleryHome","galleryList","galleryStages"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
-	
- const entries=new Map(sections.flatMap(([,links])=>links).map(link=>[link[0],link]));
+	 const entries=new Map(sections.flatMap(([,links])=>links).map(link=>[link[0],link]));
  const groups=[
- ["My work","tasks","Tasks, checks and schedule","#1758ad","#e7f0ff",["daily","fxChecks","schBtn"]],
+ ["My work","tasks","Tasks, checks and schedule","#1758ad","#e7f0ff",["daily","fxChecks","schBtn","mine149"]],
  ["Production","machine","Machines and artwork review","#954905","#fff0db",["fxPlan","studioReview","reviews","woBtn"]],
  ["Projects","layers","Project totals and floors","#693ba3","#f1eafa",["studioOverview","overview","flBtn","actBtn"]],
  ["Stock","box","Materials and purchasing","#086b55","#dff5ee",["stockOpen","fxMaterials"]],
@@ -13183,14 +13204,23 @@ function menu(group=-1){
  ["Settings & help","tune","Profile and preferences","#455b72","#e7edf4",sections[3][1].map(x=>x[0])]
  ];
  const g=groups[group];
- const link=(key,label,icon)=>`<button type="button" data-ops148="${key}">${dashIcon(icon,19)}<span>${label}</span>${dashIcon("right",16)}</button>`;
- const extra=group===4?link("Overview","Operations · Priorities, team & costs","tasks"):group===3?link("Stock","Counts & receipts · Device only","check"):group===5?link("System","System & sync","clock"):"";
- const content=g?`<button type="button" id="back148">‹ Menu</button><div class="focus-grid links148">${extra}${g[5].map(k=>item(entries.get(k))).join("")}</div>
- ${group===5?'<button type="button" id="classicBtn" class="focus-classic">Classic view</button><p class="focus-sync">'+esc($("sync").textContent)+' · '+esc($("alertsTxt").textContent)+'</p>':""}`:
+
+ const notes={daily:"Pending actions",fxChecks:"Awaiting checks",schBtn:"Deadlines & visits",mine149:myStages().length?"My selected stages":"Choose my stages",fxPlan:"Capacity & workload",studioReview:"Check artwork",reviews:"Saved checks",woBtn:"Create a job",studioOverview:"Compare projects",overview:"Jobs, pieces & SFT",flBtn:"Progress by floor",actBtn:"Recent changes",stockOpen:"Materials & purchasing",fxMaterials:"Usage & wastage",Stock:"Device only"};
+ const icons={studioReview:"photo149",reviews:"spark149",studioOverview:"owner",overview:"list148",monBtn:"cash149",tvBtn:"tv149",nameBtn:"person149",delBtn:"trash149",helpBtn:"help149",rvBtn:"list148",fxMaterials:"layers"};
+ const item=([key,icon,title])=>{
+ const attr=key==="classicBtn"?'id="classicBtn"':(["Overview","Stock","System"].includes(key)?"data-ops148":["daily","overview","reviews","studioReview","studioOverview","mine149"].includes(key)?"data-focus-open":"data-proxy")+'="'+key+'"';
+ const count=key==="daily"?rnItems().length:key==="fxChecks"?$("fxNum").textContent:null;
+ const [ink,bg]=group===0?[[g[3],g[4]],[groups[1][3],groups[1][4]],[groups[2][3],groups[2][4]],[groups[3][3],groups[3][4]]][g[5].indexOf(key)]:[g[3],g[4]];
+ return `<button type="button" ${attr}><span style="background:${bg};color:${ink}">${dashIcon(icons[key]||icon,23)}</span>${count===null?dashIcon("right",17):'<b class="count149" style="color:'+ink+'">'+esc(String(count))+'</b>'}<strong>${esc(title)}</strong>${notes[key]?'<small>'+esc(notes[key])+'</small>':""}</button>`
+ };
+ entries.set("mine149",["mine149","person149","My jobs"]);
+ const extra=group===4?item(["Overview","tasks","Operations"]):group===3?item(["Stock","check","Counts & receipts"]):group===5?item(["System","clock","System & sync"]):"";
+ const content=g?`<div class="tiles148 links148">${extra}${g[5].map(k=>item(entries.get(k))).join("")}${group===5?item(["classicBtn","board148","Classic view"]):""}</div>
+ ${group===5?'<p class="focus-sync">'+esc($("sync").textContent)+' · '+esc($("alertsTxt").textContent)+'</p>':""}`:
  `<button type="button" class="home148" data-focus-open="galleryHome">${dashIcon("gallery148",22)} Artwork gallery ${dashIcon("right",18)}</button>
  <div class="tiles148">${groups.map(([title,icon,desc,ink,bg],i)=>`<button type="button" data-group148="${i}"><span style="background:${bg};color:${ink}">${dashIcon(icon,23)}</span>${dashIcon("right",17)}<strong>${title}</strong><small>${desc}</small></button>`).join("")}</div>
  <div class="focus-size"><strong>Display size</strong><div>${size("Small","overview",ovOn)}${size("Medium","medium",mdCards)}${size("Large","cards",!ovOn&&!mdCards)}</div></div>`;
- show(`<button class="x" aria-label="Close">×</button><h2>${g?g[0]:"Menu"}</h2>${content}`,"focusMenu");
+ show(`<button class="x" aria-label="Close">×</button><h2 class="head149">${g?'<button type="button" aria-label="Back to menu" id="back148">'+dashIcon("back149",22)+'</button>':""}${g?g[0]:"Menu"}</h2>${content}`,"focusMenu");
  const sheet=$("sheet");sheet.scrollTop=0;
  sheet.querySelectorAll("[data-group148]").forEach(b=>b.onclick=()=>{menu(+b.dataset.group148);$("back148").focus({preventScroll:true})});
  if(g)$("back148").onclick=()=>{menu();sheet.querySelector('[data-group148="'+group+'"]').focus({preventScroll:true})};
@@ -13232,7 +13262,12 @@ if(CLEAN){
 			if(fold){fold.open=true;fold.scrollIntoView({block:"start"})}
 			return;
 		}
-		if(key==="studioOverview"){openOverview();return}
+		if(key==="mine149"){
+          if(!myStages().length){$("myEdit").click();return}
+          if(!myOnly||stage||filter==="done")$("gMine").click();else dashJump();
+          return
+        }
+        if(key==="studioOverview"){openOverview();return}
     if(key==="galleryHome"||key==="galleryList"||key==="galleryStages"){
      if(key==="galleryHome"&&ovOn){ovLayout("medium",true);ovMode()}
      empSwitch(key==="galleryHome"?1:key==="galleryList"?2:4);return
