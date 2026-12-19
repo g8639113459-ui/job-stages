@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612191948">
+<meta name="tjs-build" content="202612192024">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5667,7 +5667,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
       <button type="button" id="dashTotal" data-kf="live"></button>
       <div class="stops" id="stops"></div>
     </nav>
-    <div class="gateban"><svg class="dash-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2"/></svg>Approval required before printing<small>Pre-check → Approved → Print</small></div>
+    <div class="gateban"><svg class="dash-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2"/></svg>Approval required before printing<small>Ready to make → Approve → Make</small></div>
   </div>
 </section>
 <div class="wrap focus-only" id="extraHead"><strong>Today</strong><button type="button" id="closeDaily">Close ×</button></div>
@@ -5873,7 +5873,8 @@ function setProj(p){document.body.classList.remove("gToolsOpen","gTotals");sgFol
 
 
 /* v70: five steps. Each step holds one or more of the 10 stages; one tap moves a job to the next step. */
-const STEPS=[["Design",["Design","Approval"]],["Pre-check",["Pre-production check"]],["Production",["Approved","Print","Cut"]],["QC & Dispatch",["QC","Dispatch"]],["Install",["Install","Invoiced"]]];
+/* v154 (Toyota phase 3): Design · Ready to make · Make · QC & Pack · Dispatch · Install (+ Done). Stored stage values unchanged. */
+const STEPS=[["Design",["Design"]],["Ready to make",["Approval","Pre-production check","Approved"]],["Make",["Print","Cut"]],["QC & Pack",["QC"]],["Dispatch",["Dispatch"]],["Install",["Install","Invoiced"]]];
 function stepIx(st){return STEPS.findIndex(x=>x[1].includes(st))}
 function stepName(st){const i=stepIx(st);return i>=0?STEPS[i][0]:st}
 function inStep(j,st){const a=stepIx(j.stage),b=stepIx(st);return a>=0&&a===b}
@@ -5884,7 +5885,12 @@ function nextOf(st){return NEXT5[st]||null}
 /* v73: step label for a stage, e.g. "Production · Print"; counts per step from a {stage: n} map */
 /* v121 (Gowtham, 18 Dec): no invoice step. The last stage keeps its key "Invoiced" in the data but shows as "Done". */
 function stShow(s){return s==="Invoiced"?"Done":s}
-function stepLbl(st){const i=stepIx(st);if(i<0)return st||"No stage";const nm=STEPS[i][0];return STEPS[i][1].length>1&&st!==nm?nm+" · "+(st==="Pre-production check"?"Pre-check":stShow(st)):nm}
+const ST7P={"Approval":"Client approval","Pre-production check":"Ready to make","Approved":"Approved","Print":"Make · Print","Cut":"Make · Cut","QC":"QC & Pack","Invoiced":"Done"};
+function st7p(s){return ST7P[s]||s||""}
+const ST7S={"Pre-production check":"Ready to make","Approval":"Client approval","Print":"Make","Cut":"Make · Cut","QC":"QC & Pack","Invoiced":"Done"};
+function st7s(s){return ST7S[s]||s||""}
+function sent154(j){return stepIx(j.stage)>1||j.stage==="Approved"}
+function stepLbl(st){const i=stepIx(st);if(i<0)return st||"No stage";const nm=STEPS[i][0];if(st==="Pre-production check")return nm;if(st==="Approval")return nm+" · Client approval";return STEPS[i][1].length>1&&st!==nm?nm+" · "+stShow(st):nm}
 function stepCounts(m){return STEPS.map(([nm,L])=>({nm,s:L[0],v:L.reduce((a,x)=>a+((m||{})[x]||0),0)}))}
 
 /* v74: folds keep the job screen short; their open/closed state survives live updates */
@@ -5901,6 +5907,7 @@ function aiSumm(j){const c=j.aicheck,n=c&&(c.issues||[]).length;return "✦ Clau
 const gApprovalLocks=new Set();
 async function quickAppr(id){
  if(andonBlock(id))return;
+ if(tyBlock(id,"Approved"))return;
  if(gApprovalLocks.has(id))return;
  gApprovalLocks.add(id);
  try{return await quickApprCore(id)}finally{gApprovalLocks.delete(id)}
@@ -5930,7 +5937,7 @@ function dlPill(p,g){const d=dlOf(p);
   const head=left<0?"Deadline missed":left===0?"Deadline is today":left<=3?"Final days":left<=10?"Deadline closing in":"Deadline";
   /* pipeline: jobs by step, widths proportional to job count, labels on the bar (no legend) */
   const by=STEPS.map(([nm,L])=>({nm,n:g.filter(x=>L.includes(x.j.stage)&&x.j.stage!=="Invoiced").length})),tot=by.reduce((a,x)=>a+x.n,0)||1;
-  const short={"Design":"Design","Pre-check":"Pre-check","Production":"Production","QC & Dispatch":"QC","Install":"Install"};
+  const short={"Design":"Design","Ready to make":"Ready","Make":"Make","QC & Pack":"QC","Dispatch":"Dispatch","Install":"Install"};
   const pipe=by.map((x,i)=>x.n?`<span class="dg-seg s${i}" style="flex:${x.n}" title="${esc(x.nm)}: ${x.n}"><b>${x.n}</b><em>${short[x.nm]}</em></span>`:"").join("");
   /* calendar: one block per day from today to the deadline; Sundays hatched; today outlined; deadline flagged */
   const cal=[];if(left>=0&&left<=31){for(let i=0;i<=left;i++){const dt=new Date(pd(today()).getTime()+i*864e5),sun=dt.getDay()===0,last=i===left;
@@ -6857,10 +6864,10 @@ function drawBoard(){
       <span class="cl" title="${esc(where)}">${where?`<span class="card-loc">${esc(where)}</span>`:""}<span class="tyt">${jtype(j)}</span></span>
       ${uploadLabel(j)}
       ${elCard(j)}
-      <span class="meta"><span class="pill" title="${esc(stepLbl(j.stage))}">${esc(mdCards?(j.stage===PPC?"Pre-check":j.stage||"No stage"):stepLbl(j.stage))}</span><span class="at" title="${atTxt}">${mdCards&&r.at!==null?(r.at===0?"Today":r.at+" day"+(r.at===1?"":"s")+" here"):atTxt}</span></span>
+      <span class="meta"><span class="pill" title="${esc(stepLbl(j.stage))}">${esc(mdCards?(st7p(j.stage)||"No stage"):stepLbl(j.stage))}</span><span class="at" title="${atTxt}">${mdCards&&r.at!==null?(r.at===0?"Today":r.at+" day"+(r.at===1?"":"s")+" here"):atTxt}</span></span>
       <span class="prog">${prog}</span>
       ${fxStatus(j)}${fxLinks(j)}
-      <span class="meta card-detail">${due?`<span class="due">${due}</span>`:""}${j.owner?`<span class="own">${esc(j.owner)}</span>`:""}${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}${edited?`<span class="upd">${deskIcon("clock",12)}${edited}</span>`:""}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(nx===PPC?"Pre-check":nx)} →`}</button>`:""}</div>`};
+      <span class="meta card-detail">${due?`<span class="due">${due}</span>`:""}${j.owner?`<span class="own">${esc(j.owner)}</span>`:""}${files?`<span>${files} file${files>1?"s":""}</span>`:""}${(()=>{const k=jobCost(j);return k.n&&k.c?`<span class="mcost">${inr(k.c)} material</span>`:""})()}${toldTxt(j)}${siteChip(j)}${pfTxt}${edited?`<span class="upd">${deskIcon("clock",12)}${edited}</span>`:""}</span>${r.f==="stuck"?(dl?`<span class="whyr">Stuck: ${esc(dl.reason)}</span>`:`<button type="button" class="whyb" data-whyid="${esc(j._id)}">Why stuck?<span class="mvw"> Tap to tell</span></button>`):""}${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed||j.stage===PPC?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${j.stage===PPC?"✓ Approve →":mNeed?"Enter material →":pNeed?"Add photo →":`<span class="mvw">Move to </span>${esc(st7s(nx))} →`}</button>`:""}</div>`};
   const groups=new Map();
   for(const x of rows){
     const p=projOf(x.j);
@@ -7534,7 +7541,7 @@ function galleryJobIntro(j){
     <div class="gj-intro"><small>${esc(where)}</small>
     ${locationLabel?`<span class="gj-location">${esc(locationLabel)}</span>`:""}
     <strong title="${esc(title)}">${esc(title)}</strong>
-    <div class="gj-measure"><span>${esc(measures.join(" · "))}</span><small>${esc(j.stage===PPC?"Pre-check":stShow(j.stage)||"No stage")}</small></div>
+    <div class="gj-measure"><span>${esc(measures.join(" · "))}</span><small>${esc(st7p(j.stage)||"No stage")}</small></div>
     <button class="gj-art" type="button" data-gallery-expand="${esc(preview||"")}" aria-label="Full-screen artwork review for job ${esc(j.no)}" aria-haspopup="dialog">
       ${preview?`<img alt="" src="${esc(imgUrl(preview,1100))}" referrerpolicy="no-referrer" decoding="async">`:""}<span class="gj-empty">${preview?"Preview unavailable · Open review":"Open artwork review"}</span>
       <i>${refIcon("expand",19)}</i>
@@ -7582,8 +7589,8 @@ function openJob(id){
   ${printHtml(j)}`}
   ${fxProduction(j)}${fxCheckForm(j)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>QC photo required before dispatch.</b> Add a clear photo of the finished work. It also appears on the client link.<br>${canWrite?'<button type="button" id="fxProof">Add QC photo</button>':""}</div>`:""}
-  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">${next==="Invoiced"?"Mark done ✓":"Move to "+(next===PPC?"Pre-check":next)+" →"}</button>`:""}
-  ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Production":"Print","QC & Dispatch":"QC","Install":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm?` · ${j.stage==="Pre-production check"?"Pre-check":stShow(j.stage)}`:""}</button>`}).join("")}</div>`:""}
+  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">${next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next)+" →"}</button>`:""}
+  ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Ready to make":"Pre-production check","Make":"Print","QC & Pack":"QC","Install":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm&&j.stage!==PPC?` · ${st7s(j.stage)}`:""}</button>`}).join("")}</div>`:""}
   <p class="msg" id="eMsg"></p>
   ${fold("ai",aiSumm(j),aiHtml(j))}
   <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>Edit details</summary>
@@ -7630,6 +7637,7 @@ async function galleryMove(button){
 
 async function moveTo(id,st){
  if(andonBlock(id))return;
+ if(tyBlock(id,st))return;
  if(gMoveLocks.has(id)||gApprovalLocks.has(id))return;
  gMoveLocks.add(id);
  try{return await moveToCore(id,st)}finally{gMoveLocks.delete(id)}
@@ -7726,7 +7734,7 @@ function newForm(files){
   <label>Items</label><div class="elsum" id="nElSum">Filled in automatically from the work order.</div><button type="button" class="linkb" id="nElHand">Type items by hand</button><div id="nElWrap" class="hide"><div class="eled" id="nEls">${elEditor([])}</div></div>
   <label for="nArt">Artwork link <small>(Google Drive or OneDrive · needed before approval)</small></label><input class="in" id="nArt" type="url" inputmode="url" placeholder="Paste the Google Drive or OneDrive link">
   <label for="nPdf">PDF link <small>(Google Drive or OneDrive · optional)</small></label><input class="in" id="nPdf" type="url" inputmode="url" placeholder="Paste the PDF link">
-  <label>Stage now</label><div class="chips" id="nSt">${[["Design","Design"],["Pre-production check","Pre-check"]].map(([s,l],i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${l}</button>`).join("")}</div>
+  <label>Stage now</label><div class="chips" id="nSt">${[["Design","Design"],["Pre-production check","Ready to make"]].map(([s,l],i)=>`<button class="chip" data-ns="${s}" aria-pressed="${i===0}">${l}</button>`).join("")}</div>
   <label for="nOwner">Owner</label><input class="in" id="nOwner" value="${OWNER.Design}">
   </details>
   <div class="row"><button class="btn" id="nSave">Add to the board</button></div><p class="msg" id="eMsg"></p>`);
@@ -8273,7 +8281,7 @@ function myTodayTick(){if(CLEAN)return;const el=document.getElementById("myToday
     return `<div class="mt-row${r.f==="stuck"?" stk":""}" data-stage="${esc(j.stage||"")}" data-open="${esc(j._id)}">
       <button type="button" class="mt-open" data-open="${esc(j._id)}"><span class="mt-no">${art151(j)}${esc(j.no)}</span>
       <span class="mt-mid"><b>${esc(projOf(j))}</b><span><i class="st">${esc(stepLbl(j.stage))}</i>${r.f==="stuck"?`<span class="hot">Stuck · ${at}</span>`:at?`<span>${at}</span>`:""}${due?`<span>${due}</span>`:""}</span></span></button>
-      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":j.stage===PPC?"✓ Approve →":(nx==="Invoiced"?"Mark done ✓":"Move to "+esc(nx===PPC?"Pre-check":nx)+" →")}</button>`:`<span></span>`}</div>`};
+      ${nx&&canWrite!==false?`<button type="button" class="qm${mNeed||pNeed?" warn":""}" data-qm="${esc(j._id)}" data-to="${nx}">${mNeed?"Enter material →":pNeed?"Add photo →":j.stage===PPC?"✓ Approve →":(nx==="Invoiced"?"Mark done ✓":"Move to "+esc(st7s(nx))+" →")}</button>`:`<span></span>`}</div>`};
   const top=mine.slice(0,5);
   el.innerHTML=head+top.map(row).join("")+`<div class="mt-f">${mine.length>5?`<button type="button" data-mt="all">See all ${mine.length} of my jobs</button>`:""}<button type="button" class="ln" data-mt="stages">${S.length?"Change my stations":"Choose my stations"}</button></div>`;
 }
@@ -8715,7 +8723,7 @@ const compareJobs=new Intl.Collator(undefined,{numeric:true}).compare;
 function rnItems(){const t=today(),S=(typeof myStages==="function"?myStages():[]),out=[];
   jobs.forEach(j=>{const r=judge(j);if(r.f==="closed"||(proj&&projOf(j)!==proj))return;if(rnScope==="mine"&&S.length&&!S.includes(j.stage))return;
     const nx=rnNext(j),mN=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),pN=needPic(j),dl=delayOf(j),who=j.owner||"Team";
-    const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:j.stage===PPC?"✓ Approve →":(nx==="Invoiced"?"Mark done ✓":"Move to "+(nx===PPC?"Pre-check":nx)+" →"),to:nx}:{k:"open",l:"Open"};
+    const act=mN?{k:"open",l:"Enter material"}:pN?{k:"open",l:"Add photo"}:nx?{k:"move",l:j.stage===PPC?"✓ Approve →":(nx==="Invoiced"?"Mark done ✓":"Move to "+(st7s(nx))+" →"),to:nx}:{k:"open",l:"Open"};
     const lateBy=j.due&&pd(j.due)?days(j.due,t):0;
     if(r.late){out.push({j,s:100+lateBy*5,c:"late",txt:`${lateBy} day${lateBy==1?"":"s"} late at ${j.stage}`,hint:mN?"enter the material used":pN?"add the "+j.stage+" photo":j.stage==="Approval"?"get the client's approval":"finish and move it",act,who});return}
     if(r.left===0&&!["Install","Invoiced"].includes(j.stage)){out.push({j,s:90,c:"late",txt:`due today, still at ${j.stage}`,hint:j.stage==="Approval"?"get the client's approval today":"move it on today",act,who});return}
@@ -8794,7 +8802,7 @@ function gateHtml(j){
   }else if(j.stage===PPC){
     body=canWrite?`<button type="button" class="btn ap-go apq" id="apQuick">✓ Approve → start production</button><button type="button" class="linkb" id="apRet">↩ Return to design</button><div id="apRetBox"></div>`:`<p class="ap-note">Waiting for approval.</p>`;
   }else if(si>=0&&si<STAGES.indexOf(PPC)){
-    body=`<p class="ap-note">Next: Pre-check, then one tap to approve.</p>`;
+    body=`<p class="ap-note">Next: Ready to make, then one tap to approve.</p>`;
   }else{
     body=`<p class="ap-note">Approved before the approval gate started (16 Dec 2026).</p>`;
   }
@@ -9093,7 +9101,7 @@ async function rnCards(){const L=rnItems(),by={};L.forEach(x=>{(by[x.who]=by[x.w
         const tag=x.c==="late"?(/^due today/.test(x.txt)?"DUE TODAY":"LATE"):x.c==="stuck"?"STUCK":x.c==="soon"?"DUE SOON":/material/.test(x.hint)?"MATERIAL":/approv/.test(x.hint)?"APPROVE":/check/.test(x.hint)?"CHECK":"PHOTO";
         c.font=`800 24px ${F}`;const tgw=c.measureText(tag).width+44;rr(c,W-64-24-tgw,py+14,tgw,46,23);c.fillStyle=col;c.fill();c.fillStyle="#fff";c.fillText(tag,W-64-24-tgw+22,py+46);
         const sl=(ST_IC[j.stage]||"")+" "+j.stage;c.font=`700 24px ${F}`;const sw=c.measureText(sl).width+32;rr(c,tx,py+72,sw,44,22);c.fillStyle=stCol(j.stage);c.fill();c.fillStyle="#fff";c.fillText(sl,tx+16,py+102);
-        const si=stepIx(j.stage),segw=(tw-4*6)/5;for(let k=0;k<5;k++){rr(c,tx+k*(segw+6),py+132,segw,10,5);c.fillStyle=k<si?stCol(j.stage):k===si?"#d03e48":"#e3e0da";c.fill()}
+        const si=stepIx(j.stage),segw=(tw-(STEPS.length-1)*6)/STEPS.length;for(let k=0;k<STEPS.length;k++){rr(c,tx+k*(segw+6),py+132,segw,10,5);c.fillStyle=k<si?stCol(j.stage):k===si?"#d03e48":"#e3e0da";c.fill()}
         c.fillStyle=x.c==="late"||x.c==="stuck"?"#b8323c":"#141416";c.font=`700 30px ${F}`;c.fillText(fitText(c,x.txt.charAt(0).toUpperCase()+x.txt.slice(1),tw),tx,py+188);
         c.fillStyle="#141416";c.font=`800 32px ${F}`;c.fillText(fitText(c,"👉 "+x.hint.charAt(0).toUpperCase()+x.hint.slice(1),tw),tx,py+232);
       });
@@ -9317,6 +9325,7 @@ function dashIcon(key,size=20){
     clock:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2",
     cup:"M7 3h10v6a5 5 0 0 1-10 0z M7 5H3v2a5 5 0 0 0 5 5 M17 5h4v2a5 5 0 0 1-5 5 M12 14v6 M8 21h8",
     pen:"m4 15 12-12 5 5L9 20l-6 1z M13 6l5 5 M4 15l5 5",
+    truck154:"M2 6h12v10H2z M14 9h4l3 3.5V16h-7 M7.5 18a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 1 1 3.4 0 M19 18a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 1 1 3.4 0",
     box:"M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5V13",
     site:"M3 4h12v13H8m-5 0V4 M15 9h4l3 4v4h-2 M15 17h1 M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M6 10l2 2 4-4",
     lock:"M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2",
@@ -9329,7 +9338,7 @@ function dashIcon(key,size=20){
 }
 function dashStages(live){
   const {n,qty}=ovCount(live),total=live.length;
-  const icons=["pen","check","machine","box","site"];
+  const icons=["pen","check","machine","box","truck154","site"];
   let offset=0;
   const arcs=n.map((v,i)=>{
     if(!v)return "";
@@ -9675,7 +9684,7 @@ function sgNumbers(rows){
   const out=new Map();
   for(const {j} of rows){
     const p=projOf(j),kind=jtype(j),qty=pieces(j),area=Math.round(jobSft(j)*100);
-    const sent=stepIx(j.stage)>=2,up=sgUploaded(j),done=siteDone(j);
+    const sent=sent154(j),up=sgUploaded(j),done=siteDone(j);
     const items=j.elements||[],partial=!area||items.some(e=>!(+e.sft||sftOf(e)));
     const noQty=!qty||items.some(e=>!(+e.qty>0));
     for(const name of proj?[p]:[p,""]){
@@ -9719,7 +9728,7 @@ function kindTotals(source,selected){
     const name=projOf(j);
     if(selected&&name!==selected)continue;
     if(!projects.has(name))projects.set(name,new Map());
-    const totals=projects.get(name),p=pieces(j)||0,f=jobSft(j)||0,sent=stepIx(j.stage)>=2;
+    const totals=projects.get(name),p=pieces(j)||0,f=jobSft(j)||0,sent=sent154(j);
     for(const key of ["",jtype(j)]){
       if(!totals.has(key))totals.set(key,{pcs:0,sf:0,pcsP:0,sfP:0});
       const o=totals.get(key);
@@ -9785,7 +9794,7 @@ function sgShowJobs(origin,p,type,key){
   const list=dialog.querySelector(".sd-list");
   function refresh(){
     const rows=newestUploads(jobs.filter(j=>!j.deleted&&(!p||projOf(j)===p)&&(!type||jtype(j)===type)&&
-      (key==="all"|| (key==="uploaded"?sgUploaded(j):key==="sent"?stepIx(j.stage)>=2:siteDone(j)===(key==="done")))));
+      (key==="all"|| (key==="uploaded"?sgUploaded(j):key==="sent"?sent154(j):siteDone(j)===(key==="done")))));
     const area=rows.reduce((a,j)=>a+Math.round(jobSft(j)*100),0);
     const incomplete=j=>!jobSft(j)||(j.elements||[]).some(e=>!(+e.sft||sftOf(e)));
     const sf=(a,missing)=>!a&&missing?"—":ovN(a)+(missing?"*":"");
@@ -10281,7 +10290,7 @@ function fxRisk(j){
   // replacing the production day with an observed estimate where available.
   const history=pace?null:fxwHistory(j,t);
   const useHistory=history&&history.remaining>0;
-  const steps=4-step,need=useHistory?history.remaining:steps+(pace?Math.ceil(p.remaining/pace)-1:0);
+  const steps=5-step,need=useHistory?history.remaining:steps+(pace?Math.ceil(p.remaining/pace)-1:0);
   const lag=p.tracked&&p.total&&p.remaining&&step===3;
   const beyond=history&&history.remaining<=0;
   const level=need>room||left===0||(issue&&room<=need+1)?"high":issue||lag||beyond||room<=need+1?"watch":"ok";
@@ -12228,7 +12237,7 @@ function ovInitialProject(){
   proj=p||null;stage=null;filter="live";myOnly=false;ptype=null;$("q").value="";
   try{history.replaceState(null,"",location.pathname+location.search)}catch{}
 }
-const ovSteps=["Design","Pre-check","Production","QC","Install"];
+const ovSteps=["Design","Ready to make","Make","QC & Pack","Dispatch","Install"];
 const ovText=v=>String(v??"").replace(/\s+/g," ").trim();
 const boardNum=new Intl.NumberFormat("en-IN");
 const ovN=n=>boardNum.format(Number(n||0));
@@ -12274,10 +12283,10 @@ function ovProject(p,home=false){
   if(home)$("dashHome").scrollIntoView({block:"start",behavior:"instant"});else dashJump();
 }
 function ovCount(group){
-  const n=[0,0,0,0,0];let late=0,stuck=0,qty=0;
+  const n=[0,0,0,0,0,0];let late=0,stuck=0,qty=0;
   for(const {j,r} of group){
     const i=stepIx(j.stage);
-    if(i>=0&&i<5)n[i]++;
+    if(i>=0&&i<6)n[i]++;
     if(r.late)late++;
     if(r.f==="stuck")stuck++;
     qty+=pieces(j);
@@ -12346,7 +12355,7 @@ function ovJob({j,r}){
   const els=cleanEls(j.elements),primary=els.find(e=>ovText(e.name)),desc=ovText(primary?.name)||ovText(j.items)||jtype(j)||"Untitled";
   const more=primary?els.length-1:0;
   const f=fxFileSet(j),p=fxProgress(j),floor=ovFloor(j),si=stepIx(j.stage);
-  const state=j.stage===PPC?"Pre-check":j.stage||"Unassigned";
+  const state=st7p(j.stage)||"Unassigned";
   const delayed=r.late,stuck=r.f==="stuck",time=fxRisk(j),date=nice(j.due);
   const due=delayed?(-r.left)+"d late":r.left===0&&j.stage!=="Install"?"Today":date||"—";
   const title=[j.no,desc,more>0?"+"+more+" more":"",floor,state,date].filter(Boolean).join(" · ");
@@ -12382,10 +12391,10 @@ function ovColumns(){
 function ovProjectMatrix(groups){
   const names=[...groups.keys()];
   if(!names.length)return "";
-  const labs=["Design","Pre-check","Production","QC / Dispatch","Install"];
+  const labs=["Design","Ready to make","Make","QC & Pack","Dispatch","Install"];
   return `<div class="ov-matrix"><div class="ov-line ov-label"><span>Project</span><span>Jobs</span>${labs.map((s,i)=>`<span class="ov-s${i}">${s}</span>`).join("")}<span>Late</span><span>Deadline</span></div>${names.map(p=>{
     const g=groups.get(p),c=ovCount(g),d=dlOf(p);
-    return `<button class="ov-line ov-open" ${brandAttr(p)} type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${coTab(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Pre-check","Production","QC / Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
+    return `<button class="ov-line ov-open" ${brandAttr(p)} type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${coTab(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Ready","Make","QC","Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
   }).join("")}</div>`;
 }
 // Project totals and the daily pace always use live work, even during a search.
@@ -12535,7 +12544,7 @@ function openDirectory(){
 	const field=$("sg-project-search"),list=$("sg-project-list"),help=$("sg-project-help");
 	const started=new Map();
 	for(const j of jobs){
-		if(j.deleted||siteDone(j)||stepIx(j.stage)<2)continue;
+		if(j.deleted||siteDone(j)||!sent154(j))continue;
 		const p=projOf(j);for(const key of ["",p])started.set(key,(started.get(key)||0)+1);
 	}
 	const normal=s=>s.normalize("NFKC").toLowerCase().trim();
@@ -12611,7 +12620,7 @@ if(CLEAN)$("projs").addEventListener("click",e=>{
 });
 function stageBar(live,n,icons){
 	const stops=$("stops"),total=live.length;
-	const caption=["Design","Pre-check","Production","QC & dispatch","Install"];
+	const caption=["Design","Ready to make","Make","QC & pack","Dispatch","Install"];
 	const buttons=STEPS.map(([nm,L],i)=>{
 		const hot=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;
 		const detail=L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ");
@@ -12694,7 +12703,7 @@ function openOverview(){
 	const dialog=document.createElement("dialog");
 	dialog.id="sg-overview";
 	dialog.setAttribute("aria-labelledby","sgo-title");
-	const labels=STEPS.map(x=>x[0]),brief=["Design","Pre-check","Prod.","QC","Install"],icons=["pen","check","machine","box","site"];
+	const labels=STEPS.map(x=>x[0]),brief=["Design","Ready","Make","QC","Dispatch","Install"],icons=["pen","check","machine","box","truck154","site"];
 	const date=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kolkata"}).format(new Date());
 	const brand=document.querySelector("#dashHome .plate img");
 	dialog.innerHTML=`<div class="sgo-fixed">
@@ -12807,7 +12816,7 @@ function openOverview(){
 			const id=photo?.id||[f.pdf,f.cdr,...f.lists.other].find(a=>a?.id)?.id;
 			const title=ovText(cleanEls(j.elements)[0]?.name)||ovText(j.items)||jtype(j),qty=pieces(j),sf=jobSft(j);
 			const due=r.late?-r.left+"d late":r.f==="stuck"?"Stuck":r.left===0?"Today":nice(j.due);
-			const stageName=j.stage===PPC?"Pre-check":stShow(j.stage)||"Unassigned";
+			const stageName=st7p(j.stage)||"Unassigned";
 			const tone=r.late?"late":r.f==="stuck"||r.left===0?"warn":"";
 			const unit=[qty?ovN(qty)+(qty===1?" pc":" pcs"):"",sf?ovN(sf)+" sq ft":""].filter(Boolean).join(" · ");
 			return `<button type="button" data-a="review" data-id="${esc(j._id)}" class="sgo-card" aria-label="Review artwork for job ${esc(j.no)}, ${esc(title)}">
@@ -13028,7 +13037,7 @@ function sgReview(id,orderedIds,leaveOverview,initialProof){
 		const left=fxwDate(due)?days(today(),due):null,late=!site&&!closed&&left!==null&&left<0;
 		const status=closed?"Closed":late?dateLabel(due):left===0?"Today":judge(j).f==="stuck"?"Stuck":"";
 		const date=closed?"":left===null?"No date":(site&&siteOf(j).on?"Site ":"Due ")+nice(due);
-		const action=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?"Enter material":needPic(j)?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark done ✓":"Move to "+next;
+		const action=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?"Enter material":needPic(j)?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to Ready to make":next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next);
 		const canMove=!!next&&!!db&&canWrite!==false;
 		const file=pdfs[0]||f.lists.other[0]||f.cdr||out[0];
 		const label=file?.type==="pdf"?"Open PDF":file?.type==="cdr"?"Open CDR":file?.type==="image"?"Original":"Open file";
@@ -13038,9 +13047,9 @@ function sgReview(id,orderedIds,leaveOverview,initialProof){
 		get(".sgr-info").innerHTML=`
 			<div class="sgr-tags"><span data-sgr-kind="${esc(type)}">${kindIcon(type)}${esc(type)}</span>${status?`<b class="${late?"sgr-late":""}">${esc(status)}</b>`:""}</div>
 			<div class="sgr-caption"><div><h3><b>${esc(number(j))}</b> ${esc(title)}</h3><p>${meta.map(esc).join(" · ")}</p></div>
-				<div><strong>${esc(j.stage===PPC?"Pre-check":j.stage||"No stage")}</strong><p>${esc(date)}</p></div></div>
+				<div><strong>${esc(st7p(j.stage)||"No stage")}</strong><p>${esc(date)}</p></div></div>
 			${measurements(j,els)}
-			<div class="sgr-steps" aria-label="${esc(stepLbl(j.stage))}">${STEPS.map(([name],i)=>`<span data-state="${closed||i<si?"done":i===si?"now":"open"}" title="${esc(name)}"><b>${esc(name)}</b><i>${["Design","Pre-check","Production","QC","Install"][i]}</i></span>`).join("")}</div>
+			<div class="sgr-steps" aria-label="${esc(stepLbl(j.stage))}">${STEPS.map(([name],i)=>`<span data-state="${closed||i<si?"done":i===si?"now":"open"}" title="${esc(name)}"><b>${esc(name)}</b><i>${["Design","Ready","Make","QC & Pack","Dispatch","Install"][i]}</i></span>`).join("")}</div>
 			${extra}${warn?'<p class="sgr-note">'+warn+'</p>':""}
 			<div class="sgr-actions">${file?link(file,label):""}<button type="button" data-sgr="detail">${dashIcon("tasks",18)} Job details</button>
 			${canMove?`<button type="button" data-sgr="action">${esc(action)} ${icon("next")}</button>`:""}</div>`;
@@ -13227,7 +13236,7 @@ function card(j,r){
 	const first=ovText(E[0]?.name),text=ovText(j.items),description=first&&/[a-z\p{L}]/iu.test(first.replace(/\b(sft|ft|in|mm|cm|pcs?|nos?|sq|x)\b/ig,""))?first:text||first||jtype(j);
 	const qty=pieces(j),sf=jobSft(j),p=fxProgress(j);
 	const pics=galleryCurrent(j),cover=fxCover(j,pics.length?`<button type="button" class="cover" data-ov-photo aria-label="Open job details for ${esc(j.no)}"><img src="${esc(imgUrl(pics[pics.length-1].id,cardWidth()))}" crossorigin="anonymous" alt="Artwork for job ${esc(j.no)}" loading="lazy" decoding="async" draggable="false">${pics.length>1?`<b>${pics.length} photos</b>`:""}</button>`:"");
-	const stageName=j.stage===PPC?"Pre-check":stShow(j.stage)||"No stage";
+	const stageName=st7p(j.stage)||"No stage";
 	const when=[j.due,dlOf(projOf(j))].filter(fxwDate).sort()[0]||"";
 	const site=j.stage==="Install",due=site?(siteOf(j).on||when):when;
 	const late=!site&&j.stage!=="Invoiced"&&due&&days(today(),due)<0;
@@ -13235,7 +13244,7 @@ function card(j,r){
 	const held=r.f==="stuck";
 	const m=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),photo=needPic(j);
 	const recordPrint=j.stage==="Print"&&(!matDone(j,j.stage)||qpPlan(j).left>0);
- const action=recordPrint?"Record print":m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to pre-check":next==="Invoiced"?"Mark done ✓":"Move to "+next;
+ const action=recordPrint?"Record print":m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to Ready to make":next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next);
 	const id=String(j.no),type=jtype(j),tone=late?"late":held||deadline==="Today"?"waiting":"normal";
 	const badge=held?(due?"Stuck · "+deadline:"Stuck"):deadline==="Today"?"Due today":deadline;
  const qtyNumber=qty?ovN(qty):"—",qtyUnit=qty===1?"pc":"pcs",size=sf?ovN(sf):"—";
@@ -13245,6 +13254,7 @@ function card(j,r){
    <div class="sg-info"><strong title="${esc(id)}">${/^\d+$/.test(id)?"#":""}${esc(id)}</strong>${floor?`<div class="gLocation" title="${esc(floor)}" aria-label="Location: ${esc(floor)}">${esc(floor)}</div>`:""}<em class="sg-${closed?"normal":tone}" title="${esc(closed?completion.label:due?nice(due):deadline)}">${esc(closed?completion.date:badge)}</em></div>
    <div class="sg-name" title="${esc(description)}">${kindIcon(type)}<span>${esc(description)}</span>${E.length>1?`<small>+${E.length-1}</small>`:""}</div>
    ${galleryDates(j,closed?"":stageName)}
+   ${closed?"":tyStrip(j)}
    <div class="gMeasure"><span class="gQuantity"><strong class="gQuantityValue">${esc(qtyNumber)}</strong> <span class="gQuantityUnit">${qtyUnit}</span></span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span></div>
    ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:andonAct(j,next&&canWrite!==false?`<button type="button" class="qm" ${direct}>${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`)}</div>`;
 }
@@ -13469,7 +13479,7 @@ function empDraw(rows,all,q){
  items.sort(({j:a},{j:b})=>v===2?(empRev?-1:1)*(typeof val(a)==="number"?val(a)-val(b):String(val(a)).localeCompare(String(val(b)),undefined,{numeric:true})):due(a).localeCompare(due(b)));
  empIds=items.map(({j})=>String(j._id));
  const id=j=>esc(String(j._id)),locationText=j=>esc([projOf(j),ovFloor(j)].filter(Boolean).join(" · ")),qty=j=>pieces(j)?ovN(pieces(j)):"—",area=j=>jobSft(j)?ovN(jobSft(j)):"—";
- const stageText=j=>(delayOf(j)?"Blocked · ":"")+esc(j.stage===PPC?"Pre-check":j.stage||"Unassigned");
+ const stageText=j=>(delayOf(j)?"Blocked · ":"")+esc(st7p(j.stage)||"Unassigned");
  const art=j=>{
   const f=fxFileSet(j),doc=(j.docs||[]).filter(d=>isPic(d)&&!d.deleted&&!d.removed&&!["QC","Install"].includes(d.stage)&&!/^ref|before|after/i.test(d.tag||"")&&[d.rev,d.fxRev].every(v=>v==null||+v===+(j.rev||0))).pop()||f.pdf||f.cdr;
   return '<button class="eArt" data-artjob="'+id(j)+'" aria-label="Review artwork '+esc(j.no)+'">'+(doc?.id?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Artwork preview" src="'+esc(imgUrl(doc.id,640))+'">':'Review files')+'</button>'
@@ -13639,6 +13649,7 @@ function gKindRefresh(full,rows){
  summary.title=current?.missing||current?.noQty?"* Partial totals: some measurements or quantities are missing.":"";
  gMiniDraw(full?.get(ptype||""),current,!nav.hidden);
  document.body.classList.toggle("gKindSelected",!!ptype);
+ try{tyStages()}catch(e){}
 }
 if(CLEAN&&$("gKindTabs")){
  $("gKindTabs").addEventListener("scroll",e=>{if(e.target.classList?.contains("gKindStrip"))gKSc=e.target.scrollLeft},{capture:true,passive:true});
@@ -14458,6 +14469,84 @@ document.addEventListener("click",e=>{
   if(t.dataset.anOpen){close();setTimeout(()=>openJob(t.dataset.anOpen),60);return}
 },true);
 
+/* ===== v154 Toyota phase 3 (Gowtham, 19 Dec): 7 stages shown over the same stored stage values =====
+   Design · Ready to make · Make · QC & Pack · Dispatch · Install · Done.
+   Stored stages are unchanged (the Sheet, the server and Tactile Dispatch read the same values).
+   Ready to make = Client approval + Pre-production check + Approved. Kiran approves.
+   Four Ready checks: artwork, SFT, material (one tap by production), due date.
+   Until 25 Dec they only warn; from 26 Dec IST Approve is locked until all four pass.
+   Work-in-progress limits per stage on the home strip. Make shows the route for the job type. */
+const TY_LOCK="2026-12-26",TY_LIMIT=[15,15,20,10,10,15],TY_APPROVER="Kiran";
+function tyToday(){return new Date(Date.now()+19800000).toISOString().slice(0,10)}
+function tyLocked(){return tyToday()>=TY_LOCK}
+function tyReadyStage(s){return s==="Approval"||s===PPC}
+function tyChecks(j){
+  let art=false;try{art=artwork151(j).length>0}catch(e){}
+  const due=fxwDate(j.due)||fxwDate(dlOf(projOf(j)));
+  return [["art","Artwork",art],["sft","SFT",jobSft(j)>0],["mat","Material",!!(j.ready&&j.ready.mat)],["due","Due date",!!due]];
+}
+function tyMissing(j){return tyChecks(j).filter(c=>!c[2]).map(c=>c[1])}
+const TY_ROUTE={Graphics:["Print","Laminate","Cut"],Signage:["Print","Laser/CNC","Paint","Assemble"],Frames:["Print","Laminate","Frame"],Frosting:["Plotter cut","Weed"],Other:["Print","Cut"]};
+function tyRoute(j){const t=jtype(j);return TY_ROUTE[t]||TY_ROUTE.Other}
+function tyStrip(j){
+  if(tyReadyStage(j.stage)){
+    const C=tyChecks(j),miss=C.filter(c=>!c[2]).length;
+    return '<div class="tyReady'+(miss?" tyMiss":"")+'" role="group" aria-label="Ready check, '+(4-miss)+' of 4"><span class="tyHead">Ready check · '+(4-miss)+'/4 · '+esc(TY_APPROVER)+' approves'+(miss&&tyLocked()?" · locked":"")+'</span>'
+      +C.map(([k,l,ok])=>k==="mat"&&canWrite!==false?'<button type="button" class="tyChk '+(ok?"tyOk":"tyNo")+'" data-ty-mat="'+esc(j._id)+'" aria-pressed="'+ok+'" title="'+(ok?"Material confirmed by "+esc(j.ready.mat.by||"")+". Tap to undo.":"Tap when the material is in stock")+'">'+(ok?"✓":"○")+' '+l+'</button>':'<span class="tyChk '+(ok?"tyOk":"tyNo")+'">'+(ok?"✓":"✕")+' '+l+'</span>').join("")+'</div>';
+  }
+  if(j.stage==="Print"||j.stage==="Cut"){
+    const R=tyRoute(j),at=j.stage==="Print"?0:Math.min(R.length-1,jtype(j)==="Graphics"||jtype(j)==="Frames"?2:1);
+    return '<div class="tyRoute" aria-label="Make route: '+esc(R.join(", "))+'">'+R.map((x,i)=>'<span class="'+(i<at?"d":i===at?"c":"")+'">'+esc(x)+'</span>').join('<i aria-hidden="true">→</i>')+'</div>';
+  }
+  return "";
+}
+const tyWarned={};
+/* Approve guard: warn until 25 Dec, block from 26 Dec when a check is missing */
+function tyBlock(id,to){
+  const j=jobs.find(x=>x._id===id);if(!j||!tyReadyStage(j.stage))return false;
+  if(to&&!(to==="Approved"||stepIx(to)>=2))return false;
+  const miss=tyMissing(j);if(!miss.length)return false;
+  if(tyLocked()){toast("Job "+j.no+" is not ready: "+miss.join(", ")+" missing.","failed");return true}
+  if(tyWarned[id]&&Date.now()-tyWarned[id]<4000)return false;tyWarned[id]=Date.now();
+  setTimeout(()=>toast("Job "+j.no+" approved with "+miss.join(", ")+" missing. From 26 Dec this will be blocked."),1600);
+  return false;
+}
+async function tyMat(id){
+  const j=jobs.find(x=>x._id===id);if(!j)return;
+  const by=(()=>{try{return localStorage.getItem("tjs_name")||""}catch(e){return ""}})();
+  const r=Object.assign({},j.ready||{});
+  if(r.mat)delete r.mat;else r.mat={by,at:new Date().toISOString()};
+  await write(id,{ready:r,byName:by},r.mat?"Material confirmed.":"Material check cleared.");
+}
+/* Home strip: live jobs per stage against the limit; tap to filter */
+function tyStages(){
+  let box=$("tyStages");
+  const nav=$("gKinds");if(!nav)return;
+  if(!box){box=document.createElement("div");box.id="tyStages";box.className="wrap";nav.after(box)}
+  const show=CLEAN&&document.body.classList.contains("gallery")&&filter!=="done"&&!nav.hidden;
+  box.hidden=!show;if(!show)return;
+  const live=jobs.filter(j=>!j.deleted&&j.stage!=="Invoiced"&&!siteDone(j)&&(!proj||projOf(j)===proj)&&(!ptype||jtype(j)===ptype));
+  const html='<div class="tyStrip" role="group" aria-label="Stages and limits">'+STEPS.map(([nm,L],i)=>{
+    const n=live.filter(j=>L.includes(j.stage)).length,lim=TY_LIMIT[i],over=n>lim,on=!!stage&&stepIx(stage)===i;
+    return '<button type="button" class="tySt'+(over?" over":"")+(n?"":" zero")+'" data-ty-st="'+i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+', '+n+' jobs, limit '+lim+(over?", over limit":"")+'"><small>'+esc(nm)+'</small><b>'+n+'<em>/'+lim+'</em></b></button>';
+  }).join("")+'<button type="button" class="tySt tyDone" data-ty-done="1"><small>Done</small><b>›</b></button></div>';
+  if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-ty-mat],[data-ty-st],[data-ty-done]");if(!t)return;
+  e.stopPropagation();e.preventDefault();
+  if(t.dataset.tyMat){tyMat(t.dataset.tyMat);return}
+  if(t.dataset.tyDone){const b=document.querySelector('#gStatus [data-g-status="done"],#gStatus button:nth-child(2)');if(b)b.click();return}
+  const i=+t.dataset.tySt,L=STEPS[i][1];
+  stage=stage&&stepIx(stage)===i?null:L[0];filter="live";
+  render();try{myWorkTick()}catch(x){}
+},true);
+/* full approval sheet: same lock */
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-apn],#apNameGo,#apQuick");if(!b||!openId||!tyLocked())return;
+  if(tyBlock(openId,"Approved")){e.stopPropagation();e.preventDefault()}
+},true);
+
 start();
 }
 </script>
@@ -14647,5 +14736,45 @@ body #list .tk.sg-job .anAct>.qm.anWait,body.gallery #list.list .list.jobs-grid 
 .anRepeat{border-left:4px solid #693ba3;background:#f1eafa;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;font-weight:600}
 </style>
 <button type="button" id="anList" hidden aria-hidden="true" tabindex="-1">Problems</button>
+
+<style id="toyota154">
+/* v154 Toyota phase 3: Ready check, Make route, stage strip with limits. P1 rules: no content-visibility, no container units. */
+.tyReady{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 2px;padding:7px 8px;border-radius:10px;background:#eef6f0;border:1px solid #cfe5d6}
+.tyReady.tyMiss{background:#fff7e6;border-color:#f0d9a6}
+.tyHead{flex:1 0 100%;font-size:12px;font-weight:750;color:#3d4a5c;line-height:1.3}
+.tyChk{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:12.5px;line-height:1.2;font-family:inherit;padding:4px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.tyChk.tyOk{background:#e1f3e7;color:#1d6b3d;border-color:#bfe2cd}
+.tyChk.tyNo{background:#fff;color:#9a5b00;border-color:#efcf8f}
+body #list .tk button.tyChk{cursor:pointer;min-height:30px;font-weight:700;font-size:12.5px;line-height:1.2;font-family:inherit;width:auto;margin:0;padding:4px 8px}
+button.tyChk.tyNo{border-style:dashed}
+.tyRoute{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin:6px 0 2px;font-size:12.5px;font-weight:650;color:#7b8798;line-height:1.3}
+.tyRoute span{padding:3px 7px;border-radius:7px;background:#f1f3f7}
+.tyRoute span.d{color:#1d6b3d;background:#e1f3e7}
+.tyRoute span.c{color:#fff;background:#5b3fa0}
+.tyRoute i{font-style:normal;color:#a3adbb}
+#tyStages[hidden],body:not(.gallery) #tyStages,body.gallery.gProgressOpen #tyStages{display:none!important}
+#tyStages{padding-block:6px 4px}
+.tyStrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.tyStrip::-webkit-scrollbar{display:none}
+.tySt{flex:1 0 auto;min-width:92px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;border-radius:10px;border:1px solid #dde3ec;background:#fff;color:#132843;font:inherit;cursor:pointer;text-align:left;min-height:48px}
+.tySt small{font-size:12px;font-weight:700;color:#5d6b80;white-space:nowrap}
+.tySt b{font-size:18px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.tySt b em{font-style:normal;font-size:12px;font-weight:650;color:#8a95a6;margin-left:1px}
+.tySt.zero b{color:#a3adbb}
+.tySt.over{border-color:#e7a3a8;background:#fdf0f1}
+.tySt.over b{color:#b42318}
+.tySt.over small::after{content:" · over limit";color:#b42318}
+.tySt[aria-pressed="true"]{border-color:#132843;box-shadow:inset 0 0 0 1px #132843;background:#eef3fa}
+.tySt.tyDone{flex:0 0 auto;min-width:64px}
+/* step lists now have six live stages */
+.stops.s5,#stops.stops.s5,body.clean #stops.stops.s5,body.studio .dash-panel #stops.stops{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.prog,body #list .jobs-grid .tk .prog,.tvrail{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#sg-review .sgr-steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+body #ovSummary .ov-line{grid-template-columns:minmax(0,1fr) 5% 7% 9% 7% 8% 8% 7% 6% 10%}
+@media(max-width:540px){body #ovSummary .ov-line{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.dg-seg.s5{background:#155e6b}.dg-seg.s4{background:#3d5a80}
+.flow-5{--flow:light-dark(#107f93,#49c3d7)}.flow-4{--flow:light-dark(#2f6fb0,#7fb2e6)}
+body.studio #stops .sg-tone-5{--sg-tone:#267597}body.studio #stops .sg-tone-4{--sg-tone:#2f6fb0}
+</style>
 </body>
 </html>
