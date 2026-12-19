@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190905">
+<meta name="tjs-build" content="202612190915">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5537,6 +5537,11 @@ body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
  #sheet .tiles148 .count149{right:11px;top:16px;font-size:21px}
  #sheet .tiles148 strong{font-size:clamp(13px,3.9vw,16px);line-height:1.24}
 }
+</style><style>
+#sheet img.machine150{width:clamp(78px,13vw,116px);height:auto;aspect-ratio:300/196;vertical-align:middle;object-fit:contain;border-radius:9px;background:white;margin-right:10px;pointer-events:none}
+#sheet .plan button[data-mach]{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;padding:5px 10px;flex-wrap:wrap;white-space:normal}
+#sheet .plan img.machine150{width:54px;margin-right:6px;border-radius:6px}
+@media(max-width:520px){#sheet .plan button[data-mach]{flex:1 1 43%;flex-direction:column;font-size:13px;padding:6px 2px;gap:3px}#sheet .plan img.machine150{margin:0}#sheet .fxp-queue .fxp-head{flex-wrap:wrap}}
 </style></head>
 <body>
 
@@ -7362,6 +7367,11 @@ function clientReport(p){
 /* machine plan */
 const MACH={Print:["HP Latex 700W","UV printer"],Cut:["Biesse CNC router","Laser cutter","Plotter cutter","By hand"]};
 const SPEED={"HP Latex 700W":150,"UV printer":60,"Biesse CNC router":40,"Laser cutter":25,"Plotter cutter":200};
+// Product reference photos from Granthams, Alpha Print Supply, Alliance Machinery, Pyramid Display Materials and Plotterinsel.
+function machinePhoto150(name){
+ const src={"HP Latex 700W":"machine150-00.webp","UV printer":"machine150-11.webp","Biesse CNC router":"machine150-20.webp","Laser cutter":"machine150-31.webp","Plotter cutter":"machine150-42.webp"}[name];
+ return src?`<img class="machine150" alt="" src="${src}" decoding="async" onerror="this.hidden=true">`:"";
+}
 function planSheet(){
   const live=jobs.map(j=>({j,r:judge(j)})).filter(x=>["Print","Cut"].includes(x.j.stage));
   const order=(a,b)=>(a.r.late?0:1)-(b.r.late?0:1)||String(a.j.due||"9999").localeCompare(String(b.j.due||"9999"))||(b.r.at||0)-(a.r.at||0);
@@ -7371,12 +7381,12 @@ function planSheet(){
   const card=(x,m)=>{const s=sq(x.j),hrs=s&&SPEED[m]?s/SPEED[m]:0;
     return `<li><div class="pl1"><b>${esc(x.j.no)}</b><span>${esc(projOf(x.j))}</span>${x.r.late?`<em>late</em>`:x.r.left!==null?`<span>due ${esc(nice(x.j.due))}</span>`:`<span>no due date</span>`}</div>
     <div class="pl2">${esc(((x.j.elements||[]).filter(e=>e.name).slice(0,2).map(e=>(e.qty?e.qty+" ":"")+e.name).join(", "))||x.j.items||"")}${s?` · ${s.toFixed(0)} sq ft${hrs?` ≈ ${hrs<1?Math.round(hrs*60)+" min":hrs.toFixed(1)+" h"}`:""}`:""} · ${x.r.at} day${x.r.at==1?"":"s"} here</div>
-    <div class="chips">${MACH[x.j.stage].map(k=>`<button class="chip" type="button" data-mach="${esc(k)}" data-mj="${esc(x.j._id)}" aria-pressed="${x.j.machine===k}">${esc(k)}</button>`).join("")}</div></li>`};
+    <div class="chips">${MACH[x.j.stage].map(k=>`<button class="chip" type="button" data-mach="${esc(k)}" data-mj="${esc(x.j._id)}" aria-pressed="${x.j.machine===k}">${machinePhoto150(k)}${esc(k)}</button>`).join("")}</div></li>`};
   const next=jobs.filter(j=>j.stage==="Approval").length,nextCut=jobs.filter(j=>j.stage==="Print").length;
   show(`<button class="x" aria-label="Close">×</button><h2>Machine plan · today</h2><p class="sub">Jobs at Print and Cut, in order: late first, then by due date. Tap a machine to set where a job runs.</p>
   ${fxCapacityHtml()}
   ${names.length?names.map(m=>{const L=groups[m].sort(order),tot=L.reduce((s,x)=>s+sq(x.j),0),h=SPEED[m]&&tot?tot/SPEED[m]:0;
-    return `<h3 class="sh3">${esc(m)} · ${L.length} job${L.length>1?"s":""}${h?` · about ${h.toFixed(1)} h of running`:""}</h3><ol class="plan">${L.map(x=>card(x,m)).join("")}</ol>`}).join(""):`<p class="msg">No jobs at Print or Cut right now.</p>`}
+    return `<h3 class="sh3">${machinePhoto150(m)}${esc(m)} · ${L.length} job${L.length>1?"s":""}${h?` · about ${h.toFixed(1)} h of running`:""}</h3><ol class="plan">${L.map(x=>card(x,m)).join("")}</ol>`}).join(""):`<p class="msg">No jobs at Print or Cut right now.</p>`}
   <p class="note">Coming next: ${next} job${next==1?"":"s"} at Approval (to Print), ${nextCut} at Print (to Cut). Estimates use remaining job area and the configured machine speeds.</p>
   <div class="row"><button class="btn ghost" type="button" id="plCopy">Copy plan for WhatsApp</button></div>`,"plan");
   $("sheet").querySelectorAll("[data-mach]").forEach(b=>b.onclick=async()=>{const j=jobs.find(x=>x._id===b.dataset.mj);if(!j)return;try{const me=await myName();apply(await api("patchJob",j.no,{machine:b.dataset.mach,byName:me}));planSheet()}catch(e){toast("Could not save: "+(e&&e.message||"try again"))}});
@@ -10063,7 +10073,7 @@ function fxCapacityHtml(){
     else status=fxpDuration(available-hoursNeeded)+" free";
     const detail=rate?`${missing?"At least ":""}${esc(fxpDuration(hoursNeeded))} of ${fxpNum(available)} h · ${fxpNum(rate)} sq ft/h`:"No run rate";
     return `<div class="fxp-queue ${l.over?"fxp-over":""}">
-      <div class="fxp-head"><b>${esc(name)}</b><span>${esc(status)}</span></div>
+      <div class="fxp-head"><b>${machinePhoto150(name)}${esc(name)}</b><span>${esc(status)}</span></div>
       <small>${missing?"Known area ":""}${fxpNum(area)} sq ft remaining · ${detail}</small>
       ${rate&&available?`<progress max="${available}" value="${Math.min(hoursNeeded,available)}" aria-label="${esc(name)} scheduled hours"></progress>`:""}
       ${defaults?`<small>${defaults} print job${defaults===1?"":"s"} assigned here by default.</small>`:""}
@@ -10072,6 +10082,7 @@ function fxCapacityHtml(){
   }).join("");
   return `<section class="fxp fxp-card" id="fxp-capacity">
     <div class="fxp-head"><b>Machine capacity</b><span>${over} over capacity${unknown?" · "+unknown+" unsized":""}</span></div>
+    <small>Reference photos · Actual equipment may vary.</small>
     ${items||`<p class="fxp-note">No work in the machine queue.</p>`}
     <details class="fxp-log"><summary>Set available hours</summary>
       <p class="fxp-note">Hours available for remaining work, saved on this device. Default 8 h per machine. Set 0 for downtime.</p>
