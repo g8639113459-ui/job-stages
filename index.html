@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612192110">
+<meta name="tjs-build" content="202612192218">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -13306,7 +13306,7 @@ function menu(group=-1){
 	const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
 	 const entries=new Map(sections.flatMap(([,links])=>links).map(link=>[link[0],link]));
  const groups=[
- ["My work","tasks","Tasks, checks and schedule","#1758ad","#e7f0ff",["today155","daily","fxChecks","schBtn","mine149"]],
+ ["My work","tasks","Tasks, checks and schedule","#1758ad","#e7f0ff",["today155","way156","daily","fxChecks","schBtn","mine149"]],
  ["Production","machine","Machines and artwork review","#954905","#fff0db",["anList","fxPlan","studioReview","reviews","woBtn"]],
  ["Projects","layers","Project totals and floors","#693ba3","#f1eafa",["studioOverview","overview","flBtn","actBtn"]],
  ["Stock","box","Materials and purchasing","#086b55","#dff5ee",["stockOpen","fxMaterials"]],
@@ -13315,7 +13315,7 @@ function menu(group=-1){
  ];
  const g=groups[group];
 
- const notes={today155:"Daily stand-up",anList:"Stopped jobs",daily:"Pending actions",fxChecks:"Awaiting checks",schBtn:"Deadlines & visits",mine149:myStages().length?"My selected stages":"Choose my stages",fxPlan:"Capacity & workload",studioReview:"Check artwork",reviews:"Saved checks",woBtn:"Create a job",studioOverview:"Compare projects",overview:"Jobs, pieces & SFT",flBtn:"Progress by floor",actBtn:"Recent changes",stockOpen:"Materials & purchasing",fxMaterials:"Usage & wastage",Stock:"Device only"};
+ const notes={today155:"Daily stand-up",way156:"All 14 principles",anList:"Stopped jobs",daily:"Pending actions",fxChecks:"Awaiting checks",schBtn:"Deadlines & visits",mine149:myStages().length?"My selected stages":"Choose my stages",fxPlan:"Capacity & workload",studioReview:"Check artwork",reviews:"Saved checks",woBtn:"Create a job",studioOverview:"Compare projects",overview:"Jobs, pieces & SFT",flBtn:"Progress by floor",actBtn:"Recent changes",stockOpen:"Materials & purchasing",fxMaterials:"Usage & wastage",Stock:"Device only"};
  const icons={studioReview:"photo149",reviews:"spark149",studioOverview:"owner",overview:"list148",monBtn:"cash149",tvBtn:"tv149",nameBtn:"person149",delBtn:"trash149",helpBtn:"help149",rvBtn:"list148",fxMaterials:"layers"};
  const item=([key,icon,title])=>{
  const attr=key==="classicBtn"?'id="classicBtn"':(["Overview","Stock","System"].includes(key)?"data-ops148":["daily","overview","reviews","studioReview","studioOverview","mine149"].includes(key)?"data-focus-open":"data-proxy")+'="'+key+'"';
@@ -13323,7 +13323,7 @@ function menu(group=-1){
  const [ink,bg]=group===0?[[g[3],g[4]],[groups[1][3],groups[1][4]],[groups[2][3],groups[2][4]],[groups[3][3],groups[3][4]]][g[5].indexOf(key)]||[g[3],g[4]]:[g[3],g[4]];
  return `<button type="button" ${attr}><span style="background:${bg};color:${ink}">${dashIcon(icons[key]||icon,23)}</span>${count===null?dashIcon("right",17):'<b class="count149" style="color:'+ink+'">'+esc(String(count))+'</b>'}<strong>${esc(title)}</strong>${notes[key]?'<small>'+esc(notes[key])+'</small>':""}</button>`
  };
- entries.set("mine149",["mine149","person149","My jobs"]);entries.set("anList",["anList","check","Problems"]);entries.set("today155",["today155","calendar","Today"]);
+ entries.set("mine149",["mine149","person149","My jobs"]);entries.set("anList",["anList","check","Problems"]);entries.set("today155",["today155","calendar","Today"]);entries.set("way156",["way156","layers","Tactile Way"]);
  const extra=group===4?item(["Overview","tasks","Operations"]):group===3?item(["Stock","check","Counts & receipts"]):group===5?item(["System","clock","System & sync"]):"";
  const content=g?`<div class="tiles148 links148">${extra}${g[5].map(k=>item(entries.get(k))).join("")}${group===5?item(["classicBtn","board148","Classic view"]):""}</div>
  ${group===5?'<p class="focus-sync">'+esc($("sync").textContent)+' · '+esc($("alertsTxt").textContent)+'</p>':""}`:
@@ -14424,13 +14424,14 @@ function andonSheet(id){
   const j=jobs.find(x=>x._id===id);if(!j)return;anPick="";
   const by=andonName(),where=galleryLocation(j);
   show('<button class="x" aria-label="Close">×</button><h2>Report a problem</h2><p class="sub">Job '+esc(j.no)+(where?" · "+esc(where):"")+" · "+esc(stShow(j.stage)||j.stage||"")+'. One tap on a reason is enough.</p>'
-    +'<div class="anGrid" role="group" aria-label="Reason">'+ANDON.map(([k,l])=>'<button type="button" class="anR" data-an-r="'+k+'" aria-pressed="false">'+esc(l)+'</button>').join("")+'</div>'
+    +'<div class="anGrid" role="group" aria-label="Reason">'+ANDON.map(([k,l])=>'<button type="button" class="anR" data-an-r="'+k+'" aria-pressed="false">'+esc(l)+'</button>').join("")+'<button type="button" class="anR t156ir" data-t156-ir="1" aria-pressed="false">Idea to improve</button></div>'
     +'<label for="anNote" class="anAuto" style="display:block;margin:0 0 6px">Note (optional)</label><input id="anNote" class="anNote" maxlength="140" autocomplete="off" placeholder="For example: 3M IJ1220 roll finished">'
     +'<p class="anAuto">Sent with the job, its stage, '+(by?esc(by):"your name")+' and the time. The job shows Stopped until someone marks it fixed.</p>'
     +'<button type="button" class="anSend" id="anSend" data-an-send="'+esc(id)+'" disabled>Send · stop the job</button>',"andon153");
 }
 async function andonSend(id){
   const j=jobs.find(x=>x._id===id);if(!j||!anPick)return;
+  if(anPick==="idea")return t156IdeaSave(id);
   if(andonOpen(j)){close();toast("Job "+j.no+" is already stopped.");return}
   const reason=anPick,by=andonName(),note=(($("anNote")&&$("anNote").value)||"").trim().slice(0,140);
   const p={id:"p"+Date.now().toString(36),reason,note,by,at:new Date().toISOString(),stage:j.stage};
@@ -14445,7 +14446,7 @@ async function andonFix(id,extra){
   const list=andonList(j).map(x=>x.id===p.id?Object.assign({},x,{fixedAt:new Date().toISOString(),fixedBy:by},extra||{}):x);
   await write(id,{problems:list,byName:by},"Marked fixed.");
   toast("Job "+j.no+" fixed in "+andonAgo(p.at),"saved");
-  if($("veil")&&!$("veil").classList.contains("hide")&&$("sheet").dataset.view==="andonList")andonListSheet();try{t155Refresh()}catch(e){}
+  if($("veil")&&!$("veil").classList.contains("hide")&&$("sheet").dataset.view==="andonList")andonListSheet();try{t155Refresh();t156Refresh()}catch(e){}
 }
 function andonListSheet(){
   const all=andonAll(),open=all.filter(x=>!x.p.fixedAt).sort((a,b)=>a.p.at<b.p.at?-1:1);
@@ -14498,7 +14499,7 @@ function tyStrip(j){
   }
   if(j.stage==="Print"||j.stage==="Cut"){
     const R=tyRoute(j),at=j.stage==="Print"?0:Math.min(R.length-1,jtype(j)==="Graphics"||jtype(j)==="Frames"?2:1);
-    return '<div class="tyRoute" aria-label="Make route: '+esc(R.join(", "))+'">'+R.map((x,i)=>'<span class="'+(i<at?"d":i===at?"c":"")+'">'+esc(x)+'</span>').join('<i aria-hidden="true">→</i>')+'</div>';
+    return t156RouteHtml(j);
   }
   return "";
 }
@@ -14590,7 +14591,7 @@ function today155(){
   const fixed7=all.filter(x=>x.p.fixedAt&&new Date(x.p.fixedAt).getTime()>wkMs),avg=fixed7.length?Math.round(fixed7.reduce((a,x)=>a+andonMins(x.p.at,x.p.fixedAt),0)/fixed7.length):null;
   const row=(j,mid,right)=>'<div class="anRow">'+(typeof art151==="function"?art151(j):"")+'<div class="anT"><b>Job '+esc(j.no)+' · '+esc(projOf(j))+'</b><small>'+mid+'</small></div>'+right+'<button type="button" class="anFix" style="color:#132843;border-color:#d9dee7" data-an-open="'+esc(j._id)+'">Open</button></div>';
   const date=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"short",timeZone:"Asia/Kolkata"}).format(new Date());
-  show('<button class="x" aria-label="Close">×</button><h2>Today · '+esc(date)+'</h2><p class="sub">The 10-minute stand-up at the board. Go top to bottom; fix the red first.</p><div class="anList t155">'
+  show('<button class="x" aria-label="Close">×</button><h2>Today · '+esc(date)+'</h2><p class="sub">The 10-minute stand-up at the board. Go top to bottom; fix the red first.</p><div class="anList t155">'+'<div class="t156purpose">'+T156_PURPOSE.map(x=>'<b>'+esc(x)+'</b>').join("")+'</div>'
    +'<div class="t155k"><span><b>'+open.length+'</b>stopped</span><span><b>'+late.length+'</b>late</span><span><b>'+moved+'</b>moves today</span><span><b>'+done7+'</b>done in 7 days</span>'+(avg!==null?'<span><b>'+esc(andonAgo(new Date(Date.now()-avg*60000).toISOString()))+'</b>avg fix time</span>':'')+'</div>'
    +'<h3>1 · Stopped jobs · '+open.length+'</h3>'+(open.map(x=>row(x.j,esc([andonLabel(x.p.reason),x.p.note,x.p.by,st7p(x.p.stage)].filter(Boolean).join(" · ")),'<span class="anTime">'+esc(andonAgo(x.p.at))+'</span>'+(canWrite===false?"":'<button type="button" class="anFix" data-an-fix="'+esc(x.j._id)+'">✓ Fixed</button>'))).join("")||'<p class="anAuto">Nothing is stopped. Anyone can tap Problem on a card when work is blocked.</p>')
    +repeats.map(([k,n])=>'<div class="anRepeat">'+esc(andonLabel(k))+' stopped work '+n+' times in 7 days. Pick one person to find the root cause today.</div>').join("")
@@ -14601,6 +14602,8 @@ function today155(){
    +(ok.slice(0,12).map(j=>row(j,esc(st7p(j.stage)+" · "+jobSft(j)+" SFT"),j.stage===PPC&&canWrite!==false?'<button type="button" class="anFix" data-t155-ok="'+esc(j._id)+'">Approve</button>':'')).join("")||'<p class="anAuto">No job has all four checks yet. Confirm Material on the cards whose stock is ready.</p>')
    +'<h3>4 · Late jobs · '+late.length+'</h3>'+(late.slice(0,10).map(x=>row(x.j,esc(st7p(x.j.stage)+(x.j.due?" · due "+nice(x.j.due):"")),'<span class="anTime">'+(-(x.r.left||0))+'d late</span>')).join("")||'<p class="anAuto">Nothing is late.</p>')
    +(late.length>10?'<p class="anAuto">'+(late.length-10)+' more late jobs on the board.</p>':'')
+   +'<h3>5 · Next 5 working days · level the load</h3>'+t156LevelHtml()
+   +'<button type="button" class="anFix t156wayBtn" data-t156-way="1">The Tactile Way · all 14 principles</button>'
    +'</div>',"today155");
 }
 function t155Refresh(){if($("veil")&&!$("veil").classList.contains("hide")&&$("sheet").dataset.view==="today155")today155()}
@@ -14616,6 +14619,131 @@ document.addEventListener("click",e=>{
   }
   if(t.dataset.t155Ok){t.disabled=true;quickAppr(t.dataset.t155Ok).then(()=>setTimeout(t155Refresh,400));return}
 },true);
+
+/* ===== v156 (Gowtham, 19 Dec 10 PM: "Make it 100% Toyota Way strategy", board and sheet) =====
+   All 14 principles of The Toyota Way now have a place on the board, each with a live measure:
+   the Tactile Way screen (Menu → My work), level load for the next 5 working days (heijunka),
+   Make steps recorded with one tap (standard work), ideas with try → standard → drop (kaizen / PDCA),
+   supplier stops (respect partners) and the Friday reflection (hansei).
+   Everything is stored inside job records (ideas[], route156), so no server or Firebase change. */
+const T156_PURPOSE=["Everyone is responsible for everything.","Not approved here = not printed."];
+const T156_SOP="https://claude.ai/artifact/JGjs42n3DJySKMgWQtK1Y8";
+function t156Wd(iso){const d=new Date(iso+"T12:00:00+05:30");return d.getUTCDay()!==0}
+function t156Next(n){const out=[];let d=new Date(Date.now()+19800000);while(out.length<n){const iso=d.toISOString().slice(0,10);if(t156Wd(iso))out.push(iso);d=new Date(d.getTime()+864e5)}return out}
+/* heijunka: SFT due per working day against the measured pace of Make */
+function t156Level(){
+  const t=today(),days=t156Next(5),wk=new Date(Date.now()+19800000-7*864e5).toISOString().slice(0,10);
+  let out=0;
+  for(const j of jobs){if(j.deleted)continue;for(const h of j.history||[]){if(h.at>=wk&&h.at<=t&&["Print","Cut"].includes(h.from)&&!["Print","Cut"].includes(h.stage))out+=jobSft(j)}}
+  const pace=out?Math.round(out/6):0;
+  const B=[{k:"late",label:"Overdue",sft:0,n:0}].concat(days.map((d,i)=>({k:d,label:i===0?"Today":new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(d+"T12:00:00+05:30")),sft:0,n:0})));
+  let noSft=0;
+  for(const j of t155Live()){
+    if(stepIx(j.stage)>2)continue;
+    const due=fxwDate(j.due)?j.due:"";if(!due)continue;
+    const s=jobSft(j);if(!s){noSft++;continue}
+    const b=due<t?B[0]:B.find(x=>x.k===due)||(due<days[days.length-1]?B[1]:null);
+    if(b){b.sft+=s;b.n++}
+  }
+  B.forEach(b=>b.sft=Math.round(b.sft));
+  return {pace,B,noSft};
+}
+function t156LevelHtml(){
+  const L=t156Level(),max=Math.max(L.pace,...L.B.map(b=>b.sft),1);
+  return '<div class="t156lv">'+L.B.map(b=>{const over=L.pace&&b.sft>L.pace;return '<div class="t156d'+(over?" over":"")+'"><span class="t156bar"><i style="height:'+Math.round(b.sft/max*100)+'%"></i>'+(L.pace?'<em style="bottom:'+Math.round(L.pace/max*100)+'%"></em>':'')+'</span><b>'+b.sft+'</b><small>'+esc(b.label)+(b.n?' · '+b.n+' jobs':'')+'</small></div>'}).join("")+'</div>'
+   +'<p class="anAuto">'+(L.pace?'Bars: SFT due to leave Make each day. Line: what Make actually finished per working day last week ('+L.pace+' SFT). A bar above the line is overloaded: start those jobs earlier, or move a due date with the client now, not on the day.':'No jobs left Make in the last 7 days, so there is no measured pace yet.')+(L.noSft?' '+L.noSft+' jobs due have no SFT and are not counted.':'')+'</p>';
+}
+/* standard work: Make steps recorded with one tap */
+function t156Steps(j){return (j.route156&&j.route156.done)||{}}
+function t156RouteHtml(j){
+  const R=tyRoute(j),D=t156Steps(j),any=Object.keys(D).length;
+  const at=any?R.findIndex(x=>!D[x]):(j.stage==="Print"?0:Math.min(R.length-1,jtype(j)==="Graphics"||jtype(j)==="Frames"?2:1));
+  return '<div class="tyRoute" role="group" aria-label="Make steps: tap a step when it is done">'+R.map((x,i)=>{const done=!!D[x];const cls=done?"d":i===at?"c":"";
+    return canWrite===false?'<span class="'+cls+'">'+(done?"✓ ":"")+esc(x)+'</span>':'<button type="button" class="t156st '+cls+'" data-t156-step="'+esc(j._id)+'" data-step="'+esc(x)+'" aria-pressed="'+done+'" title="'+(done?esc(x)+" done by "+esc(D[x].by||"")+". Tap to undo.":"Tap when "+esc(x)+" is done")+'">'+(done?"✓ ":"")+esc(x)+'</button>'}).join('<i aria-hidden="true">→</i>')+'</div>';
+}
+async function t156Step(id,step){
+  const j=jobs.find(x=>x._id===id);if(!j)return;
+  const by=andonName(),D=Object.assign({},t156Steps(j));
+  if(D[step])delete D[step];else D[step]={by,at:new Date().toISOString()};
+  await write(id,{route156:{done:D},byName:by},D[step]?step+" done.":step+" undone.");
+}
+/* kaizen: ideas live in the job where the waste was seen; try → standard → drop */
+function t156Ideas(){const out=[];for(const j of jobs){if(j.deleted)continue;for(const i of j.ideas||[])if(i&&i.at)out.push({j,i})}return out.sort((a,b)=>a.i.at<b.i.at?1:-1)}
+const T156_ST={new:"New",try:"Trying",std:"Standard",drop:"Dropped"};
+async function t156IdeaSave(id){
+  const j=jobs.find(x=>x._id===id);if(!j)return;
+  const text=(($("anNote")&&$("anNote").value)||"").trim().slice(0,140);
+  if(!text){toast("Write the idea in one line first.");$("anNote")&&$("anNote").focus();return}
+  const by=andonName(),list=(j.ideas||[]).concat([{id:"i"+Date.now().toString(36),text,by,at:new Date().toISOString(),stage:j.stage,st:"new"}]).slice(-30);
+  close();await write(id,{ideas:list,byName:by},"Idea saved. Thank you.");
+}
+async function t156IdeaSet(id,iid,st){
+  const j=jobs.find(x=>x._id===id);if(!j)return;const by=andonName();
+  const list=(j.ideas||[]).map(x=>x.id===iid?Object.assign({},x,{st,["st_"+st]:{by,at:new Date().toISOString()}}):x);
+  await write(id,{ideas:list,byName:by},"Idea: "+T156_ST[st]+".");
+  t156Refresh();
+}
+function t156Refresh(){if($("veil")&&!$("veil").classList.contains("hide")&&$("sheet").dataset.view==="way156")way156()}
+/* the Tactile Way screen: all 14 principles, each with where it lives and a live number */
+function way156(){
+  const all=andonAll(),open=all.filter(x=>!x.p.fixedAt),C=t155Counts(),wkMs=Date.now()-7*864e5,moMs=Date.now()-30*864e5;
+  const fixed7=all.filter(x=>x.p.fixedAt&&new Date(x.p.fixedAt).getTime()>wkMs),avg=fixed7.length?Math.round(fixed7.reduce((a,x)=>a+andonMins(x.p.at,x.p.fixedAt),0)/fixed7.length):null;
+  const counters=all.filter(x=>x.p.counter&&new Date(x.p.fixedAt||x.p.at).getTime()>wkMs);
+  const by={};all.filter(x=>new Date(x.p.at).getTime()>wkMs).forEach(x=>by[x.p.reason]=(by[x.p.reason]||0)+1);
+  const repeats=Object.entries(by).filter(([,n])=>n>=3);
+  const live=t155Live(),ready=live.filter(j=>tyReadyStage(j.stage)),ok=ready.filter(j=>!tyMissing(j).length);
+  const oldest=ready.map(j=>judge(j).at||0).sort((a,b)=>b-a)[0]||0;
+  const over=C.filter(c=>c.n>c.lim);
+  const L=t156Level(),peak=L.B.reduce((a,b)=>b.sft>a.sft?b:a,{sft:0,label:"—"});
+  let steps7=0;for(const j of jobs){const D=t156Steps(j);for(const k in D)if(new Date(D[k].at).getTime()>wkMs)steps7++}
+  const I=t156Ideas(),newI=I.filter(x=>x.i.st==="new"),tryI=I.filter(x=>x.i.st==="try"),stdI=I.filter(x=>x.i.st==="std");
+  const supp=all.filter(x=>x.p.reason==="mat"&&new Date(x.p.at).getTime()>moMs);
+  const build=(document.querySelector('meta[name=tjs-build]')||{}).content||"";
+  const P=(n,name,where,now,good)=>'<div class="t156p'+(good===false?" bad":good?" good":"")+'"><span class="t156n">'+n+'</span><div><b>'+esc(name)+'</b><small>'+where+'</small><em>'+now+'</em></div></div>';
+  const G=(t,rows)=>'<h3>'+esc(t)+'</h3><div class="t156g">'+rows.join("")+'</div>';
+  const ideaRow=x=>'<div class="anRow"><div class="anT"><b>'+esc(x.i.text)+'</b><small>Job '+esc(x.j.no)+' · '+esc(projOf(x.j))+' · '+esc(x.i.by||"")+' · '+esc(T156_ST[x.i.st]||"New")+'</small></div>'
+    +(canWrite===false?'':(x.i.st==="new"?'<button type="button" class="anFix" data-t156-idea="'+esc(x.j._id)+'" data-iid="'+esc(x.i.id)+'" data-st="try">Try it</button>':'')
+    +(x.i.st==="new"||x.i.st==="try"?'<button type="button" class="anFix" data-t156-idea="'+esc(x.j._id)+'" data-iid="'+esc(x.i.id)+'" data-st="std">Make standard</button><button type="button" class="anFix" style="color:#5d6b80;border-color:#d9dee7" data-t156-idea="'+esc(x.j._id)+'" data-iid="'+esc(x.i.id)+'" data-st="drop">Drop</button>':''))+'</div>';
+  show('<button class="x" aria-label="Close">×</button><h2>The Tactile Way</h2><p class="sub">The 14 principles of The Toyota Way, as this board runs them. Every number is live from the jobs.</p><div class="anList t156">'
+   +'<div class="t156purpose">'+T156_PURPOSE.map(x=>'<b>'+esc(x)+'</b>').join("")+'</div>'
+   +G("Philosophy",[P(1,"Long-term purpose over short-term gain","The two lines above, on every screen of the stand-up.",stdI.length+(stdI.length===1?" idea":" ideas")+" made standard so far",null)])
+   +G("The right process gives the right results",[
+     P(2,"Flow: move work, surface problems","7 stages · Ready to make · Make · QC & Pack","Ready to make: "+ready.length+" jobs, oldest "+oldest+" working days",oldest<=2),
+     P(3,"Pull: don't push work into a full stage","Limits on the home strip; warning when a stage is full",over.length?"Over limit: "+over.map(c=>c.nm+" "+c.n+"/"+c.lim).join(", "):"Every stage within its limit",!over.length),
+     P(4,"Level the load (heijunka)","Today → Next 5 working days",L.pace?"Busiest: "+peak.label+" "+peak.sft+" SFT vs pace "+L.pace+" SFT/day":"No measured pace yet",L.pace?peak.sft<=L.pace:null),
+     P(5,"Stop to fix problems (jidoka)","Problem button · red card · Mark fixed",open.length+" stopped now"+(avg!==null?" · avg fix "+andonAgo(new Date(Date.now()-avg*60000).toISOString()):""),!open.length),
+     P(6,"Standard work","Make steps tapped on each card · <a href=\""+T156_SOP+"\" target=\"_blank\" rel=\"noopener\">Machine SOPs</a> (drafts, sign-off pending)",steps7+(steps7===1?" Make step":" Make steps")+" recorded this week",steps7>0),
+     P(7,"Visual control","Stage strip · red cards · Ready check · Today","On every phone and the TV view",true),
+     P(8,"Reliable, tested technology","Every release tested on iPad and phone before it goes live","Build "+esc(build),true)])
+   +G("People and partners",[
+     P(9,"Leaders who live it","Kiran leads the 10 AM stand-up and approves Ready to make",ok.length+" of "+ready.length+" ready for "+esc(TY_APPROVER)+" to approve",ok.length>0||!ready.length),
+     P(10,"Grow people and teams","Anyone can stop the line, fix it and suggest an idea · Star of the month",(()=>{const n=new Set(I.map(x=>x.i.by)).size;return I.length+(I.length===1?" idea":" ideas")+" from "+n+(n===1?" person":" people")})(),I.length>0),
+     P(11,"Respect and help suppliers","Material stops are tracked with their fixes",supp.length+" material stops in 30 days"+(supp.filter(x=>x.p.counter).length?" · "+supp.filter(x=>x.p.counter).length+" with a never-again fix":""),supp.length<=2)])
+   +G("Problem solving and learning",[
+     P(12,"Go and see (genchi genbutsu)","Stand-up at the board; open each stopped job at the machine",open.length?"Go and see: "+open.slice(0,3).map(x=>"job "+x.j.no).join(", "):"Nothing stopped to see",!open.length),
+     P(13,"Decide together, act fast","New ideas are decided at the Friday review: try, make standard or drop",newI.length+" new · "+tryI.length+" being tried",newI.length<=5),
+     P(14,"Reflect and improve (hansei, kaizen)","Five whys on repeat problems · never-again fixes",counters.length+(counters.length===1?" never-again fix":" never-again fixes")+" this week"+(repeats.length?" · repeating: "+repeats.map(([k,n])=>andonLabel(k)+" "+n).join(", "):""),!repeats.length)])
+   +'<h3>Ideas · '+(newI.length+tryI.length)+' open · '+stdI.length+' standard</h3>'
+   +((newI.concat(tryI)).slice(0,12).map(ideaRow).join("")||'<p class="anAuto">No open ideas. Anyone can add one: tap Problem on a card, then "Idea to improve". The job keeps going.</p>')
+   +(stdI.length?'<p class="anAuto">Standard now: '+stdI.slice(0,6).map(x=>esc(x.i.text)).join(" · ")+'</p>':'')
+   +'<h3>Friday reflection</h3><p class="anAuto">'+counters.length+' never-again fixes this week'+(counters.length?': '+counters.slice(0,5).map(x=>esc(x.p.counter)).join(" · "):'')+'. Stages over limit: '+(over.length?over.map(c=>esc(c.nm)).join(", "):"none")+'. Pick one improvement for next week and name who owns it.</p>'
+   +'</div>',"way156");
+}
+document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="way156"){way156();return}
+  const t=e.target.closest&&e.target.closest("[data-t156-step],[data-t156-idea],[data-t156-ir],[data-t156-way]");if(!t)return;
+  e.stopPropagation();e.preventDefault();
+  if(t.dataset.t156Step){t156Step(t.dataset.t156Step,t.dataset.step);return}
+  if(t.dataset.t156Idea){t156IdeaSet(t.dataset.t156Idea,t.dataset.iid,t.dataset.st);return}
+  if(t.dataset.t156Way){close();setTimeout(way156,60);return}
+  if(t.dataset.t156Ir){ /* the idea chip on the Problem sheet */
+    anPick="idea";document.querySelectorAll("[data-an-r],[data-t156-ir]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));
+    const s=$("anSend");if(s){s.disabled=false;s.textContent="Save idea · the job keeps going";s.classList.add("t156idea")}
+    const n=$("anNote");if(n){n.placeholder="Your idea in one line, e.g. cut lamination and vinyl on one pass";n.focus()}
+  }
+},true);
+/* picking a stop reason after the idea chip puts the button back */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-an-r]");if(!t)return;const s=$("anSend");if(s){s.textContent="Send · stop the job";s.classList.remove("t156idea")}document.querySelectorAll("[data-t156-ir]").forEach(b=>b.setAttribute("aria-pressed","false"))},true);
 
 start();
 }
@@ -14860,5 +14988,36 @@ body.studio #stops .sg-tone-5{--sg-tone:#267597}body.studio #stops .sg-tone-4{--
 .tySt i.tyHere{font-style:normal;font-size:11.5px;font-weight:650;color:#5d6b80}
 </style>
 <button type="button" id="today155" hidden aria-hidden="true" tabindex="-1">Today</button>
+
+<style id="toyota156">
+/* v156 Tactile Way screen, level load, Make steps, ideas. P1 rules: no content-visibility, no container units. */
+.t156purpose{display:flex;flex-direction:column;gap:4px;margin:2px 0 10px;padding:12px 14px;border-radius:12px;background:#132843;color:#fff}
+.t156purpose b{font-size:16px;font-weight:800;line-height:1.3}
+.t156g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.t156p{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e1e6ee;border-left:4px solid #c3cbd8;border-radius:12px;background:#fff}
+.t156p.good{border-left-color:#1f7a4d}.t156p.bad{border-left-color:#b42318}
+.t156n{flex:none;width:26px;height:26px;border-radius:50%;background:#132843;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.t156p div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.t156p b{font-size:14.5px;line-height:1.3}.t156p small{font-size:12.5px;color:#5d6b80;line-height:1.35}.t156p small a{color:#1758ad}
+.t156p em{font-style:normal;font-size:13px;font-weight:700;color:#132843;line-height:1.35}
+.t156p.bad em{color:#b42318}
+.t156lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;margin:6px 0}
+.t156d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.t156bar{position:relative;width:100%;height:90px;border-radius:8px;background:#f1f3f7;overflow:hidden}
+.t156bar i{position:absolute;left:0;right:0;bottom:0;background:#5b6f8f;border-radius:8px 8px 0 0}
+.t156d.over .t156bar i{background:#b42318}
+.t156bar em{position:absolute;left:0;right:0;border-top:2px dashed #132843}
+.t156d b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.t156d small{font-size:11.5px;color:#5d6b80;text-align:center;line-height:1.25}
+.tyRoute button.t156st{padding:3px 8px;border-radius:7px;background:#f1f3f7;border:1px solid #dde3ec;color:#5d6b80;font-family:inherit;font-size:12.5px;font-weight:650;line-height:1.3;cursor:pointer;min-height:30px;width:auto;margin:0}
+.tyRoute button.t156st.d{color:#1d6b3d;background:#e1f3e7;border-color:#bfe2cd}
+.tyRoute button.t156st.c{color:#fff;background:#5b3fa0;border-color:#5b3fa0}
+.anR.t156ir{border-style:dashed;color:#1f7a4d}
+.anR.t156ir[aria-pressed="true"]{border-color:#1f7a4d;background:#e8f5ed;color:#1f7a4d;border-style:solid}
+.anSend.t156idea{background:#1f7a4d}
+.anFix.t156wayBtn{width:100%;margin-top:12px;min-height:46px;color:#132843;border-color:#132843}
+@media(max-width:480px){.t156lv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<button type="button" id="way156" hidden aria-hidden="true" tabindex="-1">Tactile Way</button>
 </body>
 </html>
