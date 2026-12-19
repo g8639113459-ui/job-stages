@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612192024">
+<meta name="tjs-build" content="202612192110">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5908,6 +5908,7 @@ const gApprovalLocks=new Set();
 async function quickAppr(id){
  if(andonBlock(id))return;
  if(tyBlock(id,"Approved"))return;
+ try{t155Full(id,"Print")}catch(e){}
  if(gApprovalLocks.has(id))return;
  gApprovalLocks.add(id);
  try{return await quickApprCore(id)}finally{gApprovalLocks.delete(id)}
@@ -7638,6 +7639,7 @@ async function galleryMove(button){
 async function moveTo(id,st){
  if(andonBlock(id))return;
  if(tyBlock(id,st))return;
+ try{t155Full(id,st)}catch(e){}
  if(gMoveLocks.has(id)||gApprovalLocks.has(id))return;
  gMoveLocks.add(id);
  try{return await moveToCore(id,st)}finally{gMoveLocks.delete(id)}
@@ -13304,7 +13306,7 @@ function menu(group=-1){
 	const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
 	 const entries=new Map(sections.flatMap(([,links])=>links).map(link=>[link[0],link]));
  const groups=[
- ["My work","tasks","Tasks, checks and schedule","#1758ad","#e7f0ff",["daily","fxChecks","schBtn","mine149"]],
+ ["My work","tasks","Tasks, checks and schedule","#1758ad","#e7f0ff",["today155","daily","fxChecks","schBtn","mine149"]],
  ["Production","machine","Machines and artwork review","#954905","#fff0db",["anList","fxPlan","studioReview","reviews","woBtn"]],
  ["Projects","layers","Project totals and floors","#693ba3","#f1eafa",["studioOverview","overview","flBtn","actBtn"]],
  ["Stock","box","Materials and purchasing","#086b55","#dff5ee",["stockOpen","fxMaterials"]],
@@ -13313,15 +13315,15 @@ function menu(group=-1){
  ];
  const g=groups[group];
 
- const notes={anList:"Stopped jobs",daily:"Pending actions",fxChecks:"Awaiting checks",schBtn:"Deadlines & visits",mine149:myStages().length?"My selected stages":"Choose my stages",fxPlan:"Capacity & workload",studioReview:"Check artwork",reviews:"Saved checks",woBtn:"Create a job",studioOverview:"Compare projects",overview:"Jobs, pieces & SFT",flBtn:"Progress by floor",actBtn:"Recent changes",stockOpen:"Materials & purchasing",fxMaterials:"Usage & wastage",Stock:"Device only"};
+ const notes={today155:"Daily stand-up",anList:"Stopped jobs",daily:"Pending actions",fxChecks:"Awaiting checks",schBtn:"Deadlines & visits",mine149:myStages().length?"My selected stages":"Choose my stages",fxPlan:"Capacity & workload",studioReview:"Check artwork",reviews:"Saved checks",woBtn:"Create a job",studioOverview:"Compare projects",overview:"Jobs, pieces & SFT",flBtn:"Progress by floor",actBtn:"Recent changes",stockOpen:"Materials & purchasing",fxMaterials:"Usage & wastage",Stock:"Device only"};
  const icons={studioReview:"photo149",reviews:"spark149",studioOverview:"owner",overview:"list148",monBtn:"cash149",tvBtn:"tv149",nameBtn:"person149",delBtn:"trash149",helpBtn:"help149",rvBtn:"list148",fxMaterials:"layers"};
  const item=([key,icon,title])=>{
  const attr=key==="classicBtn"?'id="classicBtn"':(["Overview","Stock","System"].includes(key)?"data-ops148":["daily","overview","reviews","studioReview","studioOverview","mine149"].includes(key)?"data-focus-open":"data-proxy")+'="'+key+'"';
- const count=key==="daily"?rnItems().length:key==="fxChecks"?$("fxNum").textContent:key==="anList"?andonAll().filter(x=>!x.p.fixedAt).length:null;
- const [ink,bg]=group===0?[[g[3],g[4]],[groups[1][3],groups[1][4]],[groups[2][3],groups[2][4]],[groups[3][3],groups[3][4]]][g[5].indexOf(key)]:[g[3],g[4]];
+ const count=key==="daily"?rnItems().length:key==="fxChecks"?$("fxNum").textContent:key==="anList"?andonAll().filter(x=>!x.p.fixedAt).length:key==="today155"?andonAll().filter(x=>!x.p.fixedAt).length:null;
+ const [ink,bg]=group===0?[[g[3],g[4]],[groups[1][3],groups[1][4]],[groups[2][3],groups[2][4]],[groups[3][3],groups[3][4]]][g[5].indexOf(key)]||[g[3],g[4]]:[g[3],g[4]];
  return `<button type="button" ${attr}><span style="background:${bg};color:${ink}">${dashIcon(icons[key]||icon,23)}</span>${count===null?dashIcon("right",17):'<b class="count149" style="color:'+ink+'">'+esc(String(count))+'</b>'}<strong>${esc(title)}</strong>${notes[key]?'<small>'+esc(notes[key])+'</small>':""}</button>`
  };
- entries.set("mine149",["mine149","person149","My jobs"]);entries.set("anList",["anList","check","Problems"]);
+ entries.set("mine149",["mine149","person149","My jobs"]);entries.set("anList",["anList","check","Problems"]);entries.set("today155",["today155","calendar","Today"]);
  const extra=group===4?item(["Overview","tasks","Operations"]):group===3?item(["Stock","check","Counts & receipts"]):group===5?item(["System","clock","System & sync"]):"";
  const content=g?`<div class="tiles148 links148">${extra}${g[5].map(k=>item(entries.get(k))).join("")}${group===5?item(["classicBtn","board148","Classic view"]):""}</div>
  ${group===5?'<p class="focus-sync">'+esc($("sync").textContent)+' · '+esc($("alertsTxt").textContent)+'</p>':""}`:
@@ -14437,20 +14439,20 @@ async function andonSend(id){
   await write(id,{problems:list,byName:by},"Problem sent. Job stopped.");
   toast("Job "+j.no+" stopped · "+andonLabel(reason),"saved");
 }
-async function andonFix(id){
+async function andonFix(id,extra){
   const j=jobs.find(x=>x._id===id),p=andonOpen(j);if(!p)return;
   const by=andonName();
-  const list=andonList(j).map(x=>x.id===p.id?Object.assign({},x,{fixedAt:new Date().toISOString(),fixedBy:by}):x);
+  const list=andonList(j).map(x=>x.id===p.id?Object.assign({},x,{fixedAt:new Date().toISOString(),fixedBy:by},extra||{}):x);
   await write(id,{problems:list,byName:by},"Marked fixed.");
   toast("Job "+j.no+" fixed in "+andonAgo(p.at),"saved");
-  if($("veil")&&!$("veil").classList.contains("hide")&&$("sheet").dataset.view==="andonList")andonListSheet();
+  if($("veil")&&!$("veil").classList.contains("hide")&&$("sheet").dataset.view==="andonList")andonListSheet();try{t155Refresh()}catch(e){}
 }
 function andonListSheet(){
   const all=andonAll(),open=all.filter(x=>!x.p.fixedAt).sort((a,b)=>a.p.at<b.p.at?-1:1);
   const week=Date.now()-7*864e5,fixed=all.filter(x=>x.p.fixedAt&&new Date(x.p.fixedAt).getTime()>week).sort((a,b)=>a.p.fixedAt<b.p.fixedAt?1:-1);
   const recent=all.filter(x=>new Date(x.p.at).getTime()>week),by={};recent.forEach(x=>{by[x.p.reason]=(by[x.p.reason]||0)+1});
   const repeats=Object.entries(by).filter(([,n])=>n>=3);
-  const row=(x,done)=>'<div class="anRow">'+(typeof art151==="function"?art151(x.j):"")+'<div class="anT"><b>Job '+esc(x.j.no)+' · '+esc(andonLabel(x.p.reason))+'</b><small>'+esc([projOf(x.j),galleryLocation(x.j),stShow(x.p.stage)||x.p.stage,x.p.by,x.p.note].filter(Boolean).join(" · "))+(done?' · fixed by '+esc(x.p.fixedBy||"—"):"")+'</small></div>'
+  const row=(x,done)=>'<div class="anRow">'+(typeof art151==="function"?art151(x.j):"")+'<div class="anT"><b>Job '+esc(x.j.no)+' · '+esc(andonLabel(x.p.reason))+'</b><small>'+esc([projOf(x.j),galleryLocation(x.j),stShow(x.p.stage)||x.p.stage,x.p.by,x.p.note].filter(Boolean).join(" · "))+(done?' · fixed by '+esc(x.p.fixedBy||"—")+(x.p.fix?' · '+esc(x.p.fix):"")+(x.p.counter?' · next time: '+esc(x.p.counter):""):"")+'</small></div>'
     +(done?'<span class="anTime ok">fixed in '+esc(andonAgo(x.p.at,x.p.fixedAt))+'</span>':'<span class="anTime">'+esc(andonAgo(x.p.at))+'</span>'+(canWrite===false?"":'<button type="button" class="anFix" data-an-fix="'+esc(x.j._id)+'">✓ Fixed</button>'))
     +'<button type="button" class="anFix" style="color:#132843;border-color:#d9dee7" data-an-open="'+esc(x.j._id)+'" aria-label="Open job '+esc(x.j.no)+'">Open</button></div>';
   show('<button class="x" aria-label="Close">×</button><h2>Problems</h2><p class="sub">Open problems, oldest first. A stopped job cannot move until it is marked fixed.</p>'
@@ -14463,7 +14465,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest&&e.target.closest("[data-an],[data-an-fix],[data-an-r],[data-an-send],[data-an-open]");if(!t)return;
   e.stopPropagation();e.preventDefault();
   if(t.hasAttribute("data-an")){andonSheet(t.getAttribute("data-an"));return}
-  if(t.dataset.anFix){andonFix(t.dataset.anFix);return}
+  if(t.dataset.anFix){fixSheet155(t.dataset.anFix);return}
   if(t.dataset.anR){anPick=t.dataset.anR;document.querySelectorAll("[data-an-r]").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));const s=$("anSend");if(s)s.disabled=false;return}
   if(t.dataset.anSend){andonSend(t.dataset.anSend);return}
   if(t.dataset.anOpen){close();setTimeout(()=>openJob(t.dataset.anOpen),60);return}
@@ -14525,10 +14527,10 @@ function tyStages(){
   if(!box){box=document.createElement("div");box.id="tyStages";box.className="wrap";nav.after(box)}
   const show=CLEAN&&document.body.classList.contains("gallery")&&filter!=="done"&&!nav.hidden;
   box.hidden=!show;if(!show)return;
-  const live=jobs.filter(j=>!j.deleted&&j.stage!=="Invoiced"&&!siteDone(j)&&(!proj||projOf(j)===proj)&&(!ptype||jtype(j)===ptype));
+  const live=jobs.filter(j=>!j.deleted&&j.stage!=="Invoiced"&&!siteDone(j)&&(!proj||projOf(j)===proj)&&(!ptype||jtype(j)===ptype)),allL=t155Live(),part=!!(proj||ptype);
   const html='<div class="tyStrip" role="group" aria-label="Stages and limits">'+STEPS.map(([nm,L],i)=>{
-    const n=live.filter(j=>L.includes(j.stage)).length,lim=TY_LIMIT[i],over=n>lim,on=!!stage&&stepIx(stage)===i;
-    return '<button type="button" class="tySt'+(over?" over":"")+(n?"":" zero")+'" data-ty-st="'+i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+', '+n+' jobs, limit '+lim+(over?", over limit":"")+'"><small>'+esc(nm)+'</small><b>'+n+'<em>/'+lim+'</em></b></button>';
+    const n0=live.filter(j=>L.includes(j.stage)).length,n=allL.filter(j=>L.includes(j.stage)).length,lim=TY_LIMIT[i],over=n>lim,on=!!stage&&stepIx(stage)===i;
+    return '<button type="button" class="tySt'+(over?" over":"")+(n?"":" zero")+'" data-ty-st="'+i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+', '+n+' jobs, limit '+lim+(over?", over limit":"")+'"><small>'+esc(nm)+'</small><b>'+n+'<em>/'+lim+'</em></b>'+(part?'<i class="tyHere">'+n0+' here</i>':'')+'</button>';
   }).join("")+'<button type="button" class="tySt tyDone" data-ty-done="1"><small>Done</small><b>›</b></button></div>';
   if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}
 }
@@ -14538,6 +14540,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.tyMat){tyMat(t.dataset.tyMat);return}
   if(t.dataset.tyDone){const b=document.querySelector('#gStatus [data-g-status="done"],#gStatus button:nth-child(2)');if(b)b.click();return}
   const i=+t.dataset.tySt,L=STEPS[i][1];
+  if($("sheet")&&$("sheet").dataset.view==="today155")close();
   stage=stage&&stepIx(stage)===i?null:L[0];filter="live";
   render();try{myWorkTick()}catch(x){}
 },true);
@@ -14545,6 +14548,73 @@ document.addEventListener("click",e=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-apn],#apNameGo,#apQuick");if(!b||!openId||!tyLocked())return;
   if(tyBlock(openId,"Approved")){e.stopPropagation();e.preventDefault()}
+},true);
+
+/* ===== v155 Toyota phase 3b (Gowtham, 19 Dec 9 PM: "implement the Toyota way effectively") =====
+   Today screen = the daily 10-minute stand-up at the board (genchi genbutsu, visual control).
+   Mark fixed asks what fixed it; a repeating problem asks why five times and the countermeasure (hansei, kaizen).
+   Pull, not push: moving work into a stage that is already full warns (no block). Data stays inside job records. */
+function t155Live(){return jobs.filter(j=>!j.deleted&&j.stage!=="Invoiced"&&!siteDone(j))}
+function t155Counts(){const live=t155Live();return STEPS.map(([nm,L],i)=>({nm,i,n:live.filter(j=>L.includes(j.stage)).length,lim:TY_LIMIT[i]}))}
+function t155Repeat(reason){const wk=Date.now()-7*864e5;return andonAll().filter(x=>x.p.reason===reason&&new Date(x.p.at).getTime()>wk).length}
+/* pull: warn when the next stage is already at its limit */
+function t155Full(id,to){
+  const j=jobs.find(x=>x._id===id);if(!j||!to)return;
+  const a=stepIx(j.stage),b=stepIx(to);if(b<0||b===a||b===STEPS.length-1&&to==="Invoiced")return;
+  const c=t155Counts()[b];if(!c||c.n<c.lim)return;
+  if(tyWarned["f"+id]&&Date.now()-tyWarned["f"+id]<4000)return;tyWarned["f"+id]=Date.now();
+  setTimeout(()=>toast(c.nm+" is full ("+c.n+"/"+c.lim+"). Finish one there before starting more."),2600);
+}
+/* Mark fixed: one tap still works; the note, whys and countermeasure are optional */
+function fixSheet155(id){
+  const j=jobs.find(x=>x._id===id),p=andonOpen(j);if(!p)return;
+  const n=t155Repeat(p.reason),rep=n>=3;
+  show('<button class="x" aria-label="Close">×</button><h2>Mark fixed</h2><p class="sub">Job '+esc(j.no)+' · '+esc(andonLabel(p.reason))+(p.note?' · '+esc(p.note):'')+' · stopped '+esc(andonAgo(p.at))+'</p>'
+   +'<label for="fxWhat" class="anAuto" style="display:block;margin:12px 0 6px">What fixed it? (optional)</label><input id="fxWhat" class="anNote" maxlength="140" autocomplete="off" placeholder="For example: new roll issued from stores">'
+   +(rep?'<div class="anRepeat" style="margin-top:14px">'+esc(andonLabel(p.reason))+' has stopped work '+n+' times in 7 days. Find the root cause: ask why, up to five times.</div>'
+     +[1,2,3,4,5].map(k=>'<input class="anNote t155why" data-why="'+k+'" maxlength="120" autocomplete="off" placeholder="Why '+k+'?'+(k===1?' For example: the roll ran out mid-job':'')+'" style="margin-top:6px">').join("")
+     +'<label for="fxCounter" class="anAuto" style="display:block;margin:12px 0 6px">So it never happens again, we will…</label><input id="fxCounter" class="anNote" maxlength="160" autocomplete="off" placeholder="For example: stores checks vinyl stock every evening">':'')
+   +'<button type="button" class="anSend t155done" data-t155-fix="'+esc(id)+'" style="margin-top:16px">✓ Fixed · restart the job</button>',"fix155");
+}
+/* Today: the stand-up screen */
+function today155(){
+  const t=today(),all=andonAll(),open=all.filter(x=>!x.p.fixedAt).sort((a,b)=>a.p.at<b.p.at?-1:1);
+  const live=t155Live(),C=t155Counts();
+  const ready=live.filter(j=>tyReadyStage(j.stage)),ok=ready.filter(j=>!tyMissing(j).length),miss={};
+  ready.forEach(j=>tyMissing(j).forEach(m=>miss[m]=(miss[m]||0)+1));
+  const late=live.map(j=>({j,r:judge(j)})).filter(x=>x.r.late).sort((a,b)=>(a.r.left||0)-(b.r.left||0));
+  let moved=0,done7=0;const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  for(const j of jobs){if(j.deleted)continue;for(const h of j.history||[]){if(h.at===t&&h.from)moved++;if(h.stage==="Invoiced"&&h.at>=wk)done7++}}
+  const wkMs=Date.now()-7*864e5,by={};all.filter(x=>new Date(x.p.at).getTime()>wkMs).forEach(x=>by[x.p.reason]=(by[x.p.reason]||0)+1);
+  const repeats=Object.entries(by).filter(([,n])=>n>=3).sort((a,b)=>b[1]-a[1]);
+  const fixed7=all.filter(x=>x.p.fixedAt&&new Date(x.p.fixedAt).getTime()>wkMs),avg=fixed7.length?Math.round(fixed7.reduce((a,x)=>a+andonMins(x.p.at,x.p.fixedAt),0)/fixed7.length):null;
+  const row=(j,mid,right)=>'<div class="anRow">'+(typeof art151==="function"?art151(j):"")+'<div class="anT"><b>Job '+esc(j.no)+' · '+esc(projOf(j))+'</b><small>'+mid+'</small></div>'+right+'<button type="button" class="anFix" style="color:#132843;border-color:#d9dee7" data-an-open="'+esc(j._id)+'">Open</button></div>';
+  const date=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"short",timeZone:"Asia/Kolkata"}).format(new Date());
+  show('<button class="x" aria-label="Close">×</button><h2>Today · '+esc(date)+'</h2><p class="sub">The 10-minute stand-up at the board. Go top to bottom; fix the red first.</p><div class="anList t155">'
+   +'<div class="t155k"><span><b>'+open.length+'</b>stopped</span><span><b>'+late.length+'</b>late</span><span><b>'+moved+'</b>moves today</span><span><b>'+done7+'</b>done in 7 days</span>'+(avg!==null?'<span><b>'+esc(andonAgo(new Date(Date.now()-avg*60000).toISOString()))+'</b>avg fix time</span>':'')+'</div>'
+   +'<h3>1 · Stopped jobs · '+open.length+'</h3>'+(open.map(x=>row(x.j,esc([andonLabel(x.p.reason),x.p.note,x.p.by,st7p(x.p.stage)].filter(Boolean).join(" · ")),'<span class="anTime">'+esc(andonAgo(x.p.at))+'</span>'+(canWrite===false?"":'<button type="button" class="anFix" data-an-fix="'+esc(x.j._id)+'">✓ Fixed</button>'))).join("")||'<p class="anAuto">Nothing is stopped. Anyone can tap Problem on a card when work is blocked.</p>')
+   +repeats.map(([k,n])=>'<div class="anRepeat">'+esc(andonLabel(k))+' stopped work '+n+' times in 7 days. Pick one person to find the root cause today.</div>').join("")
+   +'<h3>2 · Flow against limits</h3><div class="tyStrip t155flow">'+C.map(c=>'<button type="button" class="tySt'+(c.n>c.lim?" over":"")+(c.n?"":" zero")+'" data-ty-st="'+c.i+'"><small>'+esc(c.nm)+'</small><b>'+c.n+'<em>/'+c.lim+'</em></b></button>').join("")+'</div>'
+   +(C.some(c=>c.n>c.lim)?'<p class="anAuto">Over the limit means work is piling up. Finish and move jobs out of the red stage before starting new ones.</p>':'')
+   +'<h3>3 · Ready to make · '+esc(TY_APPROVER)+' approves · '+ok.length+' of '+ready.length+' ready</h3>'
+   +(Object.keys(miss).length?'<p class="anAuto">Missing: '+Object.entries(miss).map(([k,n])=>esc(k)+' '+n).join(" · ")+(tyLocked()?". Approve is locked until all four pass.":". From 26 Dec Approve locks until all four pass.")+'</p>':'')
+   +(ok.slice(0,12).map(j=>row(j,esc(st7p(j.stage)+" · "+jobSft(j)+" SFT"),j.stage===PPC&&canWrite!==false?'<button type="button" class="anFix" data-t155-ok="'+esc(j._id)+'">Approve</button>':'')).join("")||'<p class="anAuto">No job has all four checks yet. Confirm Material on the cards whose stock is ready.</p>')
+   +'<h3>4 · Late jobs · '+late.length+'</h3>'+(late.slice(0,10).map(x=>row(x.j,esc(st7p(x.j.stage)+(x.j.due?" · due "+nice(x.j.due):"")),'<span class="anTime">'+(-(x.r.left||0))+'d late</span>')).join("")||'<p class="anAuto">Nothing is late.</p>')
+   +(late.length>10?'<p class="anAuto">'+(late.length-10)+' more late jobs on the board.</p>':'')
+   +'</div>',"today155");
+}
+function t155Refresh(){if($("veil")&&!$("veil").classList.contains("hide")&&$("sheet").dataset.view==="today155")today155()}
+document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="today155"){today155();return}
+  const t=e.target.closest&&e.target.closest("[data-t155-fix],[data-t155-ok]");if(!t)return;
+  e.stopPropagation();e.preventDefault();
+  if(t.dataset.t155Fix){
+    const why=[...document.querySelectorAll(".t155why")].map(x=>x.value.trim()).filter(Boolean);
+    const extra={};const w=($("fxWhat")&&$("fxWhat").value.trim())||"",c=($("fxCounter")&&$("fxCounter").value.trim())||"";
+    if(w)extra.fix=w.slice(0,140);if(why.length)extra.why=why.map(x=>x.slice(0,120));if(c)extra.counter=c.slice(0,160);
+    close();andonFix(t.dataset.t155Fix,extra);return;
+  }
+  if(t.dataset.t155Ok){t.disabled=true;quickAppr(t.dataset.t155Ok).then(()=>setTimeout(t155Refresh,400));return}
 },true);
 
 start();
@@ -14776,5 +14846,19 @@ body #ovSummary .ov-line{grid-template-columns:minmax(0,1fr) 5% 7% 9% 7% 8% 8% 7
 .flow-5{--flow:light-dark(#107f93,#49c3d7)}.flow-4{--flow:light-dark(#2f6fb0,#7fb2e6)}
 body.studio #stops .sg-tone-5{--sg-tone:#267597}body.studio #stops .sg-tone-4{--sg-tone:#2f6fb0}
 </style>
+
+<style id="toyota155">
+/* v155 Today stand-up screen. P1 rules: no content-visibility, no container units. */
+.t155k{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.t155k span{flex:1 1 92px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid #e1e6ee;border-radius:12px;background:#fff;font-size:12.5px;font-weight:650;color:#5d6b80}
+.t155k b{font-size:22px;font-weight:800;color:#132843;line-height:1.1;font-variant-numeric:tabular-nums}
+.tyStrip.t155flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));overflow:visible}
+.t155flow .tySt{min-width:0}
+.t155flow .tySt small{white-space:normal}
+.t155flow .tySt.over small::after{content:none}
+.anSend.t155done{background:#1f7a4d}
+.tySt i.tyHere{font-style:normal;font-size:11.5px;font-weight:650;color:#5d6b80}
+</style>
+<button type="button" id="today155" hidden aria-hidden="true" tabindex="-1">Today</button>
 </body>
 </html>
