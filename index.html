@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190333">
+<meta name="tjs-build" content="202612190410">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -7394,7 +7394,7 @@ function galleryJobIntro(j){
   const preview=proof?.id;
   const where=projOf(j),locationLabel=galleryLocation(j);
   return `<div class="gj-bar"><button class="x" type="button" aria-label="Back to gallery">${dashIcon("right",18)} Back to gallery</button>
-    <h2>${esc(j.no)}</h2></div>
+    <h2>${esc(j.no)}</h2></div><button class="btn ghost" id="opCompare" type="button">Compare revisions</button>
     <div class="gj-intro"><small>${esc(where)}</small>
     ${locationLabel?`<span class="gj-location">${esc(locationLabel)}</span>`:""}
     <strong title="${esc(title)}">${esc(title)}</strong>
@@ -9279,11 +9279,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
    kept on the phone if the internet drops and retried by itself until it lands */
 var OUT=[];try{OUT=JSON.parse(localStorage.getItem("tjs_out")||"[]")||[]}catch(e){OUT=[]}
 var outBusy=false,outWait=0,outT=0;
-function saveOut(){try{localStorage.setItem("tjs_out",JSON.stringify(OUT))}catch(e){}outTick()}
+var opFailed=false;function saveOut(){try{localStorage.setItem("tjs_out",JSON.stringify(OUT));opFailed=false}catch(e){opFailed=true}outTick()}
 function outTick(){let p=document.getElementById("outPill");
-  if(!OUT.length){if(p)p.classList.add("hide");return}
+  if(!OUT.length&&!opFailed){if(p)p.classList.add("hide");return}
   if(!p){p=document.createElement("div");p.id="outPill";p.setAttribute("role","status");document.body.appendChild(p)}
-  p.classList.remove("hide");p.textContent=outWait>2000?`⟳ ${OUT.length} change${OUT.length>1?"s":""} waiting for internet · kept on this phone`:`✓ Saved on this phone · sending to Google…`}
+  p.classList.remove("hide");p.textContent=opFailed?"Device save failed · Keep this page open and check sync":outWait>2000?`⟳ ${OUT.length} change${OUT.length>1?"s":""} waiting for internet · kept on this phone`:`✓ Saved on this phone · sending to Google…`}
 function outReapply(){OUT.forEach(it=>{const j=jobs.find(x=>x._id===it.id);if(!j)return;if(it.fn){qpShow(j,it);return}Object.assign(j,it.data||{})})}
 async function flushOut(){if(outBusy||!OUT.length){outTick();return}outBusy=true;clearTimeout(outT);outTick();
   while(OUT.length){const it=OUT[0];
@@ -13141,11 +13141,11 @@ function menu(){
 	$("fxNum").textContent=fxAlertList().length;
 	const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
 	const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews","studioReview","studioOverview","galleryHome","galleryList","galleryStages"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
-	show(`<button class="x" aria-label="Close">×</button><h2>Menu</h2>
+	show(`<button class="x" aria-label="Close">×</button><h2>Menu</h2><button id="opLaunch" class="focus-classic" type="button">Operations · Priorities, team &amp; costs</button>
 		<div class="focus-size"><strong>Job size</strong><div>${size("Small","overview",ovOn)}${size("Medium","medium",mdCards)}${size("Large","cards",!ovOn&&!mdCards)}</div></div>
 		${sections.map(([group,links])=>`<h3>${group}</h3><div class="focus-grid">${links.map(item).join("")}</div>`).join("")}
 		<button type="button" id="classicBtn" class="focus-classic">Classic view</button>
-		<p class="focus-sync">${esc($("sync").textContent)} · ${esc($("alertsTxt").textContent)}</p>`,"focusMenu");
+		<p class="focus-sync">${esc($("sync").textContent)} · ${esc($("alertsTxt").textContent)}</p>`,"focusMenu");$("opLaunch").onclick=()=>{close();opOpen()};
 	$("sheet").scrollTop=0;
 }
 function toggle(button,panel,names,name){
@@ -13784,7 +13784,7 @@ function stockRender(keep=false){
  $("stockTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stockTab===stockTab)));
  $("stockLive").textContent=stockSnapshot?(stockConfirmed&&$("dot").classList.contains("on")?"Live job records":"Last confirmed copy"):"Loading job records";
  if(!stockSnapshot){body.innerHTML=stockBlank("Waiting for the existing Job Stages data. No stock values have been assumed.");return}
- const model=stockCompute(stockSnapshot.jobs,stockSnapshot.catalog);
+ const model=opModel();
  const scope=stockScope?model.projects.find(p=>p.name===stockScope):null;
  const selected=stockItem?model.items.find(i=>i.key===stockItem):null;
  const amount=i=>scope?(scope.used.get(i.key)||0):i.used;
@@ -13838,7 +13838,164 @@ function stockSetup(){
  d.addEventListener("change",e=>{if(e.target.id==="stockProject")stockScope=e.target.value;else if(e.target.id==="stockType")stockFilter=e.target.value;else if(e.target.id==="stockMode")stockListMode=e.target.value;else if(e.target.id==="stockSearch")stockSearch=e.target.value;else return;stockRender(true)});
  d.addEventListener("close",()=>b.focus({preventScroll:true}));
 }
+function opModel(){return stockSnapshot&&(stockSnapshot.model??=stockCompute(stockSnapshot.jobs,stockSnapshot.catalog))}
+function opOpen(tab="Overview",art=null){
+ const d=document.createElement("dialog"),storage="tjs.local.ops.146";
+ d.id="op146";d.setAttribute("aria-label","Operations");
+ d.innerHTML=`<style>
+ #op146{box-sizing:border-box;width:min(1060px,100%);max-width:100%;height:min(90dvh,940px);max-height:100%;padding:0;border:0;border-radius:18px;background:#f3f6fb;color:#142943;font-family:inherit;font-size:16px;line-height:1.45;overflow:auto}
+ #op146::backdrop{background:#0e203b80}
+ #op146 :is(button,input,select){min-height:46px;font:inherit;font-weight:650;padding:8px 14px;border:1px solid #cdd8e5;border-radius:10px;background:white;color:#163354;max-width:100%;box-sizing:border-box}
+ #op146 button{cursor:pointer}
+ #op146 button[aria-pressed=true],#op146 button.primary{background:#142b45;color:white}
+ #op146 :focus-visible{outline:3px solid #2570ce;outline-offset:2px}
+ #op146 header{position:sticky;top:0;background:white;padding:14px 4%;border-bottom:1px solid #dae1e9;z-index:1}
+ #op146 nav{display:flex;gap:6px;overflow:auto;padding:5px;white-space:nowrap}
+ #op146 section{padding:16px 4% 36px;overflow-wrap:anywhere}
+ #op146 article{background:white;border:1px solid #dae2ec;border-radius:14px;padding:16px;margin:10px 0}
+ #op146 .spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ #op146 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px}
+ #op146 .tiles b{display:block;font-size:25px}
+ #op146 label{display:block;margin:10px 0}
+ #op146 label>*{display:block;width:100%}
+ #op146 small,#op146 p{color:#50647c;font-size:15px}
+ #op146 h2{margin:6px 0;font-size:23px}
+ #op146 .tiles article{margin:2px 0;border-top:3px solid #2868ad}
+ #op146 .tiles article:nth-child(3){border-color:#bf6912}
+ #op146 .tiles article:nth-child(2){border-color:#12806d}
+ #op146 img{width:100%;height:40vh;object-fit:contain}
+ #op146 [role=status]{color:#854307;font-weight:700}
+ </style><header><div class="spread"><h2>${art?"Artwork revisions":"Operations"}</h2><button id="opExit">Close ×</button></div><nav></nav></header><section><div role="status"></div><div id="opBody"></div></section>`;
+ document.body.append(d);
+ const nav=d.querySelector("nav"),body=$("opBody"),msg=d.querySelector("[role=status]"),tabs=["Overview","Production","Team","Costs","System","Stock"];
+ let vault,key,original,idx=0,priority="All",busy=false;
+ const action=(a,s)=>`<button type="button" data-act="${a}">${esc(s)}</button>`,panel=s=>'<article>'+s+'</article>',tiles=rows=>'<div class="tiles">'+rows.map(([k,v])=>panel(esc(k)+'<b>'+esc(String(v))+'</b>')).join("")+'</div>';
+ const choice=(rows,i)=>'<label>Select '+(tab==="Stock"?"material":"project")+'<select id="opPick">'+rows.map((x,n)=>`<option value="${n}" ${i===n?"selected":""}>${esc(x)}</option>`).join("")+'</select></label>';
+ const num=(k,v="")=>`<label>${k}<input type="number" min="0" max="999999999" step="0.01" required value="${v}"></label>`;
+ const fmt=stockFmt, privateNote='<p>Device only · Encrypted in this browser. Clearing browser data removes these entries. Keep your passphrase safe. No shared records are changed.</p>';
+ const projects=()=>[...new Set(jobs.filter(j=>!j.deleted).map(projOf))].sort();
+ function local(){
+ if(!canWrite)return panel("Editing access required.");
+ if(!vault)return privateNote+panel('<form><label>'+(localStorage.getItem(storage)?"Unlock with your passphrase":"Create a passphrase (12+ characters)")+'<input type="password" required minlength="12" autocomplete="off"></label><button class="primary">Unlock device records</button></form>');
+ const controls=privateNote+action("backup","Export encrypted backup")+" "+action("verify","Verify backup")+" "+action("lock","Lock");
+ if(tab==="Costs"){
+ const p=projects(),name=p[idx];if(!name)return controls+panel("No project selected.");
+ const v=vault.costs.find(x=>x.name===name)?.values,c=v&&v[1]+v[2]+v[3];
+ return controls+choice(p,idx)+(v?tiles([["Revenue ₹",fmt(v[0])],["Costs ₹",fmt(c)],["Profit ₹",fmt(v[0]-c)],["Margin",v[0]?((1-c/v[0])*100).toFixed(1)+"%":"—"]]):"")+panel('<form>'+["Revenue ₹","Material ₹","Labour ₹","Dispatch ₹"].map((k,i)=>num(k,v?v[i]/100:"")).join("")+'<button class="primary">Save project costs</button></form>');
+ }
+ const items=opModel()?.items||[],m=items[idx];if(!m)return controls+panel("Waiting for the material catalog.");
+ const lines=vault.log.filter(x=>x.key===m.key),last=lines.filter(x=>x.type==="Count").pop();
+ const balance=last?last.q+lines.slice(lines.indexOf(last)+1).reduce((s,x)=>s+x.q,0)-(m.used-last.used):null;
+ return controls+choice(items.map(x=>x.name+" · "+stockUnitLabel(x.unit)),idx)+tiles([["Estimated balance",fmt(balance)],["Recorded usage",fmt(m.used)],["Early demand",m.planCount?fmt(m.planned):"—"],["Suggested purchase",balance!=null&&m.planCount?fmt(Math.max(0,m.planned-balance)):"—"]])+
+ '<p>All projects · '+esc(stockUnitLabel(m.unit))+'. Latest count plus later receipts minus changes in recorded usage. Demand covers matched early jobs only. Recount after corrections or unrecorded use.</p>'+
+ (!stockConfirmed||!navigator.onLine||OUT.length?panel("Last copy only. Sync jobs before recording stock."):panel('<form><label>Movement<select><option>Count</option><option>Receipt</option></select></label>'+num("Quantity")+'<button class="primary">Save on device</button></form>'))+
+ lines.reverse().map(x=>panel(esc(stockDate(x.at))+" · "+x.type+" · "+fmt(x.q))).join("");
+ }
+ function draw(){
+ msg.textContent="";d.scrollTop=0;
+ if(art){
+ const by=new Map();
+ for(const r of art.revs||[])if(r.rev!=null)by.set(+r.rev,null);
+ for(const x of art.docs||[])if(x.id&&!x.deleted&&!x.removed&&isPic(x)&&!["QC","Install"].includes(x.stage)&&!/^(before|after|reference|ref)$/i.test(x.tag||"")&&(x.rev??x.fxRev)!=null)by.set(+(x.rev??x.fxRev),x.id);
+ const cur=+(art.rev||0);by.set(cur,galleryCurrent(art).pop()?.id||by.get(cur));
+ body.innerHTML='<h2>'+esc(art.no)+'</h2><p>Latest image per recorded revision</p><div class="tiles">'+[...by].sort((a,b)=>b[0]-a[0]).map(([r,id])=>panel('<strong>Revision '+r+(r===cur?" · Current":"")+'</strong>'+(id?'<img loading="lazy" alt="Artwork revision '+r+'" src="'+esc(imgUrl(id,1000))+'">':'<p>No archived image</p>'))).join("")+'</div>';return;
+ }
+ nav.innerHTML=tabs.map(t=>`<button aria-pressed="${tab===t}" data-tab="${t}">${t}</button>`).join("");
+ nav.querySelector('[aria-pressed=true]').scrollIntoView({block:"nearest",inline:"nearest"});
+ const active=jobs.filter(j=>!j.deleted&&!siteDone(j));
+ let html="";
+ if(tab==="Overview"){
+ const list=active.map(j=>({j,r:judge(j)})).filter(x=>x.r.late||x.r.f==="stuck"||x.r.left===0).sort((a,b)=>(a.r.left??Infinity)-(b.r.left??Infinity));
+ const filters={All:x=>true,Late:x=>x.r.late,Stuck:x=>x.r.f==="stuck",Today:x=>x.r.left===0};
+ html='<h2>Operations overview</h2>'+tiles([["Active jobs",active.length],["Known SFT",fmt(active.reduce((a,j)=>a+stockC(jobSft(j)||0),0))],["Needs attention",list.length],["Over capacity",fxpLoad(fxpGetHours()).filter(l=>l.over).length]])+'<h2>Needs attention</h2><p>All projects · Tap a job to review</p><div class="spread">'+Object.entries(filters).map(([k,f])=>`<button aria-pressed="${priority===k}" data-risk="${k}">${k} ${list.filter(f).length}</button>`).join("")+'</div>'+(list.filter(filters[priority]).map(({j,r})=>panel('<div class="spread"><div><strong>'+esc(projOf(j))+' · '+esc(j.no)+'</strong><br>'+esc(j.stage)+' · '+[r.late?-r.left+"d late":"",r.f==="stuck"?"Stuck":"",r.left===0?"Due today":""].filter(Boolean).join(" · ")+'</div>'+'<button data-act="job" data-job="'+esc(j._id)+'">View job</button>'+'</div>')).join("")||panel("No matching jobs."));
+ }else if(tab==="Production")html=fxCapacityHtml();
+ else if(tab==="Team"){
+ const map=new Map(),row=k=>{if(!map.has(k))map.set(k,[0,0]);return map.get(k)};
+ const day=t=>new Date(+new Date(t)+19800000).toJSON()?.slice(0,10),now=day(Date.now());
+ for(const j of active)row(j.owner||"Unassigned")[0]++;
+ for(const j of jobs)if(!j.deleted)for(const h of j.history||[])if(day(h.at)===now)row(h.by||"Unrecorded")[1]++;
+ html="<h2>Team workload</h2><p>Today's recorded stage events · IST · Limited to retained history</p>"+[...map].map(([k,v])=>panel('<div class="spread"><strong>'+esc(String(k))+'</strong>'+v[0]+" active · "+v[1]+" events today</div>")).join("");
+ }else if(tab==="System")html=tiles([["Network",navigator.onLine?"Online":"Offline"],["Queued edits",OUT.length],["Board access",canWrite?"Editor":"Read only"]])+panel(esc($("sync").textContent)+" · "+action("retry","Retry queued edits")+" "+action("refresh","Refresh"))+panel("Device backups cover stock and costs only. Unlock either tab to export and verify. Server backup status unavailable.");
+ else html=local();
+ body.innerHTML=html;
+ if(tab==="Stock"&&body.querySelector("form select")){
+ const m=opModel().items[idx];Object.assign(body.querySelector("form").dataset,{material:m.key,used:String(m.used)});
+ }
+ }
+ const bytes=n=>crypto.getRandomValues(new Uint8Array(n)),enc=new TextEncoder();
+ async function save(v){
+ const iv=bytes(12),cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(v)));
+ const raw=JSON.stringify({salt:v.salt,iv:[...iv],data:[...new Uint8Array(cipher)]});
+ if(localStorage.getItem(storage)!==original)throw Error("Device data changed. Close and reopen Operations.");
+ localStorage.setItem(storage,raw);original=raw;vault=v;
+ }
+ d.onsubmit=async e=>{
+ e.preventDefault();if(busy||!canWrite)return;busy=true;
+ const form=e.target,inputs=[...form.querySelectorAll("input")];
+ try{
+ if(!vault){
+ original=localStorage.getItem(storage);
+ const stored=original&&JSON.parse(original),salt=stored?.salt||[...bytes(16)];
+ const pass=await crypto.subtle.importKey("raw",enc.encode(inputs[0].value),"PBKDF2",false,["deriveKey"]);
+ key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:new Uint8Array(salt),iterations:600000,hash:"SHA-256"},pass,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ if(!d.open)return;
+ if(stored)vault=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(stored.iv)},key,new Uint8Array(stored.data))));
+ else await save({salt,costs:[],log:[]});
+ }else{
+ const copy=JSON.parse(JSON.stringify(vault)),values=inputs.map(x=>stockC(+x.value));
+ if(tab==="Costs"){
+ const name=projects()[idx];if(name!==$("opPick").selectedOptions[0].text)throw Error("Project changed. Reopen Costs.");
+ copy.costs=copy.costs.filter(x=>x.name!==name).concat({name,values});
+ }else{
+ const m=opModel().items[idx],q=values[0],type=form.querySelector("select").value;
+ if(!stockConfirmed||!navigator.onLine||OUT.length||m.key!==form.dataset.material||String(m.used)!==form.dataset.used)throw Error("Stock changed. Refresh before saving.");
+ if(type==="Receipt"&&!q)throw Error("Enter a positive receipt.");
+ copy.log.push({key:m.key,type,q,used:m.used,at:new Date().toISOString()});
+ }
+ await save(copy);
+ }
+ draw();msg.textContent="Device records unlocked · Saved locally";
+ }catch(x){msg.textContent=x.name==="Error"?x.message:"Could not unlock or save. Check passphrase and device storage."}
+ finally{busy=false;d.scrollTop=0}
+ };
+ d.onclick=async e=>{
+ const b=e.target.closest("button");if(!b||busy)return;
+ const {tab:t,risk,act:a}=b.dataset;
+ if(b.id==="opExit")return d.close();
+ if(b.dataset.fxp==="hours"){e.stopPropagation();return fxpSaveHours(b)}
+ if(t){tab=t;idx=0;if(!["Costs","Stock"].includes(t))vault=key=null}
+ if(risk)priority=risk;
+ if(a?.startsWith("job")){const id=b.dataset.job;d.close();return openJob(id)}
+ if(a==="retry"&&navigator.onLine&&OUT.length&&!outBusy&&canWrite)await flushOut();
+ if(a==="lock")vault=key=null;
+ if(a==="backup"){
+ const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([original],{type:"application/json"}));link.download="Tactile-device-"+today()+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return;
+ }
+ if(a==="verify"){
+ const f=document.createElement("input");f.type="file";f.accept=".json";
+ f.onchange=async()=>{if(f.files[0])msg.textContent=(await f.files[0].text())===localStorage.getItem(storage)?"Backup matches current device records.":"File differs from current device records."};f.click();return;
+ }
+ draw();if(risk)body.querySelector('[aria-pressed=true]')?.focus();if(t)nav.querySelector('[aria-pressed=true]').focus();
+ };
+ d.onchange=e=>{if(e.target.id==="opPick"){idx=+e.target.value;draw()}};
+ d.onclose=()=>{vault=key=original=null;d.remove()};
+ d.addEventListener("keydown",e=>e.stopPropagation());
+ d.showModal();draw();
+ const timer=setInterval(()=>{
+ if(!d.open)return;
+ if(tab==="Overview"||tab==="System"||tab==="Team"){
+ const pos=d.scrollTop,focus=document.activeElement;
+ if(focus===d||focus===$("opExit")){draw();d.scrollTop=pos}
+ }
+ },30000);
+ d.addEventListener("close",()=>clearInterval(timer),{once:true});
+}
 stockSetup();
+$("stockTabs").insertAdjacentHTML("beforeend",'<button type="button" id="opLedger">Counts & receipts</button>');
+$("opLedger").onclick=()=>opOpen("Stock");
+document.addEventListener("click",e=>{
+ if(e.target.closest("#opCompare")){e.stopPropagation();const j=jobs.find(j=>j._id===openId);if(j)opOpen("Revision",j)}
+},true);
 
 start();
 }
