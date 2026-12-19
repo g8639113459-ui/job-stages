@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190930">
+<meta name="tjs-build" content="202612190945">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5374,7 +5374,7 @@ body.gallery #gGalleryCount{background:#e9e6df;color:#43566e}
 /* Material reference photography. One locally hosted sprite, loaded only on opening Stock. */
 #stockDialog .stk-brand{flex:none;margin-left:auto;display:flex;align-items:center}
 #stockDialog .stk-brand img{display:block;width:clamp(100px,14vw,165px);height:auto;object-fit:contain}
-#stockDialog .stk-photo{display:block;flex:none;aspect-ratio:8/5;background-image:url("./stock-reference-v144.webp");background-size:600% 500%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;background-color:#fff}
+#stockDialog .stk-photo,#op146 .stk-photo{display:block;flex:none;aspect-ratio:8/5;background-image:url("./stock-reference-v144.webp");background-size:600% 500%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;background-color:#fff}
 #stockDialog .stk-photo-thumb{width:64px;border:1px solid #e3e8ee;border-radius:8px;overflow:hidden;box-sizing:content-box}
 #stockDialog .stk-ref{margin:0;display:grid;min-width:0;gap:5px}
 #stockDialog .stk-refstage{border:1px solid #e4eaf0;background:#fff;overflow:hidden;border-radius:9px;height:clamp(116px,16vw,174px);display:flex;justify-content:center;align-items:center}
@@ -5560,6 +5560,29 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 #sheet .srow{flex-wrap:wrap;gap:6px}#sheet .srow>span:not(.art151){flex:1 1 90px;white-space:normal;overflow-wrap:anywhere}
 #sheet .pl1 .art151{width:74px;height:55px}
 #sheet .mt-open{gap:5px;flex-wrap:wrap}
+}
+</style><style>
+#stockDialog .actions152{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#stockDialog .actions152 button,#op146 .save152 button{background:#154c97;color:white;border:0;border-radius:12px;font-size:17px;font-weight:700;min-height:54px;padding:10px}
+#stockDialog .actions152 button:nth-child(2){background:#076c59}
+#stockDialog .actions152 button:last-child{color:#824301;background:#fff2dd;border:1px solid #e5be80}
+#op146 .row152{display:grid;grid-template-columns:66px minmax(0,1fr) minmax(110px,22%);gap:12px;align-items:center;padding:12px;background:white;border-bottom:1px solid #dee6ef;margin:0}
+#op146 .row152[hidden]{display:none}
+#op146 .row152 small{display:block;font-weight:500;margin-top:4px;font-size:14px}
+#op146 .row152 input{min-width:0;text-align:right;font-size:18px}
+#op146 .row152:has(input:valid:not(:placeholder-shown)){background:#e5f5f0}
+#op146 .save152{position:sticky;bottom:0;background:white;padding:10px;display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid #ccd9e6;box-shadow:0 -4px 14px #1738600d}
+#op146 .save152 button{min-width:45%}
+#op146 .save152 button:disabled{background:#53657a}
+#op146 #find152{width:100%;margin-bottom:10px}
+#op146 .row152 input{scroll-margin:130px 0 100px}
+@media(max-width:580px){
+#stockDialog .actions152{grid-template-columns:1fr 1fr;gap:6px}
+#stockDialog .actions152 button{font-size:15px}
+#stockDialog .actions152 button:first-child{grid-column:1/-1}
+#op146 .row152{grid-template-columns:42px minmax(0,1fr) 90px;gap:7px;padding:12px 6px;font-size:14px}
+#op146 .row152 input{padding:6px}
+#op146 .row152 small{font-size:12px}
 }
 </style></head>
 <body>
@@ -13963,7 +13986,7 @@ function stockRender(keep=false){
  const filter=i=>(!stockFilter||i.type===stockFilter)&&(!stockSearch||(i.name+" "+i.type+" "+i.code).toLowerCase().includes(stockSearch.toLowerCase()))&&(stockListMode==="all"||amount(i)>0||plan(i)>0);
  const rows=model.items.filter(filter);
  const missing=scope?scope.unassigned:model.projects.reduce((n,p)=>n+p.unassigned,0);
- const alert='<aside class="stk-alert"><span class="stk-alert-icon">!</span><div><b>Physical inventory not verified</b><p>Opening stock, receipts and counts are not available in this live feed. On hand, available and shortages are unknown — not zero.</p></div></aside>';
+ const alert='<aside class="stk-alert"><span class="stk-alert-icon">!</span><div><b>Shared inventory unverified</b><p>This matrix shows job usage. Device counts are private. A dash means unknown, not zero.</p></div></aside>';
  const types=[...new Set(model.items.map(i=>i.type))].sort();
  const controls='<div class="stk-controls"><label>Project<select id="stockProject"><option value="">All projects</option>'+model.projects.map(p=>'<option value="'+esc(p.name)+'" '+(stockScope===p.name?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></label><label>Material type<select id="stockType"><option value="">All materials</option>'+types.map(t=>'<option '+(t===stockFilter?"selected":"")+'>'+esc(t)+'</option>').join("")+'</select></label><label>Search material<input id="stockSearch" type="search" placeholder="Name or code" value="'+esc(stockSearch)+'"></label><label>Show<select id="stockMode"><option value="used" '+(stockListMode==="used"?"selected":"")+'>Recorded / estimated</option><option value="all" '+(stockListMode==="all"?"selected":"")+'>Full catalog</option></select></label></div>';
  const sumType=(t,u)=>model.items.filter(i=>i.type===t&&i.unit===u).reduce((n,i)=>n+amount(i),0);
@@ -13974,7 +13997,7 @@ function stockRender(keep=false){
  const history=entries=>'<div class="stk-history">'+entries.map(l=>'<div><div>'+art151(l.deleted?null:lookup151(l.job,l.project))+'<b>'+esc(l.item)+'</b><small>'+esc(l.project)+' · Job '+esc(l.job)+' · '+esc(stockDate(l.at))+(l.deleted?' · Deleted job':'')+'</small></div><div class="stk-historyqty">'+stockValue(l.qty,l.unit)+(l.waste!==null?'<small>Waste '+esc(stockFmt(l.waste))+'</small>':'')+'</div>'+(l.deleted?"":'<button type="button" data-stock-job="'+esc(l.job)+'">Open job ›</button>')+'</div>').join("")+(entries.length?"":stockBlank("No material use recorded."))+'</div>';
  let html="";
  if(stockTab==="overview"){
-  html=alert+'<div class="stk-tiles">'+stockTile("Printing media used",sumType("Printing vinyl","sq ft"),"sq ft","Recorded job material","blue")+stockTile("Lamination used",sumType("Lamination","sq ft"),"sq ft","Separate material, not added to print","teal")+stockTile("Sheets used",totalSheets,"sheet","Boards and acrylic","purple")+stockTile("Unverified stock",null,"","Physical count required","amber")+'</div><div class="stk-section"><div class="stk-heading"><h2>Stock control matrix</h2><small>All recorded jobs in the board</small></div>'+controls+matrix+'<p class="stk-note">— = not known. Estimated artwork need uses only exact catalog matches and measured pre-production artwork; it is not reserved stock. '+missing+' active jobs need material or usage review. Recorded use includes waste; corrections are removed once. Older archived jobs may not be included.</p></div>';
+  html='<div class="actions152">'+Object.entries(modes152).map(([k,v])=>'<button type="button" data-entry152="'+k+'">'+v+'</button>').join("")+'</div><p class="stk-note">All projects · Counts and receipts stay in this browser. Unlock to see your balances.</p>'+alert+'<div class="stk-tiles">'+stockTile("Printing media used",sumType("Printing vinyl","sq ft"),"sq ft","Recorded job material","blue")+stockTile("Lamination used",sumType("Lamination","sq ft"),"sq ft","Separate material, not added to print","teal")+stockTile("Sheets used",totalSheets,"sheet","Boards and acrylic","purple")+stockTile("Unverified stock",null,"","Physical count required","amber")+'</div><div class="stk-section"><div class="stk-heading"><h2>Stock control matrix</h2><small>All recorded jobs in the board</small></div>'+controls+matrix+'<p class="stk-note">— = not known. Estimated artwork need uses only exact catalog matches and measured pre-production artwork; it is not reserved stock. '+missing+' active jobs need material or usage review. Recorded use includes waste; corrections are removed once. Older archived jobs may not be included.</p></div>';
  }else if(stockTab==="materials"){
   html=alert+(selected?'<div class="stk-heading"><h2>'+esc(selected.name)+'</h2><button data-stock-action="allmaterials" type="button">All materials</button></div>'+stockPhotoFigure(selected,true)+'<div class="stk-tiles">'+stockTile("Recorded use",amount(selected),selected.unit,selected.type,"blue")+stockTile("Measured waste",selected.rows.some(r=>r.waste!==null&&(!scope||r.project===scope.name))?selected.rows.filter(r=>!scope||r.project===scope.name).reduce((n,r)=>n+(r.waste??0),0):null,selected.unit,"Subset of material used","amber")+stockTile("Waste measured on",selected.rows.filter(r=>r.waste!==null&&(!scope||r.project===scope.name)).reduce((n,r)=>n+r.qty,0)||null,selected.unit,"Only recorded measurements","teal")+stockTile("On hand",null,selected.unit,"Count required")+'</div><div class="stk-section"><h2>Material history</h2>'+history(selected.rows.filter(r=>!scope||r.project===scope.name).sort((a,b)=>String(b.at).localeCompare(String(a.at))))+'</div>':'<div class="stk-section"><h2>Material library</h2>'+controls+'<div class="stk-cards">'+rows.map(i=>'<article>'+stockPhotoFigure(i)+itemLink(i,false)+'<div class="stk-cardnums">'+col("Used",amount(i),i.unit,"stk-used")+col("On hand",null,i.unit)+'</div><small>'+esc(i.code||"Catalog item")+'</small><button type="button" data-stock-item="'+esc(i.key)+'">View usage ›</button></article>').join("")+'</div>'+(rows.length?"":stockBlank("No matching materials."))+'</div>');
  }else if(stockTab==="projects"){
@@ -13997,6 +14020,7 @@ function stockSetup(){
  const anchor=$("sgSearch")||$("moreBtn");anchor.before(b);
  d.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.entry152)return opOpen("Stock",null,b.dataset.entry152);
   if(b.id==="stockBack"){stockClose();return}
   if(b.dataset.stockTab){stockTab=b.dataset.stockTab;stockItem="";stockSearch="";stockFilter="";stockListMode=stockTab==="materials"?"all":"used";stockRender();return}
   if(b.dataset.stockItem){stockItem=b.dataset.stockItem;stockTab="materials";stockRender();return}
@@ -14010,7 +14034,8 @@ function stockSetup(){
  d.addEventListener("close",()=>b.focus({preventScroll:true}));
 }
 function opModel(){return stockSnapshot&&(stockSnapshot.model??=stockCompute(stockSnapshot.jobs,stockSnapshot.catalog))}
-function opOpen(tab="Overview",art=null){
+const modes152={Count:"Enter existing stock",Receipt:"Receive material",Verify:"Verify stock"};
+function opOpen(tab="Overview",art=null,mode=""){
  const d=document.createElement("dialog"),storage="tjs.local.ops.146";
  d.id="op146";d.setAttribute("aria-label","Operations");
  d.innerHTML=`<style>
@@ -14036,7 +14061,7 @@ function opOpen(tab="Overview",art=null){
  #op146 .tiles article:nth-child(2){border-color:#12806d}
  #op146 img{width:100%;height:40vh;object-fit:contain}
  #op146 [role=status]{color:#854307;font-weight:700}
- </style><header><div class="spread"><h2>${art?"Artwork revisions":"Operations"}</h2><button id="opExit">Close ×</button></div><nav></nav></header><section><div role="status"></div><div id="opBody"></div></section>`;
+ </style><header><div class="spread"><h2>${art?"Artwork revisions":mode?modes152[mode]:"Operations"}</h2><button id="opExit">Close ×</button></div><nav></nav></header><section><div role="status"></div><div id="opBody"></div></section>`;
  document.body.append(d);
  const nav=d.querySelector("nav"),body=$("opBody"),msg=d.querySelector("[role=status]"),tabs=["Overview","Production","Team","Costs","System","Stock"];
  let vault,key,original,idx=0,priority="All",busy=false;
@@ -14055,6 +14080,17 @@ function opOpen(tab="Overview",art=null){
  return controls+choice(p,idx)+(v?tiles([["Revenue ₹",fmt(v[0])],["Costs ₹",fmt(c)],["Profit ₹",fmt(v[0]-c)],["Margin",v[0]?((1-c/v[0])*100).toFixed(1)+"%":"—"]]):"")+panel('<form>'+["Revenue ₹","Material ₹","Labour ₹","Dispatch ₹"].map((k,i)=>num(k,v?v[i]/100:"")).join("")+'<button class="primary">Save project costs</button></form>');
  }
  const items=opModel()?.items||[],m=items[idx];if(!m)return controls+panel("Waiting for the material catalog.");
+ if(mode){
+ const receipt=mode==="Receipt";
+ const tip=receipt?"Enter only new deliveries. Record an opening count first.":"Enter the quantity physically present now. Zero means empty. Blank rows stay unchanged.";
+ if(!stockConfirmed||!navigator.onLine||OUT.length)return panel("Sync jobs before recording stock. Reopen Stock when online.")+controls;
+ return '<p>'+tip+' All projects · This browser only.</p><input id="find152" type="search" aria-label="Find material" placeholder="Find material or code"><form id="batch152">'+items.map(item=>{
+ const logs=vault.log.filter(x=>x.key===item.key),i=logs.map(x=>x.type).lastIndexOf("Count"),base=logs[i];
+ const bal=base?base.q+logs.slice(i+1).reduce((s,x)=>s+x.q,0)-(item.used-base.used):null;
+ const u=esc(stockUnitLabel(item.unit));
+ return `<label class="row152" data-find="${esc((item.name+" "+item.type+" "+(item.code||"")).toLowerCase())}">${stockPhoto(item,true)}<span><b>${esc(item.name)}</b><small>${base?"Est. "+fmt(bal):"Uncounted"} · ${u}</small></span><input type="number" inputmode="decimal" step="0.01" min="${receipt?"0.01":"0"}" max="999999999" placeholder="—" data-key="${esc(item.key)}" data-used="${item.used}" ${receipt&&!base?"disabled":""}></label>`
+ }).join("")+'<div class="save152"><strong role="status">0 entered</strong><button disabled type="submit">Save all</button></div></form>'+controls;
+ }
  const lines=vault.log.filter(x=>x.key===m.key),last=lines.filter(x=>x.type==="Count").pop();
  const balance=last?last.q+lines.slice(lines.indexOf(last)+1).reduce((s,x)=>s+x.q,0)-(m.used-last.used):null;
  return controls+choice(items.map(x=>x.name+" · "+stockUnitLabel(x.unit)),idx)+tiles([["Estimated balance",fmt(balance)],["Recorded usage",fmt(m.used)],["Early demand",m.planCount?fmt(m.planned):"—"],["Suggested purchase",balance!=null&&m.planCount?fmt(Math.max(0,m.planned-balance)):"—"]])+
@@ -14071,6 +14107,7 @@ function opOpen(tab="Overview",art=null){
  const cur=+(art.rev||0);by.set(cur,galleryCurrent(art).pop()?.id||by.get(cur));
  body.innerHTML='<h2>'+esc(art.no)+'</h2><p>Latest image per recorded revision</p><div class="tiles">'+[...by].sort((a,b)=>b[0]-a[0]).map(([r,id])=>panel('<strong>Revision '+r+(r===cur?" · Current":"")+'</strong>'+(id?'<img loading="lazy" alt="Artwork revision '+r+'" src="'+esc(imgUrl(id,1000))+'">':'<p>No archived image</p>'))).join("")+'</div>';return;
  }
+ if(mode){nav.style.display="none";body.innerHTML=local();return}
  nav.innerHTML=tabs.map(t=>`<button aria-pressed="${tab===t}" data-tab="${t}">${t}</button>`).join("");
  nav.querySelector('[aria-pressed=true]').scrollIntoView({block:"nearest",inline:"nearest"});
  const active=jobs.filter(j=>!j.deleted&&!siteDone(j));
@@ -14101,9 +14138,21 @@ function opOpen(tab="Overview",art=null){
  if(localStorage.getItem(storage)!==original)throw Error("Device data changed. Close and reopen Operations.");
  localStorage.setItem(storage,raw);original=raw;vault=v;
  }
+ const pending152=()=>[...body.querySelectorAll("#batch152 input")].filter(x=>x.value!==""||x.validity.badInput);
+ d.addEventListener("invalid",e=>{if(mode&&e.target.closest(".row152")?.hidden){$("find152").value="";$("find152").dispatchEvent(new Event("input",{bubbles:true}))}},true);
+ d.oninput=e=>{
+ if(!mode||!$("batch152"))return;
+ const rows=[...body.querySelectorAll(".row152")];
+ if(e.target.id==="find152")for(const row of rows)row.hidden=!row.dataset.find.includes(e.target.value.trim().toLowerCase());
+ const n=pending152().length;
+ body.querySelector(".save152 strong").textContent=n+" entered"+(rows.every(x=>x.hidden)?" · No matches":"");
+ body.querySelector(".save152 button").disabled=!n;
+ };
+ function leave152(){return !pending152().length||confirm("Discard unsaved quantities?")}
+ d.oncancel=e=>{if(busy||!leave152())e.preventDefault()};
  d.onsubmit=async e=>{
  e.preventDefault();if(busy||!canWrite)return;busy=true;
- const form=e.target,inputs=[...form.querySelectorAll("input")];
+ const form=e.target,inputs=[...form.querySelectorAll("input")];let saved152=0;
  try{
  if(!vault){
  original=localStorage.getItem(storage);
@@ -14115,7 +14164,19 @@ function opOpen(tab="Overview",art=null){
  else await save({salt,costs:[],log:[]});
  }else{
  const copy=JSON.parse(JSON.stringify(vault)),values=inputs.map(x=>stockC(+x.value));
- if(tab==="Costs"){
+ if(mode){
+ const pending=pending152(),type=mode==="Receipt"?"Receipt":"Count",at=new Date().toISOString();
+ if(!pending.length)return;
+ if(!stockConfirmed||!navigator.onLine||OUT.length)throw Error("Sync jobs before saving.");
+ for(const x of pending){
+ const m=opModel()?.items.find(it=>it.key===x.dataset.key),q=stockC(x.valueAsNumber);
+ if(!m||String(m.used)!==x.dataset.used)throw Error("Usage changed. Reopen stock and check your quantities.");
+ if(!x.validity.valid||!Number.isSafeInteger(q)||q<0||type==="Receipt"&&(q===0||!vault.log.some(y=>y.key===m.key&&y.type==="Count")))throw Error("Check quantities and opening counts.");
+ copy.log.push({key:m.key,type,q,used:m.used,at});
+ }
+ saved152=pending.length;
+ form.inert=true;
+ }else if(tab==="Costs"){
  const name=projects()[idx];if(name!==$("opPick").selectedOptions[0].text)throw Error("Project changed. Reopen Costs.");
  copy.costs=copy.costs.filter(x=>x.name!==name).concat({name,values});
  }else{
@@ -14126,13 +14187,15 @@ function opOpen(tab="Overview",art=null){
  }
  await save(copy);
  }
- draw();msg.textContent="Device records unlocked · Saved locally";
+ draw();msg.textContent=saved152?"Saved "+saved152+" "+(mode==="Receipt"?"receipt":"count")+(saved152===1?"":"s")+" on this device. Balances updated.":mode?"Device records unlocked":"Device records unlocked · Saved locally";
  }catch(x){msg.textContent=x.name==="Error"?x.message:"Could not unlock or save. Check passphrase and device storage."}
- finally{busy=false;d.scrollTop=0}
+ finally{form.inert=false;busy=false;d.scrollTop=0}
  };
  d.onclick=async e=>{
  const b=e.target.closest("button");if(!b||busy)return;
+ if(b.form&&b.type==="submit")return;
  const {tab:t,risk,act:a}=b.dataset;
+ if(mode&&(b.id==="opExit"||a==="lock")&&!leave152())return;
  if(b.id==="opExit")return d.close();
  if(b.dataset.fxp==="hours"){e.stopPropagation();return fxpSaveHours(b)}
  if(t){tab=t;idx=0;if(!["Costs","Stock"].includes(t))vault=key=null}
