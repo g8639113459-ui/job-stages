@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190410">
+<meta name="tjs-build" content="202612190805">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5633,6 +5633,11 @@ body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
 #emp .eStats b{font-size:16px}
 #emp h3{font-size:17px;margin:16px 0 9px;color:var(--ink,#172c45)}
 #emp .eRow{width:100%;display:grid;grid-template-columns:2fr .75fr .95fr 1fr 1.2fr;gap:10px;text-align:left;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}
+#emp .eItem{display:flex;gap:10px;align-items:center}
+#emp .eThumb{display:grid;place-items:center;flex:0 0 clamp(76px,10vw,124px);height:clamp(64px,8vw,94px);background:#f5f8fb;border:1px solid #dce4ee;border-radius:9px;overflow:hidden;text-align:center;color:#475b71;font-size:13px;font-weight:650}
+#emp .eThumb img{display:block;min-height:0;min-width:0;background:white}
+@media(min-width:631px){#emp .eRow{grid-template-columns:2.7fr .75fr .95fr 1fr 1.2fr}}
+@media(max-width:630px){#emp .eThumb{flex-basis:96px;height:76px}}
 #emp .eRow strong{font-size:16px}
 #emp .eRow span,#emp article,#emp .eHero>div{overflow-wrap:anywhere;min-width:0}
 #emp .eStatus{background:#e4f3ee;color:#056655;border-radius:7px;padding:5px 8px;display:inline-block;font-size:13px;width:fit-content}
@@ -13279,7 +13284,11 @@ function empDraw(rows,all,q){
  };
  const badge=({j,r})=>'<span class="eStatus '+(r.late?'eLate':r.f==="stuck"?'eHold':'')+'">'+esc([r.late?"Late":"",r.f==="stuck"?"Stuck":"",r.left===0?"Today":due(j)!=="9999"?nice(j.due):"No date"].filter(Boolean).join(" · "))+'</span>';
  const name=j=>'<strong>'+esc(j.no)+' · '+esc(jtype(j))+'</strong><small>'+locationText(j)+'</small>';
- const line=x=>{const j=x.j;return '<button class="eRow" data-ejob="'+id(j)+'"><span>'+name(j)+'</span><span>'+qty(j)+' pcs</span><span>'+area(j)+' SFT</span><span>'+stageText(j)+'</span>'+badge(x)+'</button>'};
+ const thumb=j=>{
+  const pic=galleryCurrent(j).pop(),files=pic?null:fxFileSet(j),doc=pic||files.pdf||files.cdr;
+  return '<span class="eThumb">'+(doc?.id?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Artwork preview" src="'+esc(imgUrl(doc.id,320))+'">':'No preview')+'</span>'
+ };
+ const line=x=>{const j=x.j;return '<button class="eRow" data-ejob="'+id(j)+'"><span class="eItem">'+thumb(j)+'<span>'+name(j)+'</span></span><span>'+qty(j)+' pcs</span><span>'+area(j)+' SFT</span><span>'+stageText(j)+'</span>'+badge(x)+'</button>'};
  let html='<div class="eHead"><div><b>'+(v===2?'Production list':'Stage board')+'</b><small>'+esc(proj||"All projects")+' · '+items.length+' jobs</small></div><button data-ev="1">← Artwork gallery</button></div>';
  if(!items.length)html+='<p class="eBlank">No matching jobs.</p>';
  else if(v===2){
@@ -13299,6 +13308,9 @@ function empSwitch(v){
  document.body.classList.remove("gTotals","gToolsOpen");
  render();$("dashHome").scrollIntoView({block:"start"})
 }
+$("emp").addEventListener("error",e=>{
+ if(e.target.matches?.(".eThumb img"))e.target.parentElement.textContent="View files";
+},true);
 $("emp").onclick=e=>{
  const b=e.target.closest("button");if(!b)return;
  const d=b.dataset;
