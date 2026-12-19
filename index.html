@@ -5584,6 +5584,21 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 #op146 .row152 input{padding:6px}
 #op146 .row152 small{font-size:12px}
 }
+</style><style>#private153{width:min(850px,96vw);max-height:90dvh;overflow:auto;border:0;border-radius:18px;padding:18px;background:#eef3fa;color:#142b45;font:16px/1.5 system-ui}
+#private153::backdrop{background:#10273888}
+#private153 header{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+#private153 :is(input,select,button){min-width:0;max-width:100%;box-sizing:border-box;padding:10px;border:1px solid #bccadb;border-radius:9px;background:white;color:inherit;font:inherit;min-height:46px}
+#private153 button{background:#142b45;color:white;font-size:16px}
+#private153 form,#private153 section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#private153 [hidden]{display:none!important}
+#private153 article,#private153 details{margin-top:12px;padding:14px;border-radius:12px;background:white;overflow-wrap:anywhere}
+#private153 section{margin-top:9px;color:#435a73;font-size:14px}
+#private153 section strong{display:block;font-size:20px;color:#142b45}
+#private153 section span:last-child strong{color:#006853}
+#note153{color:#913600;font-weight:600}
+#po153{grid-column:1/-1}
+@media(min-width:660px){#private153 section{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){#private153 form{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 
@@ -14228,6 +14243,141 @@ function opOpen(tab="Overview",art=null,mode=""){
 stockSetup();
 $("stockTabs").insertAdjacentHTML("beforeend",'<button type="button" id="opLedger">Counts & receipts</button>');
 $("opLedger").onclick=()=>opOpen("Stock");
+;(()=>{
+const trigger=document.createElement('button')
+trigger.textContent='Private stock'
+$('opLedger').before(trigger)
+const dlg=document.createElement('dialog')
+dlg.id='private153'
+document.body.append(dlg)
+let api,off,doc,session=0,model,locked=false
+const fmt=n=>n==null?'—':(n/100).toLocaleString('en-IN',{maximumFractionDigits:2})
+const val=x=>{const n=Math.round(Number(x)*100);if(x==null||String(x).trim()===''||!Number.isSafeInteger(n)||n<0||Math.abs(Number(x)*100-n)>1e-6)throw Error('Enter a valid quantity with up to two decimals.');return n}
+const safe=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+function merge(s,data,items){
+ if(!Array.isArray(data.lines)||!data.fy||!data.lines.length)throw Error('Choose a Tactile PO register.')
+ for(const x of data.lines){
+  if(!x.PO||!x.Line||!x.Description||!x.Unit||!val(x.Qty))throw Error('Incomplete PO line')
+  const id=JSON.stringify([String(data.fy),String(x.PO),String(x.Line)])
+  const row={id,label:data.fy+' · PO '+x.PO+' / '+x.Line,name:String(x.Description),qty:val(x.Qty),unit:String(x.Unit),review:x.Status!=='Ordered'}
+  const prev=s.orders.find(o=>o.id===id)
+  if(prev){if(['qty','unit','name','review'].some(k=>prev[k]!==row[k]))throw Error('Changed order requires reconciliation: '+row.label);continue}
+  const match=[[/\bij\s*1220\b/i,'3m ij1220'],[/\b(?:ij\s*)?4157\b/i,'3m 4157 matte lamination'],[/\bdol\s*3100\b/i,'avery dol 3100 matte lamination'],[/avery.*grey\s*gold/i,'avery grey gold']].find(a=>a[0].test(row.name))
+  const candidates=items.filter(i=>i.unit==='sq ft'&&i.name.toLowerCase()===match?.[1])
+  if(!row.review&&/^sft$/i.test(row.unit)&&candidates.length===1)row.key=candidates[0].key
+  s.orders.push(row)
+ }
+}
+function totals(s,i){
+ const rows=s.orders.filter(o=>o.key===i.key),ordered=rows.reduce((a,o)=>a+o.qty,0)
+ const events=s.events.filter(e=>e.key===i.key),received=events.reduce((a,e)=>a+(e.kind==='receipt'?e.qty:0),0)
+ const count=events.filter(e=>e.kind==='count').pop()
+ return {ordered,received,remaining:count?count.qty+received-count.received-i.used+count.used:null}
+}
+function shell(html){
+ dlg.innerHTML='<header><strong>Private stock</strong><button id="exit153">Close ×</button></header><div id="note153" role="status"></div>'+html
+ $('exit153').onclick=()=>dlg.close()
+}
+const note=t=>{$('note153').textContent=t}
+function error(e){note(e.code||e.message||'Unable to load stock')}
+dlg.onclose=()=>{session++;off?.();off=null;doc=null;model=null;dlg.replaceChildren();api?.H.signOut(api.auth).catch(()=>{})}
+trigger.onclick=async()=>{
+ const token=++session
+ dlg.showModal();shell('Connecting…')
+ try{
+ if(!api){
+ const [[A,F],H]=await Promise.all([liveModules(),import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')])
+ const app=A.initializeApp({apiKey:"AIzaSyDNSyt1nzZs6iQsl7tHBEB5AG2w6a1YoUI",authDomain:"tactile-job-stages.firebaseapp.com",projectId:"tactile-job-stages",appId:"1:163584037147:web:888ab4448343e39a3283be"},'private-stock153')
+ const auth=H.initializeAuth(app,{persistence:H.inMemoryPersistence,popupRedirectResolver:H.browserPopupRedirectResolver})
+ api={H,F,auth,ref:F.doc(F.getFirestore(app),'tactileStock','inventory1')}
+ }
+ if(token!==session)return
+ shell('<p>Owner access only. Closing this window signs you out of private stock.</p><button id="login153">Continue with Google</button>')
+ $('login153').onclick=async()=>{
+ try{
+ const {H,F,auth,ref}=api
+ $('login153').disabled=true
+ const login=await H.signInWithPopup(auth,new H.GoogleAuthProvider())
+ if(!login.user.emailVerified||login.user.uid!=='WwG212zhauMOP4RjgXJaSk2yC8G2'){await H.signOut(auth);throw Error('Only the stock owner can open this view.')}
+ if(token!==session){await H.signOut(auth);return}
+ off=F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+ if(token!==session||snap.metadata.hasPendingWrites)return
+ if(snap.metadata.fromCache){if(doc)note('Offline · reconnect before saving');return}
+ doc=snap.data()||{orders:[],events:[],version:0}
+ render()
+ },error)
+ }catch(e){if(token===session){error(e);$('login153').disabled=false}}
+ }
+ }catch(e){if(token===session)error(e)}
+}
+async function save(fn){
+ if(locked)return
+ locked=true
+ const token=session,{F,ref}=api,version=doc.version
+ try{
+ await F.runTransaction(ref.firestore,async tx=>{
+ const snap=await tx.get(ref),s=snap.data()||{orders:[],events:[],version:0}
+ if(token!==session||version!==s.version)throw Error('Stock changed. Please review and retry.')
+ fn(s);s.version++;s.changed=F.serverTimestamp()
+ tx.set(ref,s)
+ })
+ if(token===session)note('Saved to Firebase')
+ }catch(e){if(token===session)error(e)}finally{locked=false}
+}
+function render(){
+ model=opModel()
+ if(!model||!stockConfirmed){shell('<p>Waiting for confirmed job records.</p><button id="reload153">Retry</button>');$('reload153').onclick=render;return}
+ const items=model.items
+ const options=items.map((i,k)=>'<option value="'+k+'">'+safe(i.name+' · '+i.type+' · '+i.unit)+'</option>').join('')
+ const pending=doc.orders.filter(o=>!o.key)
+ shell(`<p>Confirmed job usage · ${doc.orders.length} PO lines · ${pending.length} to review</p>
+ <label>Import Zoho PO register <input id="file153" type="file" accept=".json"></label>
+ <p>Count what is physically here today. Record only deliveries after that count. A dash means no count yet.</p>
+ <form id="entry153"><select aria-label="Action" id="mode153"><option value="count">Physical count</option><option value="receipt">Receive order</option><option value="link">Match PO line</option></select>
+ <select aria-label="Order" id="po153"></select><select aria-label="Material" id="mat153">${options}</select>
+ <input id="qty153" aria-label="Quantity" placeholder="Quantity" type="number" step=".01" min="0" required>
+ <input id="ref153" aria-label="Receipt reference" placeholder="Delivery reference" maxlength="80"><button>Save</button></form>
+ <div id="cards153"></div><details><summary>Purchase orders</summary>${doc.orders.map(o=>'<p>'+safe(o.label+' · '+o.name+' · '+fmt(o.qty)+' '+o.unit+(o.key?' · '+(items.find(i=>i.key===o.key)?.name||'Missing material'):' · Review'))+'</p>').join('')}</details>`)
+ function update(){
+ $('cards153').innerHTML=items.map(i=>{
+ const {ordered,received,remaining}=totals(doc,i)
+ if(!ordered&&!i.used&&remaining===null)return ''
+ return '<article><b>'+safe(i.name+' · '+i.unit)+'</b><section>'+['Ordered','Received','Consumed','Remaining'].map((l,k)=>'<span>'+l+'<strong>'+fmt([ordered,received,i.used,remaining][k])+'</strong></span>').join('')+'</section></article>'
+ }).join('')
+ }
+ update()
+ $('file153').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());await save(s=>merge(s,data,items))}catch(e){error(e)}}
+ const mode=$('mode153'),po=$('po153'),mat=$('mat153'),qty=$('qty153'),ref=$('ref153')
+ function left(o){return o.qty-doc.events.reduce((a,e)=>a+(e.line===o.id?e.qty:0),0)}
+ mode.onchange=()=>{
+ po.hidden=mode.value==='count';mat.hidden=mode.value==='receipt';ref.hidden=!mat.hidden;ref.required=!ref.hidden
+ qty.disabled=qty.hidden=mode.value==='link'
+ po.innerHTML=doc.orders.map((o,k)=>(mode.value==='receipt'?o.key&&left(o)>0:!o.key)?'<option value="'+k+'">'+safe(o.label+' · '+o.name+' · '+fmt(left(o))+' '+o.unit)+'</option>':'').join('')
+ }
+ mode.onchange()
+ $('entry153').onsubmit=e=>{
+ e.preventDefault()
+ const kind=mode.value,o=doc.orders[po.value],i=kind==='receipt'?items.find(i=>i.key===o?.key):items[mat.value],raw=qty.value,r=ref.value.trim().toLowerCase()
+ if(!i||kind!=='count'&&!o)return note('Select an available material and order.')
+ if(!stockConfirmed||opModel()!==model){render();return note('Job data refreshed. Check the quantity again.')}
+ if(kind==='link'&&!confirm('Confirm '+o.name+' matches '+i.name+' in identical units?'))return
+ save(s=>{
+ if(kind==='link'){
+ if(stockUnit(o.unit)!==i.unit)throw Error('Different units require conversion. Review this line separately.')
+ s.orders.find(x=>x.id===o.id).key=i.key;return
+ }
+ const q=val(raw),event={kind,key:i.key,qty:q,at:Date.now()}
+ if(kind==='receipt'){
+ if(!q||q>left(o)||!r)throw Error('Check outstanding quantity and delivery reference.')
+ if(s.events.some(x=>x.line===o.id&&x.ref===r))throw Error('Delivery already recorded.')
+ Object.assign(event,{line:o.id,ref:r})
+ }else Object.assign(event,{used:i.used,received:totals(s,i).received})
+ s.events.push(event)
+ })
+ }
+}
+})()
+
 document.addEventListener("click",e=>{
  if(e.target.closest("#opCompare")){e.stopPropagation();const j=jobs.find(j=>j._id===openId);if(j)opOpen("Revision",j)}
 },true);
