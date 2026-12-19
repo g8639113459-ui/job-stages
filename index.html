@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612190805">
+<meta name="tjs-build" content="202612190820">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5500,7 +5500,29 @@ body.gallery #dashHome .hd #stockOpen + #sgSearch{margin-left:0}
 }
 
 </style>
-</head>
+<style>
+#sheet .tiles148{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}
+#sheet .tiles148 button,#sheet .home148,#back148{display:flex;align-items:center;gap:8px;border:1px solid var(--dash-border);border-radius:14px;background:var(--card);color:var(--fc);text-align:left;font:700 16px/1.25 var(--ov-sans);padding:14px;min-height:44px}
+#sheet .tiles148 button{position:relative;align-items:flex-start;flex-direction:column;white-space:normal}
+#sheet .tiles148 button>svg{position:absolute;right:12px;top:24px;color:var(--fm)}
+#sheet .tiles148 span{border-radius:12px;display:grid;place-items:center;width:40px;height:40px}
+#sheet .tiles148 small{font:500 14px/1.3 var(--ov-sans);color:var(--fm)}
+#sheet .home148{background:#142b46;color:white;width:100%}
+#sheet .home148 svg:last-child{margin-left:auto}
+#sheet .links148{margin-top:12px;grid-template-columns:1fr}
+#sheet .links148 button,#sheet .focus-size button{min-height:44px}
+#sheet .tiles148 button:hover{border-color:#638bbb}
+#back148{padding:8px 14px}
+#emp .views148,#gGalleryHead .views148{display:flex;flex:none;gap:4px;width:auto}
+#emp .views148 button,#gGalleryHead .views148 button{display:grid;place-items:center;background:white;color:#344e6e;border:1px solid #ccd8e6;border-radius:10px;width:44px;height:44px;min-height:44px;padding:0}
+#emp .views148 button[aria-pressed=true],#gGalleryHead .views148 button[aria-pressed=true]{background:#142b46;color:white;border-color:#142b46}
+#emp .eHead{scroll-margin-top:calc(var(--projectH,180px) + 10px)}
+#gGallerySort{margin-left:auto}
+#gMiniProgress #fold148{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 3px;background:none;border:0;color:#304862;font:600 15px/1.2 var(--ov-sans);min-height:44px}
+#fold148 span{display:flex;align-items:center;gap:6px}
+@media(max-width:760px){#gGallerySort{display:none}#gGalleryHead h2{font-size:16px;gap:4px}#sheet .tiles148{gap:8px}#sheet .tiles148 button{padding:11px;font-size:15px}#sheet .tiles148 small{font-size:13px}}
+@media(max-height:750px){#sheet .tiles148 button{gap:4px;padding:9px 12px}#sheet .tiles148 span{height:32px;width:32px}}
+</style></head>
 <body>
 
 
@@ -9163,6 +9185,10 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* Project dashboard. Only the job list changes density. */
 function dashIcon(key,size=20){
   const paths={
+    gallery148:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    list148:"M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1",
+    board148:"M3 3h18v18H3zM9 3v18M15 3v18",
+    tune:"M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4h4v4H8zM13 10h4v4h-4zM6 16h4v4H6z",
     owner:"M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z",
     check:"M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3 M8 3h8v4H8z M8 14l3 3 5-6",
     machine:"M3 6h18v9H3z M6 15v5h12v-5 M7 10h2 M14 10h3 M12 15v2 M6 6V3h12v3",
@@ -13142,16 +13168,33 @@ function reviews(){
 	show(`<button class="x" aria-label="Close">×</button><h2>AI reviews</h2><p class="sub">${esc(proj||"All projects")} · Saved results for live jobs</p><div class="focus-reviews">${rows.join("")||"<p>No saved reviews yet. Open a job to see available artwork and QC checks.</p>"}</div>`,"focusMenu");
 	$("sheet").scrollTop=0;
 }
-function menu(){
+function menu(group=-1){
 	$("fxNum").textContent=fxAlertList().length;
 	const size=(title,key,on)=>`<button type="button" data-focus-size="${key}" aria-pressed="${on}">${title}</button>`;
 	const item=([key,icon,title,sub])=>`<button type="button" ${["daily","overview","reviews","studioReview","studioOverview","galleryHome","galleryList","galleryStages"].includes(key)?"data-focus-open":"data-proxy"}="${key}">${dashIcon(icon,18)}<span>${esc(title)}${sub?`<small>${esc(sub)}</small>`:""}</span>${key==="fxChecks"?`<b>${esc($("fxNum").textContent)}</b>`:dashIcon("right",15)}</button>`;
-	show(`<button class="x" aria-label="Close">×</button><h2>Menu</h2><button id="opLaunch" class="focus-classic" type="button">Operations · Priorities, team &amp; costs</button>
-		<div class="focus-size"><strong>Job size</strong><div>${size("Small","overview",ovOn)}${size("Medium","medium",mdCards)}${size("Large","cards",!ovOn&&!mdCards)}</div></div>
-		${sections.map(([group,links])=>`<h3>${group}</h3><div class="focus-grid">${links.map(item).join("")}</div>`).join("")}
-		<button type="button" id="classicBtn" class="focus-classic">Classic view</button>
-		<p class="focus-sync">${esc($("sync").textContent)} · ${esc($("alertsTxt").textContent)}</p>`,"focusMenu");$("opLaunch").onclick=()=>{close();opOpen()};
-	$("sheet").scrollTop=0;
+	
+ const entries=new Map(sections.flatMap(([,links])=>links).map(link=>[link[0],link]));
+ const groups=[
+ ["My work","tasks","Tasks, checks and schedule","#1758ad","#e7f0ff",["daily","fxChecks","schBtn"]],
+ ["Production","machine","Machines and artwork review","#954905","#fff0db",["fxPlan","studioReview","reviews","woBtn"]],
+ ["Projects","layers","Project totals and floors","#693ba3","#f1eafa",["studioOverview","overview","flBtn","actBtn"]],
+ ["Stock","box","Materials and purchasing","#086b55","#dff5ee",["stockOpen","fxMaterials"]],
+ ["Management","owner","Priorities, team and costs","#244c80","#e3edf8",["fxOwner","ownBtn","rvBtn","monBtn","scoreBtn","tvBtn"]],
+ ["Settings & help","tune","Profile and preferences","#455b72","#e7edf4",sections[3][1].map(x=>x[0])]
+ ];
+ const g=groups[group];
+ const link=(key,label,icon)=>`<button type="button" data-ops148="${key}">${dashIcon(icon,19)}<span>${label}</span>${dashIcon("right",16)}</button>`;
+ const extra=group===4?link("Overview","Operations · Priorities, team & costs","tasks"):group===3?link("Stock","Counts & receipts · Device only","check"):group===5?link("System","System & sync","clock"):"";
+ const content=g?`<button type="button" id="back148">‹ Menu</button><div class="focus-grid links148">${extra}${g[5].map(k=>item(entries.get(k))).join("")}</div>
+ ${group===5?'<button type="button" id="classicBtn" class="focus-classic">Classic view</button><p class="focus-sync">'+esc($("sync").textContent)+' · '+esc($("alertsTxt").textContent)+'</p>':""}`:
+ `<button type="button" class="home148" data-focus-open="galleryHome">${dashIcon("gallery148",22)} Artwork gallery ${dashIcon("right",18)}</button>
+ <div class="tiles148">${groups.map(([title,icon,desc,ink,bg],i)=>`<button type="button" data-group148="${i}"><span style="background:${bg};color:${ink}">${dashIcon(icon,23)}</span>${dashIcon("right",17)}<strong>${title}</strong><small>${desc}</small></button>`).join("")}</div>
+ <div class="focus-size"><strong>Display size</strong><div>${size("Small","overview",ovOn)}${size("Medium","medium",mdCards)}${size("Large","cards",!ovOn&&!mdCards)}</div></div>`;
+ show(`<button class="x" aria-label="Close">×</button><h2>${g?g[0]:"Menu"}</h2>${content}`,"focusMenu");
+ const sheet=$("sheet");sheet.scrollTop=0;
+ sheet.querySelectorAll("[data-group148]").forEach(b=>b.onclick=()=>{menu(+b.dataset.group148);$("back148").focus({preventScroll:true})});
+ if(g)$("back148").onclick=()=>{menu();sheet.querySelector('[data-group148="'+group+'"]').focus({preventScroll:true})};
+ sheet.querySelectorAll("[data-ops148]").forEach(b=>b.onclick=()=>{close();opOpen(b.dataset.ops148)});
 }
 function toggle(button,panel,names,name){
 	if(!panel)return;
@@ -13266,6 +13309,22 @@ ovMode();
 
 // Staff views share the board's project, permission and search boundaries.
 let empView=1,empLane=-1,empIds=[],empSort="due",empRev=false;
+
+function view148(v){
+ return '<div class="views148" role="group" aria-label="Job view">'+[[1,"gallery148","Artwork gallery"],[2,"list148","Production list"],[4,"board148","Stage board"]].map(([n,k,label])=>`<button type="button" title="${label}" aria-label="${label}" aria-pressed="${v===n}" data-view148="${n}">${dashIcon(k,20)}</button>`).join("")+'</div>';
+}
+if(CLEAN){
+ $("gGalleryHead").insertAdjacentHTML("beforeend",view148(1));
+ for(const el of [$("gGalleryHead"),$("emp")])el.addEventListener("click",e=>{
+ const b=e.target.closest("[data-view148]");if(!b||selMode)return;
+ const v=+b.dataset.view148;if(v===empView)return;
+ if(ovOn){ovLayout("medium",true);ovMode()}
+ empSwitch(v);
+ const header=v===1?$("gGalleryHead"):$("emp").querySelector(".eHead");
+ header?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+ header?.scrollIntoView({block:"start",behavior:"instant"});
+ });
+}
 function empDraw(rows,all,q){
  const v=selMode?1:empView,root=$("emp"),custom=v!==1;
  document.body.classList.toggle("empCustom",custom);
@@ -13289,7 +13348,7 @@ function empDraw(rows,all,q){
   return '<span class="eThumb">'+(doc?.id?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Artwork preview" src="'+esc(imgUrl(doc.id,320))+'">':'No preview')+'</span>'
  };
  const line=x=>{const j=x.j;return '<button class="eRow" data-ejob="'+id(j)+'"><span class="eItem">'+thumb(j)+'<span>'+name(j)+'</span></span><span>'+qty(j)+' pcs</span><span>'+area(j)+' SFT</span><span>'+stageText(j)+'</span>'+badge(x)+'</button>'};
- let html='<div class="eHead"><div><b>'+(v===2?'Production list':'Stage board')+'</b><small>'+esc(proj||"All projects")+' · '+items.length+' jobs</small></div><button data-ev="1">← Artwork gallery</button></div>';
+ let html='<div class="eHead"><div><b>'+(v===2?'Production list':'Stage board')+'</b><small>'+esc(proj||"All projects")+' · '+items.length+' jobs</small></div>'+view148(v)+'</div>';
  if(!items.length)html+='<p class="eBlank">No matching jobs.</p>';
  else if(v===2){
   html+='<div class="eRow eSort">'+["Job","Pcs","SFT","Stage","Due"].map((s,i)=>{let k=["job","pcs","area","stage","due"][i];return '<button data-esort="'+k+'">'+s+(empSort===k?(empRev?' ↓':' ↑'):'')+'</button>'}).join("")+'</div>'+items.map(line).join("");
@@ -13535,6 +13594,14 @@ function gProgressCards(t,interactive){
  };
  return '<div class="gp-top">'+card(0)+card(1)+'</div>';
 }
+let folded148=false;
+try{folded148=localStorage.getItem("tjs_fold_progress")==="1"}catch{}
+if(CLEAN)$("gMiniProgress").addEventListener("click",e=>{
+ const b=e.target.closest("#fold148");if(!b)return;
+ folded148=!folded148;
+ try{localStorage.setItem("tjs_fold_progress",folded148?"1":"0")}catch{}
+ render();$("fold148")?.focus({preventScroll:true})
+});
 function gMiniDraw(full,visible,show){
  const root=$("gMiniProgress"),t=full||gProgressEmpty(),v=visible||gProgressEmpty();
  root.hidden=!show;
@@ -13542,7 +13609,7 @@ function gMiniDraw(full,visible,show){
  const label=ptype?ptype+" progress":"Project progress";
  const partial=!!(t.missing||t.noQty||v.missing||v.noQty);
  const note=partial?'<p class="gm-note">* Partial totals: some measurements or quantities are missing.</p>':"";
- changedHTML(root,'<div class="gm-head"><strong>'+esc(label)+'</strong><span>All stages</span></div>'+gProgressCards(t,false)+note);
+ changedHTML(root,'<button type="button" id="fold148" aria-expanded="'+!folded148+'"><strong>'+esc(label)+'</strong><span>'+(folded148?'Show':'Hide')+dashIcon(folded148?"more":"less",17)+'</span></button>'+(folded148?"":gProgressCards(t,false)+note));
 }
 function gProgressDraw(full){
  const t=full?.get("")||gProgressEmpty();
@@ -13573,7 +13640,7 @@ if(CLEAN&&$("gProgress")){
 function galleryScope(total,rows,q){
  gRefresh(total,rows,q);
  const head=$("gGalleryHead");
- head.hidden=!total?.n||empView!==1||ovOn;
+ head.hidden=!total?.n||empView!==1||selMode;
  $("gGalleryCount").textContent=ovN(rows.length);
  $("gGallerySort").textContent=proj?"Latest uploads first · IST":"Latest uploads by project · IST";
  const t=total||{n:0,qty:0,area:0,up:0};
