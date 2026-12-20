@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612201310">
+<meta name="tjs-build" content="202612202148">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5600,7 +5600,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 @media(min-width:660px){#private153 section{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){#private153 form{grid-template-columns:minmax(0,1fr)}}
 </style></head>
-<body>
+<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>if(!location.hash&&!/[?&](station|shared|manage)=/.test(location.search))document.documentElement.classList.add('jobs162')</script>
 
 
 
@@ -7273,7 +7273,7 @@ function guideSheet(){show(`<button class="x" aria-label="Close">×</button><div
   $("gGo").onclick=()=>{close();if(!myKey())myName().then(()=>gameTick())};$("gScore").onclick=()=>scoreSheet()}
 $("scoreBtn").addEventListener("click",()=>scoreSheet());
 $("helpBtn").addEventListener("click",guideSheet);
-try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if($("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
+try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if(!document.documentElement.classList.contains("jobs162")&&$("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
 
 /* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
 const PROOF=[];/* v119: QC photo not required (Gowtham, 18 Dec) */
@@ -14821,6 +14821,57 @@ document.addEventListener("click",e=>{
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-an-r]");if(!t)return;const s=$("anSend");if(s){s.textContent="Send · stop the job";s.classList.remove("t156idea")}document.querySelectorAll("[data-t156-ir]").forEach(b=>b.setAttribute("aria-pressed","false"))},true);
 
 start();
+
+(()=>{
+ const params=new URLSearchParams(location.search)
+ if(params.has('station')||params.has('shared')||params.has('manage')||location.hash&&!/^#(k=|job=)/.test(location.hash))return
+ const origin='https://tactile-job-stages-studio.g8639113459.chatgpt.site'
+ const wrap=document.createElement('section'),back=document.createElement('button')
+ wrap.id='work162';wrap.setAttribute('aria-label','Job Stages')
+ wrap.innerHTML='<div><strong>Job Stages</strong><small role="status">○ Loading</small><button id="stock162">Stock</button><button id="create162" aria-label="New job">+ New<span> job</span></button><button id="tools162" aria-label="Menu">☰<span> Menu</span></button></div><iframe title="Project stages and artwork" referrerpolicy="no-referrer"></iframe>'
+ const logo=document.querySelector('#dashHome .plate img')?.cloneNode(false)
+ if(logo){logo.removeAttribute('id');wrap.firstChild.prepend(logo)}
+ back.id='back162';back.textContent='‹ Job Stages';back.hidden=true
+ document.body.append(wrap,back)
+ const frame=wrap.querySelector('iframe'),status=wrap.querySelector('small'),veil=document.getElementById('veil')
+ const display=on=>{
+   wrap.hidden=!on;back.hidden=on;document.documentElement.classList.toggle('jobs162',on)
+   if(on)frame.contentWindow.postMessage('refreshJobs',origin)
+ }
+ document.documentElement.classList.add('jobs162')
+ back.onclick=()=>display(true)
+ let ready=false
+ const fallback=()=>{if(!ready){display(false);toast('Showing saved job tools while the workspace connects.')}}
+ setTimeout(fallback,25000)
+ const permitted=()=>{
+   if(lockedBoard){toast('Use your authorised team link on this device for job management.');return false}
+   if(!db){toast('Job records are loading. Please try again.');return false}
+   return true
+ }
+ document.getElementById('stock162').onclick=()=>{if(permitted())document.getElementById('stockOpen').click()}
+ document.getElementById('create162').onclick=()=>{if(permitted())document.getElementById('addBtn').click()}
+ document.getElementById('tools162').onclick=()=>{document.getElementById('moreBtn').click()}
+ veil.addEventListener('click',e=>{if(!wrap.hidden&&e.target.closest('[data-focus-open],[data-proxy],[data-ops148],#classicBtn'))display(false)},true)
+ new MutationObserver(()=>{
+   const closed=veil.classList.contains('hide')
+   wrap.inert=!closed
+   if(closed&&!wrap.hidden&&ready)frame.contentWindow.postMessage('refreshJobs',origin)
+ }).observe(veil,{attributes:true,attributeFilter:['class']})
+ addEventListener('message',e=>{
+   if(e.origin!==origin||e.source!==frame.contentWindow||!e.data)return
+   if(e.data.type==='jobsReady'){
+     ready=true;status.textContent=e.data.online?'● Connected':'○ Offline';status.style.color=e.data.online?'#176f58':'#915600'
+   }
+   if(e.data.type!=='reviewJob'||wrap.hidden||!veil.classList.contains('hide')||!permitted())return
+   const found=jobs.filter(j=>!j.deleted&&String(j.no)===e.data.no)
+   if(found.length!==1){toast('Job unavailable. Check access and refresh the records.');if(!busy)poll();return}
+   openJob(found[0]._id)
+ })
+ const url=new URL('/?workspace=1&v=48',origin)
+ for(const key of ['finishProduction','productionJob'])if(params.has(key))url.searchParams.set(key,params.get(key))
+ frame.src=url.href
+})()
+
 }
 </script>
 
@@ -15199,5 +15250,24 @@ body.gallery.focus161 #meter161{position:absolute;bottom:-25px;left:0;width:100%
  @keyframes meterIn161{from{opacity:0;transform:translateY(-4px)}}
 }
 </style>
+<!-- v162 · One Job Stages workspace. Only the job number and project cross the review boundary. -->
+<style>
+#work162{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column;color:#14243a;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#work162[hidden],#back162[hidden]{display:none!important}
+#work162>div{display:flex;align-items:center;gap:8px;padding:8px max(12px,calc((100vw - 1400px)/2));border-bottom:1px solid #dfe3e9}
+#work162 img{width:clamp(80px,12vw,128px);max-height:56px;object-fit:contain}
+#work162 strong{border-left:1px solid #dadde2;padding-left:12px;font-size:clamp(17px,2.2vw,24px);letter-spacing:-.04em;white-space:nowrap}
+#work162 small{margin-left:auto;color:#176f58;font-size:13px}
+#work162 iframe{border:none;width:100%;flex:1;min-height:0}
+#work162 button,#back162{background:#eff4fc;color:#154f9c;border:none;border-radius:11px;min-height:44px;padding:0 13px;font:inherit;cursor:pointer;white-space:nowrap}
+#work162 #create162,#back162{background:#06f;color:white}
+#back162{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:14px;z-index:18;box-shadow:0 3px 14px #132b5140;font:600 15px system-ui}
+html.jobs162,html.jobs162 body{overflow:hidden!important}
+html.jobs162 #veil{z-index:10010!important}
+html.jobs162 #toast{z-index:10020!important}
+@media(max-width:640px){#work162>div{gap:5px;padding:5px 8px}#work162 strong{padding-left:6px;font-size:15px}#work162 small{font-size:0}#work162 small:first-letter{font-size:12px}#work162 button{padding:0 8px;font-size:13px}#work162 button span{display:none}#work162 img{width:68px}}
+@media(max-width:359px){#work162 strong{display:none}}
+</style>
+
 </body>
 </html>
