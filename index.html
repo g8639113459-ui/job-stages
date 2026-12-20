@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612202215">
+<meta name="tjs-build" content="202612202225">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5909,21 +5909,43 @@ function aiSumm(j){const c=j.aicheck,n=c&&(c.issues||[]).length;return "✦ Clau
   Element.prototype.scrollIntoView=function(){try{const d=this.closest&&this.closest("details.fold");if(d&&!d.open){d.open=true;FOLD[d.dataset.fold]=true}}catch(e){}return s0.apply(this,arguments)}})();
 
 /* v76: one tap approves (the tapper's name is recorded) and the job moves to Print at once */
-const gApprovalLocks=new Set();
-async function quickAppr(id){
- if(andonBlock(id))return;
- if(tyBlock(id,"Approved"))return;
- try{t155Full(id,"Print")}catch(e){}
- if(gApprovalLocks.has(id))return;
- gApprovalLocks.add(id);
- try{return await quickApprCore(id)}finally{gApprovalLocks.delete(id)}
+const gApprovalLocks=new Set(),approvalErrors165=new Map();
+function apInfo165(j){
+ const c=t155Counts()[stepIx("Print")],m=tyMissing(j);
+ return (c&&c.n>=c.lim?'<p class="ap-note">Make capacity '+c.n+'/'+c.lim+' · advisory only</p>':'')+
+ (m.length?'<p class="ap-note">Missing '+esc(m.join(", "))+'</p>':'')+
+ '<div id="apStatus165" role="status" style="font-weight:650;overflow-wrap:anywhere">'+esc(approvalErrors165.get(j._id)||"")+'</div>';
 }
-async function quickApprCore(id){const j=jobs.find(x=>x._id===id);if(!j||j.appr)return;const me=(await myName())||"Team";
-  const prev=JSON.parse(JSON.stringify({stage:j.stage,stageAt:j.stageAt,owner:j.owner,appr:j.appr,check:j.check}));
-  Object.assign(j,{stage:"Print",stageAt:today(),owner:OWNER.Print||"Print operator",appr:{by:me,at:today(),time:"",quick:1},check:{ok:true,by:me}});
-  try{render();if(openId===id){openSig="";openJob(id)}}catch(e){}toast("Approving job "+j.no+"…");
-  try{apply(await api("quickApprove",j.no,me));if(openId===id){openSig="";openJob(id)}toast("Saved · Job "+j.no+" approved", "saved")}
-  catch(e){Object.assign(j,prev);try{render();if(openId===id){openSig="";openJob(id)}}catch(x){}toast("Could not approve job "+j.no+": "+((e&&e.message)||"try again"),"failed")}}
+function apPaint165(id){
+ if(openId!==id)return;
+ const b=$("apQuick"),m=$("apStatus165"),busy=gApprovalLocks.has(id);
+ if(b){b.disabled=busy;b.textContent=busy?"Waiting for confirmation…":"✓ Approve → start production"}
+ if(m)m.textContent=approvalErrors165.get(id)||"";
+}
+async function quickAppr(id){
+ if(gApprovalLocks.has(id))return false;
+ gApprovalLocks.add(id);approvalErrors165.delete(id);apPaint165(id);
+ try{
+  const check=()=>{
+   const j=jobs.find(x=>x._id===id);
+   if(!j||!canWrite||j.stage!==PPC||j.appr)throw Error("Job or access changed. Reopen the job to check its status.");
+   if(andonBlock(id))throw Error("Resolve the reported problem and mark it fixed first.");
+   if(tyBlock(id,"Approved"))throw Error("Missing "+tyMissing(j).join(", ")+".");
+   return j;
+  };
+  const before=check(),rev=before.rev,art=before.art;
+  const me=await myName(),j=check();
+  if(!me||j.rev!==rev||j.art!==art)throw Error("Review the current artwork and approver before continuing.");
+  const st=await api("quickApprove",j.no,me);
+  if(!st||!Array.isArray(st.jobs))throw Error("No confirmation received. Refresh and check the job before retrying.");
+  apply(st);
+  if(!jobs.some(x=>x._id===id&&x.appr))throw Error("Approval unconfirmed. Refresh and check the job before retrying.");
+  toast("Saved · Job "+j.no+" approved","saved");return true;
+ }catch(e){
+  const msg="Approval not confirmed. "+(e&&e.message||"Refresh and check the job.");
+  approvalErrors165.set(id,msg);toast(msg,"failed");return false;
+ }finally{gApprovalLocks.delete(id);apPaint165(id)}
+}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#apQuick");if(b&&openId){e.stopPropagation();quickAppr(openId)}},true);
 
 /* v78: a picture of the job in Right now, so people know which job it is at a glance */
@@ -8825,7 +8847,7 @@ function gateHtml(j){
     <p class="ap-note">Locked: item sizes, quantities, material, lamination and the artwork link. To change them, start a revision.</p>
     ${canWrite?`<div id="apRev"><button type="button" class="btn ghost" id="apEdit">Edit (new revision R${(j.rev||0)+1})</button></div>`:""}`;
   }else if(j.stage===PPC){
-    body=canWrite?`<button type="button" class="btn ap-go apq" id="apQuick">✓ Approve → start production</button><button type="button" class="linkb" id="apRet">↩ Return to design</button><div id="apRetBox"></div>`:`<p class="ap-note">Waiting for approval.</p>`;
+    body=canWrite?`<button type="button" class="btn ap-go apq" id="apQuick" ${gApprovalLocks.has(j._id)?"disabled":""}>${gApprovalLocks.has(j._id)?"Waiting for confirmation…":"✓ Approve → start production"}</button>${apInfo165(j)}<button type="button" class="linkb" id="apRet">↩ Return to design</button><div id="apRetBox"></div>`:`<p class="ap-note">Waiting for approval.</p>`;
   }else if(si>=0&&si<STAGES.indexOf(PPC)){
     body=`<p class="ap-note">Next: Ready to make, then one tap to approve.</p>`;
   }else{
@@ -14589,6 +14611,7 @@ function tyBlock(id,to){
   if(to&&!(to==="Approved"||stepIx(to)>=2))return false;
   const miss=tyMissing(j);if(!miss.length)return false;
   if(tyLocked()){toast("Job "+j.no+" is not ready: "+miss.join(", ")+" missing.","failed");return true}
+  if(to==="Approved")return false;
   if(tyWarned[id]&&Date.now()-tyWarned[id]<4000)return false;tyWarned[id]=Date.now();
   setTimeout(()=>toast("Job "+j.no+" approved with "+miss.join(", ")+" missing. From 26 Dec this will be blocked."),1600);
   return false;
@@ -15279,6 +15302,7 @@ body.gallery.focus161 #meter161{position:absolute;bottom:-25px;left:0;width:100%
 #back162{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:14px;z-index:18;box-shadow:0 3px 14px #132b5140;font:600 15px system-ui}
 html.jobs162,html.jobs162 body{overflow:hidden!important}
 html.jobs162 #veil{z-index:10010!important}
+html.jobs162 #who{z-index:10015!important}
 html.jobs162 #toast{z-index:10020!important}
 @media(max-width:640px){#work162>div{gap:5px;padding:5px 8px}#work162 strong{padding-left:6px;font-size:15px}#work162 small{font-size:0}#work162 small:first-letter{font-size:12px}#work162 button{padding:0 8px;font-size:13px}#work162 button span{display:none}#work162 img{width:68px}}
 @media(max-width:359px){#work162 strong{display:none}}
