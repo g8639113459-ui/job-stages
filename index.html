@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210415">
+<meta name="tjs-build" content="202612210501">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -7627,7 +7627,6 @@ function openJob(id){
   ${j.stage==="Print"&&canWrite?qpHtml(j):""}
   <p class="meta" style="margin:0 0 10px"><span class="pill">${esc(stepLbl(j.stage))}</span><span class="flag ${fxFlag(j,r).cls}">${fxFlag(j,r).text}${r.at!==null?" · "+r.at+" day"+(r.at==1?"":"s")+" here":""}</span></p>
   ${uploadLabel(j,"detail")}
-  ${tdJobActions(j)}
   ${CLEAN?focusBoard.jobDetail(j,r):""}
   ${fxLinks(j,true)}${fxStatus(j,true)}${refDetail(j)}
   ${gateHtml(j)}
