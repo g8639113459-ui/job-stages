@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612201110">
+<meta name="tjs-build" content="202612201251">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -13276,7 +13276,7 @@ function card(j,r){
    ${galleryDates(j,closed?"":stageName)}
    ${closed?"":tyStrip(j)}
    <div class="gMeasure"><span class="gQuantity"><strong class="gQuantityValue">${esc(qtyNumber)}</strong> <span class="gQuantityUnit">${qtyUnit}</span></span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span></div>
-   ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:andonAct(j,next&&canWrite!==false?`<button type="button" class="qm" ${direct} aria-label="${esc(action)} · Job ${esc(id)}">${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`)}</div>`;
+   ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:andonAct(j,next&&canWrite!==false?`${!closed&&canWrite!==false&&next&&tyReadyStage(j.stage)&&tyMissing(j).length&&!andonOpen(j)?'<button type="button" class="qm resolve160">'+(tyMissing(j).join()==="Material"?"Check material":"Review missing items")+'</button>':""}<button type="button" class="qm" ${direct} aria-label="${esc(action)} · Job ${esc(id)}">${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`)}</div>`;
 }
 function jobDetail(j,r){
 	const delay=delayOf(j),stuck=r.f==="stuck";
@@ -14517,11 +14517,25 @@ function tyChecks(j){
 function tyMissing(j){return tyChecks(j).filter(c=>!c[2]).map(c=>c[1])}
 const TY_ROUTE={Graphics:["Print","Laminate","Cut"],Signage:["Print","Laser/CNC","Paint","Assemble"],Frames:["Print","Laminate","Frame"],Frosting:["Plotter cut","Weed"],Other:["Print","Cut"]};
 function tyRoute(j){const t=jtype(j);return TY_ROUTE[t]||TY_ROUTE.Other}
+document.addEventListener("click",e=>{
+ const resolve=e.target.closest?.(".resolve160");
+ const toggle=resolve?resolve.closest(".sg-job").querySelector(".summary160"):e.target.closest?.(".checks160 .summary160");
+ if(!toggle)return;
+ e.stopPropagation();
+ const panel=toggle.nextElementSibling;
+ panel.hidden=!panel.hidden;
+ toggle.setAttribute("aria-expanded",String(!panel.hidden));
+ if(resolve)toggle.focus();
+},true);
 function tyStrip(j){
   if(tyReadyStage(j.stage)){
     const C=tyChecks(j),miss=C.filter(c=>!c[2]).length;
-    return '<div class="tyReady'+(miss?" tyMiss":"")+'" role="group" aria-label="Ready check, '+(4-miss)+' of 4"><span class="tyHead">Ready check · '+(4-miss)+'/4 · '+esc(TY_APPROVER)+' approves'+(miss&&tyLocked()?" · locked":"")+'</span>'
-      +C.map(([k,l,ok])=>k==="mat"&&canWrite!==false?'<button type="button" class="tyChk '+(ok?"tyOk":"tyNo")+'" data-ty-mat="'+esc(j._id)+'" aria-pressed="'+ok+'" title="'+(ok?"Material confirmed by "+esc(j.ready.mat.by||"")+". Tap to undo.":"Tap when the material is in stock")+'">'+(ok?"✓":"○")+' '+l+'</button>':'<span class="tyChk '+(ok?"tyOk":"tyNo")+'">'+(ok?"✓":"✕")+' '+l+'</span>').join("")+'</div>';
+    const needed=C.filter(c=>!c[2]).map(c=>c[1]).join(", ");
+    const summary=miss?needed+" required before approval":"All checks complete";
+    return '<div class="checks160"><button type="button" class="summary160 '+(miss?'missing160':'')+'" aria-expanded="false"><span>'+esc(summary)+'</span><span aria-hidden="true">⌄</span></button><div hidden class="panel160">'+
+      '<div class="tyReady'+(miss?" tyMiss":"")+'" role="group" aria-label="Ready check, '+(4-miss)+' of 4"><span class="tyHead">Ready check · '+(4-miss)+'/4 · '+esc(TY_APPROVER)+' approves'+(miss&&tyLocked()?" · locked":"")+'</span>'
+      +C.map(([k,l,ok])=>k==="mat"&&canWrite!==false?'<button type="button" class="tyChk '+(ok?"tyOk":"tyNo")+'" data-ty-mat="'+esc(j._id)+'" aria-pressed="'+ok+'" title="'+(ok?"Material confirmed by "+esc(j.ready.mat.by||"")+". Tap to undo.":"Tap when the material is in stock")+'">'+(ok?"✓":"○")+' '+l+'</button>':'<span class="tyChk '+(ok?"tyOk":"tyNo")+'">'+(ok?"✓":"✕")+' '+l+'</span>').join("")+'</div>'+ ' </div></div>';
+
   }
   if(j.stage==="Print"||j.stage==="Cut"){
     const R=tyRoute(j),at=j.stage==="Print"?0:Math.min(R.length-1,jtype(j)==="Graphics"||jtype(j)==="Frames"?2:1);
@@ -15033,6 +15047,33 @@ body.gallery #gGalleryHead:not([hidden]){flex-wrap:wrap;row-gap:4px}
 @media(max-width:760px){body.gallery #list.list .sg-job .gDates{font-size:14px}}
 @media(prefers-reduced-motion:reduce){body.gallery :is(.sg-job,.gKindStrip,.gStrip,.gp-bar i){transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style id="gallery160">
+body.gallery #list.list .list.jobs-grid .tk.sg-job:not(:has(.summary160[aria-expanded=true])) .resolve160+.qm,
+body.gallery #list.list .list.jobs-grid .tk.sg-job:has(.summary160[aria-expanded=true]) .resolve160{display:none}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .resolve160+.anAct:has(.anBtn){margin-top:0}
+
+body.gallery.md-cards #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(192px,21vw,274px)}
+@media(max-width:900px){body.gallery.md-cards #list.list .list.jobs-grid .tk.sg-job[data-work]{--sg-cover:clamp(182px,50vw,218px)}}
+body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{border-radius:19px;--sg-cover:clamp(192px,21vw,274px);--gutter:14px;--sg-gap:7px;background:#fff}
+body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work] .cover{background:white;border-radius:16px 16px 0 0}
+body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work] .cover img{object-fit:contain}
+body.gallery #list.list .sg-job .gDates{font-size:14px;color:#516178}
+body.gallery #list.list .sg-job .gStage{background:transparent;padding:2px 0}
+body.gallery #list.list .sg-job .gStage:before{display:none}
+body.gallery #list.list .sg-job .checks160{margin:0 var(--gutter);min-width:0}
+body.gallery #list.list .tk.sg-job button.summary160{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;margin:0;gap:5px;padding:7px 10px;min-height:44px;border:0;border-radius:11px;background:#edf8f3;color:#076748;font:650 14px/1.3 var(--ov-sans);cursor:pointer}
+body.gallery #list.list .tk.sg-job button.summary160.missing160{color:#834600;background:#fff3d9}
+.summary160[aria-expanded=true] span:last-child{transform:rotate(180deg)}
+.panel160[hidden]{display:none!important}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .anAct>.qm:not(.anWait),body.gallery #list.list .list.jobs-grid .tk.sg-job>.qm:not(.gViewDone):not([disabled]){background:#0064cc;color:white;border:0;border-radius:13px;min-height:48px}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .anAct>.anBtn{background:white;border-color:#d8e0eb;color:#536278;flex:0 0 auto}
+body.gallery #gGallerySort{display:inline-flex}
+@media(min-width:811px) and (max-width:1366px){
+ body.gallery.md-cards #list.list .list.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media(max-width:900px){body.gallery #list.list .list.jobs-grid .tk.sg-job[data-work]{--gutter:10px;--sg-cover:clamp(182px,50vw,218px)}
+ body.gallery #gGallerySort{display:none}}
+</style>
 <style id="gallery159">
 body.gallery #gMiniProgress .gp-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 body.gallery #gMiniProgress .gp-card{background:white;border:1px solid #dfe5ec;border-radius:16px;padding:14px 17px}
@@ -15057,7 +15098,6 @@ body.gallery #gMiniProgress .gm-compact{display:none}
 </style>
 <style id="minimal158">
 body.gallery:not(.focus-filters) :is(#tyStages,#gKindSummary,#gCompleted){display:none!important}
-body.gallery #gGallerySort{display:none}
 body.gallery #gGalleryHead:not([hidden]){margin:5px 0 9px}
 body.gallery #gGalleryHead h2{font-size:clamp(16px,1.6vw,20px)}
 body.gallery #gGalleryHead .views148{margin-left:auto}
