@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612192218">
+<meta name="tjs-build" content="202612200001">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -14579,7 +14579,7 @@ function fixSheet155(id){
 }
 /* Today: the stand-up screen */
 function today155(){
-  const t=today(),all=andonAll(),open=all.filter(x=>!x.p.fixedAt).sort((a,b)=>a.p.at<b.p.at?-1:1);
+  const t=t156Date(),all=andonAll(),open=all.filter(x=>!x.p.fixedAt).sort((a,b)=>a.p.at<b.p.at?-1:1);
   const live=t155Live(),C=t155Counts();
   const ready=live.filter(j=>tyReadyStage(j.stage)),ok=ready.filter(j=>!tyMissing(j).length),miss={};
   ready.forEach(j=>tyMissing(j).forEach(m=>miss[m]=(miss[m]||0)+1));
@@ -14629,14 +14629,15 @@ document.addEventListener("click",e=>{
 const T156_PURPOSE=["Everyone is responsible for everything.","Not approved here = not printed."];
 const T156_SOP="https://claude.ai/artifact/JGjs42n3DJySKMgWQtK1Y8";
 function t156Wd(iso){const d=new Date(iso+"T12:00:00+05:30");return d.getUTCDay()!==0}
-function t156Next(n){const out=[];let d=new Date(Date.now()+19800000);while(out.length<n){const iso=d.toISOString().slice(0,10);if(t156Wd(iso))out.push(iso);d=new Date(d.getTime()+864e5)}return out}
+function t156Date(){return new Date(Date.now()+19800000).toISOString().slice(0,10)}
+function t156Next(n,start){const out=[];let d=new Date(start+"T00:00:00Z");while(out.length<n){const iso=d.toISOString().slice(0,10);if(t156Wd(iso))out.push(iso);d=new Date(d.getTime()+864e5)}return out}
 /* heijunka: SFT due per working day against the measured pace of Make */
 function t156Level(){
-  const t=today(),days=t156Next(5),wk=new Date(Date.now()+19800000-7*864e5).toISOString().slice(0,10);
+  const t=t156Date(),days=t156Next(5,t),wk=new Date(Date.now()+19800000-7*864e5).toISOString().slice(0,10);
   let out=0;
   for(const j of jobs){if(j.deleted)continue;for(const h of j.history||[]){if(h.at>=wk&&h.at<=t&&["Print","Cut"].includes(h.from)&&!["Print","Cut"].includes(h.stage))out+=jobSft(j)}}
   const pace=out?Math.round(out/6):0;
-  const B=[{k:"late",label:"Overdue",sft:0,n:0}].concat(days.map((d,i)=>({k:d,label:i===0?"Today":new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(d+"T12:00:00+05:30")),sft:0,n:0})));
+  const B=[{k:"late",label:"Overdue",sft:0,n:0}].concat(days.map(d=>({k:d,label:d===t?"Today":new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"Asia/Kolkata"}).format(new Date(d+"T12:00:00+05:30")),sft:0,n:0})));
   let noSft=0;
   for(const j of t155Live()){
     if(stepIx(j.stage)>2)continue;
@@ -14704,7 +14705,7 @@ function way156(){
   const ideaRow=x=>'<div class="anRow"><div class="anT"><b>'+esc(x.i.text)+'</b><small>Job '+esc(x.j.no)+' · '+esc(projOf(x.j))+' · '+esc(x.i.by||"")+' · '+esc(T156_ST[x.i.st]||"New")+'</small></div>'
     +(canWrite===false?'':(x.i.st==="new"?'<button type="button" class="anFix" data-t156-idea="'+esc(x.j._id)+'" data-iid="'+esc(x.i.id)+'" data-st="try">Try it</button>':'')
     +(x.i.st==="new"||x.i.st==="try"?'<button type="button" class="anFix" data-t156-idea="'+esc(x.j._id)+'" data-iid="'+esc(x.i.id)+'" data-st="std">Make standard</button><button type="button" class="anFix" style="color:#5d6b80;border-color:#d9dee7" data-t156-idea="'+esc(x.j._id)+'" data-iid="'+esc(x.i.id)+'" data-st="drop">Drop</button>':''))+'</div>';
-  show('<button class="x" aria-label="Close">×</button><h2>The Tactile Way</h2><p class="sub">The 14 principles of The Toyota Way, as this board runs them. Every number is live from the jobs.</p><div class="anList t156">'
+  show('<button class="x" aria-label="Close">×</button><h2>The Tactile Way</h2><p class="sub">The 14 principles of The Toyota Way, as this board runs them. Job measures reflect the current board. Grey indicators are informational or awaiting verification.</p><div class="anList t156">'
    +'<div class="t156purpose">'+T156_PURPOSE.map(x=>'<b>'+esc(x)+'</b>').join("")+'</div>'
    +G("Philosophy",[P(1,"Long-term purpose over short-term gain","The two lines above, on every screen of the stand-up.",stdI.length+(stdI.length===1?" idea":" ideas")+" made standard so far",null)])
    +G("The right process gives the right results",[
@@ -14712,9 +14713,9 @@ function way156(){
      P(3,"Pull: don't push work into a full stage","Limits on the home strip; warning when a stage is full",over.length?"Over limit: "+over.map(c=>c.nm+" "+c.n+"/"+c.lim).join(", "):"Every stage within its limit",!over.length),
      P(4,"Level the load (heijunka)","Today → Next 5 working days",L.pace?"Busiest: "+peak.label+" "+peak.sft+" SFT vs pace "+L.pace+" SFT/day":"No measured pace yet",L.pace?peak.sft<=L.pace:null),
      P(5,"Stop to fix problems (jidoka)","Problem button · red card · Mark fixed",open.length+" stopped now"+(avg!==null?" · avg fix "+andonAgo(new Date(Date.now()-avg*60000).toISOString()):""),!open.length),
-     P(6,"Standard work","Make steps tapped on each card · <a href=\""+T156_SOP+"\" target=\"_blank\" rel=\"noopener\">Machine SOPs</a> (drafts, sign-off pending)",steps7+(steps7===1?" Make step":" Make steps")+" recorded this week",steps7>0),
-     P(7,"Visual control","Stage strip · red cards · Ready check · Today","On every phone and the TV view",true),
-     P(8,"Reliable, tested technology","Every release tested on iPad and phone before it goes live","Build "+esc(build),true)])
+     P(6,"Standard work","Make steps tapped on each card · <a href=\""+T156_SOP+"\" target=\"_blank\" rel=\"noopener\">Machine SOPs</a> (drafts, sign-off pending)",steps7+(steps7===1?" Make step":" Make steps")+" recorded this week",null),
+     P(7,"Visual control","Stage strip · red cards · Ready check · Today",open.length+" open problems · "+over.length+" stages above limit",null),
+     P(8,"Reliable, tested technology","iPad Pro, Windows and Android","Build "+esc(build)+" · Device tests unverified",null)])
    +G("People and partners",[
      P(9,"Leaders who live it","Kiran leads the 10 AM stand-up and approves Ready to make",ok.length+" of "+ready.length+" ready for "+esc(TY_APPROVER)+" to approve",ok.length>0||!ready.length),
      P(10,"Grow people and teams","Anyone can stop the line, fix it and suggest an idea · Star of the month",(()=>{const n=new Set(I.map(x=>x.i.by)).size;return I.length+(I.length===1?" idea":" ideas")+" from "+n+(n===1?" person":" people")})(),I.length>0),
