@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612201251">
+<meta name="tjs-build" content="202612201310">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -13774,10 +13774,44 @@ if(CLEAN)$("gMiniProgress").addEventListener("click",e=>{
  try{localStorage.setItem("tjs_fold_gallery159",folded148?"1":"0")}catch{}
  render();$("fold148")?.focus({preventScroll:true})
 });
+
+if(CLEAN)(()=>{
+ const nav=$("gKinds"),meter=document.createElement("button"),body=document.body;
+ meter.type="button";meter.id="meter161";meter.title="Open detailed progress";nav.append(meter);
+ meter.addEventListener("click",()=>gProgressOpen(true));
+ let queued=false,anchor=scrollY;
+ function update(){
+  queued=false;
+  const y=Math.max(scrollY,0),on=body.classList.contains("focus161");
+  const enabled=body.classList.contains("gallery")&&!body.classList.contains("gProgressOpen")&&!nav.hidden;
+  const past=enabled&&!$("gGalleryHead").hidden&&$("gGalleryHead").getBoundingClientRect().top<parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--projectH")||180)+8&&y>100;
+  if(!past||y<anchor-45){body.classList.remove("focus161");anchor=y}
+  else if(y>anchor+12){body.classList.add("focus161");anchor=y}
+  else if(on&&y>anchor)anchor=y;
+  else if(!on&&y<anchor)anchor=y;
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(update)}}
+ addEventListener("scroll",schedule,{passive:true});addEventListener("resize",schedule);
+ new MutationObserver(schedule).observe(nav,{attributes:true,attributeFilter:["hidden"]});
+ new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:["class"]});
+ schedule();
+})();
+
 function gMiniDraw(full,visible,show){
  const root=$("gMiniProgress"),t=full||gProgressEmpty(),v=visible||gProgressEmpty();
  root.hidden=!show;
  if(!show){changedHTML(root,"");return}
+ const meter=$("meter161");
+ if(meter){
+  const summary=["Jobs","SFT"].map((unit,i)=>{
+   const total=i?t.area:t.n,done=i?t.da:t.done;
+   const pc=total?Math.max(0,Math.min(100,Math.round(done*1000/total)/10)):0;
+   const label=unit+" "+(total?pc+"%"+(i&&t.missing?"*":""):"—");
+   return '<span>'+label+'<i><b style="width:'+pc+'%"></b></i></span>';
+  }).join("");
+  changedHTML(meter,summary);
+  meter.setAttribute("aria-label",(ptype||"Project")+" progress. "+meter.innerText.replace(/\n/g," ")+(t.missing?" Partial area.":"") +" Open details");
+ }
  const label=ptype?ptype+" progress":"Project progress";
  const partial=!!(t.missing||t.noQty||v.missing||v.noQty);
  const note=partial?'<p class="gm-note">* Partial totals: some measurements or quantities are missing.</p>':"";
@@ -15134,5 +15168,36 @@ body.gallery #gGalleryHead .views148 button:hover{border-color:#7891ae}
 @media(max-width:480px){.t156lv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <button type="button" id="way156" hidden aria-hidden="true" tabindex="-1">Tactile Way</button>
+<style id="focus161">
+#meter161{display:none}
+body.gallery.focus161:not(.gProgressOpen) #gKinds:not([hidden]){
+ clip-path:inset(0 -100vmax -26px);box-shadow:0 0 0 100vmax var(--sg-bg)
+}
+body.gallery.focus161 #meter161{position:absolute;bottom:-25px;left:0;width:100%;height:26px;display:flex;align-items:center;gap:4%;border:0;background:var(--sg-bg);padding:0 2.3vw 5px;cursor:pointer;color:#233d5a;font:680 13px/1.2 var(--ov-sans);font-variant-numeric:tabular-nums}
+#meter161 span{flex:1;display:flex;align-items:center;gap:9px;white-space:nowrap}
+#meter161 i{height:5px;flex:1;background:#cedae4;border-radius:6px;overflow:hidden}
+#meter161 b{display:block;height:100%;background:#00836b;border-radius:6px}
+@media(min-width:811px){
+ body.gallery.focus161 #gProjects.dash-projects.wrap{padding-right:335px}
+ body.gallery.focus161 #gProjects #projs :is(.gTab,button:where(#sg-project-open)){padding-inline:10px}
+ body.gallery.focus161 #gStatus.dash-projects.wrap{top:0;z-index:19;pointer-events:none;background:none;box-shadow:none;clip-path:none;justify-content:flex-end}
+ body.gallery.focus161 #gStatus .gBar{pointer-events:auto;flex:0 0 320px;margin-left:auto}
+ body.gallery.focus161 #gStatus .gSwitch{width:320px;grid-template-columns:42fr 58fr}
+ body.gallery.focus161 #gStatus .gSwitch button{font-size:16px;padding-inline:5px}
+ body.gallery.focus161 #gStatus #gTools{position:absolute;top:calc(var(--gTabsH) + 4px);right:0;margin:0;pointer-events:auto;gap:6px}
+ body.gallery.focus161 #gStatus #gTools button{font-size:14px;padding-inline:9px;min-height:44px}
+ body.gallery.focus161 #gKinds.wrap{top:var(--gTabsH)}
+ body.gallery.focus161 #gKindTabs{margin-right:385px}
+ body.gallery.focus161 #gKindTabs button{padding-inline:10px;font-size:15px;min-height:44px}
+}
+@media(max-width:999px){
+ body.gallery.focus161 #meter161{font-size:12px}
+ body.gallery.focus161 #meter161 span{gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.gallery.focus161 #meter161{animation:meterIn161 .16s ease-out}
+ @keyframes meterIn161{from{opacity:0;transform:translateY(-4px)}}
+}
+</style>
 </body>
 </html>
