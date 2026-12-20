@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612200001">
+<meta name="tjs-build" content="202612200913">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5699,7 +5699,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
   <div class="bar">
     <button type="button" id="dashBack" aria-label="Back to dashboard and projects" title="Back to projects"><svg class="dash-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg><span>Projects</span></button>
     <select id="jobSize" aria-label="Job size"><option value="overview">Small</option><option value="medium" selected>Medium</option><option value="cards">Large</option></select>
-    <label class="desk-search"><input id="q" type="search" placeholder="Search jobs, floors, people…" aria-label="Search jobs" aria-keyshortcuts="/ Control+k Meta+k" enterkeyhint="search" autocomplete="off"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.6"/><path d="m15.2 15.2 5.6 5.6"/></svg></label>
+    <label class="desk-search"><input id="q" type="search" placeholder="Search #72, F7 G8, name…" aria-label="Search jobs" aria-keyshortcuts="/ Control+k Meta+k" enterkeyhint="search" autocomplete="off"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.6"/><path d="m15.2 15.2 5.6 5.6"/></svg></label>
     <button class="btn ghost wo" id="woBtn" aria-label="Add a job from its work order" title="Add a job from its work order"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5M8 13h8M8 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>From work order</span></button>
     <button class="btn ghost" id="repBtn" title="Material used, by material">Material report</button>
     <button class="btn" id="addBtn"><svg class="desk-icon" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg>New job</button>
@@ -5777,7 +5777,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
   <div id="sgAllKinds"></div>
   <p class="showing"><span id="showing"></span><select id="allKinds" aria-label="Job type across all projects" hidden></select><button id="clear" class="hide">View all projects</button></p>
   <p id="ro" class="hide" style="font-size:14px;color:var(--soft);margin:0 0 12px">You can see the board.</p>
-  <div id="gGalleryHead" hidden><h2>Artwork gallery <b id="gGalleryCount"></b></h2><span id="gGallerySort"></span></div>
+  <div id="gGalleryHead" hidden><h2>Artwork gallery <b id="gGalleryCount" aria-live="polite" aria-atomic="true"></b></h2><span id="gGallerySort"></span></div>
   <main><div class="list" id="list"><div class="empty"><b>Loading the board…</b>One moment.</div></div></main>
 </section>
 
@@ -6776,6 +6776,24 @@ function render(){
   drawCache={types:new WeakMap(),uploads:new WeakMap(),updates:new WeakMap(),areas:new WeakMap(),viewport:window.innerWidth||390};
   try{return drawBoard()}finally{drawCache=outer}
 }
+function galleryQuery157(q){
+ const words=q.replace(/\b(?:floor|level)\s*#?\s*(\d{1,3})\b/gi,"f$1").replace(/\bwall\s+([a-z]{1,3})[- ]?(\d+)\b/gi,"$1$2").split(/[,\s·]+/).filter(Boolean);
+ return (j,h,locationText)=>{
+  const loc=locationText.toLowerCase(),number=String(j.no).toLowerCase();
+  return words.every(w=>{
+   if(/^#[a-z0-9-]+$/.test(w))return number.replace(/^#/,"")===w.slice(1);
+   const f=/^f(\d{1,3})$/.exec(w);
+   if(f){
+    const range=/^floors (\d+)–(\d+)/.exec(loc);
+    if(range&&+f[1]>=+range[1]&&+f[1]<=+range[2])return true;
+    const floors=/^floors? ([\d, ]+)/.exec(loc);
+    if(floors&&floors[1].split(",").some(n=>+n===+f[1]))return true;
+    return new RegExp("\\b(?:f|floor |level )"+f[1]+"\\b").test(h);
+   }
+   return h.includes(w)||(/^mt\d+$/.test(w)&&number.replace(/[- ]/g,"")===w)
+  })
+ }
+}
 function drawBoard(){
   // Replacing a filter invalidates all queued nodes from the previous result.
   pendingCards=null;
@@ -6820,7 +6838,7 @@ function drawBoard(){
   if(!stage&&filter==="week")rows=rows.filter(x=>x.r.left!==null&&x.r.left>=0&&x.r.left<=7);
   if(!stage&&filter==="done")rows=all.filter(isFinished).sort((a,b)=>String(b.j.stageAt||"").localeCompare(String(a.j.stageAt||""))||String(b.j.updated||"").localeCompare(String(a.j.updated||"")));
   try{qchipsDraw(live)}catch(e){}
-  if(q){const W=q.split(/\s+/).filter(Boolean);rows=rows.filter(x=>{const j=x.j,h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,galleryLocation(j),j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return W.every(w=>h.includes(w))})}
+  if(q){const matches=galleryQuery157(q);rows=rows.filter(x=>{const j=x.j,loc=galleryLocation(j),h=[j.no,projOf(j),jtype(j),j.client,j.items,j.owner,j.stage,j.floor,loc,j.notes,(j.elements||[]).map(e=>e.name+" "+(e.size||"")).join(" "),(j.history||[]).map(h=>h.by).join(" ")].join(" ").toLowerCase();return matches(j,h,loc)})}
   // Project progress uses the full scope, independently of the live artwork filters.
   const typeBase=CLEAN?all:!stage&&filter==="done"?all.filter(isFinished):live;
   if(ptype&&!typeBase.some(x=>jtype(x.j)===ptype))setType(null);
@@ -13039,7 +13057,7 @@ function sgReview(id,orderedIds,leaveOverview,initialProof){
 		const left=fxwDate(due)?days(today(),due):null,late=!site&&!closed&&left!==null&&left<0;
 		const status=closed?"Closed":late?dateLabel(due):left===0?"Today":judge(j).f==="stuck"?"Stuck":"";
 		const date=closed?"":left===null?"No date":(site&&siteOf(j).on?"Site ":"Due ")+nice(due);
-		const action=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?"Enter material":needPic(j)?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to Ready to make":next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next);
+		const action=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage)?"Enter material":needPic(j)?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Send for check":next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next);
 		const canMove=!!next&&!!db&&canWrite!==false;
 		const file=pdfs[0]||f.lists.other[0]||f.cdr||out[0];
 		const label=file?.type==="pdf"?"Open PDF":file?.type==="cdr"?"Open CDR":file?.type==="image"?"Original":"Open file";
@@ -13246,7 +13264,7 @@ function card(j,r){
 	const held=r.f==="stuck";
 	const m=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage),photo=needPic(j);
 	const recordPrint=j.stage==="Print"&&(!matDone(j,j.stage)||qpPlan(j).left>0);
- const action=recordPrint?"Record print":m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Move to Ready to make":next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next);
+ const action=recordPrint?"Record print":m?"Enter material":photo?"Add QC photo":j.stage===PPC?"Approve":next===PPC?"Send for check":next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next);
 	const id=String(j.no),type=jtype(j),tone=late?"late":held||deadline==="Today"?"waiting":"normal";
 	const badge=held?(due?"Stuck · "+deadline:"Stuck"):deadline==="Today"?"Due today":deadline;
  const qtyNumber=qty?ovN(qty):"—",qtyUnit=qty===1?"pc":"pcs",size=sf?ovN(sf):"—";
@@ -13258,7 +13276,7 @@ function card(j,r){
    ${galleryDates(j,closed?"":stageName)}
    ${closed?"":tyStrip(j)}
    <div class="gMeasure"><span class="gQuantity"><strong class="gQuantityValue">${esc(qtyNumber)}</strong> <span class="gQuantityUnit">${qtyUnit}</span></span><span class="gArea"><strong class="gAreaValue">${size}</strong> <small class="gAreaUnit">SFT</small></span></div>
-   ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:andonAct(j,next&&canWrite!==false?`<button type="button" class="qm" ${direct}>${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`)}</div>`;
+   ${closed?`<button type="button" class="qm gViewDone" aria-label="View job ${esc(id)} · ${esc(completion.label)}"><span aria-hidden="true">✓</span>${esc(completion.label)} ${dashIcon("right",17)}</button>`:andonAct(j,next&&canWrite!==false?`<button type="button" class="qm" ${direct} aria-label="${esc(action)} · Job ${esc(id)}">${esc(action)} ${dashIcon("right",17)}</button>`:`<button type="button" class="qm">View job ${dashIcon("right",17)}</button>`)}</div>`;
 }
 function jobDetail(j,r){
 	const delay=delayOf(j),stuck=r.f==="stuck";
@@ -13456,7 +13474,7 @@ ovMode();
 let empView=1,empLane=-1,empIds=[],empSort="due",empRev=false;
 
 function view148(v){
- return '<div class="views148" role="group" aria-label="Job view">'+[[1,"gallery148","Artwork gallery"],[2,"list148","Production list"],[4,"board148","Stage board"]].map(([n,k,label])=>`<button type="button" title="${label}" aria-label="${label}" aria-pressed="${v===n}" data-view148="${n}">${dashIcon(k,20)}</button>`).join("")+'</div>';
+ return '<div class="views148" role="group" aria-label="Job view">'+[[1,"gallery148","Artwork gallery"],[2,"list148","Production list"],[4,"board148","Stage board"]].map(([n,k,label])=>`<button type="button" title="${label}" aria-label="${label}" aria-pressed="${v===n}" data-view148="${n}">${dashIcon(k,20)}<span class="mode157">${n===1?"Gallery":n===2?"List":"Board"}</span></button>`).join("")+'</div>';
 }
 if(CLEAN){
  $("gGalleryHead").insertAdjacentHTML("beforeend",view148(1));
@@ -13629,7 +13647,7 @@ function gKindMetrics(stats,done=false){
  const values=[["Jobs",ovN(t.n)],["Pieces",metric(t.qty,t.noQty)],["SFT",metric(t.area/100,t.missing)],["Uploaded",ovN(t.up)+"/"+ovN(t.n)]];
  const items=values.map(([label,value])=>'<div class="gMetric"><span>'+label+'</span><strong>'+esc(value)+'</strong></div>').join("");
  const scope=(done?"Jobs done":stage||myOnly||$("q").value.trim()||filter!=="live"?"Filtered jobs":"Active jobs")+" · "+(ptype||"All categories");
- return '<div class="gMetricScope">'+esc(scope)+'</div><div class="gMetrics" role="group" aria-label="'+esc(scope)+'">'+items+'</div>';
+ return '<div class="gMetricScope"><span>'+esc(scope)+'</span>'+(t.n&&empView===1&&!selMode?'<button type="button" class="jump157" aria-controls="gGalleryHead">Artwork ↓</button>':'')+'</div><div class="gMetrics" role="group" aria-label="'+esc(scope)+'">'+items+'</div>';
 }
 function gKindRefresh(full,rows){
  const nav=$("gKinds"),tabs=$("gKindTabs"),summary=$("gKindSummary");
@@ -13653,13 +13671,21 @@ function gKindRefresh(full,rows){
  document.body.classList.toggle("gKindSelected",!!ptype);
  try{tyStages()}catch(e){}
 }
+function jump157(){
+ const head=$("gGalleryHead");
+ if(!head||!head.getClientRects().length)return;
+ head.tabIndex=-1;
+ head.focus({preventScroll:true});
+ head.scrollIntoView({block:"start",behavior:"instant"});
+}
 if(CLEAN&&$("gKindTabs")){
+ for(const el of [$("gKindSummary"),$("gCompleted")])el.addEventListener("click",e=>{if(e.target.closest(".jump157"))jump157()});
  $("gKindTabs").addEventListener("scroll",e=>{if(e.target.classList?.contains("gKindStrip"))gKSc=e.target.scrollLeft},{capture:true,passive:true});
  $("gKindTabs").addEventListener("click",e=>{
   const button=e.target.closest("[data-kind-tab]");
   if(!button)return;
   const next=button.dataset.kindTab||null;
-  if(next===ptype)return;
+  if(next===ptype){if(!selMode&&empView===1)jump157();return}
   const keyboard=e.detail===0;
   if(selMode){SEL.clear();selMode=false}
   setType(next);gFolded.clear();render();myWorkTick();
@@ -14990,6 +15016,23 @@ body.studio #stops .sg-tone-5{--sg-tone:#267597}body.studio #stops .sg-tone-4{--
 </style>
 <button type="button" id="today155" hidden aria-hidden="true" tabindex="-1">Today</button>
 
+<style>
+body.gallery .gMetricScope{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(14px,1.5vw,16px)}
+body.gallery .jump157{font:700 15px var(--ov-sans);color:#124e91;background:#fff;border:1px solid #bacde3;border-radius:12px;min-height:44px;padding:6px 14px;white-space:nowrap}
+.mode157{display:none}
+@media(min-width:900px){body.gallery :is(#gGalleryHead,#emp) .views148 button{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;padding:0 12px}.mode157{display:inline;font:650 14px var(--ov-sans)}}
+body.gallery .jump157:hover{background:#eff6ff}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .anAct{margin:0 var(--gutter);gap:6px;flex-wrap:wrap}
+body.gallery #list.list .list.jobs-grid .tk.sg-job .anAct>.qm{margin:0;flex:2 1 122px;min-height:46px;padding:7px 6px;text-wrap:balance;overflow-wrap:anywhere;gap:3px}
+body.gallery #list .sg-job .anAct>:is(.anBtn,.anFix){flex:1 0 auto;min-height:46px;padding:6px 8px;gap:4px;justify-content:center;border-radius:10px}
+body.gallery #list .sg-job .anAct>.anBtn{border-color:#e6c6c8;color:#972832}
+body.gallery #list .sg-job .anAct>.anBtn svg{width:16px}
+body.gallery #list .sg-job .anAct>.qm svg{display:none}
+body.gallery :is(.jump157,.sg-job,.anAct button,#gGalleryHead,.views148 button):focus-visible{outline:3px solid #2465bf;outline-offset:2px}
+body.gallery #gGalleryHead:not([hidden]){flex-wrap:wrap;row-gap:4px}
+@media(max-width:760px){body.gallery #list.list .sg-job .gDates{font-size:14px}}
+@media(prefers-reduced-motion:reduce){body.gallery :is(.sg-job,.gKindStrip,.gStrip,.gp-bar i){transition:none!important;scroll-behavior:auto!important}}
+</style>
 <style id="toyota156">
 /* v156 Tactile Way screen, level load, Make steps, ideas. P1 rules: no content-visibility, no container units. */
 .t156purpose{display:flex;flex-direction:column;gap:4px;margin:2px 0 10px;padding:12px 14px;border-radius:12px;background:#132843;color:#fff}
