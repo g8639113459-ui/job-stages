@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612202148">
+<meta name="tjs-build" content="202612202203">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -14841,8 +14841,18 @@ start();
  document.documentElement.classList.add('jobs162')
  back.onclick=()=>display(true)
  let ready=false
- const fallback=()=>{if(!ready){display(false);toast('Showing saved job tools while the workspace connects.')}}
- setTimeout(fallback,25000)
+ const notice=document.createElement('div')
+ notice.hidden=true
+ notice.innerHTML='<span>Stages are taking longer to load.</span><button type="button">Retry</button><button type="button">Saved jobs</button>'
+ wrap.insertBefore(notice,frame)
+ const fallback=()=>{if(!ready)notice.hidden=false}
+ let timer=setTimeout(fallback,25000)
+ notice.querySelector('button').onclick=()=>{
+   notice.hidden=true;clearTimeout(timer)
+   const retry=new URL(frame.src);retry.searchParams.set('retry',Date.now())
+   frame.src=retry.href;timer=setTimeout(fallback,25000)
+ }
+ notice.lastElementChild.onclick=()=>display(false)
  const permitted=()=>{
    if(lockedBoard){toast('Use your authorised team link on this device for job management.');return false}
    if(!db){toast('Job records are loading. Please try again.');return false}
@@ -14860,14 +14870,14 @@ start();
  addEventListener('message',e=>{
    if(e.origin!==origin||e.source!==frame.contentWindow||!e.data)return
    if(e.data.type==='jobsReady'){
-     ready=true;status.textContent=e.data.online?'● Connected':'○ Offline';status.style.color=e.data.online?'#176f58':'#915600'
+     ready=true;clearTimeout(timer);notice.hidden=true;status.textContent=e.data.online?'● Connected':'○ Offline';status.style.color=e.data.online?'#176f58':'#915600'
    }
    if(e.data.type!=='reviewJob'||wrap.hidden||!veil.classList.contains('hide')||!permitted())return
    const found=jobs.filter(j=>!j.deleted&&String(j.no)===e.data.no)
    if(found.length!==1){toast('Job unavailable. Check access and refresh the records.');if(!busy)poll();return}
    openJob(found[0]._id)
  })
- const url=new URL('/?workspace=1&v=48',origin)
+ const url=new URL('/?workspace=1&v=49',origin)
  for(const key of ['finishProduction','productionJob'])if(params.has(key))url.searchParams.set(key,params.get(key))
  frame.src=url.href
 })()
@@ -15250,12 +15260,12 @@ body.gallery.focus161 #meter161{position:absolute;bottom:-25px;left:0;width:100%
  @keyframes meterIn161{from{opacity:0;transform:translateY(-4px)}}
 }
 </style>
-<!-- v162 · One Job Stages workspace. Only the job number and project cross the review boundary. -->
+<!-- v163 · One Job Stages workspace. Only the job number and project cross the review boundary. -->
 <style>
 #work162{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column;color:#14243a;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#work162[hidden],#back162[hidden]{display:none!important}
+#work162>div[hidden],#work162[hidden],#back162[hidden]{display:none!important}
 #work162>div{display:flex;align-items:center;gap:8px;padding:8px max(12px,calc((100vw - 1400px)/2));border-bottom:1px solid #dfe3e9}
-#work162 img{width:clamp(80px,12vw,128px);max-height:56px;object-fit:contain}
+#work162>div:nth-child(2){flex-wrap:wrap;font-size:14px;background:#f5f8ff}#work162 img{width:clamp(80px,12vw,128px);max-height:56px;object-fit:contain}
 #work162 strong{border-left:1px solid #dadde2;padding-left:12px;font-size:clamp(17px,2.2vw,24px);letter-spacing:-.04em;white-space:nowrap}
 #work162 small{margin-left:auto;color:#176f58;font-size:13px}
 #work162 iframe{border:none;width:100%;flex:1;min-height:0}

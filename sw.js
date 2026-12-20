@@ -1,8 +1,8 @@
-/* Job Stages v152. Keep the existing offline copy, including on an upgrade.
+/* Job Stages v163. Keep the existing offline copy, including on an upgrade.
    Uncached versions, explicit refreshes and outdated copies check the network first.
    The normal, current board still opens instantly. Job data is never cached here. */
 const PAGE="tjs-page-v43",IMG="tjs-img-v1",FONT="tjs-font-v1";
-const MIN_BUILD="202612190945";
+const MIN_BUILD="202612202203";
 const root=new URL("./",self.registration.scope).href;
 const entry=new URL("index.html",root).href;
 const board=url=>{const u=new URL(url);u.search=u.hash="";return u.href===root||u.href===entry};
@@ -46,7 +46,7 @@ async function latest(c,hit,requested,notify){
   // Preserve the version on the network request. Do not forward private URL parameters.
   const url=requested?entry+"?v="+requested:entry;
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),hit?6000:18000);
+  const timer=setTimeout(()=>controller.abort(),hit&&(!requested||await version(hit)>=MIN_BUILD)?6000:30000);
   let res,next;
   try{
     res=await fetch(url,{cache:requested?"no-store":"no-cache",priority:notify?"low":"auto",signal:controller.signal});
