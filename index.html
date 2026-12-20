@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612202225">
+<meta name="tjs-build" content="202612210415">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -9538,9 +9538,20 @@ function liveModules(){
   setTimeout(live,1500);
 })();
 
+function revealApproval166(id){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const panel=$("sheet"),box=$("apBox");
+  if(openId!==id||$("veil").classList.contains("hide")||!box||!panel.contains(box))return;
+  const heading=box.querySelector("h4");
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+  const bar=panel.querySelector(".gj-bar");
+  const gap=(bar?bar.offsetHeight:0)+16;
+  panel.scrollTop+=box.getBoundingClientRect().top-panel.getBoundingClientRect().top-gap;
+ }))
+}
 /* v51: open one job straight from a link: .../job-stages/#job=7 (used by the iPhone widget) */
 (function(){function go(){const m=/[#&]job=([^&]+)/.exec(location.hash);if(!m)return;const no=decodeURIComponent(m[1]);let n=0;
-  const t=setInterval(()=>{const j=jobs.find(x=>String(x.no)===no);if(j||++n>60){clearInterval(t);if(j){try{openJob(j._id)}catch(e){}}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}},250)}
+  const t=setInterval(()=>{const j=jobs.find(x=>String(x.no)===no);if(j||++n>60){clearInterval(t);if(j){try{openJob(j._id);if(location.hash.endsWith("&section=approval"))revealApproval166(j._id)}catch(e){}}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}},250)}
   setTimeout(go,300);window.addEventListener("hashchange",go)})();
 
 
@@ -14904,6 +14915,8 @@ start();
    const found=jobs.filter(j=>!j.deleted&&String(j.no)===e.data.no)
    if(found.length!==1){toast('Job unavailable. Check access and refresh the records.');if(!busy)poll();return}
    openJob(found[0]._id)
+   if(e.data.section==="approval")revealApproval166(found[0]._id)
+   else $("sheet").scrollTop=0
  })
  const url=new URL('/?workspace=1&v=49',origin)
  for(const key of ['finishProduction','productionJob'])if(params.has(key))url.searchParams.set(key,params.get(key))
