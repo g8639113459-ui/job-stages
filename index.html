@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612211130">
+<meta name="tjs-build" content="202612211300">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -9445,7 +9445,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v178</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v182</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -15001,7 +15001,7 @@ function st169Html(){
   <div class="st169-day">${k===1?`<span>Today · <b>${made} job${made===1?"":"s"} made</b>${S169.target?` of ${S169.target}`:""} · <button type="button" data-st169-cmd="target">${S169.target?"Change target":"Set target"}</button></span>`:"<span></span>"}<button type="button" class="late" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue · ${lateN}</button></div>
   <div class="st169-grid${S169.list?" single":""}">${list.map(st169Card).join("")||`<p class="st169-empty">${S169.late?"No overdue jobs here.":S169.scope==="done"?"No completed jobs yet.":split180?"No jobs at "+P169[k][0]+" right now.":"No jobs here."}</p>`}</div>
   ${oth180.length?(S169.more?`<h3 class="st169-oth">Jobs in other stages · ${oth180.length}</h3><div class="st169-grid${S169.list?" single":""}">${oth180.map(st169Card).join("")}</div><button type="button" class="st169-more" data-st169-cmd="more">Show only ${P169[k][0]} ˄</button>`:`<button type="button" class="st169-more" data-st169-cmd="more">Show ${oth180.length} job${oth180.length===1?"":"s"} in other stages ˅</button>`):""}
-  <p class="st169-foot">Jobs checked ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})} IST · ${typed.length} jobs${noArea?" · "+noArea+" without recorded area":""}. A blue ring shows the current phase. Every button opens the job.</p>
+  <p class="st169-foot"><button type="button" class="st182-link" data-st169-cmd="health">App health</button> · Jobs checked ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})} IST · ${typed.length} jobs${noArea?" · "+noArea+" without recorded area":""}. A blue ring shows the current phase. Every button opens the job.</p>
   </div>`;
 }
 let st169Wrap=null,st169Back=null,st169Q=0,st169Y=0,st169Last="";
@@ -15012,7 +15012,8 @@ function st169Render(){
   if(!st169Wrap||st169Wrap.hidden)return;
   /* v178: Menu › Display size (Small / Medium / Large) sets the card size on this screen */
   const sz=st169Size();if(st169Wrap.dataset.size!==sz)st169Wrap.dataset.size=sz;
-  const html=st169Html();if(html===st169Last&&st169Wrap.firstChild)return;st169Last=html;
+  let html;try{html=st169Html()}catch(err){st182Log(err,"screen");if(st169Wrap.firstChild)return;html=`<div class="st182-fail"><b>The job list could not be drawn.</b><p>Your jobs are safe. Tap Reload. If it happens again, open App health and send the report.</p><button type="button" onclick="location.reload()">Reload</button></div>`}
+  if(html===st169Last&&st169Wrap.firstChild)return;st169Last=html;
   const sc=st169Wrap.querySelector(".st169-scroll");if(sc)st169Y=sc.scrollTop;
   st169Wrap.innerHTML=html;
   const logo=document.querySelector("#dashHome .plate img");if(logo){const c=logo.cloneNode(false);c.removeAttribute("id");st169Wrap.querySelector(".st169-logo").append(c)}
@@ -15034,13 +15035,21 @@ function st169Open(id,at){
 function st169Start(){
   if(!ST169||st169Wrap)return;
   st169Wrap=document.createElement("section");st169Wrap.id="st169";st169Wrap.setAttribute("aria-label","Job Stages");
-  st169Back=document.createElement("button");st169Back.id="st169back";st169Back.type="button";st169Back.textContent="‹ Job Stages";st169Back.hidden=true;
+  st169Back=document.createElement("button");st169Back.id="st169back";st169Back.type="button";st169Back.textContent="‹ Back to Job Stages";st169Back.hidden=true;
   document.body.append(st169Wrap,st169Back);
   st169Back.onclick=()=>st169Show(true);
   $("veil").addEventListener("click",e=>{
     if(st169Wrap.hidden)return;
     if(e.target.closest('[data-focus-open="galleryHome"]')){e.stopPropagation();close();st169Show(true);return}
-    if(e.target.closest("[data-focus-open],[data-ops148]"))st169Show(false);/* v178: Display size stays on this screen */
+    /* v182 one app: Menu items open on top of this screen. Only "Pending actions" and "Jobs, pieces & SFT" still use the older page. */
+    const fo=e.target.closest("[data-focus-open]");
+    if(fo&&fo.dataset.focusOpen==="mine149"&&myStages().length){e.stopPropagation();close();S169.mine=true;st169Save();st169Last="";st169Later();toast("Showing my stages only. Choose My Jobs · All to see everyone.");return}
+    if(fo&&fo.dataset.focusOpen==="studioReview"){e.stopPropagation();close();
+      let ids=[...st169Wrap.querySelectorAll(".st169-card[data-st169-id]")].map(c=>c.dataset.st169Id);
+      if(!ids.length)ids=st169Pool().filter(j=>st169Ph(j)<5).map(j=>String(j._id));
+      if(!ids.length){toast("No open jobs for this client.");return}
+      focusBoard.sgReview(ids[0],ids);return}
+    if(fo&&["daily","overview"].includes(fo.dataset.focusOpen))st169Show(false);
   },true);
   const ok=()=>{if(lockedBoard){toast("Use your authorised team link on this device for job management.");return false}if(!db){toast("Job records are loading. Please try again.");return false}return true};
   st169Wrap.addEventListener("click",e=>{
@@ -15062,6 +15071,7 @@ function st169Start(){
       if(c==="way"){way156();return}
       if(c==="star"){st177StarSheet();return}
       if(c==="tv"){st177TvOpen(true);return}
+      if(c==="health"){st182Sheet();return}
       if(c==="focus"||c==="more"){S169.more=!S169.more;}
       if(c==="filt")S169.filt=!S169.filt;
       if(c==="late")S169.late=!S169.late;
@@ -15098,6 +15108,45 @@ let st169Dirty=false;
 if(ST169){const r169=render;render=function(){
   if(document.documentElement.classList.contains("st169")){st169Dirty=true;st169Later();return}
   return r169.apply(this,arguments)}}
+
+
+/* ===== v182 App health (Gowtham, 21 Dec: "make app world class and robust").
+   Every error on this phone is kept (last 30) with the build and screen, so a fault can be found the same day.
+   Menu-free: open it from the footer link on the main screen, or with ?health=1. */
+const ST182_KEY="tjs_errlog";
+function st182Log(err,where){try{const L=JSON.parse(localStorage.getItem(ST182_KEY)||"[]");
+  const msg=String(err&&(err.message||err.reason&&err.reason.message||err.reason)||err||"Unknown").slice(0,300);
+  if(/ResizeObserver loop|Script error\.?$/i.test(msg))return;
+  L.unshift({t:new Date().toISOString(),b:(document.querySelector('meta[name=tjs-build]')||{}).content||"",w:where||"",m:msg,s:String(err&&err.stack||"").split("\n").slice(0,3).join(" | ").slice(0,400)});
+  localStorage.setItem(ST182_KEY,JSON.stringify(L.slice(0,30)))}catch(e){}}
+addEventListener("error",e=>{if(e.target&&e.target!==window)return;st182Log(e.error||e.message,"page")});
+addEventListener("unhandledrejection",e=>st182Log(e.reason,"promise"));
+function st182Sheet(){
+  let L=[];try{L=JSON.parse(localStorage.getItem(ST182_KEY)||"[]")}catch(e){}
+  const build=(document.querySelector('meta[name=tjs-build]')||{}).content||"";
+  const pend=typeof OUT!=="undefined"&&OUT?OUT.length:0,on=navigator.onLine;
+  const live=st177Live(),noArea=live.filter(j=>!(+jobSft(j))).length,noDue=live.filter(j=>st169Ph(j)<5&&!j.due).length,noArt=live.filter(j=>st169Ph(j)>=1&&st169Ph(j)<5&&!st169Art(j)).length;
+  const row=(ok,a,b)=>`<div class="st182-r ${ok?"ok":"bad"}"><b>${ok?"✓":"!"}</b><span>${a}</span><em>${b}</em></div>`;
+  const today=new Date().toISOString().slice(0,10),errToday=L.filter(x=>x.t.slice(0,10)===today).length;
+  const report=["Job Stages health report",new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}),"Build "+build,"Online "+on,"Data "+(db?"loaded":"loading"),"Unsaved changes "+pend,"Jobs "+live.length,...L.slice(0,10).map(x=>x.t+" ["+x.w+"] "+x.m+" "+x.s)].join("\n");
+  show(`<button class="x" aria-label="Close">×</button><h2>App health</h2><p class="sub">This phone · build ${esc(build)}</p>
+  <div class="st182-list">
+   ${row(on,"Internet",on?"Online":"Offline: changes wait on this phone and send when back online")}
+   ${row(!!db,"Job data",db?live.length+" jobs loaded":"Still loading")}
+   ${row(!pend,"Unsaved changes",pend?pend+" waiting to save":"All saved")}
+   ${row(!errToday,"Errors today",errToday?errToday+" on this phone":"None")}
+  </div>
+  <h3 class="st182-h">Data to fix</h3><div class="st182-list">
+   ${row(!noArea,"Jobs without SFT",noArea||"None")}
+   ${row(!noDue,"Open jobs without a due date",noDue||"None")}
+   ${row(!noArt,"Jobs past Design without artwork",noArt||"None")}
+  </div>
+  ${L.length?`<h3 class="st182-h">Recent errors on this phone</h3><div class="st182-errs">${L.slice(0,8).map(x=>`<div><small>${esc(new Date(x.t).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))} · ${esc(x.w)} · ${esc(x.b)}</small>${esc(x.m)}</div>`).join("")}</div>`:""}
+  <div class="st182-acts"><button type="button" class="btn" id="st182copy">Copy report</button><button type="button" class="btn ghost" onclick="location.reload()">Reload app</button>${L.length?'<button type="button" class="btn ghost" id="st182clear">Clear errors</button>':""}</div>`,"health182");
+  $("st182copy").onclick=async()=>{try{await navigator.clipboard.writeText(report);toast("Report copied. Paste it to Claude or WhatsApp.","saved")}catch(e){toast("Could not copy on this phone.")}};
+  const c=$("st182clear");if(c)c.onclick=()=>{try{localStorage.removeItem(ST182_KEY)}catch(e){}st182Sheet()};
+}
+if(ST169&&/[?&]health=1/.test(location.search))setTimeout(()=>{if(db)st182Sheet();else setTimeout(st182Sheet,3000)},1200);
 
 /* ===== v177 Factory TV scoreboard, Star of the week, and a celebration when a job reaches Invoice
    (Gowtham, 21 Dec: "intense, robust, fast, easy to respond to, and motivated to work").
@@ -15595,7 +15644,7 @@ html.st169 #veil{z-index:10010!important}html.st169 #who{z-index:10015!important
 .st169-live{margin-left:auto;color:#176f58;font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
 .st169-top button,#st169back{background:var(--soft);color:var(--softk);border:0;border-radius:11px;min-height:44px;padding:0 13px;font-weight:650;white-space:nowrap}
 .st169-top button.pri,#st169back{background:var(--blue);color:#fff}
-#st169back{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:14px;z-index:18;box-shadow:0 3px 14px #132b5140;font:650 15px system-ui;border:0;border-radius:11px;min-height:44px;padding:0 14px;cursor:pointer}
+#st169back{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);background:#0066ff!important;color:#fff!important;z-index:10005!important;box-shadow:0 6px 20px #0b2a5a55!important;min-width:240px;min-height:52px!important;font-size:17px!important;border-radius:999px!important;z-index:18;box-shadow:0 3px 14px #132b5140;font:650 15px system-ui;border:0;border-radius:11px;min-height:44px;padding:0 14px;cursor:pointer}
 .st169-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st169-cos{display:flex;align-items:center;gap:0;padding:0 max(14px,calc((100vw - 1400px)/2));border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .st169-cos button{position:relative;flex:none;border:0;background:none;padding:12px 22px 16px;min-height:64px}
@@ -15838,5 +15887,21 @@ html.st177on,html.st177on body{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){.st177-cheer{transition:none}}
 </style>
 
+<style id="st182css">
+/* v182 App health and safety screens */
+.st182-link{border:0;background:none;color:#154f9c;font:inherit;font-weight:650;text-decoration:underline;padding:0;cursor:pointer;min-height:32px}
+.st182-list{display:flex;flex-direction:column;gap:6px}
+.st182-r{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dbe3ec;border-radius:12px;background:#fff;font-size:15px}
+.st182-r b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.st182-r.ok b{background:#e7f6ef;color:#0d7f65}.st182-r.bad b{background:#ffedef;color:#b42318}
+.st182-r span{font-weight:650;color:#142239}.st182-r em{font-style:normal;color:#50647d;text-align:right}
+.st182-r.bad em{color:#b42318;font-weight:650}
+.st182-h{margin:16px 0 8px;font-size:15px}
+.st182-errs{display:flex;flex-direction:column;gap:6px}.st182-errs div{padding:8px 10px;border-radius:10px;background:#f6f8fb;font:500 13px/1.4 ui-monospace,Menlo,monospace;color:#142239;word-break:break-word}
+.st182-errs small{display:block;font:600 12px Inter,system-ui,sans-serif;color:#50647d;margin-bottom:2px}
+.st182-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.st182-acts .btn{flex:1 1 160px}
+.st182-fail{margin:40px auto;max-width:420px;text-align:center;padding:24px;border:1px solid #f0c4c4;border-radius:16px;background:#fff;color:#142239;font-family:Inter,system-ui,sans-serif}
+.st182-fail button{margin-top:10px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#0066ff;color:#fff;font-weight:650;font-size:16px}
+</style>
 </body>
 </html>
