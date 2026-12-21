@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210930">
+<meta name="tjs-build" content="202612210931">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -48,13 +48,11 @@ const tjsFirstRead=(()=>{
 })();
 </script>
 <script>(function(){var B=document.querySelector('meta[name="tjs-build"]').content,busy=false;
-const origin='https://tactile-job-stages-studio.g8639113459.chatgpt.site'
-let pending='',timer,nonce='',lastTouch=Date.now(),lastCheck=0
-const frame=()=>document.querySelector('#work162 iframe')
+let pending='',timer,lastTouch=Date.now(),lastCheck=0
 const idle=()=>!document.hidden&&navigator.onLine&&Date.now()-lastTouch>6000&&
- !document.querySelector('.veil:not(.hide),dialog[open],#work162[hidden]')&&
+ !document.querySelector('.veil:not(.hide),dialog[open],#st169[hidden]')&&
  !document.activeElement?.matches('input,select,textarea,[contenteditable=true]')&&
- !window.OUT?.length&&!window.tjsSaving()
+ !document.querySelector("[data-st169-target]")&&!window.OUT?.length&&!window.tjsSaving()
 window.tjsSaving=()=>true
 for(const event of ['pointerdown','input','keydown','scroll'])document.addEventListener(event,()=>{lastTouch=Date.now()},{capture:true,passive:true})
 function commit(){
@@ -71,15 +69,8 @@ function apply(){
  if(!pending)return
  timer=setTimeout(apply,10000)
  if(!idle())return
- const f=frame()
- if(!f)return commit()
- nonce=crypto.randomUUID()
- f.contentWindow.postMessage({type:'checkBoardIdle',nonce},origin)
+ commit()
 }
-addEventListener('message',e=>{
- if(e.origin!==origin||e.source!==frame()?.contentWindow||!nonce||e.data?.type!=='boardIdle'||e.data.nonce!==nonce)return
- nonce='';commit()
-})
 async function check(){
  if(busy||document.hidden||!navigator.onLine||Date.now()-lastCheck<10000)return
  busy=true;lastCheck=Date.now()
@@ -5247,7 +5238,7 @@ body.gallery #gKinds.wrap{border-bottom:1px solid #e2e8f0}
 
 
 </style>
-<style id="td-job-css">.td-job-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;align-items:center}.td-job-actions>a{box-sizing:border-box;min-height:44px;min-width:0;padding:10px 16px;flex:1 1 130px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;border-radius:9px;border:1px solid #b9c0cb;text-decoration:none;font-weight:700;font-size:14px;white-space:normal}.td-job-actions .td-create{background:#cb3544;color:white;border-color:#cb3544}.td-job-actions .td-view{background:transparent;color:inherit}.td-job-actions>a:focus-visible{outline:3px solid #eaa2aa;outline-offset:2px}</style>
+
 <style id="gallery141">
 /* v141 – approved compact employee gallery. Dashboard, sheets and alternate views retain their original styles. */
 body.gallery #gToolsSlot{display:none}
@@ -5916,7 +5907,7 @@ function setProj(p){document.body.classList.remove("gToolsOpen","gTotals");sgFol
 
 /* v70: five steps. Each step holds one or more of the 10 stages; one tap moves a job to the next step. */
 /* v154 (Toyota phase 3): Design · Ready to make · Make · QC & Pack · Dispatch · Install (+ Done). Stored stage values unchanged. */
-const STEPS=[["Design",["Design"]],["Ready to make",["Approval","Pre-production check","Approved"]],["Make",["Print","Cut"]],["QC & Pack",["QC"]],["Dispatch",["Dispatch"]],["Install",["Install","Invoiced"]]];
+const STEPS=[["Design",["Design"]],["Ready to make",["Approval","Pre-production check","Approved"]],["Make",["Print","Cut"]],["QC & Pack",["QC"]],["Packed",["Dispatch"]],["Install",["Install","Invoiced"]]];
 function stepIx(st){return STEPS.findIndex(x=>x[1].includes(st))}
 function stepName(st){const i=stepIx(st);return i>=0?STEPS[i][0]:st}
 function inStep(j,st){const a=stepIx(j.stage),b=stepIx(st);return a>=0&&a===b}
@@ -5926,11 +5917,11 @@ function nextOf(st){return NEXT5[st]||null}
 
 /* v73: step label for a stage, e.g. "Production · Print"; counts per step from a {stage: n} map */
 /* v121 (Gowtham, 18 Dec): no invoice step. The last stage keeps its key "Invoiced" in the data but shows as "Done". */
-function stShow(s){return s==="Invoiced"?"Done":s}
+function stShow(s){return s==="Invoiced"?"Done":s==="Dispatch"?"Packed":s}
 /* v174 (Gowtham, 21 Dec): one set of words, the 5 phases Design → Production → Installation → Certification → Invoice. Stored stages unchanged. */
-const ST7P={"Approval":"Production · Client approval","Pre-production check":"Production · Awaiting approval","Approved":"Production · Approved","Print":"Production · Print","Cut":"Production · Cut","QC":"Production · QC","Dispatch":"Production · Dispatch","Install":"Installation","Invoiced":"Certification"};
+const ST7P={"Approval":"Production · Client approval","Pre-production check":"Production · Awaiting approval","Approved":"Production · Approved","Print":"Production · Print","Cut":"Production · Cut","QC":"Production · QC","Dispatch":"Production · Packed","Install":"Installation","Invoiced":"Certification"};
 function st7p(s){return ST7P[s]||s||""}
-const ST7S={"Pre-production check":"Approval","Approval":"Client approval","Approved":"Production","Print":"Print","Cut":"Cut","QC":"QC","Dispatch":"Dispatch","Install":"Installation","Invoiced":"Certification"};
+const ST7S={"Pre-production check":"Approval","Approval":"Client approval","Approved":"Production","Print":"Print","Cut":"Cut","QC":"QC","Dispatch":"Packed","Install":"Installation","Invoiced":"Certification"};
 function st7s(s){return ST7S[s]||s||""}
 function sent154(j){return stepIx(j.stage)>1||j.stage==="Approved"}
 function stepLbl(st){return ST7P[st]||st||"No stage"}
@@ -6003,7 +5994,7 @@ function dlPill(p,g){const d=dlOf(p);
   const head=left<0?"Deadline missed":left===0?"Deadline is today":left<=3?"Final days":left<=10?"Deadline closing in":"Deadline";
   /* pipeline: jobs by step, widths proportional to job count, labels on the bar (no legend) */
   const by=STEPS.map(([nm,L])=>({nm,n:g.filter(x=>L.includes(x.j.stage)&&x.j.stage!=="Invoiced").length})),tot=by.reduce((a,x)=>a+x.n,0)||1;
-  const short={"Design":"Design","Ready to make":"Ready","Make":"Make","QC & Pack":"QC","Dispatch":"Dispatch","Install":"Install"};
+  const short={"Design":"Design","Ready to make":"Ready","Make":"Make","QC & Pack":"QC","Packed":"Packed","Install":"Install"};
   const pipe=by.map((x,i)=>x.n?`<span class="dg-seg s${i}" style="flex:${x.n}" title="${esc(x.nm)}: ${x.n}"><b>${x.n}</b><em>${short[x.nm]}</em></span>`:"").join("");
   /* calendar: one block per day from today to the deadline; Sundays hatched; today outlined; deadline flagged */
   const cal=[];if(left>=0&&left<=31){for(let i=0;i<=left;i++){const dt=new Date(pd(today()).getTime()+i*864e5),sun=dt.getDay()===0,last=i===left;
@@ -7338,7 +7329,7 @@ function guideSheet(){show(`<button class="x" aria-label="Close">×</button><div
   $("gGo").onclick=()=>{close();if(!myKey())myName().then(()=>gameTick())};$("gScore").onclick=()=>scoreSheet()}
 $("scoreBtn").addEventListener("click",()=>scoreSheet());
 $("helpBtn").addEventListener("click",guideSheet);
-try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if(!document.documentElement.classList.contains("jobs162")&&!document.documentElement.classList.contains("st169")&&$("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
+try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if(!document.documentElement.classList.contains("st169")&&!document.documentElement.classList.contains("st169")&&$("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
 
 /* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
 const PROOF=[];/* v119: QC photo not required (Gowtham, 18 Dec) */
@@ -7632,24 +7623,6 @@ function galleryJobIntro(j){
     </button></div>`;
 }
 $("sheet").addEventListener("error",e=>{if(e.target?.matches?.(".gj-art img"))e.target.hidden=true},true);
-const TD_DISPATCH="https://tactile-dispatch.g8639113459.chatgpt.site/";
-function tdJobActions(j){
-  if(!canWrite||!j)return "";
-  const tx=(v,n=200)=>String(v??"").trim().slice(0,n);
-  const number=tx(j.no,100);if(!number)return "";
-  const rows=cleanEls(j.elements);
-  const items=rows.map(e=>{
-    const w=tx(e.w??e.width,40),h=tx(e.h??e.height,40);
-    const note=w&&h?w+" × "+h+" "+tx(e.unit||"mm",20):tx(e.size,300);
-    return {desc:tx(e.name||j.items||"Item",300),qty:Math.max(0,Math.min(1e9,Number(e.qty)||0)),note:tx(note,300)};
-  });
-  if(!items.length&&tx(j.items))items.push({desc:tx(j.items,300),qty:Math.max(0,Math.min(1e9,Number(j.qty)||0)),note:tx(j.size,300)});
-  const view=TD_DISPATCH+"#jobfilter="+encodeURIComponent(number);
-  const payload={v:1,id:tx(j._id,150),number,project:tx(projOf(j),100),client:tx(j.client,180),floor:tx(j.floor,80),items};
-  const raw=JSON.stringify(payload),tooMany=items.length>100||raw.length>70000;
-  const create=tooMany?TD_DISPATCH:TD_DISPATCH+"#job="+encodeURIComponent(raw);
-  return `<div class="td-job-actions" aria-label="Delivery challans"><a class="td-create" href="${esc(create)}" target="_blank" rel="noopener noreferrer">${tooMany?"Open Dispatch — split items":"Create DC"}</a><a class="td-view" href="${esc(view)}" target="_blank" rel="noopener noreferrer">View DCs</a></div>`;
-}
 function openJob(id){
   const j=jobs.find(x=>x._id===id);if(!j)return close();
   window.__keepFor=(openId===id&&(openSig!==""||window.__bgOpen)&&!$("veil").classList.contains("hide"))?id:null;window.__jobFor=id;window.__bgOpen=0;
@@ -7673,7 +7646,7 @@ function openJob(id){
   ${fxProduction(j)}${fxCheckForm(j)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>QC photo required before dispatch.</b> Add a clear photo of the finished work. It also appears on the client link.<br>${canWrite?'<button type="button" id="fxProof">Add QC photo</button>':""}</div>`:""}
   ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">${next==="Invoiced"?"Installed ✓ → Certification":"Move to "+st7s(next)+" →"}</button>`:""}
-  ${canWrite?`<label>Or set the step <small style="font-weight:500;color:#5f6f84">· Production = Approval to Dispatch</small></label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Ready to make":"Pre-production check","Make":"Print","QC & Pack":"QC","Install":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${({"Ready to make":"Approval","Make":"Print / Cut","QC & Pack":"QC","Install":"Installation"})[nm]||nm}</button>`}).join("")}</div>`:""}
+  ${canWrite?`<label>Or set the step <small style="font-weight:500;color:#5f6f84">· Production = Approval to QC</small></label><div class="chips">${STEPS.filter(([,L])=>!L.includes("Dispatch")).map(([nm,L])=>{const on=L.includes(j.stage),go={"Ready to make":"Pre-production check","Make":"Print","QC & Pack":"QC","Install":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${({"Ready to make":"Approval","Make":"Print / Cut","QC & Pack":"QC","Install":"Installation"})[nm]||nm}</button>`}).join("")}</div>`:""}
   <p class="msg" id="eMsg"></p>
   ${fold("ai",aiSumm(j),aiHtml(j))}
   <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>Edit details</summary>
@@ -7832,7 +7805,7 @@ function newForm(files){
 async function addJob(){
   const m=$("eMsg"),no=$("nNo").value.trim(),client=$("nClient").value.trim()||clientFor();
   const st=$("nSt").querySelector("[aria-pressed=true]").dataset.ns;
-  if(fxBlocked({stage:"Design"},st)){m.textContent="Create the job before dispatch and add its QC photo.";return}
+  if(fxBlocked({stage:"Design"},st)){m.textContent="Create the job before handoff and add its QC photo.";return}
   if(!no){const pr0=readProj("nProj");m.className="msg err";m.textContent=pr0.err||"Type the job no.";if(!pr0.err)$("nNo").focus();return}
   const id=no.replace(/[^A-Za-z0-9_\-~:@+]/g,"-").slice(0,80);
   if(jobs.some(x=>x._id===id)){m.className="msg err";m.textContent=`Job ${no} is already on the board.`;return}
@@ -8396,7 +8369,7 @@ function undoOffer(id,from,to){
     if(OUT.some(it=>it.id===id&&it.data?.stage))return;
     if(jobs.find(j=>j._id===id)?.stage!==to){toast("Job has changed; open it to review the current stage.");el.classList.add("hide");return}
     gUndo=null;clearTimeout(undoT);el.innerHTML=`<span>Undoing…</span>`;
-    try{const cur=jobs.find(j=>j._id===id);if(cur&&fxBlocked(cur,from))throw Error("A finished QC photo is required before dispatch.");apply(await api("patchJob",id,{stage:from,owner:OWNER[from],undo:true,byName:await myName()}));
+    try{const cur=jobs.find(j=>j._id===id);if(cur&&fxBlocked(cur,from))throw Error("A finished QC photo is required before handoff.");apply(await api("patchJob",id,{stage:from,owner:OWNER[from],undo:true,byName:await myName()}));
       el.innerHTML=`<span>Done. Job ${esc(id)} is back at ${esc(from)}.</span>`}
     catch(e){el.innerHTML=`<span>${esc((e&&e.message)||"Could not undo. Check the connection.")}</span>`}
     undoT=setTimeout(()=>el.classList.add("hide"),3500)};
@@ -8593,7 +8566,7 @@ const CK={
  Print:["Print size checked 1:1 against the drawing","Colour proof OK"],
  Cut:["Cut file checked (closed paths, no duplicates)","Hardware and fixings counted and packed"],
  QC:["Spelling checked again on the finished piece","Size checked against the drawing","Braille checked (if any)"],
- Dispatch:["Packed and labelled with job number","Delivery challan made"],
+ Dispatch:["Packed and labelled with job number"],
  Install:["Before and after photos taken","Snags cleared","Client sign-off taken"],
  Invoiced:[]};
 const openBox=new Set(["ckBox"]);
@@ -8604,7 +8577,7 @@ function ckHtml(j){
   const c=j.checks||{},ed=canWrite!==false,cur=ckCount(j,j.stage);
   const sec=st=>{const it=ckItems(j,st);if(!it.length)return"";const n=ckCount(j,st);
     return `<div class="cks${st===j.stage?" now":""}"><p class="ckh">${esc(st)} <span>${n.done}/${n.all}</span></p>${it.map(x=>{const d=c[x.k];return `<button type="button" class="ck${d?" on":""}" data-ck="${esc(x.k)}" aria-pressed="${!!d}"${ed?"":" disabled"}><i>${d?"✓":""}</i><span>${esc(x.t)}${d?`<small>${esc(d.by||"")} · ${esc(String(d.at||"").slice(0,10))}</small>`:""}</span></button>`}).join("")}</div>`};
-  const others=STAGES.filter(s=>s!==j.stage);
+  const others=STAGES.filter(s=>s!==j.stage&&s!=="Dispatch");
   return `<details class="xbox" id="ckBox"${openBox.has("ckBox")?" open":""}><summary>Checklist <b>${cur.done}/${cur.all}</b> at ${esc(stShow(j.stage))}</summary>
   ${sec(j.stage)}
   <details class="ckall" id="ckAll"${openBox.has("ckAll")?" open":""}><summary>Other stages</summary>${others.map(sec).join("")}</details>
@@ -9374,17 +9347,17 @@ setTimeout(()=>{langBtn();stationBar();if(LANG!=="en")trApply()},50);
 /* v42: clean home. One screen shows what matters: today's numbers, Right now (top 3), search + New job, the stage line, projects, jobs.
    Everything else is one tap away under ☰ More (the original buttons are kept and clicked through, so nothing is lost).
    "Classic view" in More brings the old long home back on that phone. */
-var CLEAN=(()=>{try{return localStorage.getItem("tjs_classic")!=="1"}catch(e){return true}})();
+var CLEAN=true;
 if(CLEAN)document.body.classList.add("clean","studio","gallery");
 var MORE=[["scoreBtn","🏆","Scoreboard"],["myEdit","📍","My stations"],["flBtn","▦","Floor progress"],["planBtn","🛠️","Machine plan"],["repBtn","📦","Material report"],["woBtn","📄","Job from work order"],
   ["ownBtn","📊","Owner report"],["schBtn","📅","Schedule"],["monBtn","₹","Payments"],["actBtn","🕘","Activity"],["aprBtn","✅","Approvers"],["rvBtn","🗓️","Weekly review"],["tvBtn","📺","TV mode"],["delBtn","🗑️","Deleted jobs"],["nameBtn","👤","Change my name"],["langBtn","🌐","Language"]];
 function moreSheet(){if(CLEAN)return focusBoard.menu();show(`<button class="x" aria-label="Close">×</button><h2>More</h2>
   <div class="more-g">${MORE.filter(([id])=>{const e=$(id);return e&&!(e.classList.contains("hide")&&id==="delBtn")}).map(([id,ic,l])=>`<button type="button" class="more-t" data-proxy="${id}"><span>${ic}</span>${esc(l)}</button>`).join("")}</div>
-  <button type="button" class="btn ghost" id="classicBtn" style="width:100%;margin-top:14px">${CLEAN?"Classic view (long home page)":"Clean view"}</button>${appVersion168()}`,"more")}
+${appVersion168()}`,"more")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
   if(b.id==="moreBtn"){moreSheet();return}
   if(b.dataset.proxy){const t=$(b.dataset.proxy);close();if(t)setTimeout(()=>t.click(),60);return}
-  if(b.id==="classicBtn"){try{localStorage.setItem("tjs_classic",CLEAN?"1":"0")}catch(x){}location.reload();return}
+
   if(b.id==="kScore"){const t=$("scoreBtn");if(t)t.click();return}});
 /* Project dashboard. Only the job list changes density. */
 function dashIcon(key,size=20){
@@ -9422,7 +9395,7 @@ function dashIcon(key,size=20){
 }
 function dashStages(live){
   const {n,qty}=ovCount(live),total=live.length;
-  const icons=["pen","check","machine","box","truck154","site"];
+  const icons=["pen","check","machine","box","check","site"];
   let offset=0;
   const arcs=n.map((v,i)=>{
     if(!v)return "";
@@ -9472,8 +9445,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- const board=document.documentElement.dataset.boardRelease
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v168'+(board?' · Board '+board:'')+'</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v175</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -9886,7 +9858,7 @@ function sgShowJobs(origin,p,type,key){
     const area=rows.reduce((a,j)=>a+Math.round(jobSft(j)*100),0);
     const incomplete=j=>!jobSft(j)||(j.elements||[]).some(e=>!(+e.sft||sftOf(e)));
     const sf=(a,missing)=>!a&&missing?"—":ovN(a)+(missing?"*":"");
-    const sub=key==="uploaded"?"Jobs with a current file or artwork link.":key==="sent"?"Includes production, QC, dispatch, installation and invoicing.":"Done includes signed-off or completed jobs.";
+    const sub=key==="uploaded"?"Jobs with a current file or artwork link.":key==="sent"?"Includes production, QC, packing, installation and invoicing.":"Done includes signed-off or completed jobs.";
     const title=`<p>${esc(p||"All projects")} · ${rows.length} job${rows.length===1?"":"s"} · ${sf(area/100,rows.some(incomplete))} SFT</p><small>${sub}${rows.some(incomplete)?" * Missing dimensions.":""}</small>`;
     changedHTML(list,title+(rows.length?rows.map(j=>{
       const desc=ovText(j.elements?.[0]?.name)||ovText(j.items)||jtype(j);
@@ -12325,7 +12297,7 @@ function ovInitialProject(){
   proj=p||null;stage=null;filter="live";myOnly=false;ptype=null;$("q").value="";
   try{history.replaceState(null,"",location.pathname+location.search)}catch{}
 }
-const ovSteps=["Design","Ready to make","Make","QC & Pack","Dispatch","Install"];
+const ovSteps=["Design","Ready to make","Make","QC & Pack","Packed","Install"];
 const ovText=v=>String(v??"").replace(/\s+/g," ").trim();
 const boardNum=new Intl.NumberFormat("en-IN");
 const ovN=n=>boardNum.format(Number(n||0));
@@ -12479,7 +12451,7 @@ function ovColumns(){
 function ovProjectMatrix(groups){
   const names=[...groups.keys()];
   if(!names.length)return "";
-  const labs=["Design","Ready to make","Make","QC & Pack","Dispatch","Install"];
+  const labs=["Design","Ready to make","Make","QC & Pack","Packed","Install"];
   return `<div class="ov-matrix"><div class="ov-line ov-label"><span>Project</span><span>Jobs</span>${labs.map((s,i)=>`<span class="ov-s${i}">${s}</span>`).join("")}<span>Late</span><span>Deadline</span></div>${names.map(p=>{
     const g=groups.get(p),c=ovCount(g),d=dlOf(p);
     return `<button class="ov-line ov-open" ${brandAttr(p)} type="button" data-ov-project="${esc(p)}" aria-label="Open ${esc(p)}, ${g.length} jobs, ${c.late} late"><strong>${coTab(p)}</strong><b>${g.length}</b>${c.n.map((n,i)=>`<span class="ov-s${i}${n?" ov-positive":""}" data-label="${["Design","Ready","Make","QC","Ship","Install"][i]}" title="${labs[i]} · ${n}">${n||"–"}</span>`).join("")}<b class="${c.late?"ov-red":"ov-dim"}">${c.late||"–"}</b><span>${d?esc(nice(d)):"—"}<i>›</i></span></button>`;
@@ -12708,7 +12680,7 @@ if(CLEAN)$("projs").addEventListener("click",e=>{
 });
 function stageBar(live,n,icons){
 	const stops=$("stops"),total=live.length;
-	const caption=["Design","Ready to make","Make","QC & pack","Dispatch","Install"];
+	const caption=["Design","Ready to make","Make","QC & pack","Packed","Install"];
 	const buttons=STEPS.map(([nm,L],i)=>{
 		const hot=live.filter(x=>L.includes(x.j.stage)&&x.r.f==="stuck").length;
 		const detail=L.map(x=>x+" "+live.filter(y=>y.j.stage===x).length).join(" · ");
@@ -12791,7 +12763,7 @@ function openOverview(){
 	const dialog=document.createElement("dialog");
 	dialog.id="sg-overview";
 	dialog.setAttribute("aria-labelledby","sgo-title");
-	const labels=STEPS.map(x=>x[0]),brief=["Design","Ready","Make","QC","Dispatch","Install"],icons=["pen","check","machine","box","truck154","site"];
+	const labels=STEPS.map(x=>x[0]),brief=["Design","Ready","Make","QC","Packed","Install"],icons=["pen","check","machine","box","check","site"];
 	const date=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kolkata"}).format(new Date());
 	const brand=document.querySelector("#dashHome .plate img");
 	dialog.innerHTML=`<div class="sgo-fixed">
@@ -12844,7 +12816,7 @@ function openOverview(){
 		changedHTML($("sgo-metrics"),`<button type="button" class="sgo-live" data-a="grid">
 			<small>All projects</small><span><b>${ovN(n)}</b> live job${n===1?"":"s"}</span>
 			<span>${ovN(rows.length)} active project${rows.length===1?"":"s"} · ${ovN(total.qty)} pcs</span></button>
-			<div class="sgo-ring" style="--fill:${pct}%" title="Production, QC, dispatch or installation"><div><b>${pct}%</b>started</div></div>
+			<div class="sgo-ring" style="--fill:${pct}%" title="Production, QC, packing or installation"><div><b>${pct}%</b>started</div></div>
 			<div class="sgo-stats">${stat("Late",total.late,"late","clock")}${stat("Stuck",total.stuck,"stuck","pause")}<span title="At production or later">${dashIcon("machine",18)}Started<b>${ovN(started)}</b></span></div>`);
 		draw();
 	}
@@ -13137,7 +13109,7 @@ function sgReview(id,orderedIds,leaveOverview,initialProof){
 			<div class="sgr-caption"><div><h3><b>${esc(number(j))}</b> ${esc(title)}</h3><p>${meta.map(esc).join(" · ")}</p></div>
 				<div><strong>${esc(st7p(j.stage)||"No stage")}</strong><p>${esc(date)}</p></div></div>
 			${measurements(j,els)}
-			<div class="sgr-steps" aria-label="${esc(stepLbl(j.stage))}">${STEPS.map(([name],i)=>`<span data-state="${closed||i<si?"done":i===si?"now":"open"}" title="${esc(name)}"><b>${esc(name)}</b><i>${["Design","Ready","Make","QC & Pack","Dispatch","Install"][i]}</i></span>`).join("")}</div>
+			<div class="sgr-steps" aria-label="${esc(stepLbl(j.stage))}">${STEPS.map(([name],i)=>`<span data-state="${closed||i<si?"done":i===si?"now":"open"}" title="${esc(name)}"><b>${esc(name)}</b><i>${["Design","Ready","Make","QC & Pack","Packed","Install"][i]}</i></span>`).join("")}</div>
 			${extra}${warn?'<p class="sgr-note">'+warn+'</p>':""}
 			<div class="sgr-actions">${file?link(file,label):""}<button type="button" data-sgr="detail">${dashIcon("tasks",18)} Job details</button>
 			${canMove?`<button type="button" data-sgr="action">${esc(action)} ${icon("next")}</button>`:""}</div>`;
@@ -13404,14 +13376,14 @@ function menu(group=-1){
  const notes={today155:"Daily stand-up",way156:"All 14 principles",anList:"Stopped jobs",daily:"Pending actions",fxChecks:"Awaiting checks",schBtn:"Deadlines & visits",mine149:myStages().length?"My selected stages":"Choose my stages",fxPlan:"Capacity & workload",studioReview:"Check artwork",reviews:"Saved checks",woBtn:"Create a job",studioOverview:"Compare projects",overview:"Jobs, pieces & SFT",flBtn:"Progress by floor",actBtn:"Recent changes",stockOpen:"Materials & purchasing",fxMaterials:"Usage & wastage",Stock:"Device only"};
  const icons={studioReview:"photo149",reviews:"spark149",studioOverview:"owner",overview:"list148",monBtn:"cash149",tvBtn:"tv149",nameBtn:"person149",delBtn:"trash149",helpBtn:"help149",rvBtn:"list148",fxMaterials:"layers"};
  const item=([key,icon,title])=>{
- const attr=key==="classicBtn"?'id="classicBtn"':(["Overview","Stock","System"].includes(key)?"data-ops148":["daily","overview","reviews","studioReview","studioOverview","mine149"].includes(key)?"data-focus-open":"data-proxy")+'="'+key+'"';
+ const attr=(["Overview","Stock","System"].includes(key)?"data-ops148":["daily","overview","reviews","studioReview","studioOverview","mine149"].includes(key)?"data-focus-open":"data-proxy")+'="'+key+'"';
  const count=key==="daily"?rnItems().length:key==="fxChecks"?$("fxNum").textContent:key==="anList"?andonAll().filter(x=>!x.p.fixedAt).length:key==="today155"?andonAll().filter(x=>!x.p.fixedAt).length:null;
  const [ink,bg]=group===0?[[g[3],g[4]],[groups[1][3],groups[1][4]],[groups[2][3],groups[2][4]],[groups[3][3],groups[3][4]]][g[5].indexOf(key)]||[g[3],g[4]]:[g[3],g[4]];
  return `<button type="button" ${attr}><span style="background:${bg};color:${ink}">${dashIcon(icons[key]||icon,23)}</span>${count===null?dashIcon("right",17):'<b class="count149" style="color:'+ink+'">'+esc(String(count))+'</b>'}<strong>${esc(title)}</strong>${notes[key]?'<small>'+esc(notes[key])+'</small>':""}</button>`
  };
  entries.set("mine149",["mine149","person149","My jobs"]);entries.set("anList",["anList","check","Problems"]);entries.set("today155",["today155","calendar","Today"]);entries.set("way156",["way156","layers","Tactile Way"]);
  const extra=group===4?item(["Overview","tasks","Operations"]):group===3?item(["Stock","check","Counts & receipts"]):group===5?item(["System","clock","System & sync"]):"";
- const content=g?`<div class="tiles148 links148">${extra}${g[5].map(k=>item(entries.get(k))).join("")}${group===5?item(["classicBtn","board148","Classic view"]):""}</div>
+ const content=g?`<div class="tiles148 links148">${extra}${g[5].map(k=>item(entries.get(k))).join("")}</div>
  ${group===5?'<p class="focus-sync">'+esc($("sync").textContent)+' · '+esc($("alertsTxt").textContent)+'</p>':""}`:
  `<button type="button" class="home148" data-focus-open="galleryHome">${dashIcon("gallery148",22)} Artwork gallery ${dashIcon("right",18)}</button>
  <div class="tiles148">${groups.map(([title,icon,desc,ink,bg],i)=>`<button type="button" data-group148="${i}"><span style="background:${bg};color:${ink}">${dashIcon(icon,23)}</span>${dashIcon("right",17)}<strong>${title}</strong><small>${desc}</small></button>`).join("")}</div>
@@ -14236,7 +14208,7 @@ function opOpen(tab="Overview",art=null,mode=""){
  if(tab==="Costs"){
  const p=projects(),name=p[idx];if(!name)return controls+panel("No project selected.");
  const v=vault.costs.find(x=>x.name===name)?.values,c=v&&v[1]+v[2]+v[3];
- return controls+choice(p,idx)+(v?tiles([["Revenue ₹",fmt(v[0])],["Costs ₹",fmt(c)],["Profit ₹",fmt(v[0]-c)],["Margin",v[0]?((1-c/v[0])*100).toFixed(1)+"%":"—"]]):"")+panel('<form>'+["Revenue ₹","Material ₹","Labour ₹","Dispatch ₹"].map((k,i)=>num(k,v?v[i]/100:"")).join("")+'<button class="primary">Save project costs</button></form>');
+ return controls+choice(p,idx)+(v?tiles([["Revenue ₹",fmt(v[0])],["Costs ₹",fmt(c)],["Profit ₹",fmt(v[0]-c)],["Margin",v[0]?((1-c/v[0])*100).toFixed(1)+"%":"—"]]):"")+panel('<form>'+["Revenue ₹","Material ₹","Labour ₹","Delivery ₹"].map((k,i)=>num(k,v?v[i]/100:"")).join("")+'<button class="primary">Save project costs</button></form>');
  }
  const items=opModel()?.items||[],m=items[idx];if(!m)return controls+panel("Waiting for the material catalog.");
  if(mode){
@@ -14897,7 +14869,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    Next and the card at the top. Nothing on a card writes by itself. Team link (no ?manage) is unchanged. */
 const ST169=!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=)/.test(location.hash));
 const P169=[["Design","M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"],["Production","M3 21V10l5 3V10l5 3V5h3l1 6h4v10H3zM7 17h2M12 17h2M17 17h1"],["Installation","M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"],["Certification","M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM9.5 9l1.7 1.7L14.5 7.5M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"],["Invoice","M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M10 15h3"]];
-const S169={p:"",t:"Graphics",ph:1,scope:"active",mine:false,focus:false,late:false,stuck:false,hide:false,filt:false,target:0};
+const S169={p:"",t:"Graphics",ph:0,scope:"active",mine:false,focus:false,late:false,stuck:false,hide:false,filt:false,target:0};
 try{Object.assign(S169,JSON.parse(localStorage.getItem("st169")||"{}"))}catch(e){}
 function st169Save(){try{localStorage.setItem("st169",JSON.stringify(S169))}catch(e){}}
 function st169Ic(d,n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -14913,7 +14885,7 @@ function st169Ph(j){
 function st169DesignDone(j){return j.stage==="Design"&&st169Art(j)}
 function st169Walls(j){return jtype(j)==="Graphics"?1:Math.max(1,+pieces(j)||0)}
 function st169N(x){return (Math.round((+x||0)*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})}
-function st169Unit(n){const t=S169.t;const w=t==="Graphics"?"wall":t==="Frames"?"frame":"pc";return w+(n===1?"":"s")}
+function st169Unit(n,t=S169.t){return ({Graphics:"wall",Frames:"frame",Signage:"sign"}[t]||"pc")+(n===1?"":"s")}
 function st169Title(j){
   const raw=String(j.floor||"").replace(/_/g," ").replace(/\s+/g," ").trim();
   const m=/^(?:floor\s*)?(\d+)\s*(?:f\b)?\s*[,·-]?\s*(g\s*\d+)?/i.exec(raw);
@@ -14923,6 +14895,7 @@ function st169Title(j){
 function st169Label(j){
   const s=j.stage;
   if(s==="Approval"||s===PPC)return "Awaiting approval";
+  if(s==="Dispatch")return "Packed";
   if(s==="Install")return "Installation";
   if(s==="Invoiced"){const ph=st169Ph(j);return ph===5?"Completed":P169[ph][0]}
   return s||"No stage";
@@ -14930,7 +14903,7 @@ function st169Label(j){
 function st169Projects(){
   const live=jobs.filter(j=>!j.deleted&&projOf(j)&&projOf(j)!=="No project");
   const n={};live.forEach(j=>{const p=projOf(j);n[p]=(n[p]||0)+(st169Ph(j)<5?1:0)});
-  return Object.keys(n).filter(p=>n[p]>0).sort((a,b)=>n[b]-n[a]||a.localeCompare(b));
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b));
 }
 function st169Pool(){
   const P=st169Projects();if(!P.includes(S169.p))S169.p=P[0]||"";
@@ -14971,7 +14944,7 @@ function st169Card(j){
   else act=`<button type="button" class="st169-b wide" data-st169-open="${id}">Next →</button>`;
   return `<article class="st169-card${andonOpen(j)?" st169-stopped":""}" data-st169-id="${id}">${st169Cover(j)}
   <h3><button type="button" data-st169-open="${id}">${esc(st169Title(j))} <span aria-hidden="true">›</span></button></h3>
-  <p class="st169-chips">#${esc(j.no)} · ${lab} <span>${w} ${jtype(j)==="Graphics"?(w===1?"wall":"walls"):(w===1?"pc":"pcs")}</span><span>${st169N(sft)} SFT</span></p>
+  <p class="st169-chips">#${esc(j.no)} · ${lab} <span>${w} ${st169Unit(w,jtype(j))}</span><span>${st169N(sft)} SFT</span></p>
   <p class="st169-who">${esc(j.owner||OWNER[j.stage]||"Team")}${matNeed?`<em>Material record needed</em>`:""}${andonOpen(j)?`<em class="st169-stopnote">Stopped · problem raised</em>`:""}</p>
   <p class="st169-meta">${meta}</p>${st169Steps(j)}${act}</article>`;
 }
@@ -14989,12 +14962,12 @@ function st169Html(){
   const k=S169.ph,isDone=j=>k===0?(st169Ph(j)>0||st169DesignDone(j)):st169Ph(j)>k;
   const dn=typed.filter(isDone),td=typed.filter(j=>!isDone(j));
   const pct=(a,b)=>b?Math.round(a/b*1000)/10:0,tw=W(typed),tf=F(typed);
-  const box=(cls,name,L,open)=>{const w=W(L),f=F(L);return `<div class="st169-box ${cls}${open?" open":""}"><div class="h"><span>${open?"◉":"○"} ${name}</span><small>${L.length} job${L.length===1?"":"s"}</small></div>
-    <div class="m"><span><b>${w}</b> ${S169.t==="Graphics"?"Walls":"Pcs"}</span><em>${pct(w,tw)}%</em><i><s style="width:${pct(w,tw)}%"></s></i></div>
-    <div class="m"><span><b>${st169N(f)}</b> SFT</span><em>${pct(f,tf)}%</em><i><s style="width:${pct(f,tf)}%"></s></i></div></div>`};
+  const box=(cls,name,L,open)=>{open=S169.part===cls;const w=W(L),f=F(L);return `<button type="button" data-part170="${cls}" aria-pressed="${open}" style="text-align:left;font:inherit;color:inherit" class="st169-box ${cls}${open?" open":""}"><div class="h"><span>${open?"◉":"○"} ${name}</span><small>${L.length} job${L.length===1?"":"s"}</small></div>
+    <div class="m"><span><b>${w}</b> ${st169Unit(w)}</span><em>${pct(w,tw)}%</em><i><s style="width:${pct(w,tw)}%"></s></i></div>
+    <div class="m"><span><b>${st169N(f)}</b> SFT</span><em>${pct(f,tf)}%</em><i><s style="width:${pct(f,tf)}%"></s></i></div></button>`};
   const t=today(),made=k===1?typed.filter(j=>(j.history||[]).some(h=>h&&["QC","Dispatch","Install","Invoiced"].includes(h.stage)&&String(h.at||"").slice(0,10)===t)).length:0;
   const lateN=typed.filter(st169Late).length;
-  let list=typed.filter(j=>S169.scope==="done"?st169Ph(j)===5:st169Ph(j)<5);
+  let list=S169.part?(S169.part==="dn"?dn:td).slice():typed.filter(j=>S169.scope==="done"?st169Ph(j)===5:st169Ph(j)<5);
   if(S169.mine){const S=myStages();if(S.length)list=list.filter(j=>S.includes(j.stage))}
   if(S169.focus)list=list.filter(j=>st169Ph(j)===k&&!(k===0&&st169DesignDone(j)));
   if(S169.late)list=list.filter(st169Late);
@@ -15008,11 +14981,11 @@ function st169Html(){
   <div class="st169-scroll">
   <nav class="st169-cos" aria-label="Client">${P.map(p=>`<button type="button" data-st169-p="${esc(p)}" aria-pressed="${p===S169.p}" title="${esc(p)}">${companyMark(p,"st169-mark")}<span class="sr">${esc(p)}</span></button>`).join("")}</nav>
   <div class="st169-bar"><button type="button" data-st169-cmd="home">${st169Ic("M3 11l9-8 9 8M5 10v10h14V10",19)}Home</button>
-    <button type="button" data-st169-scope="active" aria-pressed="${S169.scope==="active"}">${st169Ic("M3 7h18v13H3zM8 7V4h8v3",19)}Active jobs <b>${active}</b></button>
-    <button type="button" data-st169-scope="done" aria-pressed="${S169.scope==="done"}">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8 12l3 3 5-6",19)}Completed jobs <b>${done}</b></button>
+    <button type="button" data-st169-scope="active" aria-pressed="${!S169.part&&S169.scope==="active"}">${st169Ic("M3 7h18v13H3zM8 7V4h8v3",19)}Active jobs <b>${active}</b></button>
+    <button type="button" data-st169-scope="done" aria-pressed="${!S169.part&&S169.scope==="done"}">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8 12l3 3 5-6",19)}Completed jobs <b>${done}</b></button>
     <span class="sp"></span>
     <select data-st169-mine aria-label="Whose jobs"><option value="all"${S169.mine?"":" selected"}>My Jobs · All</option><option value="mine"${S169.mine?" selected":""}>My stations only</option></select>
-    <button type="button" class="ic" data-st169-cmd="list" aria-label="Full board list">${st169Ic("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",22)}</button>
+    <button type="button" class="ic" data-st169-cmd="list" aria-label="List view" aria-pressed="${!!S169.list}">${st169Ic("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",22)}</button>
     <button type="button" data-st169-cmd="focus" aria-pressed="${S169.focus}">${st169Ic("M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z",20)}Focus</button>
     <button type="button" class="ic" data-st169-cmd="filt" aria-pressed="${S169.filt||S169.late||S169.stuck}" aria-label="Filters">${st169Ic("M3 4h18l-7 8v7l-4 2v-9z",22)}</button></div>
   <div class="st169-toy">${(()=>{const open=andonAll().filter(x=>!x.p.fixedAt).length;return `<button type="button" data-st169-cmd="today">${st169Ic("M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",19)}Today stand-up</button><button type="button" data-st169-cmd="problems" class="${open?"hot":""}">${st169Ic("M12 3l10 18H2zM12 10v4M12 17h.01",19)}Problems <b>${open}</b></button><button type="button" data-st169-cmd="way">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3",19)}Tactile Way</button>`})()}</div>
@@ -15023,7 +14996,7 @@ function st169Html(){
   <p class="st169-sum"><b>${typed.length} job${typed.length===1?"":"s"}</b> · ${tw} ${st169Unit(tw)} · ${st169N(tf)} SFT</p>
   <div class="st169-pair">${box("todo","To do",td,td.length>0)}${box("dn","Done",dn,!td.length)}</div>`}</section>
   <div class="st169-day">${k===1?`<span>Today · <b>${made} job${made===1?"":"s"} made</b>${S169.target?` of ${S169.target}`:""} · <button type="button" data-st169-cmd="target">${S169.target?"Change target":"Set target"}</button></span>`:"<span></span>"}<button type="button" class="late" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue · ${lateN}</button></div>
-  <div class="st169-grid">${list.map(st169Card).join("")||`<p class="st169-empty">${S169.late?"No overdue jobs here.":S169.scope==="done"?"No completed jobs yet.":"No jobs here."}</p>`}</div>
+  <div class="st169-grid${S169.list?" single":""}">${list.map(st169Card).join("")||`<p class="st169-empty">${S169.late?"No overdue jobs here.":S169.scope==="done"?"No completed jobs yet.":"No jobs here."}</p>`}</div>
   <p class="st169-foot">Jobs checked ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})} IST · ${typed.length} jobs${noArea?" · "+noArea+" without recorded area":""}. A blue ring shows the current phase. Every button opens the job.</p>
   </div>`;
 }
@@ -15053,23 +15026,30 @@ function st169Start(){
   st169Back=document.createElement("button");st169Back.id="st169back";st169Back.type="button";st169Back.textContent="‹ Job Stages";st169Back.hidden=true;
   document.body.append(st169Wrap,st169Back);
   st169Back.onclick=()=>st169Show(true);
+  $("veil").addEventListener("click",e=>{
+    if(st169Wrap.hidden)return;
+    if(e.target.closest('[data-focus-open="galleryHome"]')){e.stopPropagation();close();st169Show(true);return}
+    if(e.target.closest("[data-focus-open],[data-ops148],[data-focus-size]"))st169Show(false);
+  },true);
   const ok=()=>{if(lockedBoard){toast("Use your authorised team link on this device for job management.");return false}if(!db){toast("Job records are loading. Please try again.");return false}return true};
   st169Wrap.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b||!st169Wrap.contains(b))return;
     if(b.dataset.st169Open){if(ok())st169Open(b.dataset.st169Open,b.dataset.st169At||"");return}
-    if(b.dataset.st169P!==undefined){S169.p=b.dataset.st169P;st169Y=0}
+    if(b.dataset.part170){S169.part=S169.part===b.dataset.part170?"":b.dataset.part170;S169.focus=false}
+    else if(b.dataset.st169P!==undefined){S169.p=b.dataset.st169P;st169Y=0}
     else if(b.dataset.st169Ph!==undefined)S169.ph=+b.dataset.st169Ph;
     else if(b.dataset.st169T)S169.t=b.dataset.st169T;
-    else if(b.dataset.st169Scope)S169.scope=b.dataset.st169Scope;
+    else if(b.dataset.st169Scope){S169.part="";S169.scope=b.dataset.st169Scope;}
     else{const c=b.dataset.st169Cmd;
       if(c==="stock"){if(ok())$("stockOpen").click();return}
       if(c==="new"){if(ok())$("addBtn").click();return}
       if(c==="menu"){$("moreBtn").click();return}
-      if(c==="home"||c==="list"){st169Show(false);return}
+      if(c==="list")S169.list=!S169.list;
+      if(c==="home"){Object.assign(S169,{scope:"active",ph:0,t:"All",mine:false,focus:false,late:false,stuck:false,filt:false,part:""})}
       if(c==="today"){today155();return}
       if(c==="problems"){andonListSheet();return}
       if(c==="way"){way156();return}
-      if(c==="focus")S169.focus=!S169.focus;
+      if(c==="focus"){S169.part="";S169.focus=!S169.focus;}
       if(c==="filt")S169.filt=!S169.filt;
       if(c==="late")S169.late=!S169.late;
       if(c==="stuck")S169.stuck=!S169.stuck;
@@ -15101,77 +15081,6 @@ function st169Start(){
 if(ST169)setTimeout(st169Start,0);
 
 start();
-
-(()=>{
- const params=new URLSearchParams(location.search)
- if(ST169||params.has('station')||params.has('shared')||params.has('manage')||location.hash&&!/^#(k=|job=)/.test(location.hash))return
- const origin='https://tactile-job-stages-studio.g8639113459.chatgpt.site'
- const wrap=document.createElement('section'),back=document.createElement('button')
- wrap.id='work162';wrap.setAttribute('aria-label','Job Stages')
- wrap.innerHTML='<div><strong>Job Stages</strong><small role="status">○ Loading</small><button id="stock162">Stock</button><button id="create162" aria-label="New job">+ New<span> job</span></button><button id="tools162" aria-label="Menu">☰<span> Menu</span></button></div><iframe title="Project stages and artwork" referrerpolicy="no-referrer"></iframe>'
- const logo=document.querySelector('#dashHome .plate img')?.cloneNode(false)
- if(logo){logo.removeAttribute('id');wrap.firstChild.prepend(logo)}
- back.id='back162';back.textContent='‹ Job Stages';back.hidden=true
- document.body.append(wrap,back)
- const frame=wrap.querySelector('iframe'),status=wrap.querySelector('small'),veil=document.getElementById('veil')
- const display=on=>{
-   wrap.hidden=!on;back.hidden=on;document.documentElement.classList.toggle('jobs162',on)
-   if(on)frame.contentWindow.postMessage('refreshJobs',origin)
- }
- document.documentElement.classList.add('jobs162')
- back.onclick=()=>display(true)
- let ready=false
- const notice=document.createElement('div')
- notice.hidden=true
- notice.innerHTML='<span>Stages are taking longer to load.</span><button type="button">Retry</button><button type="button">Saved jobs</button>'
- wrap.insertBefore(notice,frame)
- let retried=false
- const fallback=()=>{
-   if(ready)return
-   if(!retried&&navigator.onLine&&!document.hidden&&veil.classList.contains('hide')){
-    retried=true;const url=new URL(frame.src);url.searchParams.set('retry',Date.now())
-    frame.src=url.href;timer=setTimeout(fallback,25000);return
-   }
-   notice.hidden=false
- }
- let timer=setTimeout(fallback,25000)
- notice.querySelector('button').onclick=()=>{
-   notice.hidden=true;clearTimeout(timer)
-   const retry=new URL(frame.src);retry.searchParams.set('retry',Date.now())
-   frame.src=retry.href;timer=setTimeout(fallback,25000)
- }
- notice.lastElementChild.onclick=()=>display(false)
- const permitted=()=>{
-   if(lockedBoard){toast('Use your authorised team link on this device for job management.');return false}
-   if(!db){toast('Job records are loading. Please try again.');return false}
-   return true
- }
- document.getElementById('stock162').onclick=()=>{if(permitted())document.getElementById('stockOpen').click()}
- document.getElementById('create162').onclick=()=>{if(permitted())document.getElementById('addBtn').click()}
- document.getElementById('tools162').onclick=()=>{document.getElementById('moreBtn').click()}
- veil.addEventListener('click',e=>{if(!wrap.hidden&&e.target.closest('[data-focus-open],[data-proxy],[data-ops148],#classicBtn'))display(false)},true)
- new MutationObserver(()=>{
-   const closed=veil.classList.contains('hide')
-   wrap.inert=!closed
-   if(closed&&!wrap.hidden&&ready)frame.contentWindow.postMessage('refreshJobs',origin)
- }).observe(veil,{attributes:true,attributeFilter:['class']})
- addEventListener('message',e=>{
-   if(e.origin!==origin||e.source!==frame.contentWindow||!e.data)return
-   if(e.data.type==='jobsReady'){
-     if(/^[a-f0-9]{16}$/.test(e.data.release))document.documentElement.dataset.boardRelease=e.data.release.slice(0,8)
-     ready=true;clearTimeout(timer);notice.hidden=true;status.textContent=e.data.online?'● Connected':'○ Offline';status.style.color=e.data.online?'#176f58':'#915600'
-   }
-   if(e.data.type!=='reviewJob'||wrap.hidden||!veil.classList.contains('hide')||!permitted())return
-   const found=jobs.filter(j=>!j.deleted&&String(j.no)===e.data.no)
-   if(found.length!==1){toast('Job unavailable. Check access and refresh the records.');if(!busy)poll();return}
-   openJob(found[0]._id)
-   if(e.data.section==="approval")revealApproval166(found[0]._id)
-   else $("sheet").scrollTop=0
- })
- const url=new URL('/?workspace=1&v=49',origin)
- for(const key of ['finishProduction','productionJob'])if(params.has(key))url.searchParams.set(key,params.get(key))
- frame.src=url.href
-})()
 
 }
 </script>
@@ -15554,7 +15463,7 @@ body.gallery.focus161 #meter161{position:absolute;bottom:-25px;left:0;width:100%
 <!-- v163 · One Job Stages workspace. Only the job number and project cross the review boundary. -->
 <style>
 #work162{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column;color:#14243a;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#work162>div[hidden],#work162[hidden],#back162[hidden]{display:none!important}
+#work162>div[hidden],#st169[hidden],#back162[hidden]{display:none!important}
 #work162>div{display:flex;align-items:center;gap:8px;padding:8px max(12px,calc((100vw - 1400px)/2));border-bottom:1px solid #dfe3e9}
 #work162>div:nth-child(2){flex-wrap:wrap;font-size:14px;background:#f5f8ff}#work162 img{width:clamp(80px,12vw,128px);max-height:56px;object-fit:contain}
 #work162 strong{border-left:1px solid #dadde2;padding-left:12px;font-size:clamp(17px,2.2vw,24px);letter-spacing:-.04em;white-space:nowrap}
@@ -15673,7 +15582,7 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 .st169-day span>button[data-st169-cmd=tset]{background:var(--blue);color:#fff;border-radius:9px;padding:0 12px}
 .st169-day .late{border:0;border-radius:9px;background:var(--lateb);color:var(--late);min-height:40px;padding:0 14px;font-weight:600;white-space:nowrap}
 .st169-day .late[aria-pressed=true]{background:var(--late);color:#fff}
-.st169-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px max(14px,calc((100vw - 1400px)/2))}
+.st169-grid.single{grid-template-columns:1fr;max-width:860px;margin:auto;padding:12px}.st169-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px max(14px,calc((100vw - 1400px)/2))}
 @media(min-width:1300px){.st169-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .st169-card{display:flex;flex-direction:column;gap:8px;padding:12px 12px 16px;border:1px solid var(--line);border-radius:19px;background:#fff;box-shadow:0 2px 3px #16355309;min-width:0}
 .st169-card.st169-stopped{border-color:var(--late);box-shadow:0 0 0 2px var(--late) inset}
