@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210900">
+<meta name="tjs-build" content="202612210930">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5927,12 +5927,13 @@ function nextOf(st){return NEXT5[st]||null}
 /* v73: step label for a stage, e.g. "Production · Print"; counts per step from a {stage: n} map */
 /* v121 (Gowtham, 18 Dec): no invoice step. The last stage keeps its key "Invoiced" in the data but shows as "Done". */
 function stShow(s){return s==="Invoiced"?"Done":s}
-const ST7P={"Approval":"Client approval","Pre-production check":"Ready to make","Approved":"Approved","Print":"Make · Print","Cut":"Make · Cut","QC":"QC & Pack","Invoiced":"Done"};
+/* v174 (Gowtham, 21 Dec): one set of words, the 5 phases Design → Production → Installation → Certification → Invoice. Stored stages unchanged. */
+const ST7P={"Approval":"Production · Client approval","Pre-production check":"Production · Awaiting approval","Approved":"Production · Approved","Print":"Production · Print","Cut":"Production · Cut","QC":"Production · QC","Dispatch":"Production · Dispatch","Install":"Installation","Invoiced":"Certification"};
 function st7p(s){return ST7P[s]||s||""}
-const ST7S={"Pre-production check":"Ready to make","Approval":"Client approval","Print":"Make","Cut":"Make · Cut","QC":"QC & Pack","Invoiced":"Done"};
+const ST7S={"Pre-production check":"Approval","Approval":"Client approval","Approved":"Production","Print":"Print","Cut":"Cut","QC":"QC","Dispatch":"Dispatch","Install":"Installation","Invoiced":"Certification"};
 function st7s(s){return ST7S[s]||s||""}
 function sent154(j){return stepIx(j.stage)>1||j.stage==="Approved"}
-function stepLbl(st){const i=stepIx(st);if(i<0)return st||"No stage";const nm=STEPS[i][0];if(st==="Pre-production check")return nm;if(st==="Approval")return nm+" · Client approval";return STEPS[i][1].length>1&&st!==nm?nm+" · "+stShow(st):nm}
+function stepLbl(st){return ST7P[st]||st||"No stage"}
 function stepCounts(m){return STEPS.map(([nm,L])=>({nm,s:L[0],v:L.reduce((a,x)=>a+((m||{})[x]||0),0)}))}
 
 /* v74: folds keep the job screen short; their open/closed state survives live updates */
@@ -7671,8 +7672,8 @@ function openJob(id){
   ${printHtml(j)}`}
   ${fxProduction(j)}${fxCheckForm(j)}
   ${needPic(j)?`<div class="picneed" id="picBox"><b>QC photo required before dispatch.</b> Add a clear photo of the finished work. It also appears on the client link.<br>${canWrite?'<button type="button" id="fxProof">Add QC photo</button>':""}</div>`:""}
-  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">${next==="Invoiced"?"Mark done ✓":"Move to "+st7s(next)+" →"}</button>`:""}
-  ${canWrite?`<label>Or set the stage</label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Ready to make":"Pre-production check","Make":"Print","QC & Pack":"QC","Install":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${nm}${on&&L.length>1&&j.stage!==nm&&j.stage!==PPC?` · ${st7s(j.stage)}`:""}</button>`}).join("")}</div>`:""}
+  ${canWrite&&next&&j.stage!==PPC?`<button class="btn move" id="mv" data-to="${next}">${next==="Invoiced"?"Installed ✓ → Certification":"Move to "+st7s(next)+" →"}</button>`:""}
+  ${canWrite?`<label>Or set the step <small style="font-weight:500;color:#5f6f84">· Production = Approval to Dispatch</small></label><div class="chips">${STEPS.map(([nm,L])=>{const on=L.includes(j.stage),go={"Ready to make":"Pre-production check","Make":"Print","QC & Pack":"QC","Install":"Install"}[nm]||L[0];return `<button class="chip" data-st="${on?j.stage:go}" aria-pressed="${on}">${({"Ready to make":"Approval","Make":"Print / Cut","QC & Pack":"QC","Install":"Installation"})[nm]||nm}</button>`}).join("")}</div>`:""}
   <p class="msg" id="eMsg"></p>
   ${fold("ai",aiSumm(j),aiHtml(j))}
   <details class="fold" data-fold="edit" ${FOLD.edit?"open":""}><summary>Edit details</summary>
@@ -15090,6 +15091,7 @@ function st169Start(){
     row.innerHTML=p?'<span>⚠ Stopped · '+esc(andonLabel(p.reason))+(p.by?' · '+esc(p.by):'')+'</span><button type="button" data-an-fix="'+esc(j._id)+'">✓ Mark fixed</button>'
                    :'<span>Something wrong with this job?</span><button type="button" data-an="'+esc(j._id)+'">⚠ Problem · stop the job</button>';
     if(p)row.classList.add("on");bar.after(row);
+    const ph=document.createElement("div");ph.className="st169-sheetph";ph.innerHTML=st169Steps(j);bar.after(ph);
   }).observe(SH,{childList:true});
   const V=$("veil");if(V)new MutationObserver(()=>{const shut=V.classList.contains("hide");st169Wrap.inert=!shut;if(shut)st169Later()}).observe(V,{attributes:true,attributeFilter:["class"]});
   addEventListener("online",st169Later);addEventListener("offline",st169Later);
@@ -15607,6 +15609,27 @@ html.st169 #veil{z-index:10010!important}html.st169 #who{z-index:10015!important
 .st169-toy button b{font-weight:750;color:var(--ink)}
 .st169-toy button.hot{border-color:#f0c4c4;background:var(--lateb);color:var(--late)}.st169-toy button.hot b{color:var(--late)}
 .st169-b.st169-bstop{background:var(--lateb);color:var(--late)!important;border:1.5px solid #f0c4c4}
+#sheet .st169-sheetph{margin:12px 16px 0;padding:10px 6px 8px;border:1px solid #dbe3ec;border-radius:14px;background:#fff;font-family:Inter,-apple-system,system-ui,sans-serif}
+#sheet .st169-sheetph .st169-steps{margin:0;display:grid!important;grid-template-columns:repeat(5,1fr)}
+#sheet .st169-sheetph .st169-step{display:flex!important;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:11.5px;color:#5f6f84}
+#sheet .st169-sheetph .st169-step::before{content:"";position:absolute;top:12px;right:50%;width:100%;height:3px;background:#d3d8df;display:block}
+#sheet .st169-sheetph .st169-step:first-child::before{display:none}
+#sheet .st169-sheetph .st169-step.done::before,#sheet .st169-sheetph .st169-step.now::before{background:#0066ff}
+#sheet .st169-sheetph .st169-step i{display:grid!important;place-items:center;position:relative;z-index:1;width:26px;height:26px;border-radius:50%;border:2px solid #c9ccd2;background:#fff;box-sizing:border-box;font-style:normal}
+#sheet .st169-sheetph .st169-step.done i{background:#0066ff!important;border-color:#0066ff!important}
+#sheet .st169-sheetph .st169-step.done i::after{content:"";display:block;width:10px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+#sheet .st169-sheetph .st169-step.now i{border:3px solid #0066ff!important}
+#sheet .st169-sheetph .st169-step.now i::after{content:"";display:block;width:11px;height:11px;border-radius:50%;background:#0066ff}
+#sheet .st169-sheetph .st169-step.now{color:#0066ff;font-weight:700}
+/* v174 pop-up in the design system: one blue main action, soft second actions, navy for a chosen chip */
+html.st169 #sheet .btn{background:#0066ff!important;color:#fff!important;border:0!important;border-radius:12px!important;min-height:48px;font-weight:650}
+html.st169 #sheet .btn.ghost{background:#eff4fc!important;color:#154f9c!important;min-height:40px}
+html.st169 #sheet .btn.ghost.delb{background:#fff!important;color:#b42318!important;border:1px solid #f0c4c4!important}
+html.st169 #sheet .btn:disabled,html.st169 #sheet .btn[disabled]{background:#e1e6ec!important;color:#5f6f84!important}
+html.st169 #sheet #apQuick{min-height:54px;font-size:17px}
+html.st169 #sheet #opCompare{min-height:36px;font-size:14px;padding:0 12px}
+html.st169 #sheet .chip,html.st169 #sheet [data-mt]{border:1px solid #dbe3ec!important;background:#fff!important;color:#142239!important;border-radius:999px!important}
+html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pressed=true]{background:#154f9c!important;border-color:#154f9c!important;color:#fff!important}
 #sheet .st169-an{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 16px 0;padding:8px 8px 8px 14px;border:1px solid #f0c4c4;border-radius:12px;background:#fff;color:#5f6f84;font:600 14px/1.3 Inter,-apple-system,system-ui,sans-serif}
 #sheet .st169-an button{min-height:40px;padding:0 14px;border:1.5px solid #f0c4c4;border-radius:10px;background:#ffedef;color:#b42318;font:650 14px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #sheet .st169-an.on{background:#ffedef;color:#b42318;border-color:#b42318}
