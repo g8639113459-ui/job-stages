@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210810">
+<meta name="tjs-build" content="202612210900">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -14963,14 +14963,15 @@ function st169Card(j){
   const meta=[esc(word),pend,lateBy?`<b>${lateBy}d overdue</b>`:""].filter(Boolean).join(" · ");
   const id=esc(j._id),can=canWrite!==false;
   let act;
-  if(ph===5||!can)act=`<button type="button" class="st169-b soft wide" data-st169-open="${id}">View job →</button>`;
+  if(ph<5&&andonOpen(j))act=`<button type="button" class="st169-b wide st169-bstop" data-st169-open="${id}">⚠ Stopped · ${esc(andonLabel(andonOpen(j).reason))} →</button>`;
+  else if(ph===5||!can)act=`<button type="button" class="st169-b soft wide" data-st169-open="${id}">View job →</button>`;
   else if(j.stage===PPC||j.stage==="Approval")act=`<button type="button" class="st169-b wide" data-st169-open="${id}" data-st169-at="approval">Approve →</button>`;
   else if(["Print","Cut"].includes(j.stage))act=`<button type="button" class="st169-b wide" data-st169-open="${id}"${matNeed?' data-st169-at="mat"':""}>Next →</button>`;
   else act=`<button type="button" class="st169-b wide" data-st169-open="${id}">Next →</button>`;
-  return `<article class="st169-card${andonOpen(j)?" stop":""}" data-st169-id="${id}">${st169Cover(j)}
+  return `<article class="st169-card${andonOpen(j)?" st169-stopped":""}" data-st169-id="${id}">${st169Cover(j)}
   <h3><button type="button" data-st169-open="${id}">${esc(st169Title(j))} <span aria-hidden="true">›</span></button></h3>
   <p class="st169-chips">#${esc(j.no)} · ${lab} <span>${w} ${jtype(j)==="Graphics"?(w===1?"wall":"walls"):(w===1?"pc":"pcs")}</span><span>${st169N(sft)} SFT</span></p>
-  <p class="st169-who">${esc(j.owner||OWNER[j.stage]||"Team")}${matNeed?`<em>Material record needed</em>`:""}${andonOpen(j)?`<em class="stop">Stopped · problem raised</em>`:""}</p>
+  <p class="st169-who">${esc(j.owner||OWNER[j.stage]||"Team")}${matNeed?`<em>Material record needed</em>`:""}${andonOpen(j)?`<em class="st169-stopnote">Stopped · problem raised</em>`:""}</p>
   <p class="st169-meta">${meta}</p>${st169Steps(j)}${act}</article>`;
 }
 function st169Html(){
@@ -15013,6 +15014,7 @@ function st169Html(){
     <button type="button" class="ic" data-st169-cmd="list" aria-label="Full board list">${st169Ic("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",22)}</button>
     <button type="button" data-st169-cmd="focus" aria-pressed="${S169.focus}">${st169Ic("M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z",20)}Focus</button>
     <button type="button" class="ic" data-st169-cmd="filt" aria-pressed="${S169.filt||S169.late||S169.stuck}" aria-label="Filters">${st169Ic("M3 4h18l-7 8v7l-4 2v-9z",22)}</button></div>
+  <div class="st169-toy">${(()=>{const open=andonAll().filter(x=>!x.p.fixedAt).length;return `<button type="button" data-st169-cmd="today">${st169Ic("M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",19)}Today stand-up</button><button type="button" data-st169-cmd="problems" class="${open?"hot":""}">${st169Ic("M12 3l10 18H2zM12 10v4M12 17h.01",19)}Problems <b>${open}</b></button><button type="button" data-st169-cmd="way">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3",19)}Tactile Way</button>`})()}</div>
   ${S169.filt?`<div class="st169-filt"><button type="button" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue only</button><button type="button" data-st169-cmd="stuck" aria-pressed="${S169.stuck}">Stuck or stopped only</button></div>`:""}
   <div class="st169-phs" role="group" aria-label="Phase">${P169.map((_,i)=>tab(i)).join("")}</div>
   <section class="st169-panel"><div class="st169-ph-h"><b>${P169[k][0]} progress</b><button type="button" data-st169-cmd="hide">${S169.hide?"Show ˅":"Hide ˄"}</button></div>
@@ -15063,6 +15065,9 @@ function st169Start(){
       if(c==="new"){if(ok())$("addBtn").click();return}
       if(c==="menu"){$("moreBtn").click();return}
       if(c==="home"||c==="list"){st169Show(false);return}
+      if(c==="today"){today155();return}
+      if(c==="problems"){andonListSheet();return}
+      if(c==="way"){way156();return}
       if(c==="focus")S169.focus=!S169.focus;
       if(c==="filt")S169.filt=!S169.filt;
       if(c==="late")S169.late=!S169.late;
@@ -15076,6 +15081,16 @@ function st169Start(){
   st169Wrap.addEventListener("change",e=>{if(e.target.matches("[data-st169-mine]")){S169.mine=e.target.value==="mine";if(S169.mine&&!myStages().length)toast("Choose your stations in Menu › My stations first.");st169Save();st169Render()}});
   st169Wrap.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-st169-target]")){e.preventDefault();st169Wrap.querySelector('[data-st169-cmd="tset"]')?.click()}});
   const L=$("list");if(L)new MutationObserver(st169Later).observe(L,{childList:true});
+  /* Andon in the pop-up: one row under the header to stop the job (Problem) or clear it (Mark fixed). Uses the v153 handlers. */
+  const SH=$("sheet");if(SH)new MutationObserver(()=>{
+    if(!document.documentElement.classList.contains("st169")||!openId||SH.querySelector(".st169-an"))return;
+    const j=jobs.find(x=>x._id===openId);if(!j||canWrite===false||siteDone(j))return;
+    const bar=SH.querySelector(".gj-bar");if(!bar)return;
+    const p=andonOpen(j),row=document.createElement("div");row.className="st169-an";
+    row.innerHTML=p?'<span>⚠ Stopped · '+esc(andonLabel(p.reason))+(p.by?' · '+esc(p.by):'')+'</span><button type="button" data-an-fix="'+esc(j._id)+'">✓ Mark fixed</button>'
+                   :'<span>Something wrong with this job?</span><button type="button" data-an="'+esc(j._id)+'">⚠ Problem · stop the job</button>';
+    if(p)row.classList.add("on");bar.after(row);
+  }).observe(SH,{childList:true});
   const V=$("veil");if(V)new MutationObserver(()=>{const shut=V.classList.contains("hide");st169Wrap.inert=!shut;if(shut)st169Later()}).observe(V,{attributes:true,attributeFilter:["class"]});
   addEventListener("online",st169Later);addEventListener("offline",st169Later);
   setInterval(()=>{if(!document.hidden)st169Later()},60000);
@@ -15587,6 +15602,15 @@ html.st169 #veil{z-index:10010!important}html.st169 #who{z-index:10015!important
 .st169-bar select{background:var(--soft);color:var(--softk);border-radius:11px;padding:0 12px;font-weight:600;font-size:15px;font-family:inherit;-webkit-appearance:menulist}
 .st169-bar>button.ic,.st169-bar>button[data-st169-cmd=focus]{background:var(--soft);color:var(--softk);border-radius:11px;padding:0 11px}
 .st169-bar>button[aria-pressed=true].ic,.st169-bar>button[aria-pressed=true][data-st169-cmd=focus]{background:var(--blue);color:#fff}
+.st169-toy{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(14px,calc((100vw - 1400px)/2)) 10px}
+.st169-toy button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#2d4260;font-weight:600}
+.st169-toy button b{font-weight:750;color:var(--ink)}
+.st169-toy button.hot{border-color:#f0c4c4;background:var(--lateb);color:var(--late)}.st169-toy button.hot b{color:var(--late)}
+.st169-b.st169-bstop{background:var(--lateb);color:var(--late)!important;border:1.5px solid #f0c4c4}
+#sheet .st169-an{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 16px 0;padding:8px 8px 8px 14px;border:1px solid #f0c4c4;border-radius:12px;background:#fff;color:#5f6f84;font:600 14px/1.3 Inter,-apple-system,system-ui,sans-serif}
+#sheet .st169-an button{min-height:40px;padding:0 14px;border:1.5px solid #f0c4c4;border-radius:10px;background:#ffedef;color:#b42318;font:650 14px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#sheet .st169-an.on{background:#ffedef;color:#b42318;border-color:#b42318}
+#sheet .st169-an.on button{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
 .st169-filt{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(14px,calc((100vw - 1400px)/2)) 8px}
 .st169-filt button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:600}
 .st169-filt button[aria-pressed=true]{background:var(--softk);border-color:var(--softk);color:#fff}
@@ -15629,7 +15653,7 @@ html.st169 #veil{z-index:10010!important}html.st169 #who{z-index:10015!important
 .st169-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px max(14px,calc((100vw - 1400px)/2))}
 @media(min-width:1300px){.st169-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .st169-card{display:flex;flex-direction:column;gap:8px;padding:12px 12px 16px;border:1px solid var(--line);border-radius:19px;background:#fff;box-shadow:0 2px 3px #16355309;min-width:0}
-.st169-card.stop{border-color:var(--late);box-shadow:0 0 0 2px var(--late) inset}
+.st169-card.st169-stopped{border-color:var(--late);box-shadow:0 0 0 2px var(--late) inset}
 .st169-pic{display:block;width:100%;height:clamp(160px,19vw,230px);border:0;border-radius:14px;background:#f3f5f9;padding:0;overflow:hidden}
 .st169-pic img{width:100%;height:100%;object-fit:contain;display:block}
 .st169-card h3{margin:4px 4px 0;font-size:clamp(19px,2.1vw,23px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
@@ -15640,7 +15664,7 @@ html.st169 #veil{z-index:10010!important}html.st169 #who{z-index:10015!important
 .st169-chips span{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border-radius:8px;background:var(--chip);color:var(--softk);font-weight:700}
 .st169-who{margin:2px 4px 0;font-weight:650;font-size:15px}
 .st169-who em{display:block;font-style:normal;color:var(--todo);font-weight:700}
-.st169-who em.stop{color:var(--late)}
+.st169-who em.st169-stopnote{color:var(--late)}
 .st169-meta{margin:0 4px;font-size:13px;color:#5f6f84}.st169-meta b{color:var(--late);font-weight:650}
 .st169-steps{display:grid;grid-template-columns:repeat(5,1fr);margin:6px 0 4px}
 .st169-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#5f6f84;min-width:0;text-align:center}
@@ -15661,6 +15685,8 @@ html.st169 #veil{z-index:10010!important}html.st169 #who{z-index:10015!important
 .st169-empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
 .st169-foot{margin:0;padding:6px max(14px,calc((100vw - 1400px)/2)) 90px;color:var(--mut);font-size:13px}
 @media(max-width:760px){
+ .st169-bar,.st169-toy{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .st169-bar>*,.st169-toy>*{flex:none}
  .st169-top{gap:5px;padding:6px 8px}.st169-top strong{padding-left:6px;font-size:16px}.st169-live{font-size:0}.st169-live::first-letter{font-size:12px}
  .st169-top button{padding:0 9px;font-size:14px}.st169-top button span{display:none}.st169-logo img{width:70px}
  .st169-cos button{padding:10px 14px 14px;min-height:56px}.st169-cos .co-logo,.st169-cos .co-logo img{height:34px}.st169-cos .co-logo img{max-width:120px}
