@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612211100">
+<meta name="tjs-build" content="202612211110">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -15145,7 +15145,7 @@ function st177TvHtml(){
   </div>
   <div class="st177-phs">${ph.map((p,i)=>`<div class="st177-ph"><small>${i+1}</small><b>${p.c}</b><span>${esc(p.n)}</span></div>`).join("")}</div>
   <div class="st177-low">
-   <div class="st177-attn"><h3>Needs attention</h3>${attn.length?attn.map(a=>`<div class="st177-a ${a.k}"><b>#${esc(a.j.no)}</b><span>${esc(st169Title(a.j))}<small>${esc(projOf(a.j)||"")}</small></span><em>${esc(a.w)}</em></div>`).join(""):`<p class="st177-calm">Nothing stopped or late. Well done, team.</p>`}</div>
+   <div class="st177-attn"><h3>Needs attention</h3>${attn.length?attn.map(a=>`<div class="st177-a ${a.k}">${art151(a.j)}<b>#${esc(a.j.no)}</b><span>${esc(st169Title(a.j))}<small>${esc(projOf(a.j)||"")}</small></span><em>${esc(a.w)}</em></div>`).join(""):`<p class="st177-calm">Nothing stopped or late. Well done, team.</p>`}</div>
    <div class="st177-star"><h3>★ Star of the week</h3>${star?`<div class="st177-who"><b>${esc(star.who)}</b><em>${star.n} pts</em></div><ol start="2">${L.slice(1,5).map(r=>`<li><span>${esc(r.who)}</span><b>${r.n}</b></li>`).join("")}</ol>`:`<p class="st177-calm">Points start with the first move of the week.</p>`}<p class="st177-how">Move jobs on time · raise problems · share ideas</p></div>
   </div>`;
 }
@@ -15790,8 +15790,12 @@ html.st177on,html.st177on body{overflow:hidden!important}
 .st177-low{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(8px,1.2vw,18px);flex:1;min-height:0}
 .st177-low h3{margin:0 0 10px;font-size:clamp(16px,1.6vw,24px);font-weight:750}
 .st177-attn,.st177-star{background:#ffffff0d;border-radius:18px;padding:clamp(12px,1.4vw,20px);min-width:0}
-.st177-a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff1a;font-size:clamp(14px,1.4vw,20px)}
+.st177-a{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff1a;font-size:clamp(14px,1.4vw,20px)}
 .st177-a b{font-variant-numeric:tabular-nums}
+/* v179 Factory TV: the artwork image on every Needs attention row (Gowtham, 21 Dec: "I can't identify anything without images") */
+.st177-a>.art151{width:clamp(72px,7.5vw,104px);height:clamp(54px,5.6vw,78px);border-radius:10px;border:0;background:#ffffff;margin:0}
+.st177-a>.art151 img{object-fit:contain}
+.st177-a>.art151.miss151{background:#ffffff14;border:1px dashed #ffc58a80;color:#ffc58a;font-size:12px;line-height:1.2;white-space:normal;text-align:center;padding:4px;box-sizing:border-box}
 .st177-a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}.st177-a span small{color:#b9c6da;font-weight:500;margin-left:8px}
 .st177-a em{font-style:normal;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap}
 .st177-a.stop em{background:#b42318}.st177-a.late em{background:#ffffff1f;color:#ffc58a}
