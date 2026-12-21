@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210720">
+<meta name="tjs-build" content="202612210745">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5637,7 +5637,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 @media(min-width:660px){#private153 section{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){#private153 form{grid-template-columns:minmax(0,1fr)}}
 </style></head>
-<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>if(!location.hash&&!/[?&](station|shared|manage)=/.test(location.search))document.documentElement.classList.add('jobs162')</script><script>if(/[?&]manage=/.test(location.search)&&!/[?&](station|shared)=/.test(location.search))document.documentElement.classList.add('st169')</script>
+<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>/* v171: one app. The ChatGPT Studio layer is retired; the board's own Job Stages screen (st169) is the team view. */</script><script>if(!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=)/.test(location.hash)))document.documentElement.classList.add('st169')</script>
 
 
 
@@ -7337,7 +7337,7 @@ function guideSheet(){show(`<button class="x" aria-label="Close">×</button><div
   $("gGo").onclick=()=>{close();if(!myKey())myName().then(()=>gameTick())};$("gScore").onclick=()=>scoreSheet()}
 $("scoreBtn").addEventListener("click",()=>scoreSheet());
 $("helpBtn").addEventListener("click",guideSheet);
-try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if(!document.documentElement.classList.contains("jobs162")&&$("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
+try{if(!localStorage.getItem("tjs_guide"))setTimeout(()=>{if(!document.documentElement.classList.contains("jobs162")&&!document.documentElement.classList.contains("st169")&&$("veil").classList.contains("hide"))guideSheet()},900)}catch(e){}
 
 /* ---------- photo proof, delay reasons, my work, owner report, TV mode ---------- */
 const PROOF=[];/* v119: QC photo not required (Gowtham, 18 Dec) */
@@ -14894,7 +14894,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    Draws the client / phase / card screen from the board's own jobs (no second app, no iframe).
    Every card button opens the job pop-up: Approve opens it at Approval, Material used at Material,
    Next and the card at the top. Nothing on a card writes by itself. Team link (no ?manage) is unchanged. */
-const ST169=/[?&]manage=/.test(location.search)&&!/[?&](station|shared)=/.test(location.search);
+const ST169=!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=)/.test(location.hash));
 const P169=[["Design","M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"],["Production","M3 21V10l5 3V10l5 3V5h3l1 6h4v10H3zM7 17h2M12 17h2M17 17h1"],["Installation","M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"],["Certification","M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM9.5 9l1.7 1.7L14.5 7.5M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"],["Invoice","M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M10 15h3"]];
 const S169={p:"",t:"Graphics",ph:1,scope:"active",mine:false,focus:false,late:false,stuck:false,hide:false,filt:false,target:0};
 try{Object.assign(S169,JSON.parse(localStorage.getItem("st169")||"{}"))}catch(e){}
@@ -15087,7 +15087,7 @@ start();
 
 (()=>{
  const params=new URLSearchParams(location.search)
- if(params.has('station')||params.has('shared')||params.has('manage')||location.hash&&!/^#(k=|job=)/.test(location.hash))return
+ if(ST169||params.has('station')||params.has('shared')||params.has('manage')||location.hash&&!/^#(k=|job=)/.test(location.hash))return
  const origin='https://tactile-job-stages-studio.g8639113459.chatgpt.site'
  const wrap=document.createElement('section'),back=document.createElement('button')
  wrap.id='work162';wrap.setAttribute('aria-label','Job Stages')
