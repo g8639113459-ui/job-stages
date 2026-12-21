@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210745">
+<meta name="tjs-build" content="202612210810">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -14965,7 +14965,7 @@ function st169Card(j){
   let act;
   if(ph===5||!can)act=`<button type="button" class="st169-b soft wide" data-st169-open="${id}">View job →</button>`;
   else if(j.stage===PPC||j.stage==="Approval")act=`<button type="button" class="st169-b wide" data-st169-open="${id}" data-st169-at="approval">Approve →</button>`;
-  else if(["Print","Cut"].includes(j.stage))act=`<div class="st169-two">${matNeed?`<button type="button" class="st169-b soft" data-st169-open="${id}" data-st169-at="mat">${st169Ic("M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",19)} Material used</button>`:`<button type="button" class="st169-b saved" data-st169-open="${id}" data-st169-at="mat">✓ Material saved</button>`}<button type="button" class="st169-b" data-st169-open="${id}">Next →</button></div>`;
+  else if(["Print","Cut"].includes(j.stage))act=`<button type="button" class="st169-b wide" data-st169-open="${id}"${matNeed?' data-st169-at="mat"':""}>Next →</button>`;
   else act=`<button type="button" class="st169-b wide" data-st169-open="${id}">Next →</button>`;
   return `<article class="st169-card${andonOpen(j)?" stop":""}" data-st169-id="${id}">${st169Cover(j)}
   <h3><button type="button" data-st169-open="${id}">${esc(st169Title(j))} <span aria-hidden="true">›</span></button></h3>
