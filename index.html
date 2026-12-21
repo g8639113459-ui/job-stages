@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612211120">
+<meta name="tjs-build" content="202612211130">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -14945,7 +14945,8 @@ function st169Card(j){
   else act=`<button type="button" class="st169-b wide" data-st169-open="${id}">Next →</button>`;
   return `<article class="st169-card${andonOpen(j)?" st169-stopped":""}" data-st169-id="${id}">${st169Cover(j)}
   <h3><button type="button" data-st169-open="${id}">${esc(st169Title(j))} <span aria-hidden="true">›</span></button></h3>
-  <p class="st169-chips">#${esc(j.no)} · ${lab} <span>${w} ${st169Unit(w,jtype(j))}</span><span>${st169N(sft)} SFT</span></p>
+  <p class="st169-chips">#${esc(j.no)} · ${lab}</p>
+  <div class="n181w">${jtype(j)==="Graphics"?"":`<div class="n181 q"><b>${w}</b><small>${st169Unit(w,jtype(j))}</small></div>`}<div class="n181 s"><b>${st169N(sft)}</b><small>SFT</small></div></div>
   <p class="st169-who">${esc(j.owner||OWNER[j.stage]||"Team")}${matNeed?`<em>Material record needed</em>`:""}${andonOpen(j)?`<em class="st169-stopnote">Stopped · problem raised</em>`:""}</p>
   <p class="st169-meta">${meta}</p>${st169Steps(j)}${act}</article>`;
 }
@@ -15692,6 +15693,14 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 .st169-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 4px;color:#5f6f84;font-size:14px}
 .st169-chips b.ok{color:var(--done);font-weight:650}
 .st169-chips span{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border-radius:8px;background:var(--chip);color:var(--softk);font-weight:700}
+/* v181 (Gowtham, 21 Dec: option 1 of 5): quantity and SFT as two big number tiles; graphics jobs are always one wall, so they show the SFT tile only */
+.n181w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 4px 0}
+.n181{display:flex;flex-direction:column;min-width:0;padding:8px 12px;border-radius:12px;background:#eff4fc}
+.n181 b{font-size:26px;font-weight:800;line-height:1.1;color:#154f9c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.n181 small{font-size:13px;font-weight:600;color:#50647d}
+.n181.s{background:#132843}.n181.s b{color:#ffffff}.n181.s small{color:#b9c6da}
+#st169[data-size=small] .n181{padding:6px 8px}#st169[data-size=small] .n181 b{font-size:19px}#st169[data-size=small] .n181 small{font-size:11.5px}
+#st169[data-size=medium] .n181 b{font-size:22px}
 .st169-who{margin:2px 4px 0;font-weight:650;font-size:15px}
 .st169-who em{display:block;font-style:normal;color:var(--todo);font-weight:700}
 .st169-who em.st169-stopnote{color:var(--late)}
