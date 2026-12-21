@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210600">
+<meta name="tjs-build" content="202612210700">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5637,7 +5637,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 @media(min-width:660px){#private153 section{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){#private153 form{grid-template-columns:minmax(0,1fr)}}
 </style></head>
-<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>if(!location.hash&&!/[?&](station|shared|manage)=/.test(location.search))document.documentElement.classList.add('jobs162')</script>
+<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>if(!location.hash&&!/[?&](station|shared|manage)=/.test(location.search))document.documentElement.classList.add('jobs162')</script><script>if(/[?&]manage=/.test(location.search)&&!/[?&](station|shared)=/.test(location.search))document.documentElement.classList.add('st169')</script>
 
 
 
@@ -13955,7 +13955,7 @@ if(CLEAN){
 function galleryRail(j,fresh){
  const rail=$("gRail");
  if(!rail||!window.matchMedia||!rail.querySelector)return;
- if(gProgressOn()||empView!==1||!window.matchMedia("(min-width:760px)").matches){changedHTML(rail,"");return}
+ if(document.documentElement.classList.contains("st169")||gProgressOn()||empView!==1||!window.matchMedia("(min-width:760px)").matches){changedHTML(rail,"");return}
  const project=projOf(j),byId=new Map(jobs.filter(x=>!x.deleted&&projOf(x)===project).map(x=>[String(x._id),x]));
  const cards=new Map([...$("list").querySelectorAll(".sg-job[data-id]")].map(c=>[c.dataset.id,c]));
  const ids=focusBoard.sgReviewIds().filter(id=>byId.has(id)&&cards.has(id));
@@ -14888,6 +14888,201 @@ document.addEventListener("click",e=>{
 /* picking a stop reason after the idea chip puts the button back */
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-an-r]");if(!t)return;const s=$("anSend");if(s){s.textContent="Send · stop the job";s.classList.remove("t156idea")}document.querySelectorAll("[data-t156-ir]").forEach(b=>b.setAttribute("aria-pressed","false"))},true);
 
+
+/* ===== v169 Job Stages screen for ?manage=1 (Gowtham, 21 Dec 6 AM: "update ?manage=1 as per ?v=67";
+   "when you press Approve, the thing is to pop up").
+   Draws the client / phase / card screen from the board's own jobs (no second app, no iframe).
+   Every card button opens the job pop-up: Approve opens it at Approval, Material used at Material,
+   Next and the card at the top. Nothing on a card writes by itself. Team link (no ?manage) is unchanged. */
+const ST169=/[?&]manage=/.test(location.search)&&!/[?&](station|shared)=/.test(location.search);
+const P169=[["Design","M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"],["Production","M3 21V10l5 3V10l5 3V5h3l1 6h4v10H3zM7 17h2M12 17h2M17 17h1"],["Installation","M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"],["Certification","M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM9.5 9l1.7 1.7L14.5 7.5M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"],["Invoice","M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M10 15h3"]];
+const S169={p:"",t:"Graphics",ph:1,scope:"active",mine:false,focus:false,late:false,stuck:false,hide:false,filt:false,target:0};
+try{Object.assign(S169,JSON.parse(localStorage.getItem("st169")||"{}"))}catch(e){}
+function st169Save(){try{localStorage.setItem("st169",JSON.stringify(S169))}catch(e){}}
+function st169Ic(d,n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
+const ST169_PROD=["Approval","Pre-production check","Approved","Print","Cut","QC","Dispatch"];
+function st169Art(j){return !!(j.art||j.pdf||galleryCurrent(j).length)}
+function st169Ph(j){
+  if(j.stage==="Design")return 0;
+  if(ST169_PROD.includes(j.stage))return 1;
+  if(j.stage==="Install")return 2;
+  if(j.stage==="Invoiced"||j.signoff){const c=closeOf(j);return !c.inst?2:!c.cert?3:!c.inv?4:5}
+  return 0;
+}
+function st169DesignDone(j){return j.stage==="Design"&&st169Art(j)}
+function st169Walls(j){return jtype(j)==="Graphics"?1:Math.max(1,+pieces(j)||0)}
+function st169N(x){return (Math.round((+x||0)*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})}
+function st169Unit(n){const t=S169.t;const w=t==="Graphics"?"wall":t==="Frames"?"frame":"pc";return w+(n===1?"":"s")}
+function st169Title(j){
+  const raw=String(j.floor||"").replace(/_/g," ").replace(/\s+/g," ").trim();
+  const m=/^(?:floor\s*)?(\d+)\s*(?:f\b)?\s*[,·-]?\s*(g\s*\d+)?/i.exec(raw);
+  if(raw&&m&&/floor|^\d/i.test(raw))return "Floor "+m[1]+(m[2]?" · "+m[2].replace(/\s+/g,"").toUpperCase():"");
+  return raw||galleryLocation(j)||String(j.client||"").split(",")[0].trim()||projOf(j)||("Job "+j.no);
+}
+function st169Label(j){
+  const s=j.stage;
+  if(s==="Approval"||s===PPC)return "Awaiting approval";
+  if(s==="Install")return "Installation";
+  if(s==="Invoiced"){const ph=st169Ph(j);return ph===5?"Completed":P169[ph][0]}
+  return s||"No stage";
+}
+function st169Projects(){
+  const live=jobs.filter(j=>!j.deleted&&projOf(j)&&projOf(j)!=="No project");
+  const n={};live.forEach(j=>{const p=projOf(j);n[p]=(n[p]||0)+(st169Ph(j)<5?1:0)});
+  return Object.keys(n).filter(p=>n[p]>0).sort((a,b)=>n[b]-n[a]||a.localeCompare(b));
+}
+function st169Pool(){
+  const P=st169Projects();if(!P.includes(S169.p))S169.p=P[0]||"";
+  return jobs.filter(j=>!j.deleted&&projOf(j)===S169.p);
+}
+function st169Types(pool){
+  const have=new Set(pool.map(jtype)),out=["All"];
+  ["Graphics","Frames","Signage","Frosting","Other"].forEach(t=>{if(have.has(t)||["Graphics","Frames","Signage","Other"].includes(t))out.push(t)});
+  return out;
+}
+function st169Late(j){const d=j.due;return !!(d&&pd(d)&&days(d,today())>0&&st169Ph(j)<5)}
+function st169Cover(j){
+  const pics=galleryCurrent(j);let id=pics.length?pics[pics.length-1].id:"";
+  if(!id){try{const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);id=a?a.id:""}catch(e){}}
+  return `<button type="button" class="st169-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}">${id?`<img src="${esc(imgUrl(id,700))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</button>`;
+}
+function st169Steps(j){
+  const ph=st169Ph(j),dd=st169DesignDone(j);
+  return `<div class="st169-steps" aria-label="${ph===5?"All phases done":"Phase "+(ph+1)+" of 5: "+P169[ph][0]}">`+P169.map(([n],i)=>{
+    const cls=ph===5||i<ph||(dd&&i===0)?"done":(i===ph&&!dd?"now":"");
+    return `<span class="st169-step ${cls}"><i></i>${n}</span>`}).join("")+`</div>`;
+}
+function st169Card(j){
+  const ph=st169Ph(j),sel=S169.ph,dd=st169DesignDone(j),w=st169Walls(j),sft=jobSft(j),t=today();
+  const past=ph>sel||(sel===0&&dd);
+  const lab=past?`<b class="ok">${P169[sel][0]} 100%</b>`:dd?`<b class="ok">Design 100%</b>`:esc(st169Label(j));
+  const matNeed=["Print","Cut"].includes(j.stage)&&!matDone(j,j.stage);
+  const pend=j.stageAt&&pd(j.stageAt)?(j.stageAt===t?"Today":(wdays(j.stageAt,t)||0)+"d pending"):"";
+  const lateBy=st169Late(j)?days(j.due,t):0;
+  const word=ph===5?"Completed":dd?"Awaiting production":P169[ph][0];
+  const meta=[esc(word),pend,lateBy?`<b>${lateBy}d overdue</b>`:""].filter(Boolean).join(" · ");
+  const id=esc(j._id),can=canWrite!==false;
+  let act;
+  if(ph===5||!can)act=`<button type="button" class="st169-b soft wide" data-st169-open="${id}">View job →</button>`;
+  else if(j.stage===PPC||j.stage==="Approval")act=`<button type="button" class="st169-b wide" data-st169-open="${id}" data-st169-at="approval">Approve →</button>`;
+  else if(["Print","Cut"].includes(j.stage))act=`<div class="st169-two">${matNeed?`<button type="button" class="st169-b soft" data-st169-open="${id}" data-st169-at="mat">${st169Ic("M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",19)} Material used</button>`:`<button type="button" class="st169-b saved" data-st169-open="${id}" data-st169-at="mat">✓ Material saved</button>`}<button type="button" class="st169-b" data-st169-open="${id}">Next →</button></div>`;
+  else act=`<button type="button" class="st169-b wide" data-st169-open="${id}">Next →</button>`;
+  return `<article class="st169-card${andonOpen(j)?" stop":""}" data-st169-id="${id}">${st169Cover(j)}
+  <h3><button type="button" data-st169-open="${id}">${esc(st169Title(j))} <span aria-hidden="true">›</span></button></h3>
+  <p class="st169-chips">#${esc(j.no)} · ${lab} <span>${w} ${jtype(j)==="Graphics"?(w===1?"wall":"walls"):(w===1?"pc":"pcs")}</span><span>${st169N(sft)} SFT</span></p>
+  <p class="st169-who">${esc(j.owner||OWNER[j.stage]||"Team")}${matNeed?`<em>Material record needed</em>`:""}${andonOpen(j)?`<em class="stop">Stopped · problem raised</em>`:""}</p>
+  <p class="st169-meta">${meta}</p>${st169Steps(j)}${act}</article>`;
+}
+function st169Html(){
+  const pool=st169Pool(),types=st169Types(pool);if(!types.includes(S169.t))S169.t="All";
+  const typed=pool.filter(j=>S169.t==="All"||jtype(j)===S169.t);
+  const active=pool.filter(j=>st169Ph(j)<5).length,done=pool.length-active;
+  const W=L=>L.reduce((s,j)=>s+st169Walls(j),0),F=L=>L.reduce((s,j)=>s+(+jobSft(j)||0),0);
+  const tab=(i)=>{const [n,d]=P169[i];let v,lbl;
+    if(i===0){v=W(typed.filter(j=>st169Ph(j)===0&&!st169DesignDone(j)));lbl="left"}
+    else if(i===1){v=W(typed.filter(j=>st169Ph(j)===1));lbl="left"}
+    else if(i===2){v=W(typed.filter(j=>st169Ph(j)>=3));lbl="done"}
+    else{v=W(typed.filter(j=>st169Ph(j)===i))}
+    return `<button type="button" class="st169-ph" data-st169-ph="${i}" aria-pressed="${S169.ph===i}">${st169Ic(d,26)}<span><b>${n}</b><small>${v} ${st169Unit(v)}${lbl?" "+lbl:""}</small></span></button>`};
+  const k=S169.ph,isDone=j=>k===0?(st169Ph(j)>0||st169DesignDone(j)):st169Ph(j)>k;
+  const dn=typed.filter(isDone),td=typed.filter(j=>!isDone(j));
+  const pct=(a,b)=>b?Math.round(a/b*1000)/10:0,tw=W(typed),tf=F(typed);
+  const box=(cls,name,L,open)=>{const w=W(L),f=F(L);return `<div class="st169-box ${cls}${open?" open":""}"><div class="h"><span>${open?"◉":"○"} ${name}</span><small>${L.length} job${L.length===1?"":"s"}</small></div>
+    <div class="m"><span><b>${w}</b> ${S169.t==="Graphics"?"Walls":"Pcs"}</span><em>${pct(w,tw)}%</em><i><s style="width:${pct(w,tw)}%"></s></i></div>
+    <div class="m"><span><b>${st169N(f)}</b> SFT</span><em>${pct(f,tf)}%</em><i><s style="width:${pct(f,tf)}%"></s></i></div></div>`};
+  const t=today(),made=k===1?typed.filter(j=>(j.history||[]).some(h=>h&&["QC","Dispatch","Install","Invoiced"].includes(h.stage)&&String(h.at||"").slice(0,10)===t)).length:0;
+  const lateN=typed.filter(st169Late).length;
+  let list=typed.filter(j=>S169.scope==="done"?st169Ph(j)===5:st169Ph(j)<5);
+  if(S169.mine){const S=myStages();if(S.length)list=list.filter(j=>S.includes(j.stage))}
+  if(S169.focus)list=list.filter(j=>st169Ph(j)===k&&!(k===0&&st169DesignDone(j)));
+  if(S169.late)list=list.filter(st169Late);
+  if(S169.stuck)list=list.filter(j=>judge(j).f==="stuck"||andonOpen(j));
+  const rank=j=>{const ph=st169Ph(j);return ph===k?0:ph<k?1:2};
+  list.sort((a,b)=>rank(a)-rank(b)||STAGES.indexOf(b.stage)-STAGES.indexOf(a.stage)||(+b.no||0)-(+a.no||0));
+  const noArea=typed.filter(j=>!(+jobSft(j))).length;
+  const P=st169Projects();
+  return `<div class="st169-top"><span class="st169-logo"></span><strong>Job Stages</strong><small class="st169-live">${db?"● Connected":"○ Loading"}</small>
+    <button type="button" data-st169-cmd="stock">Stock</button><button type="button" class="pri" data-st169-cmd="new">+ New<span> job</span></button><button type="button" data-st169-cmd="menu">☰<span> Menu</span></button></div>
+  <div class="st169-scroll">
+  <nav class="st169-cos" aria-label="Client">${P.map(p=>`<button type="button" data-st169-p="${esc(p)}" aria-pressed="${p===S169.p}" title="${esc(p)}">${companyMark(p,"st169-mark")}<span class="sr">${esc(p)}</span></button>`).join("")}</nav>
+  <div class="st169-bar"><button type="button" data-st169-cmd="home">${st169Ic("M3 11l9-8 9 8M5 10v10h14V10",19)}Home</button>
+    <button type="button" data-st169-scope="active" aria-pressed="${S169.scope==="active"}">${st169Ic("M3 7h18v13H3zM8 7V4h8v3",19)}Active jobs <b>${active}</b></button>
+    <button type="button" data-st169-scope="done" aria-pressed="${S169.scope==="done"}">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8 12l3 3 5-6",19)}Completed jobs <b>${done}</b></button>
+    <span class="sp"></span>
+    <select data-st169-mine aria-label="Whose jobs"><option value="all"${S169.mine?"":" selected"}>My Jobs · All</option><option value="mine"${S169.mine?" selected":""}>My stations only</option></select>
+    <button type="button" class="ic" data-st169-cmd="list" aria-label="Full board list">${st169Ic("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",22)}</button>
+    <button type="button" data-st169-cmd="focus" aria-pressed="${S169.focus}">${st169Ic("M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z",20)}Focus</button>
+    <button type="button" class="ic" data-st169-cmd="filt" aria-pressed="${S169.filt||S169.late||S169.stuck}" aria-label="Filters">${st169Ic("M3 4h18l-7 8v7l-4 2v-9z",22)}</button></div>
+  ${S169.filt?`<div class="st169-filt"><button type="button" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue only</button><button type="button" data-st169-cmd="stuck" aria-pressed="${S169.stuck}">Stuck or stopped only</button></div>`:""}
+  <div class="st169-phs" role="group" aria-label="Phase">${P169.map((_,i)=>tab(i)).join("")}</div>
+  <section class="st169-panel"><div class="st169-ph-h"><b>${P169[k][0]} progress</b><button type="button" data-st169-cmd="hide">${S169.hide?"Show ˅":"Hide ˄"}</button></div>
+  ${S169.hide?"":`<div class="st169-seg" role="group" aria-label="Job type">${types.map(x=>`<button type="button" data-st169-t="${x}" aria-pressed="${S169.t===x}">${x}</button>`).join("")}</div>
+  <p class="st169-sum"><b>${typed.length} job${typed.length===1?"":"s"}</b> · ${tw} ${st169Unit(tw)} · ${st169N(tf)} SFT</p>
+  <div class="st169-pair">${box("todo","To do",td,td.length>0)}${box("dn","Done",dn,!td.length)}</div>`}</section>
+  <div class="st169-day">${k===1?`<span>Today · <b>${made} job${made===1?"":"s"} made</b>${S169.target?` of ${S169.target}`:""} · <button type="button" data-st169-cmd="target">${S169.target?"Change target":"Set target"}</button></span>`:"<span></span>"}<button type="button" class="late" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue · ${lateN}</button></div>
+  <div class="st169-grid">${list.map(st169Card).join("")||`<p class="st169-empty">${S169.late?"No overdue jobs here.":S169.scope==="done"?"No completed jobs yet.":"No jobs here."}</p>`}</div>
+  <p class="st169-foot">Jobs checked ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})} IST · ${typed.length} jobs${noArea?" · "+noArea+" without recorded area":""}. A blue ring shows the current phase. Every button opens the job.</p>
+  </div>`;
+}
+let st169Wrap=null,st169Back=null,st169Q=0,st169Y=0;
+function st169Render(){
+  if(!st169Wrap||st169Wrap.hidden)return;
+  const sc=st169Wrap.querySelector(".st169-scroll");if(sc)st169Y=sc.scrollTop;
+  st169Wrap.innerHTML=st169Html();
+  const logo=document.querySelector("#dashHome .plate img");if(logo){const c=logo.cloneNode(false);c.removeAttribute("id");st169Wrap.querySelector(".st169-logo").append(c)}
+  const s2=st169Wrap.querySelector(".st169-scroll");if(s2)s2.scrollTop=st169Y;
+}
+function st169Later(){if(!st169Q)st169Q=requestAnimationFrame(()=>{st169Q=0;st169Render()})}
+function st169Show(on){
+  st169Wrap.hidden=!on;st169Back.hidden=on;document.documentElement.classList.toggle("st169",on);
+  if(on)st169Render();
+}
+function st169Open(id,at){
+  const j=jobs.find(x=>x._id===id);if(!j){toast("Job not found. Refresh the board.","failed");return}
+  openJob(id);
+  if(at==="approval"&&typeof revealApproval166==="function")revealApproval166(id);
+  else if(at==="mat")requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("matBox")||document.querySelector('#sheet [data-fold="mat"],#sheet .mat');if(!b)return;const panel=$("sheet"),bar=panel.querySelector(".gj-bar");panel.scrollTop+=b.getBoundingClientRect().top-panel.getBoundingClientRect().top-(bar?bar.offsetHeight:0)-16}));
+  else $("sheet").scrollTop=0;
+}
+function st169Start(){
+  if(!ST169||st169Wrap)return;
+  st169Wrap=document.createElement("section");st169Wrap.id="st169";st169Wrap.setAttribute("aria-label","Job Stages");
+  st169Back=document.createElement("button");st169Back.id="st169back";st169Back.type="button";st169Back.textContent="‹ Job Stages";st169Back.hidden=true;
+  document.body.append(st169Wrap,st169Back);
+  st169Back.onclick=()=>st169Show(true);
+  const ok=()=>{if(lockedBoard){toast("Use your authorised team link on this device for job management.");return false}if(!db){toast("Job records are loading. Please try again.");return false}return true};
+  st169Wrap.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b||!st169Wrap.contains(b))return;
+    if(b.dataset.st169Open){if(ok())st169Open(b.dataset.st169Open,b.dataset.st169At||"");return}
+    if(b.dataset.st169P!==undefined){S169.p=b.dataset.st169P;st169Y=0}
+    else if(b.dataset.st169Ph!==undefined)S169.ph=+b.dataset.st169Ph;
+    else if(b.dataset.st169T)S169.t=b.dataset.st169T;
+    else if(b.dataset.st169Scope)S169.scope=b.dataset.st169Scope;
+    else{const c=b.dataset.st169Cmd;
+      if(c==="stock"){if(ok())$("stockOpen").click();return}
+      if(c==="new"){if(ok())$("addBtn").click();return}
+      if(c==="menu"){$("moreBtn").click();return}
+      if(c==="home"||c==="list"){st169Show(false);return}
+      if(c==="focus")S169.focus=!S169.focus;
+      if(c==="filt")S169.filt=!S169.filt;
+      if(c==="late")S169.late=!S169.late;
+      if(c==="stuck")S169.stuck=!S169.stuck;
+      if(c==="hide")S169.hide=!S169.hide;
+      if(c==="target"){const day=st169Wrap.querySelector(".st169-day span");if(day){day.innerHTML=`<label>Jobs to make today <input type="number" min="0" max="99" inputmode="numeric" value="${S169.target||""}" data-st169-target></label><button type="button" data-st169-cmd="tset">Save</button>`;day.querySelector("input").focus()}return}
+      if(c==="tset"){const v=st169Wrap.querySelector("[data-st169-target]");S169.target=Math.max(0,Math.min(99,parseInt(v&&v.value,10)||0))}
+    }
+    st169Save();st169Render();
+  });
+  st169Wrap.addEventListener("change",e=>{if(e.target.matches("[data-st169-mine]")){S169.mine=e.target.value==="mine";if(S169.mine&&!myStages().length)toast("Choose your stations in Menu › My stations first.");st169Save();st169Render()}});
+  st169Wrap.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-st169-target]")){e.preventDefault();st169Wrap.querySelector('[data-st169-cmd="tset"]')?.click()}});
+  const L=$("list");if(L)new MutationObserver(st169Later).observe(L,{childList:true});
+  const V=$("veil");if(V)new MutationObserver(()=>{const shut=V.classList.contains("hide");st169Wrap.inert=!shut;if(shut)st169Later()}).observe(V,{attributes:true,attributeFilter:["class"]});
+  addEventListener("online",st169Later);addEventListener("offline",st169Later);
+  setInterval(()=>{if(!document.hidden)st169Later()},60000);
+  st169Show(true);
+}
+if(ST169)setTimeout(st169Start,0);
+
 start();
 
 (()=>{
@@ -15357,6 +15552,124 @@ html.jobs162 #who{z-index:10015!important}
 html.jobs162 #toast{z-index:10020!important}
 @media(max-width:640px){#work162>div{gap:5px;padding:5px 8px}#work162 strong{padding-left:6px;font-size:15px}#work162 small{font-size:0}#work162 small:first-letter{font-size:12px}#work162 button{padding:0 8px;font-size:13px}#work162 button span{display:none}#work162 img{width:68px}}
 @media(max-width:359px){#work162 strong{display:none}}
+</style>
+
+<style id="st169css">
+/* v169 Job Stages screen (?manage=1). Tokens from the Tactile Factory Design System, Job Stages app layer. */
+html.st169 body> :is(header,main,.bar,section:not(#st169),#list,#hero){display:none!important}
+html.st169,html.st169 body{overflow:hidden!important}
+html.st169 #veil{z-index:10010!important}html.st169 #who{z-index:10015!important}html.st169 #lb{z-index:10016!important}html.st169 #toast{z-index:10020!important}
+#st169{--blue:#0066ff;--soft:#eff4fc;--softk:#154f9c;--ink:#142239;--mut:#50647d;--line:#dbe3ec;--tile:#f8f9fd;--chip:#e8f1fd;--track:#e1e6ec;--done:#0d7f65;--doneb:#f1faf7;--todo:#914300;--todob:#fdf8ee;--late:#b42318;--lateb:#ffedef;
+ position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column;color:var(--ink);font:500 15px/1.3 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#st169[hidden],#st169back[hidden]{display:none!important}
+#st169 button{font-family:inherit;font-size:inherit;line-height:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#st169 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.st169-top{display:flex;align-items:center;gap:8px;padding:8px max(14px,calc((100vw - 1400px)/2));border-bottom:1px solid var(--line);flex:none}
+.st169-logo img{width:clamp(80px,12vw,128px);max-height:56px;object-fit:contain;display:block}
+.st169-top strong{border-left:1px solid #dadde2;padding-left:12px;font-weight:760;font-size:clamp(17px,2.2vw,24px);line-height:1.1;letter-spacing:-.04em;white-space:nowrap}
+.st169-live{margin-left:auto;color:#176f58;font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
+.st169-top button,#st169back{background:var(--soft);color:var(--softk);border:0;border-radius:11px;min-height:44px;padding:0 13px;font-weight:650;white-space:nowrap}
+.st169-top button.pri,#st169back{background:var(--blue);color:#fff}
+#st169back{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:14px;z-index:18;box-shadow:0 3px 14px #132b5140;font:650 15px system-ui;border:0;border-radius:11px;min-height:44px;padding:0 14px;cursor:pointer}
+.st169-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.st169-cos{display:flex;align-items:center;gap:0;padding:0 max(14px,calc((100vw - 1400px)/2));border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.st169-cos button{position:relative;flex:none;border:0;background:none;padding:12px 22px 16px;min-height:64px}
+.st169-cos button+button::before{content:"";position:absolute;left:0;top:30%;bottom:30%;border-left:1px solid var(--line)}
+.st169-cos button[aria-pressed=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:5px;border-radius:5px;background:var(--blue)}
+.st169-cos .co-logo{display:flex;align-items:center;justify-content:center;font-style:normal;height:44px}
+.st169-cos .co-logo img{height:44px;max-width:170px;object-fit:contain}
+.st169-cos .co-logo b{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--softk);font-weight:800}
+.st169-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:10px max(14px,calc((100vw - 1400px)/2)) 6px}
+.st169-bar>button,.st169-bar select{display:inline-flex;align-items:center;gap:7px;border:0;background:none;min-height:44px;padding:0 4px;color:#2d4260;font-weight:600}
+.st169-bar>button b{font-weight:750;color:var(--ink)}
+.st169-bar>button[aria-pressed=true]{color:var(--blue)}
+.st169-bar .sp{flex:1}
+.st169-bar select{background:var(--soft);color:var(--softk);border-radius:11px;padding:0 12px;font-weight:600;font-size:15px;font-family:inherit;-webkit-appearance:menulist}
+.st169-bar>button.ic,.st169-bar>button[data-st169-cmd=focus]{background:var(--soft);color:var(--softk);border-radius:11px;padding:0 11px}
+.st169-bar>button[aria-pressed=true].ic,.st169-bar>button[aria-pressed=true][data-st169-cmd=focus]{background:var(--blue);color:#fff}
+.st169-filt{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(14px,calc((100vw - 1400px)/2)) 8px}
+.st169-filt button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:600}
+.st169-filt button[aria-pressed=true]{background:var(--softk);border-color:var(--softk);color:#fff}
+.st169-phs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:4px max(14px,calc((100vw - 1400px)/2)) 12px}
+.st169-ph{display:flex;align-items:center;justify-content:center;gap:10px;min-height:72px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--tile);text-align:left}
+.st169-ph svg{flex:none;color:#33506f}
+.st169-ph b{display:block;font-weight:700;font-size:16px;line-height:1.2}
+.st169-ph small{display:block;font-size:13px;color:var(--mut);white-space:nowrap}
+.st169-ph[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.st169-ph[aria-pressed=true] svg,.st169-ph[aria-pressed=true] small{color:#fff}
+.st169-panel{background:#e6ecf8;padding:14px max(14px,calc((100vw - 1400px)/2)) 14px}
+.st169-ph-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.st169-ph-h b{font-weight:700}
+.st169-ph-h button{border:0;background:none;color:var(--softk);font-weight:650;min-height:36px}
+.st169-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:12px;background:#d6e2f2}
+.st169-seg button{min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;font-weight:650;color:#3c5068}
+.st169-seg button[aria-pressed=true]{background:#fff;color:var(--softk);box-shadow:0 1px 2px #14223914}
+.st169-sum{margin:10px 0;font-size:14px;color:var(--mut)}.st169-sum b{color:var(--ink)}
+.st169-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.st169-box{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.st169-box .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:18px}
+.st169-box .h small{font-size:15px;font-weight:700;color:var(--ink)}
+.st169-box.todo .h span,.st169-box.todo em{color:var(--todo)}
+.st169-box.dn .h span,.st169-box.dn em{color:var(--done)}
+.st169-box.todo.open{border:2px solid #c98a3a;background:var(--todob)}
+.st169-box.dn.open{border:2px solid var(--done);background:var(--doneb)}
+.st169-box .m{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px;margin-top:8px;color:var(--mut);font-size:14px}
+.st169-box .m b{font-size:18px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.st169-box .m em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.st169-box .m i{grid-column:1/-1;height:7px;border-radius:7px;background:var(--track);overflow:hidden}
+.st169-box .m s{display:block;height:100%;border-radius:7px;background:var(--done)}
+.st169-box.todo .m s{background:#b8762a}
+.st169-day{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(14px,calc((100vw - 1400px)/2));border-bottom:1px solid var(--line);color:#2d4260;font-size:15px}
+.st169-day b{color:var(--ink)}
+.st169-day span button{border:0;background:none;color:var(--softk);font-weight:600;padding:0;min-height:36px}
+.st169-day input{width:64px;min-height:36px;margin:0 6px;border:1px solid var(--line);border-radius:8px;font:inherit;padding:0 8px}
+.st169-day span>button[data-st169-cmd=tset]{background:var(--blue);color:#fff;border-radius:9px;padding:0 12px}
+.st169-day .late{border:0;border-radius:9px;background:var(--lateb);color:var(--late);min-height:40px;padding:0 14px;font-weight:600;white-space:nowrap}
+.st169-day .late[aria-pressed=true]{background:var(--late);color:#fff}
+.st169-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px max(14px,calc((100vw - 1400px)/2))}
+@media(min-width:1300px){.st169-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st169-card{display:flex;flex-direction:column;gap:8px;padding:12px 12px 16px;border:1px solid var(--line);border-radius:19px;background:#fff;box-shadow:0 2px 3px #16355309;min-width:0}
+.st169-card.stop{border-color:var(--late);box-shadow:0 0 0 2px var(--late) inset}
+.st169-pic{display:block;width:100%;height:clamp(160px,19vw,230px);border:0;border-radius:14px;background:#f3f5f9;padding:0;overflow:hidden}
+.st169-pic img{width:100%;height:100%;object-fit:contain;display:block}
+.st169-card h3{margin:4px 4px 0;font-size:clamp(19px,2.1vw,23px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.st169-card h3 button{border:0;background:none;padding:0;text-align:left;font-weight:700;min-height:32px}
+.st169-card h3 span{color:#8494a8}
+.st169-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 4px;color:#5f6f84;font-size:14px}
+.st169-chips b.ok{color:var(--done);font-weight:650}
+.st169-chips span{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border-radius:8px;background:var(--chip);color:var(--softk);font-weight:700}
+.st169-who{margin:2px 4px 0;font-weight:650;font-size:15px}
+.st169-who em{display:block;font-style:normal;color:var(--todo);font-weight:700}
+.st169-who em.stop{color:var(--late)}
+.st169-meta{margin:0 4px;font-size:13px;color:#5f6f84}.st169-meta b{color:var(--late);font-weight:650}
+.st169-steps{display:grid;grid-template-columns:repeat(5,1fr);margin:6px 0 4px}
+.st169-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#5f6f84;min-width:0;text-align:center}
+.st169-step::before{content:"";position:absolute;top:12px;right:50%;width:100%;height:3px;background:#d3d8df}
+.st169-step:first-child::before{display:none}
+.st169-step.done::before,.st169-step.now::before{background:var(--blue)}
+.st169-step i{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;border:2px solid #c9ccd2;background:#fff;box-sizing:border-box;display:grid;place-items:center}
+.st169-step.done i{background:var(--blue);border-color:var(--blue)}
+.st169-step.done i::after{content:"";width:10px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.st169-step.now i{border:3px solid var(--blue)}
+.st169-step.now i::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--blue)}
+.st169-step.now{color:var(--blue);font-weight:700}
+.st169-b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:12px;background:var(--blue);color:#fff!important;font-weight:650!important;font-size:16px!important}
+.st169-b.wide{width:100%}
+.st169-b.soft{background:var(--soft);color:var(--softk)!important}
+.st169-b.saved{background:#edf8f3;color:#076748!important}
+.st169-two{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.st169-empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+.st169-foot{margin:0;padding:6px max(14px,calc((100vw - 1400px)/2)) 90px;color:var(--mut);font-size:13px}
+@media(max-width:760px){
+ .st169-top{gap:5px;padding:6px 8px}.st169-top strong{padding-left:6px;font-size:16px}.st169-live{font-size:0}.st169-live::first-letter{font-size:12px}
+ .st169-top button{padding:0 9px;font-size:14px}.st169-top button span{display:none}.st169-logo img{width:70px}
+ .st169-cos button{padding:10px 14px 14px;min-height:56px}.st169-cos .co-logo,.st169-cos .co-logo img{height:34px}.st169-cos .co-logo img{max-width:120px}
+ .st169-bar{gap:4px 10px;padding:8px 10px 4px;font-size:14px}.st169-bar .sp{display:none}
+ .st169-phs{display:flex;overflow-x:auto;scrollbar-width:none;padding:4px 10px 12px}.st169-ph{flex:0 0 150px;min-height:64px}
+ .st169-panel,.st169-day{padding-left:10px;padding-right:10px}.st169-pair{grid-template-columns:1fr}
+ .st169-grid{grid-template-columns:1fr;padding:12px 10px;gap:12px}.st169-pic{height:200px}
+}
+@media(prefers-reduced-motion:reduce){#st169 *{scroll-behavior:auto!important;transition:none!important}}
 </style>
 
 </body>
