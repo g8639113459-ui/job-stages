@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210700">
+<meta name="tjs-build" content="202612210720">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -14980,7 +14980,7 @@ function st169Html(){
   const W=L=>L.reduce((s,j)=>s+st169Walls(j),0),F=L=>L.reduce((s,j)=>s+(+jobSft(j)||0),0);
   const tab=(i)=>{const [n,d]=P169[i];let v,lbl;
     if(i===0){v=W(typed.filter(j=>st169Ph(j)===0&&!st169DesignDone(j)));lbl="left"}
-    else if(i===1){v=W(typed.filter(j=>st169Ph(j)===1));lbl="left"}
+    else if(i===1){v=W(typed.filter(j=>st169Ph(j)<=1));lbl="left"}
     else if(i===2){v=W(typed.filter(j=>st169Ph(j)>=3));lbl="done"}
     else{v=W(typed.filter(j=>st169Ph(j)===i))}
     return `<button type="button" class="st169-ph" data-st169-ph="${i}" aria-pressed="${S169.ph===i}">${st169Ic(d,26)}<span><b>${n}</b><small>${v} ${st169Unit(v)}${lbl?" "+lbl:""}</small></span></button>`};
