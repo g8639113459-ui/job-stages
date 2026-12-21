@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612211110">
+<meta name="tjs-build" content="202612211120">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -14870,7 +14870,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    Next and the card at the top. Nothing on a card writes by itself. Team link (no ?manage) is unchanged. */
 const ST169=!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=)/.test(location.hash));
 const P169=[["Design","M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"],["Production","M3 21V10l5 3V10l5 3V5h3l1 6h4v10H3zM7 17h2M12 17h2M17 17h1"],["Installation","M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"],["Certification","M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM9.5 9l1.7 1.7L14.5 7.5M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"],["Invoice","M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M10 15h3"]];
-const S169={p:"",t:"Graphics",ph:0,scope:"active",mine:false,focus:false,late:false,stuck:false,hide:false,filt:false,target:0};
+const S169={p:"",t:"Graphics",ph:0,scope:"active",mine:false,focus:false,more:false,late:false,stuck:false,hide:false,filt:false,target:0};
 try{Object.assign(S169,JSON.parse(localStorage.getItem("st169")||"{}"))}catch(e){}
 function st169Save(){try{localStorage.setItem("st169",JSON.stringify(S169))}catch(e){}}
 function st169Ic(d,n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -14970,11 +14970,13 @@ function st169Html(){
   const lateN=typed.filter(st169Late).length;
   let list=S169.part?(S169.part==="dn"?dn:td).slice():typed.filter(j=>S169.scope==="done"?st169Ph(j)===5:st169Ph(j)<5);
   if(S169.mine){const S=myStages();if(S.length)list=list.filter(j=>S.includes(j.stage))}
-  if(S169.focus)list=list.filter(j=>st169Ph(j)===k&&!(k===0&&st169DesignDone(j)));
   if(S169.late)list=list.filter(st169Late);
   if(S169.stuck)list=list.filter(j=>judge(j).f==="stuck"||andonOpen(j));
   const rank=j=>{const ph=st169Ph(j);return ph===k?0:ph<k?1:2};
   list.sort((a,b)=>rank(a)-rank(b)||STAGES.indexOf(b.stage)-STAGES.indexOf(a.stage)||(+b.no||0)-(+a.no||0));
+  /* v180: the list shows the chosen stage; jobs in other stages wait behind one button */
+  const here180=j=>st169Ph(j)===k&&!(k===0&&st169DesignDone(j)),split180=!S169.part&&S169.scope!=="done"&&!S169.late&&!S169.stuck,oth180=split180?list.filter(j=>!here180(j)):[];
+  if(split180)list=list.filter(here180);
   const noArea=typed.filter(j=>!(+jobSft(j))).length;
   const P=st169Projects();
   return `<div class="st169-top"><span class="st169-logo"></span><strong>Job Stages</strong><small class="st169-live">${db?"● Connected":"○ Loading"}</small>
@@ -14987,7 +14989,6 @@ function st169Html(){
     <span class="sp"></span>
     <select data-st169-mine aria-label="Whose jobs"><option value="all"${S169.mine?"":" selected"}>My Jobs · All</option><option value="mine"${S169.mine?" selected":""}>My stations only</option></select>
     <button type="button" class="ic" data-st169-cmd="list" aria-label="List view" aria-pressed="${!!S169.list}">${st169Ic("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",22)}</button>
-    <button type="button" data-st169-cmd="focus" aria-pressed="${S169.focus}">${st169Ic("M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z",20)}Focus</button>
     <button type="button" class="ic" data-st169-cmd="filt" aria-pressed="${S169.filt||S169.late||S169.stuck}" aria-label="Filters">${st169Ic("M3 4h18l-7 8v7l-4 2v-9z",22)}</button></div>
   <div class="st169-toy">${(()=>{const open=andonAll().filter(x=>!x.p.fixedAt).length;return `<button type="button" data-st169-cmd="today">${st169Ic("M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",19)}Today stand-up</button><button type="button" data-st169-cmd="problems" class="${open?"hot":""}">${st169Ic("M12 3l10 18H2zM12 10v4M12 17h.01",19)}Problems <b>${open}</b></button><button type="button" data-st169-cmd="way">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3",19)}Tactile Way</button>${(()=>{const L=st177Points(),r=L[0];return `<button type="button" data-st169-cmd="star" class="star">★ ${r?esc(r.who)+" <b>"+r.n+"</b>":"Star of the week"}</button><button type="button" data-st169-cmd="tv">${st169Ic("M3 5h18v12H3zM8 21h8M12 17v4",19)}Factory TV</button>`})()}`})()}</div>
   ${S169.filt?`<div class="st169-filt"><button type="button" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue only</button><button type="button" data-st169-cmd="stuck" aria-pressed="${S169.stuck}">Stuck or stopped only</button></div>`:""}
@@ -14997,7 +14998,8 @@ function st169Html(){
   <p class="st169-sum"><b>${typed.length} job${typed.length===1?"":"s"}</b> · ${tw} ${st169Unit(tw)} · ${st169N(tf)} SFT</p>
   <div class="st169-pair">${box("todo","To do",td,td.length>0)}${box("dn","Done",dn,!td.length)}</div>`}</section>
   <div class="st169-day">${k===1?`<span>Today · <b>${made} job${made===1?"":"s"} made</b>${S169.target?` of ${S169.target}`:""} · <button type="button" data-st169-cmd="target">${S169.target?"Change target":"Set target"}</button></span>`:"<span></span>"}<button type="button" class="late" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue · ${lateN}</button></div>
-  <div class="st169-grid${S169.list?" single":""}">${list.map(st169Card).join("")||`<p class="st169-empty">${S169.late?"No overdue jobs here.":S169.scope==="done"?"No completed jobs yet.":"No jobs here."}</p>`}</div>
+  <div class="st169-grid${S169.list?" single":""}">${list.map(st169Card).join("")||`<p class="st169-empty">${S169.late?"No overdue jobs here.":S169.scope==="done"?"No completed jobs yet.":split180?"No jobs at "+P169[k][0]+" right now.":"No jobs here."}</p>`}</div>
+  ${oth180.length?(S169.more?`<h3 class="st169-oth">Jobs in other stages · ${oth180.length}</h3><div class="st169-grid${S169.list?" single":""}">${oth180.map(st169Card).join("")}</div><button type="button" class="st169-more" data-st169-cmd="more">Show only ${P169[k][0]} ˄</button>`:`<button type="button" class="st169-more" data-st169-cmd="more">Show ${oth180.length} job${oth180.length===1?"":"s"} in other stages ˅</button>`):""}
   <p class="st169-foot">Jobs checked ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})} IST · ${typed.length} jobs${noArea?" · "+noArea+" without recorded area":""}. A blue ring shows the current phase. Every button opens the job.</p>
   </div>`;
 }
@@ -15043,9 +15045,9 @@ function st169Start(){
   st169Wrap.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b||!st169Wrap.contains(b))return;
     if(b.dataset.st169Open){if(ok())st169Open(b.dataset.st169Open,b.dataset.st169At||"");return}
-    if(b.dataset.part170){S169.part=S169.part===b.dataset.part170?"":b.dataset.part170;S169.focus=false}
+    if(b.dataset.part170){S169.part=S169.part===b.dataset.part170?"":b.dataset.part170;S169.more=false}
     else if(b.dataset.st169P!==undefined){S169.p=b.dataset.st169P;st169Y=0}
-    else if(b.dataset.st169Ph!==undefined)S169.ph=+b.dataset.st169Ph;
+    else if(b.dataset.st169Ph!==undefined){S169.ph=+b.dataset.st169Ph;S169.more=false}
     else if(b.dataset.st169T)S169.t=b.dataset.st169T;
     else if(b.dataset.st169Scope){S169.part="";S169.scope=b.dataset.st169Scope;}
     else{const c=b.dataset.st169Cmd;
@@ -15053,13 +15055,13 @@ function st169Start(){
       if(c==="new"){if(ok())$("addBtn").click();return}
       if(c==="menu"){$("moreBtn").click();return}
       if(c==="list")S169.list=!S169.list;
-      if(c==="home"){Object.assign(S169,{scope:"active",ph:0,t:"All",mine:false,focus:false,late:false,stuck:false,filt:false,part:""})}
+      if(c==="home"){Object.assign(S169,{scope:"active",ph:0,t:"All",mine:false,focus:false,more:false,late:false,stuck:false,filt:false,part:""})}
       if(c==="today"){today155();return}
       if(c==="problems"){andonListSheet();return}
       if(c==="way"){way156();return}
       if(c==="star"){st177StarSheet();return}
       if(c==="tv"){st177TvOpen(true);return}
-      if(c==="focus"){S169.part="";S169.focus=!S169.focus;}
+      if(c==="focus"||c==="more"){S169.more=!S169.more;}
       if(c==="filt")S169.filt=!S169.filt;
       if(c==="late")S169.late=!S169.late;
       if(c==="stuck")S169.stuck=!S169.stuck;
@@ -15711,6 +15713,11 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 .st169-b.saved{background:#edf8f3;color:#076748!important}
 .st169-two{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
 .st169-empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+/* v180 (Gowtham, 21 Dec: "Do whatever is best in UX terms"): no Focus button; the list shows the chosen stage and other stages sit behind one button. Card steppers name only the current stage, so the five names never collide. */
+.st169-more{display:block;width:calc(100% - 28px);max-width:860px;margin:4px auto 20px;min-height:48px;border:0;border-radius:11px;background:#eff4fc;color:#154f9c;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.st169-oth{margin:12px 16px 0;font-size:17px;font-weight:800;color:#142239}
+.st169-step:not(.now){font-size:0}
+.st169-step.now{white-space:nowrap}
 .st169-foot{margin:0;padding:6px max(14px,calc((100vw - 1400px)/2)) 90px;color:var(--mut);font-size:13px}
 @media(max-width:760px){
  .st169-bar,.st169-toy{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
