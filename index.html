@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612210931">
+<meta name="tjs-build" content="202612211000">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -13822,6 +13822,7 @@ if(CLEAN)(()=>{
  let queued=false,anchor=scrollY;
  function update(){
   queued=false;
+  if(document.documentElement.classList.contains("st169"))return;
   const y=Math.max(scrollY,0),on=body.classList.contains("focus161");
   const enabled=body.classList.contains("gallery")&&!body.classList.contains("gProgressOpen")&&!nav.hidden;
   const past=enabled&&!$("gGalleryHead").hidden&&$("gGalleryHead").getBoundingClientRect().top<parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--projectH")||180)+8&&y>100;
@@ -15000,17 +15001,19 @@ function st169Html(){
   <p class="st169-foot">Jobs checked ${new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})} IST · ${typed.length} jobs${noArea?" · "+noArea+" without recorded area":""}. A blue ring shows the current phase. Every button opens the job.</p>
   </div>`;
 }
-let st169Wrap=null,st169Back=null,st169Q=0,st169Y=0;
+let st169Wrap=null,st169Back=null,st169Q=0,st169Y=0,st169Last="";
 function st169Render(){
   if(!st169Wrap||st169Wrap.hidden)return;
+  const html=st169Html();if(html===st169Last&&st169Wrap.firstChild)return;st169Last=html;
   const sc=st169Wrap.querySelector(".st169-scroll");if(sc)st169Y=sc.scrollTop;
-  st169Wrap.innerHTML=st169Html();
+  st169Wrap.innerHTML=html;
   const logo=document.querySelector("#dashHome .plate img");if(logo){const c=logo.cloneNode(false);c.removeAttribute("id");st169Wrap.querySelector(".st169-logo").append(c)}
   const s2=st169Wrap.querySelector(".st169-scroll");if(s2)s2.scrollTop=st169Y;
 }
 function st169Later(){if(!st169Q)st169Q=requestAnimationFrame(()=>{st169Q=0;st169Render()})}
 function st169Show(on){
   st169Wrap.hidden=!on;st169Back.hidden=on;document.documentElement.classList.toggle("st169",on);
+  if(!on&&st169Dirty){st169Dirty=false;render()}
   if(on)st169Render();
 }
 function st169Open(id,at){
@@ -15078,6 +15081,13 @@ function st169Start(){
   setInterval(()=>{if(!document.hidden)st169Later()},60000);
   st169Show(true);
 }
+/* v176 speed (Gowtham, 21 Dec: "I want the app to be fast"): while the Job Stages screen covers the page,
+   the classic board underneath is not drawn. Data changes redraw only this screen; the classic board is drawn
+   once when someone taps Home or the list button. */
+let st169Dirty=false;
+if(ST169){const r169=render;render=function(){
+  if(document.documentElement.classList.contains("st169")){st169Dirty=true;st169Later();return}
+  return r169.apply(this,arguments)}}
 if(ST169)setTimeout(st169Start,0);
 
 start();
