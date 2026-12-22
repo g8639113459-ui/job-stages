@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612220730">
+<meta name="tjs-build" content="202612220800">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -9445,7 +9445,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v184</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v185</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -14137,7 +14137,7 @@ function stockRender(keep=false){
  }else if(stockTab==="stores"){
   html=alert+'<div class="stk-section"><h2>Stock operations</h2><div class="stk-ops"><article><b>Record material used</b><p>Use the existing job workflow. The stock bridge receives the material once.</p><button type="button" data-stock-action="gallery">Open artwork gallery ›</button></article><article><b>Receive stock / stock count</b><p>Requires the shared opening balances and receipt register. Not connected yet.</p><span class="stk-disabled">Setup required</span></article><article><b>Material &amp; waste report</b><p>Open the original report for filtering and export.</p><button type="button" data-stock-action="report">Open report ›</button></article></div></div><div class="stk-section"><div class="stk-heading"><h2>Recorded use history</h2><small>Newest first · IST</small></div>'+history(model.lines)+'</div>';
  }else{
-  html=alert+'<div class="stk-tiles">'+stockTile("Jobs to review",missing*100,"jobs","Material needs not fully specified","amber")+stockTile("Purchase quantity",null,"","Cannot calculate until stock is counted")+stockTile("Reorder alerts",null,"","Stock and minimum levels needed")+'</div><div class="stk-section"><h2>Purchasing review</h2><p class="stk-note">Review exact material specifications and opening stock before placing orders. The table shows estimated pre-production artwork only when the material and size are known.</p>'+controls+matrix+'</div>';
+  html=st185Html(null)+alert+'<div class="stk-tiles">'+stockTile("Jobs to review",missing*100,"jobs","Material needs not fully specified","amber")+stockTile("Purchase quantity",null,"","Cannot calculate until stock is counted")+stockTile("Reorder alerts",null,"","Stock and minimum levels needed")+'</div><div class="stk-section"><h2>Purchasing review</h2><p class="stk-note">Review exact material specifications and opening stock before placing orders. The table shows estimated pre-production artwork only when the material and size are known.</p>'+controls+matrix+'</div>';
  }
  if(model.issues)html+='<p class="stk-note">'+model.issues+' incomplete or duplicate material records excluded for review.</p>';
  const y=body.scrollTop;body.innerHTML=html;body.scrollTop=keep?y:0;
@@ -14456,7 +14456,8 @@ function render(){
  <input id="ref153" aria-label="Receipt reference" placeholder="Delivery reference" maxlength="80"><button>Save</button></form>
  <div id="cards153"></div><details><summary>Purchase orders</summary>${doc.orders.map(o=>'<p>'+safe(o.label+' · '+o.name+' · '+fmt(o.qty)+' '+o.unit+(o.key?' · '+(items.find(i=>i.key===o.key)?.name||'Missing material'):' · Review'))+'</p>').join('')}</details>`)
  function update(){
- $('cards153').innerHTML=items.map(i=>{
+ $('cards153').innerHTML=st185Html(cat=>{const L=items.filter(i=>i.type===cat&&i.unit==='sq ft').map(i=>({i,t:totals(doc,i)})),C=L.filter(x=>x.t.remaining!==null);
+ return {stock:C.length?C.reduce((a,x)=>a+x.t.remaining,0)/100:null,uncounted:L.filter(x=>x.t.remaining===null&&(x.i.used||x.t.ordered)).length}})+items.map(i=>{
  const {ordered,received,remaining}=totals(doc,i)
  if(!ordered&&!i.used&&remaining===null)return ''
  return '<article><b>'+safe(i.name+' · '+i.unit)+'</b><section>'+['Ordered','Received','Consumed','Remaining'].map((l,k)=>'<span>'+l+'<strong>'+fmt([ordered,received,i.used,remaining][k])+'</strong></span>').join('')+'</section></article>'
@@ -15116,6 +15117,43 @@ if(ST169){const r169=render;render=function(){
   if(document.documentElement.classList.contains("st169")){st169Dirty=true;st169Later();return}
   return r169.apply(this,arguments)}}
 
+
+/* ===== v185 To buy (Gowtham, 22 Dec: sample 2A approved, "by material").
+   Shown at the top of Stock › Purchasing, and with real stock figures inside Private stock (owner only).
+   Need = graphics jobs that are not printed yet, SFT + 10% wastage (the board's standing rule).
+   Stock on hand is never shown to the team: it stays in Private stock. Read only: nothing is saved. */
+const ST185_PRE=["Design","Approval",PPC,"Approved","Print"];let st185Text="";
+function st185Need(){
+  const wait=jobs.filter(j=>!j.deleted&&ST185_PRE.includes(j.stage));
+  const G=wait.filter(j=>jtype(j)==="Graphics"&&!(j.materials||[]).some(m=>m&&m.type==="Printing vinyl"));
+  const S=wait.filter(j=>jtype(j)==="Signage"),sft=G.reduce((a,j)=>a+(+jobSft(j)||0),0),by={};
+  G.forEach(j=>{by[projOf(j)]=(by[projOf(j)]||0)+(+jobSft(j)||0)});
+  return {n:G.length,sft:Math.round(sft*100)/100,need:Math.round(sft*110)/100,noSft:G.filter(j=>!(+jobSft(j))).length,
+    by:Object.entries(by).sort((a,b)=>b[1]-a[1]),sign:{n:S.length,pcs:S.reduce((a,j)=>a+(+pieces(j)||0),0)}}}
+/* remain(category) → {stock: SFT or null when nothing is counted, uncounted: number of materials with no count}; null for the team view */
+function st185Html(remain){
+  const N=st185Need(),f=x=>st169N(x),cats=[["Printing vinyl","Printing vinyl"],["Lamination","Lamination"]],lines=[];
+  const card=([cat,name])=>{const r=remain?remain(cat):null,has=r&&r.stock!==null,buy=has?Math.max(0,Math.round((N.need-r.stock)*100)/100):null;
+    lines.push(name+": need "+f(N.need)+" SFT"+(has?", in stock "+f(r.stock)+" SFT, to buy "+f(buy)+" SFT":""));
+    return `<div class="st185-card"><b>${name}</b>
+    <div class="st185-three"><div><small>Needed</small><strong>${f(N.need)}</strong><small>SFT</small></div>
+    <div><small>In stock</small><strong>${has?f(r.stock):"—"}</strong><small>${has?"SFT":remain?"Count first":"Owner only"}</small></div>
+    <div class="dark"><small>To buy</small><strong>${has?f(buy):"—"}</strong><small>${has?"SFT":remain?"Count first":"Owner only"}</small></div></div>
+    ${r&&r.uncounted?`<p class="st185-warn">${r.uncounted} material${r.uncounted===1?" has":"s have"} no physical count yet, so ${has?"this may be low":"nothing can be worked out"}.</p>`:""}</div>`};
+  const cards=cats.map(card).join("");
+  st185Text=["Tactile · to buy · "+nice(today()),N.n+" graphics jobs waiting to print · "+f(N.sft)+" SFT · with 10% wastage "+f(N.need)+" SFT",...lines,N.sign.n?N.sign.n+" signage jobs waiting · "+f(N.sign.pcs)+" pcs":""].filter(Boolean).join("\n");
+  return `<div class="st185"><div class="st185-head"><h2>To buy</h2><small>Graphics jobs not printed yet</small></div>
+  <p class="st185-sum"><b>${N.n} graphics job${N.n===1?"":"s"}</b> waiting to print · ${f(N.sft)} SFT<br>With 10% wastage: <b>${f(N.need)} SFT</b></p>
+  ${N.noSft?`<p class="st185-warn">${N.noSft} of these job${N.noSft===1?" has":"s have"} no SFT yet, so the real need is higher.</p>`:""}
+  ${N.n?`<div class="st185-cards">${cards}</div>`:`<p class="st185-sum">Nothing is waiting to print.</p>`}
+  ${N.by.length>1?`<p class="st185-by">${N.by.map(([p,a])=>esc(p)+" <b>"+f(a)+" SFT</b>").join(" · ")}</p>`:""}
+  ${N.sign.n?`<p class="st185-by">Signage: <b>${N.sign.n} jobs · ${f(N.sign.pcs)} pcs</b> waiting. Sheet need is not worked out here.</p>`:""}
+  <div class="st185-btns"><button type="button" data-st185-copy="1">Copy buying list</button>${remain?"":`<button type="button" class="soft" data-st185-private="1">Stock in hand (owner)</button>`}</div>
+  ${remain?"":`<p class="st185-by">Stock in hand is private. The owner opens it to see what to buy.</p>`}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-st185-copy],[data-st185-private]");if(!b)return;
+  if(b.dataset.st185Private){const p=$("opLedger")&&$("opLedger").previousElementSibling;if(p&&p.tagName==="BUTTON")p.click();return}
+  const done=ok=>{const t=b.textContent;b.textContent=ok?"Copied ✓":"Could not copy";setTimeout(()=>{if(b.isConnected)b.textContent=t},2000)};
+  try{navigator.clipboard.writeText(st185Text).then(()=>done(true),()=>done(false))}catch(x){done(false)}});
 
 /* ===== v184 Installed photos (Gowtham, 22 Dec: samples 1A + 1B + 2A + handover sheet approved).
    The wall is marked installed first, in one tap; the photo is offered after and is NEVER compulsory.
@@ -16234,6 +16272,30 @@ html.st184on,html.st184on body{overflow:hidden!important}
  .st184-hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.86fr)}.st184-hr .bx{height:39mm}
  .st184-a4 .st184-ft{padding-top:20mm}
 }
+</style>
+<style id="st185css">
+/* v185 To buy (Stock › Purchasing, and Private stock) */
+.st185{border:1px solid #dce4ed;border-radius:16px;background:#fff;padding:18px;display:flex;flex-direction:column;gap:12px;color:#142239;font-family:Inter,-apple-system,system-ui,sans-serif;box-sizing:border-box}
+.st185 *{box-sizing:border-box}
+.st185-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.st185-head h2{margin:0;font-size:22px;font-weight:750}.st185-head small{font-size:14px;color:#50647d}
+.st185 p{margin:0}
+.st185-sum{font-size:16px;line-height:1.5;background:#f4f7fb;border-radius:12px;padding:10px 12px;color:#142239}
+.st185-warn{font-size:14px;line-height:1.45;font-weight:600;background:#fff6e5;color:#6b4300;border-radius:10px;padding:8px 12px}
+.st185-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.st185-card{border:1px solid #dbe3ec;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.st185-card>b{font-size:18px;font-weight:750}
+.st185-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st185-three>div{border-radius:10px;background:#eff4fc;padding:8px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.st185-three small{font-size:13px;color:#3d5170}
+.st185-three strong{font-size:18px;font-weight:800;color:#142239;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.25}
+.st185-three .dark{background:#132843}.st185-three .dark small{color:#c9d5e5}.st185-three .dark strong{color:#fff}
+.st185-by{font-size:14px;line-height:1.5;color:#3d5170}.st185-by b{color:#142239}
+.st185-btns{display:flex;gap:10px;flex-wrap:wrap}
+.st185 .st185-btns button{flex:1 1 180px;min-height:50px;border:0;border-radius:12px;background:#0066ff;color:#fff;font:700 16px/1.2 Inter,-apple-system,system-ui,sans-serif;padding:0 14px;cursor:pointer}
+.st185 .st185-btns button.soft{background:#eff4fc;color:#154f9c}
+#private153 .st185{margin-top:12px}
+@media(max-width:560px){.st185{padding:14px 12px}.st185-three strong{font-size:16px}.st185-three>div{padding:8px}}
 </style>
 </body>
 </html>
