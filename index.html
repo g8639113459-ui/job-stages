@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612230600">
+<meta name="tjs-build" content="202612230630">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -9445,7 +9445,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v187</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v188</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -14994,7 +14994,7 @@ function st169Html(){
     <select data-st169-mine aria-label="Whose jobs"><option value="all"${S169.mine?"":" selected"}>My Jobs · All</option><option value="mine"${S169.mine?" selected":""}>My stations only</option></select>
     <button type="button" class="ic" data-st169-cmd="list" aria-label="List view" aria-pressed="${!!S169.list}">${st169Ic("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",22)}</button>
     <button type="button" class="ic" data-st169-cmd="filt" aria-pressed="${S169.filt||S169.late||S169.stuck}" aria-label="Filters">${st169Ic("M3 4h18l-7 8v7l-4 2v-9z",22)}</button></div>
-  <div class="st169-toy">${(()=>{const open=andonAll().filter(x=>!x.p.fixedAt).length;return `<button type="button" data-st169-cmd="today">${st169Ic("M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",19)}Today stand-up</button><button type="button" data-st169-cmd="problems" class="${open?"hot":""}">${st169Ic("M12 3l10 18H2zM12 10v4M12 17h.01",19)}Problems <b>${open}</b></button><button type="button" data-st169-cmd="photos">${st184Cam(19)}Site photos${st184Miss()?" <b>"+st184Miss()+"</b>":""}</button><button type="button" data-st169-cmd="way">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3",19)}Tactile Way</button>${(()=>{const L=st177Points(),r=L[0];return `<button type="button" data-st169-cmd="star" class="star">★ ${r?esc(r.who)+" <b>"+r.n+"</b>":"Star of the week"}</button><button type="button" data-st169-cmd="tv">${st169Ic("M3 5h18v12H3zM8 21h8M12 17v4",19)}Factory TV</button>`})()}`})()}</div>
+  <div class="st169-toy">${(()=>{const open=andonAll().filter(x=>!x.p.fixedAt).length;return `<button type="button" data-st169-cmd="today">${st169Ic("M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",19)}Today stand-up</button><button type="button" data-st169-cmd="problems" class="${open?"hot":""}">${st169Ic("M12 3l10 18H2zM12 10v4M12 17h.01",19)}Problems <b>${open}</b></button><button type="button" data-st169-cmd="photos">${st184Cam(19)}Site photos${st184Miss()?" <b>"+st184Miss()+"</b>":""}</button><button type="button" data-st169-cmd="way">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3",19)}Tactile Way</button>${(()=>{const L=st177Points(),r=L[0];return `<button type="button" data-st169-cmd="star" class="star">★ ${r?esc(r.who)+" <b>"+r.n+"</b>":"Star of the week"}</button><button type="button" data-st169-cmd="mat188" class="mat188">${st169Ic("M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4",19)}Material used${st188Used()?" <b>"+st188Used().toLocaleString("en-IN")+" SFT</b>":""}</button><button type="button" data-st169-cmd="tv">${st169Ic("M3 5h18v12H3zM8 21h8M12 17v4",19)}Factory TV</button>`})()}`})()}</div>
   ${S169.filt?`<div class="st169-filt"><button type="button" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue only</button><button type="button" data-st169-cmd="stuck" aria-pressed="${S169.stuck}">Stuck or stopped only</button></div>`:""}
   <div class="st169-phs" role="group" aria-label="Phase">${P169.map((_,i)=>tab(i)).join("")}</div>
   <section class="st169-panel"><div class="st169-ph-h"><b>${P169[k][0]} progress</b><button type="button" data-st169-cmd="hide">${S169.hide?"Show ˅":"Hide ˄"}</button></div>
@@ -15021,7 +15021,7 @@ function st186Wait(k,td){
   return {name:ST186_WAIT[i],L:g[i]};
 }
 function st186Name(j){
-  const t=st169Title(j),el=(j.elements||[]).map(e=>e&&e.name),txt=[j.no,j.floor,j.client,j.items,...el].join(" ").replace(/_/g," "),no=" · Job "+j.no;
+  const t=st169Title(j),el=(j.elements||[]).map(e=>e&&e.name),txt=[j.no,j.floor,j.client,j.items,...el].join(" ").replace(/_/g," "),no=" · Job\u00a0"+j.no;
   const one=new Set([...String([j.items,...el].join(" ")).matchAll(/floor\s*0?(\d+)/gi)].map(m=>m[1]));
   const fl=/^floor \d/i.test(t)?t:one.size===1?"Floor "+[...one][0]:"";
   if(jtype(j)!=="Signage")return fl?fl+(/ G\d/.test(fl)?"":no):t+no;
@@ -15030,11 +15030,14 @@ function st186Name(j){
   return (c||String(el[0]||t).split(/[(,]/)[0].trim())+no;
 }
 function st186Tile(j){
-  const p=galleryCurrent(j),id=p.length?p[p.length-1].id:"",late=st169Late(j)?days(j.due,today()):0,left=j.due&&pd(j.due)?days(today(),j.due):null;
+  const p=galleryCurrent(j);let id=p.length?p[p.length-1].id:"";if(!id){try{const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);id=a?a.id:""}catch(e){}}const late=st169Late(j)?days(j.due,today()):0,left=j.due&&pd(j.due)?days(today(),j.due):null;
   const c=jtype(j)==="Signage"?st186C[id]:null,pos=c?` class="z" style="width:${100/c[2]}%;height:${100/c[3]}%;left:${-c[0]/c[2]*100}%;top:${-c[1]/c[3]*100}%"`:"";
   const word=late?late+(late===1?" day late":" days late"):left===0?"Due today":left===null?"No due date":"Due "+nice(j.due),name=st186Name(j);
   return `<button type="button" class="st186-t" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, ${esc(name)}, ${word}"><span class="st186-p"><i>No artwork</i>${id?`<img src="${esc(imgUrl(id,700))}" ${jtype(j)==="Signage"?`data-st186-img="${esc(id)}"`:""}${pos} alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span><b>${esc(name)}</b><small class="${late?"late":""}">${word}</small></button>`;
 }
+/* v188: printing media recorded for the client on screen, the same figure as "Printing media used" on the Stock page */
+function st188Used(){return Math.round(jobs.reduce((a,j)=>j.deleted||projOf(j)!==S169.p?a:a+(j.materials||[]).reduce((n,m)=>n+(m&&!m.deleted&&m.type==="Printing vinyl"&&m.unit!=="sheet"?+m.qty||0:0),0),0))}
+function st188Open(){const p=S169.p;$("stockOpen").click();try{if(opModel()?.projects.some(x=>x.name===p)){stockScope=p;stockRender()}}catch(e){}}
 function st186Html(k,typed,dn,td,types){
   const T=S169.t,W=L=>L.reduce((a,j)=>a+st169Walls(j),0),F=L=>L.reduce((a,j)=>a+(+jobSft(j)||0),0);
   const mode=T==="All"?"jobs":T==="Graphics"&&F(typed)>0?"sft":"pcs",one=j=>mode==="jobs"?1:mode==="sft"?+jobSft(j)||0:st169Walls(j),part=j=>k===1&&mode!=="jobs"?st186Made(j)/Math.max(1,st169Walls(j)):0,A=L=>L.reduce((a,j)=>a+one(j)*(1-part(j)),0);
@@ -15147,6 +15150,7 @@ function st169Start(){
     else if(b.dataset.st169Scope){S169.part="";S169.scope=b.dataset.st169Scope;}
     else{const c=b.dataset.st169Cmd;
       if(c==="stock"){if(ok())$("stockOpen").click();return}
+      if(c==="mat188"){if(ok())st188Open();return}
       if(c==="new"){if(ok())$("addBtn").click();return}
       if(c==="menu"){$("moreBtn").click();return}
       if(c==="list")S169.list=!S169.list;
@@ -16144,6 +16148,7 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 .st186-left span{font-size:19px;font-weight:650}
 .st186-sub{margin:3px 0 0;font-size:15px;line-height:1.45;color:var(--mut)}
 .st187-q{margin:2px 0 0;font-size:21px;line-height:1.3;font-weight:750;letter-spacing:-.015em;color:var(--todo);font-variant-numeric:tabular-nums}.st187-q.dn{color:var(--done);margin:-6px 0 8px}#st169 .st186-wait b{font-weight:700;color:var(--ink);white-space:nowrap}
+#st169 .st169-toy button.mat188{border-color:#9dbdf0;background:var(--soft);color:var(--softk)}#st169 .st169-toy button.mat188 b{color:var(--softk)}
 .st186-sub .mk{color:#0058db;font-weight:700}
 #st169 .st186-done{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:44px;color:var(--done);font-size:24px;line-height:44px;font-variant-numeric:tabular-nums}.st186-done b{font-weight:750;letter-spacing:-.02em;white-space:nowrap}
 #st169 .st186-left[aria-pressed=true] span,#st169 .st186-done[aria-pressed=true] b:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
@@ -16159,10 +16164,11 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 .st186-p i{position:absolute;left:0;right:0;top:50%;margin-top:-9px;text-align:center;font-style:normal;font-size:13px;line-height:18px;color:var(--mut)}
 .st186-p img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:contain;background:#fff}
 .st186-p img.z{object-fit:fill}
-.st186-t b{display:block;margin-top:7px;font-size:14px;line-height:1.3;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st186-t b{display:block;margin-top:7px;font-size:14px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
 .st186-t small{display:block;font-size:13px;line-height:1.35;font-weight:600;color:var(--mut)}.st186-t small.late{color:var(--late)}
 .st186-min{margin:2px 0 0;font-size:15px}
-@media(max-width:760px){.st187-q{font-size:19px}#st169 .st186-wait{white-space:normal;line-height:1.4;margin:0}.st186{padding:0 14px 12px}.st186-tabs{gap:8px;justify-content:space-between;margin-bottom:6px}#st169 .st186-tabs button{font-size:14px;min-height:46px}.st186-top{grid-template-columns:minmax(0,1fr);gap:0}.st186-left strong{font-size:52px}#st169 .st186-done{font-size:21px}.st186-h{margin:0}
+@media(max-width:1000px){#st169 .st186-wait{white-space:normal;line-height:1.4;margin:4px 0}}
+@media(max-width:760px){.st187-q{font-size:19px}#st169 .st186-wait{white-space:normal;line-height:1.4;margin:4px 0}.st186{padding:0 14px 12px}.st186-tabs{gap:8px;justify-content:space-between;margin-bottom:6px}#st169 .st186-tabs button{font-size:14px;min-height:46px}.st186-top{grid-template-columns:minmax(0,1fr);gap:0}.st186-left strong{font-size:52px}#st169 .st186-done{font-size:21px}.st186-h{margin:0}
  .st186-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.st186-t:nth-child(n+7){display:block}#st169 .st186-t{flex:0 0 116px}}
 /* v178 display size for the Job Stages screen (Menu › Display size) */
 #st169[data-size=small] .st169-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
