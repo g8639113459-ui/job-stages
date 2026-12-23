@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612230530">
+<meta name="tjs-build" content="202612230600">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -9445,7 +9445,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v186</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v187</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -15038,6 +15038,8 @@ function st186Tile(j){
 function st186Html(k,typed,dn,td,types){
   const T=S169.t,W=L=>L.reduce((a,j)=>a+st169Walls(j),0),F=L=>L.reduce((a,j)=>a+(+jobSft(j)||0),0);
   const mode=T==="All"?"jobs":T==="Graphics"&&F(typed)>0?"sft":"pcs",one=j=>mode==="jobs"?1:mode==="sft"?+jobSft(j)||0:st169Walls(j),part=j=>k===1&&mode!=="jobs"?st186Made(j)/Math.max(1,st169Walls(j)):0,A=L=>L.reduce((a,j)=>a+one(j)*(1-part(j)),0);
+  /* v187: the other quantity, always shown beside the first: walls for Graphics, SFT for the rest */
+  const two=j=>mode==="sft"?st169Walls(j):+jobSft(j)||0,A2=L=>L.reduce((a,j)=>a+two(j)*(1-part(j)),0),Q2=L=>{const n=Math.round(A2(L));return n>0?N(n)+" "+(mode==="sft"?st169Unit(n):"SFT"):""};
   const N=n=>Math.round(n).toLocaleString("en-IN"),U=n=>mode==="jobs"?(n===1?"job":"jobs"):mode==="sft"?"SFT":st169Unit(n);
   const all=typed.reduce((a,j)=>a+one(j),0),left=A(td),done=all-left,pct=x=>{const p=all?x/all*100:0;return p>0&&p<1?1:p<100&&p>99?99:Math.round(p)};
   const t=today(),late=td.filter(st169Late).sort((a,b)=>String(a.due).localeCompare(String(b.due))||STAGES.indexOf(a.stage)-STAGES.indexOf(b.stage));
@@ -15046,14 +15048,14 @@ function st186Html(k,typed,dn,td,types){
   if(!typed.length)return `<div class="st186">${tabs}<p class="st186-sub">No ${T==="All"?"":esc(T.toLowerCase())+" "}work for this client.</p></div>`;
   const dl=dlOf(S169.p),sub=[];
   if(left&&dl&&dl>=t){const n=A(td.filter(j=>j.due&&j.due<=dl));sub.push((Math.round(n)===Math.round(left)?"All":N(n))+" due by "+nice(dl))}
-  if(!left)sub.push(typed.length+(typed.length===1?" job":" jobs"));else if(mode==="sft")sub.push(N(W(td))+" "+st169Unit(W(td)));else{const f=td.reduce((n,j)=>n+(+jobSft(j)||0)*(1-part(j)),0);if(f>0)sub.push(N(f)+" SFT")}
+  if(!left)sub.push(typed.length+(typed.length===1?" job":" jobs"));
   if(mode==="sft"){const z=td.filter(j=>!(+jobSft(j))).length;if(z)sub.push(z+(z===1?" job has":" jobs have")+" no SFT")}
-  const make=k===1?A(typed.filter(j=>["Print","Cut","QC","Dispatch"].includes(j.stage))):0;
-  const g=st186Wait(k,td),gn=k===1?A(g.L):0,wait=gn>0?`<button type="button" class="st186-wait" data-part170="wait" aria-pressed="${S169.part==="wait"}">Most waiting: ${g.name}, ${N(gn)} ${U(gn)} ›</button>`:"";
+  const mk=k===1?typed.filter(j=>["Print","Cut","QC","Dispatch"].includes(j.stage)):[],make=A(mk),q2=Q2(td),m2=Q2(mk),d2n=Math.round(typed.reduce((a,j)=>a+two(j),0)-A2(td)),d2=d2n>0?N(d2n)+" "+(mode==="sft"?st169Unit(d2n):"SFT"):"";
+  const g=st186Wait(k,td),gn=k===1?A(g.L):0,g2=Q2(g.L),wait=gn>0?`<button type="button" class="st186-wait" data-part170="wait" aria-pressed="${S169.part==="wait"}">Most waiting: ${g.name}, <b>${N(gn)} ${U(gn)}${g2?" · "+g2:""} ›</b></button>`:"";
   const next=late.length||k>1?[]:td.filter(j=>j.due&&pd(j.due)).sort((a,b)=>String(a.due).localeCompare(String(b.due))),row=(late.length?late:next).slice(0,12),on=S169.late&&S169.part==="todo";
   return `<div class="st186">${tabs}
-  <div class="st186-top"><div><button type="button" class="st186-left${left?"":" ok"}" data-part170="todo" aria-pressed="${S169.part==="todo"}" aria-label="${left?N(left)+" "+U(left)+" left. Show these jobs":"All done"}"><strong>${left?N(left):"All done"}</strong>${left?`<span>${U(left)} left ›</span>`:""}</button><p class="st186-sub">${sub.join(" · ")}</p></div>
-  <div><button type="button" class="st186-done" data-part170="dn" aria-pressed="${S169.part==="dn"}" aria-label="${N(done)} ${U(done)} done, ${pct(done)}%. Show these jobs"><b>${N(done)} ${U(done)} done ›</b><b>${pct(done)}%</b></button><div class="st186-bar" aria-hidden="true"><s class="d" style="width:${pct(done)}%"></s><s class="m" style="width:${Math.min(100-pct(done),pct(make))}%"></s></div>${make>0?`<p class="st186-sub"><b class="mk">${N(make)} ${U(make)} being made · ${pct(make)}%</b></p>`:""}${wait}</div></div>
+  <div class="st186-top"><div><button type="button" class="st186-left${left?"":" ok"}" data-part170="todo" aria-pressed="${S169.part==="todo"}" aria-label="${left?N(left)+" "+U(left)+" left. Show these jobs":"All done"}"><strong>${left?N(left):"All done"}</strong>${left?`<span>${U(left)} left ›</span>`:""}</button>${left&&q2?`<p class="st187-q">${q2} left</p>`:""}<p class="st186-sub">${sub.join(" · ")}</p></div>
+  <div><button type="button" class="st186-done" data-part170="dn" aria-pressed="${S169.part==="dn"}" aria-label="${N(done)} ${U(done)} done, ${pct(done)}%. Show these jobs"><b>${N(done)} ${U(done)} done ›</b><b>${pct(done)}%</b></button>${d2?`<p class="st187-q dn">${d2} done</p>`:""}<div class="st186-bar" aria-hidden="true"><s class="d" style="width:${pct(done)}%"></s><s class="m" style="width:${Math.min(100-pct(done),pct(make))}%"></s></div>${make>0?`<p class="st186-sub"><b class="mk">${N(make)} ${U(make)}${m2?" · "+m2:""} being made · ${pct(make)}%</b></p>`:""}${wait}</div></div>
   ${row.length?`<div class="st186-h"><h3 class="${late.length?"late":""}">${late.length?late.length+" late":"Next due"}</h3>${late.length?`<button type="button" data-st169-cmd="late186" aria-pressed="${on}">${on?"Show all jobs":"See all "+late.length+" late"}</button>`:""}</div><div class="st186-row">${row.map(st186Tile).join("")}</div>`:""}</div>`;
 }
 /* Find the part of the artwork that shows the sign, without cutting through it. Kept on this device per picture. */
@@ -16141,6 +16143,7 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 .st186-left strong{font-size:62px;line-height:1;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .st186-left span{font-size:19px;font-weight:650}
 .st186-sub{margin:3px 0 0;font-size:15px;line-height:1.45;color:var(--mut)}
+.st187-q{margin:2px 0 0;font-size:21px;line-height:1.3;font-weight:750;letter-spacing:-.015em;color:var(--todo);font-variant-numeric:tabular-nums}.st187-q.dn{color:var(--done);margin:-6px 0 8px}#st169 .st186-wait b{font-weight:700;color:var(--ink);white-space:nowrap}
 .st186-sub .mk{color:#0058db;font-weight:700}
 #st169 .st186-done{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:44px;color:var(--done);font-size:24px;line-height:44px;font-variant-numeric:tabular-nums}.st186-done b{font-weight:750;letter-spacing:-.02em;white-space:nowrap}
 #st169 .st186-left[aria-pressed=true] span,#st169 .st186-done[aria-pressed=true] b:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
@@ -16159,7 +16162,7 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 .st186-t b{display:block;margin-top:7px;font-size:14px;line-height:1.3;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st186-t small{display:block;font-size:13px;line-height:1.35;font-weight:600;color:var(--mut)}.st186-t small.late{color:var(--late)}
 .st186-min{margin:2px 0 0;font-size:15px}
-@media(max-width:760px){.st186{padding:0 14px 12px}.st186-tabs{gap:8px;justify-content:space-between;margin-bottom:6px}#st169 .st186-tabs button{font-size:14px;min-height:46px}.st186-top{grid-template-columns:minmax(0,1fr);gap:0}.st186-left strong{font-size:52px}#st169 .st186-done{font-size:21px}.st186-h{margin:0}
+@media(max-width:760px){.st187-q{font-size:19px}#st169 .st186-wait{white-space:normal;line-height:1.4;margin:0}.st186{padding:0 14px 12px}.st186-tabs{gap:8px;justify-content:space-between;margin-bottom:6px}#st169 .st186-tabs button{font-size:14px;min-height:46px}.st186-top{grid-template-columns:minmax(0,1fr);gap:0}.st186-left strong{font-size:52px}#st169 .st186-done{font-size:21px}.st186-h{margin:0}
  .st186-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.st186-t:nth-child(n+7){display:block}#st169 .st186-t{flex:0 0 116px}}
 /* v178 display size for the Job Stages screen (Menu › Display size) */
 #st169[data-size=small] .st169-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
