@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612230630">
+<meta name="tjs-build" content="202612240730">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5939,10 +5939,16 @@ function aiSumm(j){const c=j.aicheck,n=c&&(c.issues||[]).length;return "✦ Clau
 
 /* v76: one tap approves (the tapper's name is recorded) and the job moves to Print at once */
 const gApprovalLocks=new Set(),approvalErrors165=new Map();
+/* v190: Ready check above Approve. Material already recorded on the job counts as confirmed (never ask twice). */
+function ready190(j){
+ const C=tyChecks(j),miss=C.filter(c=>!c[2]).length,by=j.ready&&j.ready.mat&&j.ready.mat.by;
+ return '<div class="tyReady ready190'+(miss?" tyMiss":"")+'" role="group" aria-label="Ready check, '+(4-miss)+' of 4"><span class="tyHead">Ready check · '+(4-miss)+' of 4'+(miss&&tyLocked()?" · Approve opens at 4 of 4":"")+'</span>'
+  +C.filter(c=>c[0]!=="mat").map(([k,l,ok])=>'<span class="tyChk '+(ok?"tyOk":"tyNo")+'">'+(ok?"✓":"✕")+" "+l+(ok?"":" missing")+'</span>').join("")
+  +C.filter(c=>c[0]==="mat").map(([k,l,ok])=>ok&&!(j.ready&&j.ready.mat)?'<span class="tyChk tyOk">✓ Material recorded</span>':'<button type="button" class="tyChk mat190 '+(ok?"tyOk":"tyNo")+'" data-ty-mat="'+esc(j._id)+'" aria-pressed="'+ok+'">'+(ok?"✓ Material in stock"+(by?" · "+esc(by):""):"○ Tap if material is in stock")+'</button>').join("")+'</div>';
+}
 function apInfo165(j){
- const c=t155Counts()[stepIx("Print")],m=tyMissing(j);
+ const c=t155Counts()[stepIx("Print")];
  return (c&&c.n>=c.lim?'<p class="ap-note">Make capacity '+c.n+'/'+c.lim+' · advisory only</p>':'')+
- (m.length?'<p class="ap-note">Missing '+esc(m.join(", "))+'</p>':'')+
  '<div id="apStatus165" role="status" style="font-weight:650;overflow-wrap:anywhere">'+esc(approvalErrors165.get(j._id)||"")+'</div>';
 }
 function apPaint165(id){
@@ -7567,7 +7573,7 @@ function sheetRestore(k){const sh=$("sheet");
     if(box&&j&&!isLocked(j)&&canWrite!==false&&box._source===JSON.stringify(j.elements||[]))$("itemPanel").replaceWith(k.items);
   }
   Object.keys(k.v).forEach(id=>{const el=$(id);if(el&&sh.contains(el)&&!el.readOnly&&!el.disabled)el.value=k.v[id]});
-  sh.scrollTop=k.st||0;if(k.f){const el=$(k.f);if(el&&sh.contains(el)){try{el.focus({preventScroll:true});if(k.s&&k.s[0]!=null)el.setSelectionRange(k.s[0],k.s[1])}catch(e){}}}}
+  sh.scrollTop=k.st||0;{const at=openId;requestAnimationFrame(()=>{if(openId===at)sh.scrollTop=k.st||0})}if(k.f){const el=$(k.f);if(el&&sh.contains(el)){try{el.focus({preventScroll:true});if(k.s&&k.s[0]!=null)el.setSelectionRange(k.s[0],k.s[1])}catch(e){}}}}
 
 // One preview per open job, without preloading any expanded details in the grid.
 function artwork151(j){
@@ -7748,7 +7754,7 @@ $("sheet").addEventListener("click",async e=>{
   if(b.id==="waMake"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{try{await api("shareLink",projOf(j));await loadShares(true);openSig="";openJob(openId);toast("Client link made. Tap Send client update.")}catch(e){toast("Could not make the link: "+(e&&e.message||"try again"))}})();return}
 
   if(b.id==="mNone"){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Saving…";try{apply(await api("addMaterial",j.no,{none:true,stage:j.stage,byName:await myName()}));lastMsg={id:openId,cls:"msg ok",text:`Noted: no material used at ${j.stage}.`};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not save: "+(e&&e.message||"try again")}})();return}
-  if(b.dataset.rmm){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Removing…";try{apply(await api("removeMaterial",j.no,b.dataset.rmm,await myName()));lastMsg={id:openId,cls:"msg ok",text:"Removed. The stock gets the amount back."};openSig="";openJob(openId)}catch(e){m.className="msg err";m.textContent="Could not remove: "+(e&&e.message||"try again")}})();return}
+  if(b.dataset.rmm){const j=jobs.find(x=>x._id===openId);if(!j)return;(async()=>{const m=$("eMsg");m.className="msg";m.textContent="Removing…";b.disabled=true;b.textContent="…";try{apply(await api("removeMaterial",j.no,b.dataset.rmm,await myName()));lastMsg={id:openId,cls:"msg ok",text:"Removed. The stock gets the amount back."};openSig="";openJob(openId)}catch(e){m.className="msg err";if(/already removed/i.test(e&&e.message||"")){try{apply(await api("getState",0))}catch(x){}openSig="";openJob(openId);return}b.disabled=false;b.textContent="×";m.textContent="Could not remove: "+(e&&e.message||"try again")}})();return}
   if(b.id==="nSave")return addJob();
   if(b.dataset.addel!==undefined){const box=b.closest(".eled");box.querySelector(".rows").insertAdjacentHTML("beforeend",elRow({},box.id==="eEls"));elTotal(box);box.querySelector(".rows .er:last-child input.q").focus();return}
   if(b.dataset.rmel!==undefined){const box=b.closest(".eled");b.closest(".er").remove();elTotal(box);return}
@@ -8203,7 +8209,7 @@ function api(fn,...args){
   return once().catch(e=>{if(read)return new Promise(z=>setTimeout(z,1500)).then(once);throw{message:e&&e.name==="AbortError"?"The connection is slow. Try again.":"No connection. Check the internet and try again."}})
     .then(j=>{if(j&&j.locked){showLocked();throw{message:"Team link needed."}}if(!j||!j.ok)throw{message:(j&&j.error)||"The board did not answer."};return j.r});
 }
-function imgUrl(id,w){return "https:"+SL2+"lh3.googleusercontent.com/d/"+encodeURIComponent(id)+"=w"+(w||900)}
+function imgUrl(id,w){return "https:"+SL2+"lh3.googleusercontent.com/d/"+encodeURIComponent(id)+"=w"+(w||900)+(w===700||w===300?"-rw":"")}
 function viewUrl(id){return "https:"+SL2+"drive.google.com/file/d/"+encodeURIComponent(id)+"/view"}
 const IMG=id=>esc(imgUrl(id)),VIEW=id=>esc(viewUrl(id));
 
@@ -8857,7 +8863,7 @@ function gateHtml(j){
     <p class="ap-note">Locked: item sizes, quantities, material, lamination and the artwork link. To change them, start a revision.</p>
     ${canWrite?`<div id="apRev"><button type="button" class="btn ghost" id="apEdit">Edit (new revision R${(j.rev||0)+1})</button></div>`:""}`;
   }else if(j.stage===PPC){
-    body=canWrite?`<button type="button" class="btn ap-go apq" id="apQuick" ${gApprovalLocks.has(j._id)?"disabled":""}>${gApprovalLocks.has(j._id)?"Waiting for confirmation…":"✓ Approve → start production"}</button>${apInfo165(j)}<button type="button" class="linkb" id="apRet">↩ Return to design</button><div id="apRetBox"></div>`:`<p class="ap-note">Waiting for approval.</p>`;
+    body=canWrite?`${ready190(j)}<button type="button" class="btn ap-go apq" id="apQuick" ${gApprovalLocks.has(j._id)?"disabled":""}>${gApprovalLocks.has(j._id)?"Waiting for confirmation…":"✓ Approve → start production"}</button>${apInfo165(j)}<button type="button" class="linkb" id="apRet">↩ Return to design</button><div id="apRetBox"></div>`:`<p class="ap-note">Waiting for approval.</p>`;
   }else if(si>=0&&si<STAGES.indexOf(PPC)){
     body=`<p class="ap-note">Next: Ready to make, then one tap to approve.</p>`;
   }else{
@@ -9445,7 +9451,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v188</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v190</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -14588,7 +14594,7 @@ function tyReadyStage(s){return s==="Approval"||s===PPC}
 function tyChecks(j){
   let art=false;try{art=artwork151(j).length>0}catch(e){}
   const due=fxwDate(j.due)||fxwDate(dlOf(projOf(j)));
-  return [["art","Artwork",art],["sft","SFT",jobSft(j)>0],["mat","Material",!!(j.ready&&j.ready.mat)],["due","Due date",!!due]];
+  return [["art","Artwork",art],["sft","SFT",jobSft(j)>0],["mat","Material",!!(j.ready&&j.ready.mat)||(j.materials||[]).some(m=>m&&!m.deleted)],["due","Due date",!!due]];
 }
 function tyMissing(j){return tyChecks(j).filter(c=>!c[2]).map(c=>c[1])}
 const TY_ROUTE={Graphics:["Print","Laminate","Cut"],Signage:["Print","Laser/CNC","Paint","Assemble"],Frames:["Print","Laminate","Frame"],Frosting:["Plotter cut","Weed"],Other:["Print","Cut"]};
@@ -14633,10 +14639,15 @@ function tyBlock(id,to){
 }
 async function tyMat(id){
   const j=jobs.find(x=>x._id===id);if(!j)return;
-  const by=(()=>{try{return localStorage.getItem("tjs_name")||""}catch(e){return ""}})();
+  const by=await myName();
   const r=Object.assign({},j.ready||{});
   if(r.mat)delete r.mat;else r.mat={by,at:new Date().toISOString()};
   await write(id,{ready:r,byName:by},r.mat?"Material confirmed.":"Material check cleared.");
+  toast("Job "+j.no+(r.mat?": material confirmed.":": material check cleared."));
+  approvalErrors165.delete(id);
+  if(openId===id){const at=()=>{const x=$("apBox");return x?x.getBoundingClientRect().top:0},y=at();openSig="";window.__bgOpen=1;openJob(id);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(openId===id&&$("apBox"))$("sheet").scrollTop+=at()-y}))}
+  t155Refresh();
 }
 /* Home strip: live jobs per stage against the limit; tap to filter */
 function tyStages(){
@@ -14716,7 +14727,8 @@ function today155(){
    +(C.some(c=>c.n>c.lim)?'<p class="anAuto">Over the limit means work is piling up. Finish and move jobs out of the red stage before starting new ones.</p>':'')
    +'<h3>3 · Ready to make · '+esc(TY_APPROVER)+' approves · '+ok.length+' of '+ready.length+' ready</h3>'
    +(Object.keys(miss).length?'<p class="anAuto">Missing: '+Object.entries(miss).map(([k,n])=>esc(k)+' '+n).join(" · ")+(tyLocked()?". Approve is locked until all four pass.":". From 26 Dec Approve locks until all four pass.")+'</p>':'')
-   +(ok.slice(0,12).map(j=>row(j,esc(st7p(j.stage)+" · "+jobSft(j)+" SFT"),j.stage===PPC&&canWrite!==false?'<button type="button" class="anFix" data-t155-ok="'+esc(j._id)+'">Approve</button>':'')).join("")||'<p class="anAuto">No job has all four checks yet. Confirm Material on the cards whose stock is ready.</p>')
+   +(ok.slice(0,12).map(j=>row(j,esc(st7p(j.stage)+" · "+jobSft(j)+" SFT"),j.stage===PPC&&canWrite!==false?'<button type="button" class="anFix" data-t155-ok="'+esc(j._id)+'">Approve</button>':'')).join("")||'<p class="anAuto">No job has all four checks yet.</p>')
+   +(()=>{const L=ready.filter(j=>tyMissing(j).join()==="Material").sort((a,b)=>String(a.due||"9").localeCompare(String(b.due||"9")));return L.length&&canWrite!==false?'<p class="anAuto"><b>'+L.length+(L.length===1?' job needs':' jobs need')+' only the material check.</b> Tap In stock when the material is in the factory.</p>'+L.slice(0,12).map(j=>row(j,esc([(j.floor||""),jobSft(j)+" SFT",j.due?"due "+nice(j.due):""].filter(Boolean).join(" · ")),'<button type="button" class="anFix" data-ty-mat="'+esc(j._id)+'">In stock</button>')).join("")+(L.length>12?'<p class="anAuto">'+(L.length-12)+' more appear here as you go.</p>':''):''})()
    +'<h3>4 · Late jobs · '+late.length+'</h3>'+(late.slice(0,10).map(x=>row(x.j,esc(st7p(x.j.stage)+(x.j.due?" · due "+nice(x.j.due):"")),'<span class="anTime">'+(-(x.r.left||0))+'d late</span>')).join("")||'<p class="anAuto">Nothing is late.</p>')
    +(late.length>10?'<p class="anAuto">'+(late.length-10)+' more late jobs on the board.</p>':'')
    +'<h3>5 · Next 5 working days · level the load</h3>'+t156LevelHtml()
@@ -15089,20 +15101,45 @@ function st186One(id,t){
 let st169Wrap=null,st169Back=null,st169Q=0,st169Y=0,st169Last="";
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-focus-size]"))setTimeout(()=>{st169Last="";st169Later()},60)},true);
 function st169Size(){let v="";try{v=localStorage.getItem("tjs_card_view")||""}catch(e){}if(!v)v=ovOn?"overview":mdCards?"medium":"cards";return v==="overview"?"small":v==="medium"?"medium":"large"}
+/* v189 speed (Gowtham, 23 Dec: "I feel it is lagging"). Compare the new screen with the one showing, block by block, and touch only the blocks that differ.
+   n._h is the markup a block was made from. Every block is always in the page: nothing is hidden or skipped (P1 rule 3). */
+const ST189_LEAF=".st169-card,.st186-t,button,select,p,h3";
+function st189Blank(n){for(const c of n.childNodes)if(c.nodeType===3&&c.data.trim())return false;return n.firstElementChild!==null}
+function st189Mark(n){n._h=n.outerHTML;if(!n.matches(ST189_LEAF)&&st189Blank(n))for(const c of n.children)st189Mark(c)}
+function st189Keys(p){const seen={};return [...p.children].map(n=>{const k=n.dataset.st169Id?"c"+n.dataset.st169Id:n.dataset.st169Open?"o"+n.dataset.st169Open:n.localName+"."+(n.classList[0]||"")+(n.dataset.st169Cmd||n.dataset.st169T||n.dataset.st169Ph||"");seen[k]=(seen[k]||0)+1;return k+"#"+seen[k]})}
+function st189Sync(live,next){
+  const have=new Map(),ok=st189Keys(live);[...live.children].forEach((n,i)=>have.set(ok[i],n));
+  const kids=[...next.children],nk=st189Keys(next),keep=new Set(),out=kids.map((n,i)=>{
+    const o=have.get(nk[i]),h=n.outerHTML;
+    if(o&&o._h===h){keep.add(o);return o}
+    if(o&&o._h&&!o.matches(ST189_LEAF)&&o.localName===n.localName&&st189Blank(o)&&st189Blank(n)&&[...o.children].every(c=>c._h)){
+      for(const a of [...o.attributes])if(!n.hasAttribute(a.name))o.removeAttribute(a.name);
+      for(const a of n.attributes)if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+      st189Sync(o,n);o._h=h;keep.add(o);return o}
+    st189Mark(n);return n});
+  for(const o of [...live.children])if(!keep.has(o))o.remove();
+  let at=live.firstElementChild;
+  for(const n of out){if(n===at)at=at.nextElementSibling;else live.insertBefore(n,at)}
+}
+function st189Draw(html){
+  const t=document.createElement("template");t.innerHTML=html;
+  if(LANG==="en"&&st169Wrap.firstElementChild&&st169Wrap.firstElementChild._h){try{st189Sync(st169Wrap,t.content);return}catch(e){st182Log(e,"fast draw");st169Wrap.innerHTML=html;return}}
+  [...t.content.children].forEach(st189Mark);st169Wrap.replaceChildren(t.content);
+}
 function st169Render(){
   if(typeof st177Tick==="function")st177Tick();
   if(!st169Wrap||st169Wrap.hidden)return;
   /* v178: Menu › Display size (Small / Medium / Large) sets the card size on this screen */
   const sz=st169Size();if(st169Wrap.dataset.size!==sz)st169Wrap.dataset.size=sz;
   let html;try{html=st169Html()}catch(err){st182Log(err,"screen");if(st169Wrap.firstChild)return;html=`<div class="st182-fail"><b>The job list could not be drawn.</b><p>Your jobs are safe. Tap Reload. If it happens again, open App health and send the report.</p><button type="button" onclick="location.reload()">Reload</button></div>`}
-  if(html===st169Last&&st169Wrap.firstChild)return;st169Last=html;
-  const sc=st169Wrap.querySelector(".st169-scroll");if(sc)st169Y=sc.scrollTop;
+  if(html===st169Last&&st169Wrap.firstChild)return;const full189=!st169Last;st169Last=html;if(full189&&st169Wrap.firstElementChild)st169Wrap.firstElementChild._h="";
+  const sc=st169Wrap.querySelector(".st169-scroll"),row189=st169Wrap.querySelector(".st186-row");if(sc)st169Y=sc.scrollTop;
   const x186=st169Wrap.querySelector(".st186-row")?.scrollLeft||0;
-  st169Wrap.innerHTML=html;
-  if(x186){const r186=st169Wrap.querySelector(".st186-row");if(r186)r186.scrollLeft=x186}
+  st189Draw(html);
+  if(x186){const r186=st169Wrap.querySelector(".st186-row");if(r186&&r186!==row189)r186.scrollLeft=x186}
   st186Crops();
-  const logo=document.querySelector("#dashHome .plate img");if(logo){const c=logo.cloneNode(false);c.removeAttribute("id");st169Wrap.querySelector(".st169-logo").append(c)}
-  const s2=st169Wrap.querySelector(".st169-scroll");if(s2)s2.scrollTop=st169Y;
+  const logo=document.querySelector("#dashHome .plate img");if(logo&&!st169Wrap.querySelector(".st169-logo img")){const c=logo.cloneNode(false);c.removeAttribute("id");st169Wrap.querySelector(".st169-logo").append(c)}
+  const s2=st169Wrap.querySelector(".st169-scroll");if(s2&&s2!==sc)s2.scrollTop=st169Y;
 }
 function st169Later(){if(!st169Q)st169Q=requestAnimationFrame(()=>{st169Q=0;st169Render()})}
 function st169Show(on){
@@ -15117,6 +15154,23 @@ function st169Open(id,at){
   else if(at==="mat")requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$("matBox")||document.querySelector('#sheet [data-fold="mat"],#sheet .mat');if(!b)return;const panel=$("sheet"),bar=panel.querySelector(".gj-bar");panel.scrollTop+=b.getBoundingClientRect().top-panel.getBoundingClientRect().top-(bar?bar.offsetHeight:0)-16}));
   else $("sheet").scrollTop=0;
 }
+/* v190: production file row. Print file links come first, then CDR, PDF and the folder; the same file is shown once. */
+function pf190Files(j){
+  const f=fxFileSet(j),seen=new Set(),out=[],add=(url,n,o)=>{url=fxHttps(url);if(!url)return;const k=fxDriveId(url)||url;if(seen.has(k))return;seen.add(k);out.push({url,n,o})};
+  const kind=x=>x.type==="cdr"?"CDR":x.type==="pdf"?"PDF":"",L=(j.links||[]).filter(l=>l&&l.url&&(l.rev==null||+l.rev===+(j.rev||0))),fold=u=>/\/folders\//i.test(u||"");
+  const all=[...f.lists.cdr,...f.lists.pdf,...f.lists.other],known=u=>all.find(x=>x.id&&x.id===fxDriveId(u));
+  L.slice().reverse().forEach(l=>{if(/^(print|cut) file/i.test(l.label||l.name||"")&&!fold(l.url)){const x=known(l.url),t=/^cut/i.test(l.label||l.name)?"Cut file":"Print file";add(l.url,t+(x&&kind(x)?" · "+kind(x):""),/^Cut/.test(t)?2:0)}});
+  f.lists.cdr.forEach(x=>add(x.url,"CDR",1));f.lists.pdf.forEach(x=>add(x.url,"PDF",3));
+  f.lists.other.forEach(x=>add(x.url,x.source==="Artwork"?"Artwork file":String(x.name||"File").slice(0,24),4));
+  [j.art,j.pdf,...L.map(l=>l.url)].filter(fold).forEach(u=>add(u,"Folder",5));
+  return out.sort((a,b)=>a.o-b.o);
+}
+function pf190(j){
+  const F=pf190Files(j);
+  if(!F.length)return '<div class="pf190 none"><span>No production file link yet</span>'+(canWrite!==false?'<button type="button" data-pf190="add">+ Add link</button>':"")+'</div>';
+  return '<div class="pf190"><span>Production file</span><div>'+F.slice(0,4).map((x,i)=>'<a class="'+(i?"":"pri")+'" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.n)+' ↗</a>').join("")+'<button type="button" data-cpl="'+esc(F[0].url)+'" aria-label="Copy the '+esc(F[0].n)+' link">Copy link</button></div></div>';
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pf190]");if(!b)return;e.stopPropagation();const x=$("pfIn");if(x){x.focus();x.scrollIntoView({block:"center"})}else toast("Open the job again to add the link.")},true);
 function st169Start(){
   if(!ST169||st169Wrap)return;
   st169Wrap=document.createElement("section");st169Wrap.id="st169";st169Wrap.setAttribute("aria-label","Job Stages");
@@ -15169,26 +15223,27 @@ function st169Start(){
       if(c==="stuck")S169.stuck=!S169.stuck;
       if(c==="hide")S169.hide=!S169.hide;
       if(c==="late186"){const on=S169.late&&S169.part==="todo";S169.late=!on;S169.part=on?"":"todo";S169.more=false;st169Save();st169Render();if(!on)st169Wrap.querySelector(".st169-day")?.scrollIntoView({block:"start"});return}
-      if(c==="target"){const day=st169Wrap.querySelector(".st169-day span");if(day){day.innerHTML=`<label>Jobs to make today <input type="number" min="0" max="99" inputmode="numeric" value="${S169.target||""}" data-st169-target></label><button type="button" data-st169-cmd="tset">Save</button>`;day.querySelector("input").focus()}return}
+      if(c==="target"){const day=st169Wrap.querySelector(".st169-day span");if(day){st169Last="";day.innerHTML=`<label>Jobs to make today <input type="number" min="0" max="99" inputmode="numeric" value="${S169.target||""}" data-st169-target></label><button type="button" data-st169-cmd="tset">Save</button>`;day.querySelector("input").focus()}return}
       if(c==="tset"){const v=st169Wrap.querySelector("[data-st169-target]");S169.target=Math.max(0,Math.min(99,parseInt(v&&v.value,10)||0))}
     }
     st169Save();st169Render();
   });
+  st169Wrap.addEventListener("error",e=>{if(e.target.localName!=="img")return;for(let n=e.target.parentElement;n&&n!==st169Wrap;n=n.parentElement)if(n._h)n._h="retry";st169Last="retry"},true);
   st169Wrap.addEventListener("change",e=>{if(e.target.matches("[data-st169-mine]")){S169.mine=e.target.value==="mine";if(S169.mine&&!myStages().length)toast("Choose your stations in Menu › My stations first.");st169Save();st169Render()}});
   st169Wrap.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-st169-target]")){e.preventDefault();st169Wrap.querySelector('[data-st169-cmd="tset"]')?.click()}});
   const L=$("list");if(L)new MutationObserver(st169Later).observe(L,{childList:true});
   /* Andon in the pop-up: one row under the header to stop the job (Problem) or clear it (Mark fixed). Uses the v153 handlers. */
   const SH=$("sheet");if(SH)new MutationObserver(()=>{
     if(!document.documentElement.classList.contains("st169")||!openId||SH.querySelector(".st169-an"))return;
-    const j=jobs.find(x=>x._id===openId);if(!j||canWrite===false||siteDone(j))return;
+    const j=jobs.find(x=>x._id===openId);if(!j)return;if(canWrite===false||siteDone(j)){const b=SH.querySelector(".gj-bar");if(b&&!SH.querySelector(".pf190"))b.insertAdjacentHTML("afterend",pf190(j));return}
     const bar=SH.querySelector(".gj-bar");if(!bar)return;
     const p=andonOpen(j),row=document.createElement("div");row.className="st169-an";
     row.innerHTML=p?'<span>⚠ Stopped · '+esc(andonLabel(p.reason))+(p.by?' · '+esc(p.by):'')+'</span><button type="button" data-an-fix="'+esc(j._id)+'">✓ Mark fixed</button>'
                    :'<span>Something wrong with this job?</span><button type="button" data-an="'+esc(j._id)+'">⚠ Problem · stop the job</button>';
-    if(p)row.classList.add("on");bar.after(row);
+    if(p)row.classList.add("on");bar.after(row);row.insertAdjacentHTML("afterend",pf190(j));
     const ph=document.createElement("div");ph.className="st169-sheetph";ph.innerHTML=st169Steps(j);bar.after(ph);
   }).observe(SH,{childList:true});
-  const V=$("veil");if(V)new MutationObserver(()=>{const shut=V.classList.contains("hide");st169Wrap.inert=!shut;if(shut)st169Later()}).observe(V,{attributes:true,attributeFilter:["class"]});
+  const V=$("veil");if(V)new MutationObserver(()=>{const shut=V.classList.contains("hide");shut?st169Wrap.removeAttribute("aria-hidden"):st169Wrap.setAttribute("aria-hidden","true");if(shut)st169Later()}).observe(V,{attributes:true,attributeFilter:["class"]});
   addEventListener("online",st169Later);addEventListener("offline",st169Later);
   setInterval(()=>{if(!document.hidden)st169Later()},60000);
   st169Show(true);
@@ -15499,11 +15554,11 @@ function st177Ts(x){const s=String(x&&(x.t||x.at)||"");const d=Date.parse(s.leng
 /* Points, last 7 days. Shown to the team with the rules, so everyone knows how to earn them. */
 const ST177_RULES=[["Move a job to its next step","2"],["… and it was on time","+1"],["Job reaches Installation","+3"],["Job installed (Certification)","+5"],["Raise a problem (stop the line)","3"],["Fix a problem","3"],["Share an idea","4"],["Idea becomes the standard","+6"]];
 function st177Points(days=7){
-  const since=Date.now()-days*864e5,P=new Map(),add=(who,n,why)=>{who=String(who||"").trim();if(!who||/^claude|\btest\b/i.test(who))return;const r=P.get(who)||{n:0,moves:0,fixes:0,ideas:0,problems:0};r.n+=n;if(why)r[why]++;P.set(who,r)};
+  const since=Date.now()-days*864e5,P=new Map(),same190=w=>nkey((game.aliases||{})[nkey(w)]||w),nm190=new Map(allNames().map(n=>[nkey(n),n])),add=(who,n,why)=>{who=String(who||"").trim();if(!who||/^claude|\btest\b/i.test(who))return;const k=same190(who);who=nm190.get(k)||who;const r=P.get(who)||{n:0,moves:0,fixes:0,ideas:0,problems:0};r.n+=n;if(why)r[why]++;P.set(who,r)};
   const perDay=new Map();/* fair play: at most 15 scored moves per person per day, so bulk tidy-ups do not count */
   for(const j of st177Live()){
     (j.history||[]).forEach((h,i)=>{if(!h||i===0||st177Ts(h)<since)return;
-      const key=String(h.by||"")+"|"+String(h.at||"").slice(0,10),n=(perDay.get(key)||0)+1;perDay.set(key,n);if(n>15)return;
+      const key=same190(h.by||"")+"|"+String(h.at||"").slice(0,10),n=(perDay.get(key)||0)+1;perDay.set(key,n);if(n>15)return;
       const late=j.due&&pd(j.due)&&String(h.at||"").slice(0,10)>j.due;
       add(h.by,2+(late?0:1),"moves");if(h.stage==="Install")add(h.by,3);if(h.stage==="Invoiced")add(h.by,5)});
     (j.problems||[]).forEach(p=>{if(p&&st177Ts({at:p.at})>=since)add(p.by,3,"problems");if(p&&p.fixedAt&&st177Ts({at:p.fixedAt})>=since)add(p.fixedBy,3,"fixes")});
@@ -16025,9 +16080,12 @@ html.st169 #sheet .btn.ghost{background:#eff4fc!important;color:#154f9c!importan
 html.st169 #sheet .btn.ghost.delb{background:#fff!important;color:#b42318!important;border:1px solid #f0c4c4!important}
 html.st169 #sheet .btn:disabled,html.st169 #sheet .btn[disabled]{background:#e1e6ec!important;color:#5f6f84!important}
 html.st169 #sheet #apQuick{min-height:54px;font-size:17px}
-html.st169 #sheet #opCompare{min-height:36px;font-size:14px;padding:0 12px}
+.ready190{margin:4px 0 12px!important;gap:8px!important}.ready190 .tyHead{flex-basis:100%}.ready190 .tyChk{font-size:14px;padding:6px 10px}.ready190 .mat190{min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}.ready190 .mat190.tyNo{border:2px solid #b26a00;color:#7a4600}
+#sheet #apBox h4:focus{outline:none!important;box-shadow:none!important}
+html.st169 #sheet #opCompare{margin-top:10px;min-height:36px;font-size:14px;padding:0 12px}
 html.st169 #sheet .chip,html.st169 #sheet [data-mt]{border:1px solid #dbe3ec!important;background:#fff!important;color:#142239!important;border-radius:999px!important}
 html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pressed=true]{background:#154f9c!important;border-color:#154f9c!important;color:#fff!important}
+.pf190{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 16px 0;padding:8px 8px 8px 14px;border:1px solid #c9d9f2;border-radius:12px;background:#fff;color:#142239;font:700 14px/1.3 Inter,-apple-system,system-ui,sans-serif}.pf190>div{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.pf190 a,.pf190 button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#eff4fc;color:#154f9c;font:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;white-space:nowrap}.pf190 a.pri{background:#0066ff;color:#fff}.pf190.none{color:#5f6f84;font-weight:600}.pf190.none button{margin-left:auto}@media(max-width:560px){.pf190{margin:10px 12px 0}.pf190>div{margin-left:0;width:100%}.pf190>div>*{flex:1 1 auto}}
 #sheet .st169-an{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 16px 0;padding:8px 8px 8px 14px;border:1px solid #f0c4c4;border-radius:12px;background:#fff;color:#5f6f84;font:600 14px/1.3 Inter,-apple-system,system-ui,sans-serif}
 #sheet .st169-an button{min-height:40px;padding:0 14px;border:1.5px solid #f0c4c4;border-radius:10px;background:#ffedef;color:#b42318;font:650 14px/1 Inter,-apple-system,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #sheet .st169-an.on{background:#ffedef;color:#b42318;border-color:#b42318}
@@ -16121,7 +16179,7 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 @media(max-width:760px){
  .st169-bar,.st169-toy{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  .st169-bar>*,.st169-toy>*{flex:none}
- .st169-top{gap:5px;padding:6px 8px}.st169-top strong{padding-left:6px;font-size:16px}.st169-live{font-size:0}.st169-live::first-letter{font-size:12px}
+ .st169-top{gap:5px;padding:6px 8px}.st169-top strong{padding-left:6px;font-size:16px}.st169-live{font-size:0;padding-left:5px}.st169-live::first-letter{font-size:12px}
  .st169-top button{padding:0 9px;font-size:14px}.st169-top button span{display:none}.st169-logo img{width:70px}
  .st169-cos button{padding:10px 14px 14px;min-height:56px}.st169-cos .co-logo,.st169-cos .co-logo img{height:34px}.st169-cos .co-logo img{max-width:120px}
  .st169-bar{gap:4px 10px;padding:8px 10px 4px;font-size:14px}.st169-bar .sp{display:none}
@@ -16137,6 +16195,7 @@ html.st169 #sheet .chip[aria-pressed=true],html.st169 #sheet [data-mt][aria-pres
 #st169 .st169-top button.pri,#st169 .st169-ph[aria-pressed=true],#st169 .st169-ph[aria-pressed=true] b,#st169 .st169-bar>button.ic[aria-pressed=true],#st169 .st169-filt button[aria-pressed=true],#st169 .st169-day .late[aria-pressed=true],#st169 .st169-day span>button[data-st169-cmd=tset]{color:#fff}
 /* v186 simple progress panel */
 .st186{background:#fff;border-radius:16px;padding:0 24px 16px}
+#st169 button,#st169 select{touch-action:manipulation}#st169 .st169-scroll{overflow-anchor:none}
 #st169 .st186 button{border:0;background:none;padding:0;text-align:left}
 .st186-tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
 #st169 .st186-tabs button{flex:none;min-height:46px;padding:0 2px;font-size:16px;font-weight:650;color:var(--mut);border-bottom:3px solid transparent}
