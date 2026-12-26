@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612262130">
+<meta name="tjs-build" content="202612262230">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5873,6 +5873,43 @@ function w195(){
     im.onload=im.onerror=end;setTimeout(end,20000);im.src=i.src;next()};
   next();
 }
+/* v196 lighter pictures (Gowtham, 26 Dec). A card or late-job tile shows the whole picture inside a wide, low box.
+   B196[layout] = [card box width, card box height, tile width, tile height] in CSS px, the largest seen, measured after each draw.
+   p196() asks Google for the picture to fit that box in device pixels: never wider than 700 (as before), never smaller than drawn.
+   HAD196 = the sizes already asked for in this visit, per picture. A size that is big enough is used again, so a card
+   and its tile share one download and a card's picture is not swapped for another size. */
+var B196={},HAD196=new Map(),b196Q=0,b196T=0,b196W=window.innerWidth,P196_PROBE=0,P196_Q=0,P196_NO=false;
+const P196_BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+try{B196=JSON.parse(localStorage.getItem("tjs_box196")||"{}")||{}}catch(e){B196={}}
+function b196Key(){return (window.innerWidth||0)+"|"+(st169Wrap&&st169Wrap.dataset.size||"")+"|"+(S169.list?1:0)}
+function b196Known(){const b=B196[b196Key()];return b&&b[0]&&b[1]?b:null}
+/* after a draw: if a box is bigger than remembered, draw again so the pictures that need it are asked for bigger */
+function b196Soon(){if(!b196Q)b196Q=requestAnimationFrame(()=>{b196Q=0;try{if(b196Measure())st169Later()}catch(e){}})}
+/* the iPad was turned or the window resized: the boxes changed, so check the picture sizes */
+window.addEventListener("resize",()=>{if(window.innerWidth===b196W)return;b196W=window.innerWidth;clearTimeout(b196T);b196T=setTimeout(()=>{try{if(st169Wrap&&!st169Wrap.hidden)st169Later()}catch(e){}},250)});
+function b196Measure(){
+  if(!st169Wrap||st169Wrap.hidden)return false;
+  const k=b196Key(),o=B196[k]||[0,0,0,0],n=o.slice(),c=st169Wrap.querySelector(".st169-pic"),t=st169Wrap.querySelector(".st186-p");
+  if(c&&c.clientWidth){n[0]=Math.max(n[0],c.clientWidth);n[1]=Math.max(n[1],c.clientHeight)}
+  if(t&&t.clientWidth){n[2]=Math.max(n[2],t.clientWidth);n[3]=Math.max(n[3],t.clientHeight)}
+  if(n.every((v,i)=>v===o[i]))return false;
+  B196[k]=n;const K=Object.keys(B196);if(K.length>16)delete B196[K[0]];
+  try{localStorage.setItem("tjs_box196",JSON.stringify(B196))}catch(e){}
+  return true;
+}
+function p196(j,id,tile){
+  const b=b196Known();let W=700,H=0;
+  if(!b&&P196_PROBE===1){P196_Q=1;return P196_BLANK}
+  if(b){
+    const d=Math.min(3,Math.max(1,window.devicePixelRatio||1));let w=Math.max(b[0],b[2]),h=Math.max(b[1],b[3]);
+    /* a signage tile is zoomed in on the sign: size its picture for the zoom; zoom not worked out yet: 700 px as before */
+    if(tile&&jtype(j)==="Signage"){const c=st186C[id];if(c&&c[2]>0&&c[3]>0){w=Math.max(w,b[2]/c[2]);h=Math.max(h,b[3]/c[3])}else{w=1e4;h=1e4}}
+    W=Math.min(700,Math.max(400,Math.ceil(w*d/100)*100));H=Math.ceil(h*d/50)*50;if(H>=700)H=0}
+  let L=HAD196.get(id);if(!L){if(HAD196.size>3000)HAD196.clear();HAD196.set(id,L=[])}
+  let v=L.find(o=>o[0]>=W&&(!o[1]||(H&&o[1]>=H)));
+  if(!v){v=[W,H];L.push(v);if(L.length>4)L.shift()}
+  return "https:"+SL2+"lh3.googleusercontent.com/d/"+encodeURIComponent(id)+"=w"+v[0]+(v[1]?"-h"+v[1]:"")+"-rw";
+}
 const SL2="/"+"/";
 const STAGES=["Design","Approval","Pre-production check","Approved","Print","Cut","QC","Dispatch","Install","Invoiced"];
 const OWNER={Design:"Design team",Approval:"Design team","Pre-production check":"Production",Approved:"Print operator",Print:"Print operator",Cut:"CNC operator",QC:"QC lead",Dispatch:"Installation team",Install:"Installation team",Invoiced:"Installation team"};
@@ -9483,7 +9520,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v195</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v196</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -14968,7 +15005,7 @@ function st169Cover(j){
   if(!id){try{const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);id=a?a.id:""}catch(e){}}
   const site=st184Src(j,700);
   if(site)return `<button type="button" class="st169-pic st184-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, installed photo and artwork"><img src="${esc(site)}"${p195(site,true)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)"><span class="st184-tag">Installed</span>${id?`<span class="st184-in"><img src="${esc(imgUrl(id,300))}"${p195(imgUrl(id,300),pics.length)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this,this.parentNode)"></span>`:""}</button>`;
-  return `<button type="button" class="st169-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}">${id?`<img src="${esc(imgUrl(id,700))}"${p195(imgUrl(id,700),pics.length)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)">`:""}</button>`;
+  return `<button type="button" class="st169-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}">${id?`<img src="${esc(p196(j,id))}"${p195(p196(j,id),pics.length)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)">`:""}</button>`;
 }
 function st169Steps(j){
   const ph=st169Ph(j),dd=st169DesignDone(j);
@@ -15106,7 +15143,7 @@ function st186Tile(j){
   const p=galleryCurrent(j);let id=p.length?p[p.length-1].id:"";if(!id){try{const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);id=a?a.id:""}catch(e){}}const late=st169Late(j)?days(j.due,today()):0,left=j.due&&pd(j.due)?days(today(),j.due):null;
   const c=jtype(j)==="Signage"?st186C[id]:null,pos=c?` class="z" style="width:${100/c[2]}%;height:${100/c[3]}%;left:${-c[0]/c[2]*100}%;top:${-c[1]/c[3]*100}%"`:"";
   const word=late?late+(late===1?" day late":" days late"):left===0?"Due today":left===null?"No due date":"Due "+nice(j.due),name=st186Name(j);
-  return `<button type="button" class="st186-t" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, ${esc(name)}, ${word}"><span class="st186-p"><i>No artwork</i>${id?`<img src="${esc(imgUrl(id,700))}" ${jtype(j)==="Signage"?`data-st186-img="${esc(id)}"`:""}${pos}${p195(imgUrl(id,700),p.length)} alt="" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)">`:""}</span><b>${esc(name)}</b><small class="${late?"late":""}">${word}</small></button>`;
+  return `<button type="button" class="st186-t" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, ${esc(name)}, ${word}"><span class="st186-p"><i>No artwork</i>${id?`<img src="${esc(p196(j,id,1))}" ${jtype(j)==="Signage"?`data-st186-img="${esc(id)}"`:""}${pos}${p195(p196(j,id,1),p.length)} alt="" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)">`:""}</span><b>${esc(name)}</b><small class="${late?"late":""}">${word}</small></button>`;
 }
 /* v188: printing media recorded for the client on screen, the same figure as "Printing media used" on the Stock page */
 function st188Used(){return Math.round(jobs.reduce((a,j)=>j.deleted||projOf(j)!==S169.p?a:a+(j.materials||[]).reduce((n,m)=>n+(m&&!m.deleted&&m.type==="Printing vinyl"&&m.unit!=="sheet"?+m.qty||0:0),0),0))}
@@ -15192,11 +15229,12 @@ function st169Render(){
   if(!st169Wrap||st169Wrap.hidden)return;
   /* v178: Menu › Display size (Small / Medium / Large) sets the card size on this screen */
   const sz=st169Size();if(st169Wrap.dataset.size!==sz)st169Wrap.dataset.size=sz;
-  let html;try{html=st169Html()}catch(err){st182Log(err,"screen");if(st169Wrap.firstChild)return;html=`<div class="st182-fail"><b>The job list could not be drawn.</b><p>Your jobs are safe. Tap Reload. If it happens again, open App health and send the report.</p><button type="button" onclick="location.reload()">Reload</button></div>`}
+  P196_Q=0;P196_PROBE=P196_NO||b196Known()?0:1;let html;try{html=st169Html()}catch(err){P196_PROBE=0;st182Log(err,"screen");if(st169Wrap.firstChild)return;html=`<div class="st182-fail"><b>The job list could not be drawn.</b><p>Your jobs are safe. Tap Reload. If it happens again, open App health and send the report.</p><button type="button" onclick="location.reload()">Reload</button></div>`}
+  const probe196=P196_PROBE===1&&P196_Q===1;P196_PROBE=0;
   if(html===st169Last&&st169Wrap.firstChild)return;const full189=!st169Last;st169Last=html;if(full189&&st169Wrap.firstElementChild)st169Wrap.firstElementChild._h="";
   const sc=st169Wrap.querySelector(".st169-scroll"),row189=st169Wrap.querySelector(".st186-row");if(sc)st169Y=sc.scrollTop;
   const x186=st169Wrap.querySelector(".st186-row")?.scrollLeft||0;
-  st189Draw(html);w195Soon();
+  st189Draw(html);if(probe196){b196Measure();P196_PROBE=2;try{html=st169Html()}catch(e){P196_NO=true;st182Log(e,"pictures");st169Later()}P196_PROBE=0;st169Last=html;st189Draw(html)}w195Soon();b196Soon();
   if(x186){const r186=st169Wrap.querySelector(".st186-row");if(r186&&r186!==row189)r186.scrollLeft=x186}
   st186Crops();
   const logo=document.querySelector("#dashHome .plate img");if(logo&&!st169Wrap.querySelector(".st169-logo img")){const c=logo.cloneNode(false);c.removeAttribute("id");st169Wrap.querySelector(".st169-logo").append(c)}
