@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612262000">
+<meta name="tjs-build" content="202612262130">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -1222,8 +1222,8 @@ details.fold[open]{padding-bottom:12px}
  .fxo-bar>span:first-child,.fxo .fxo-row{flex-wrap:wrap}
 }
 @media print{
- body:has(#veil:not(.hide) #sheet[data-view="fxowner"]){overflow:visible!important;background:white!important}
- body:has(#veil:not(.hide) #sheet[data-view="fxowner"])>*:not(#veil){display:none!important}
+ .h195-owner.h195-owner>body:not(#h195a#h195b){overflow:visible!important;background:white!important}
+ .h195-owner.h195-owner>body:not(#h195a#h195b)>*:not(#veil){display:none!important}
  #veil:not(.hide):has(#sheet[data-view="fxowner"]),#sheet[data-view="fxowner"]{
    display:block!important;position:static!important;max-height:none!important;height:auto!important;width:100%!important;
    padding:0!important;overflow:visible!important;background:white!important;box-shadow:none!important}
@@ -3948,7 +3948,7 @@ body.studio #projs .sg-project{display:none}
 body.studio #projs #sg-project-open{flex:1;margin:0;height:44px;gap:9px;padding:0 5px;justify-content:flex-start;border:0;}
 body.studio #projs #sg-project-open .sgp-now{display:block;flex:1}
 body.studio #projs #sg-project-open .sgp-count{display:flex;background:#162638;color:#fff}}
-body.studio:has(#sg-projects[open]){overflow:hidden}
+.h195-proj>body.studio:not(#h195a){overflow:hidden}
 body.studio #sg-projects{color-scheme:light;position:fixed;inset:0;z-index:1000;background:white;border-radius:20px;width:min(534px,calc(100vw - 24px));height:fit-content;margin:auto;padding:0;border:none;color:#142239;box-shadow:0 15px 70px #07132444;font:500 16px/1.3 var(--ov-sans);}
 body.studio #sg-projects::backdrop{background:rgba(17,31,50,.4)}
 body.studio #sg-projects .sgp-panel{display:flex;flex-direction:column;max-height:min(650px,85vh);max-height:min(650px,85dvh);padding:10px 16px 14px;}
@@ -4146,13 +4146,13 @@ body.studio #list :is(.sg-job .cover,.ov-job .ov-photo){cursor:zoom-in}
 body.studio #list .sg-job button.cover.none{cursor:pointer;background:#f5f8fb;width:100%;font:inherit;color:#526178}
 body.studio #list .ov-job button.ov-photo{padding:0}
 body.studio #list .ov-job .ov-photo .ov-blank{width:100%;height:100%;border:none}
-html:has(body.studio dialog:is(#sg-overview,#sg-review,#sg-drill)[open]),body.studio:has(dialog:is(#sg-overview,#sg-review,#sg-drill)[open]){overflow:hidden;overscroll-behavior:none}
+html.h195-dlg.h195-dlg:not(#h195a):not(h195a):not(h195b),.h195-dlg>body.studio:not(#h195a):not(h195a){overflow:hidden;overscroll-behavior:none}
 @media(max-width:1079px){body.studio #dashHome .hd #sgOverview span{display:none}
 body.studio #dashHome .hd #sgOverview{padding:7px}}
 @media(max-width:699px){body.studio #dashHome .hd #sgOverview{display:none}}
 
 /* Project overview */
-body:has(#sg-overview[open]){overflow:hidden}
+.h195-ov>body:not(#h195a){overflow:hidden}
 #sg-overview{--o-bg:#f1f6f5;--o-ink:#0b3634;--o-soft:#46655f;--o-line:#d6e4df;--o-width:min(1220px,94%);position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:90px 20px;background:var(--o-bg);color:var(--o-ink);color-scheme:light;font:500 15px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #sg-overview::backdrop{background:#10283488}
 #sg-overview :is(h2,h3,p,label,button,input,select,summary){color:inherit;font:inherit;letter-spacing:normal;text-transform:none;padding:0;margin:0}
@@ -4303,7 +4303,7 @@ body:has(#sg-overview[open]){overflow:hidden}
 #sg-overview .sgo-nav{position:sticky;top:0;z-index:4}}
 
 /* Artwork review · keep the proof on white in all project themes */
-html:has(#sg-review[open]),body:has(#sg-review[open]){overflow:hidden}
+html.h195-rv:not(#h195a),.h195-rv>body:not(#h195a){overflow:hidden}
 #sg-review{--paper:#f4f7fa;--ink:#162638;--quiet:#546479;--edge:#d4dfe9;--sgr-accent:#225cba;--sgr-gap:clamp(10px,1.7vh,24px);position:fixed;inset:0;z-index:1200;margin:0;border:0;border-radius:0;padding:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;background:var(--paper);color:var(--ink);color-scheme:light;overflow:auto;overscroll-behavior:contain;font:500 16px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;}
 #sg-review[data-tone=amazon]{--paper:#f8f5ee;--ink:#33291e;--quiet:#6a5e50;--edge:#e1dacd;--sgr-accent:#a64a00}
 #sg-review[data-tone=experian]{--paper:#f7f4f9;--ink:#38224c;--quiet:#665475;--edge:#e2dbea;--sgr-accent:#7435a3}
@@ -4794,7 +4794,7 @@ body.gallery #list.list .list.jobs-grid .tk.sg-job .qm.gViewDone:is(:hover,:focu
 </style>
 <style id="gNavigation127">
 /* v127. The two navigation rows stick independently with the summary between. */
-body:not(.gallery) :is(#gStatus,#gScope,#gCompleted),#gCompleted[hidden],body.gallery:has(#projs:empty) :is(#gScope,#gStatus){display:none!important}
+body:not(.gallery) :is(#gStatus,#gScope,#gCompleted),#gCompleted[hidden],.h195-noproj>body.gallery:not(#h195a) :is(#gScope,#gStatus){display:none!important}
 body.gallery .dash-projects.wrap:is(#gProjects,#gScope,#gStatus){display:flex;align-items:center;gap:12px;min-width:0;border:none;box-shadow:none;margin-block:0;padding-block:0}
 body.gallery #gProjects.dash-projects.wrap,body.gallery #gStatus.dash-projects.wrap,body.gallery #gStatus .gBar{
  --nav-surface:var(--sg-bg);background:var(--nav-surface)}
@@ -4910,7 +4910,7 @@ body.gallery #gScope #gStats{font-size:12.5px}}
 
 </style><style id="gallery128">
 /* Category navigation: one tap, never required to open or collapse a group. */
-body:not(.gallery) :is(#gKinds,#gKindSummary),#gKinds[hidden],#gKindSummary[hidden],body.gallery:has(#projs:empty) :is(#gKinds,#gKindSummary){display:none!important}
+body:not(.gallery) :is(#gKinds,#gKindSummary),#gKinds[hidden],#gKindSummary[hidden],.h195-noproj>body.gallery:not(#h195a) :is(#gKinds,#gKindSummary){display:none!important}
 body.gallery #gKinds.wrap{position:sticky;top:calc(var(--gTabsH,58px) + var(--gStatusH,68px));z-index:16;min-width:0;background:var(--sg-bg);box-shadow:0 0 0 100vmax var(--sg-bg);clip-path:inset(0 -100vmax);padding-block:6px;isolation:isolate}
 #gKindTabs{display:flex;gap:8px;align-items:stretch;min-width:0}
 #gKindTabs .gKindStrip{display:flex;flex:1;gap:8px;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#8293a9 transparent;-webkit-overflow-scrolling:touch}
@@ -5101,7 +5101,7 @@ button.gp-fact:hover{border-color:#90b2df;background:#f9fcff}
 /* Premium employee gallery: readable scope metrics and compact completion cards. */
 body:not(.gallery) :is(#gMiniProgress,#gGalleryHead),#gMiniProgress[hidden],#gGalleryHead[hidden],
 body.gallery.gProgressOpen :is(#gMiniProgress,#gCompleted,#gGalleryHead),
-body.gallery:has(#projs:empty) :is(#gMiniProgress,#gGalleryHead),body.empCustom #gGalleryHead{display:none!important}
+.h195-noproj>body.gallery:not(#h195a) :is(#gMiniProgress,#gGalleryHead),body.empCustom #gGalleryHead{display:none!important}
 body.gallery #dashHome .hd .plate img{width:clamp(91px,9.5vw,120px)}
 body.gallery #dashHome .hd #sgSearch{width:46px;min-width:46px;padding:7px;justify-content:center;background:#fff}
 body.gallery #dashHome .hd #sgSearch span{display:none}
@@ -5277,7 +5277,7 @@ body.gallery #list .sg-job .qm[aria-busy=true]::after{content:"";width:14px;heig
 @media(prefers-reduced-motion:reduce){body.gallery #list .sg-job .qm[aria-busy=true]::after{animation:none}}
 body.gallery #undoBar{background:#173e32;border-radius:10px;max-width:calc(100vw - 22px);bottom:calc(14px + env(safe-area-inset-bottom));width:max-content;min-height:48px}
 body.gallery #undoBar>span{min-width:0;overflow-wrap:anywhere}
-body.gallery:has(#outPill:not(.hide)) #undoBar:not(.hide){bottom:calc(62px + env(safe-area-inset-bottom))}
+.h195-pill>body.gallery:not(#h195a) #undoBar:not(.hide){bottom:calc(62px + env(safe-area-inset-bottom))}
 body.gallery #toast{border-radius:10px;background:#132943;white-space:normal}
 body.gallery #toast.gSaved{background:#173e32;color:white}
 body.gallery #toast.gFailed{background:#9a2336;color:white}
@@ -5359,7 +5359,7 @@ body.gallery #toast.gFailed{background:#9a2336;color:white}
  body.gallery .gMetric:nth-child(4)>span{font-size:10px}
 }
 @media(max-width:320px){body.gallery .gMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}body.gallery .gMetric:nth-child(3){border-inline-start:0}body.gallery .gMetric:nth-child(n+3){border-top:1px solid #e1e7ef}}
-body:not(.gallery) #gToolsSlot,body.gallery.gProgressOpen #gToolsSlot,body.gallery:has(#projs:empty) #gToolsSlot{display:none!important}
+body:not(.gallery) #gToolsSlot,body.gallery.gProgressOpen #gToolsSlot,.h195-noproj>body.gallery:not(#h195a) #gToolsSlot{display:none!important}
 /* Keep the opening screen focused on work without reducing the artwork itself. */
 body.gallery #dashHome .hd.wrap{min-height:58px;padding-block:4px}
 body.gallery #dashHome .hd .plate img{width:clamp(91px,8.5vw,106px)}
@@ -5841,6 +5841,38 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 
 <script>
 {
+/* v195 speed (Gowtham, 26 Dec: "Make the app faster"). Eleven style rules were written as html:has(...) or body:has(...).
+   With those, Chrome and Android restyle the whole page on every change (each key in Find a job, each pop-up).
+   The seven things those rules tested are kept as classes on <html> by h195(); the rules now use the classes.
+   The tests are the rules' own selectors, so the page looks the same. Do not write html:has( or body:has( again. */
+var H195=[["h195-owner",'#veil:not(.hide) #sheet[data-view="fxowner"]'],["h195-proj","#sg-projects[open]"],
+  ["h195-dlg","body.studio dialog#sg-overview[open],body.studio dialog#sg-review[open],body.studio dialog#sg-drill[open]"],
+  ["h195-ov","#sg-overview[open]"],["h195-rv","#sg-review[open]"],["h195-noproj","#projs:empty"],["h195-pill","#outPill:not(.hide)"]];
+function h195(){const root=document.documentElement;for(const [c,q] of H195){let on=false;try{on=!!document.body.querySelector(q)}catch(e){}if(root.classList.contains(c)!==on)root.classList.toggle(c,on)}}
+h195();try{new MutationObserver(h195).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","open","data-view"]})}catch(e){}
+/* v195 pictures. A picture uploaded through the board never changes, so it is asked for in the way the board's own
+   picture store (sw.js, 400 pictures) can keep on the device. If that fails once, that picture is asked for the old way.
+   Previews that Drive makes of a PDF or CDR can change when the file is saved again, so they are asked for as before. */
+var P195_BAD=new Set(),P195_N=0,P195_OFF=false,W195=new Map(),w195T=0,w195N=0,w195Next=null,JT195=new Map(),N195=null;
+function p195(url,keep){return keep&&!P195_OFF&&!P195_BAD.has(url)&&url.indexOf("https:"+"/"+"/lh3.googleusercontent.com/")===0?' crossorigin="anonymous"':""}
+function p195Err(im,rm){
+  if(im.hasAttribute("crossorigin")){P195_BAD.add(im.getAttribute("src"));const n=im.cloneNode(false);n.removeAttribute("crossorigin");
+    /* three pictures that load the old way after failing the new way: the picture host refuses the new way, so stop asking that way */
+    n.addEventListener("load",()=>{if(++P195_N>=3)P195_OFF=true},{once:true});im.replaceWith(n);return}
+  (rm||im).remove()}
+/* Pictures lower down the list: fetched quietly, three at a time, 1.5 s after the screen was last drawn. Not on data-saver or 2G. */
+function w195Soon(){clearTimeout(w195T);w195T=setTimeout(w195,1500)}
+function w195(){
+  if(!st169Wrap||st169Wrap.hidden||document.hidden||navigator.onLine===false)return;
+  const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;
+  const q=[...st169Wrap.querySelectorAll('img[loading="lazy"]')].filter(i=>!i.complete&&i.src.indexOf("https:"+"/"+"/lh3.googleusercontent.com/")===0&&!W195.has(i.src));
+  const next=w195Next=()=>{if(next!==w195Next||w195N>=3)return;const i=q.shift();if(!i)return;if(W195.has(i.src)||i.complete||!i.isConnected){next();return}
+    const im=new Image();let over=false;const end=()=>{if(over)return;over=true;w195N--;if(w195Next)w195Next()};
+    w195N++;W195.set(i.src,im);if(W195.size>120)W195.delete(W195.keys().next().value);
+    im.decoding="async";im.referrerPolicy="no-referrer";if(i.hasAttribute("crossorigin")&&!P195_OFF&&!P195_BAD.has(i.getAttribute("src")))im.crossOrigin="anonymous";
+    im.onload=im.onerror=end;setTimeout(end,20000);im.src=i.src;next()};
+  next();
+}
 const SL2="/"+"/";
 const STAGES=["Design","Approval","Pre-production check","Approved","Print","Cut","QC","Dispatch","Install","Invoiced"];
 const OWNER={Design:"Design team",Approval:"Design team","Pre-production check":"Production",Approved:"Print operator",Print:"Print operator",Cut:"CNC operator",QC:"QC lead",Dispatch:"Installation team",Install:"Installation team",Invoiced:"Installation team"};
@@ -9451,7 +9483,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v194</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v195</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -9711,7 +9743,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* v69: job type. Set by hand in the job's edit, or worked out from the description, items and materials. */
 const JTYPES=["Signage","Graphics","Frosting","Frames","Other"];
 const JT_RE=[["Frosting",/frost|etch|manifestation|glass|privacy film|gradient film|sand ?blast/g,3],["Frames",/\bframes?\b|framed|\bfr ?\d/g,3],["Signage",/sign|beacon|blade|director|letter|logo|room id|braille|name ?plate|door|wayfinding|directional|elevator|lift|plotted|evacuation|fire|\bid\b|exit|toilet|washroom|restroom|totem|pylon|plaque/g,1],["Graphics",/graphic|wall ?paper|mural|vinyl|wall art|poster|artwork|print|character|cut-?out|backdrop|wall|panel|moss|cork|paint|avery|\b3m\b|lamination|\broll|\bsft\b|sq ?ft|corrugat/g,1]];
-function jtypeAuto(j){const t=[j.items,(j.elements||[]).map(e=>(e.name||"")+" "+(e.mat||"")).join(" ")].join(" ").toLowerCase();let best="Other",bn=0;JT_RE.forEach(([k,re,w])=>{const n=(t.match(re)||[]).length*w;if(n>bn){bn=n;best=k}});return best}
+function jtypeAuto(j){const t=[j.items,(j.elements||[]).map(e=>(e.name||"")+" "+(e.mat||"")).join(" ")].join(" ").toLowerCase();let best=JT195.get(t),bn=0;if(best)return best;best="Other";JT_RE.forEach(([k,re,w])=>{const n=(t.match(re)||[]).length*w;if(n>bn){bn=n;best=k}});if(JT195.size>3000)JT195.clear();JT195.set(t,best);return best}
 function jtype(j){
   if(JTYPES.includes(j.type))return j.type;
   if(!drawCache)return jtypeAuto(j);
@@ -14900,7 +14932,7 @@ function st169Ph(j){
 }
 function st169DesignDone(j){return j.stage==="Design"&&st169Art(j)}
 function st169Walls(j){return jtype(j)==="Graphics"?1:Math.max(1,+pieces(j)||0)}
-function st169N(x){return (Math.round((+x||0)*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})}
+function st169N(x){return (N195||(N195=new Intl.NumberFormat("en-US",{maximumFractionDigits:2}))).format(Math.round((+x||0)*100)/100)}
 function st169Unit(n,t=S169.t){return ({Graphics:"wall",Frames:"frame",Signage:"sign"}[t]||"pc")+(n===1?"":"s")}
 function st169Title(j){
   const raw=String(j.floor||"").replace(/_/g," ").replace(/\s+/g," ").trim();
@@ -14935,8 +14967,8 @@ function st169Cover(j){
   const pics=galleryCurrent(j);let id=pics.length?pics[pics.length-1].id:"";
   if(!id){try{const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);id=a?a.id:""}catch(e){}}
   const site=st184Src(j,700);
-  if(site)return `<button type="button" class="st169-pic st184-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, installed photo and artwork"><img src="${esc(site)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="st184-tag">Installed</span>${id?`<span class="st184-in"><img src="${esc(imgUrl(id,300))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:""}</button>`;
-  return `<button type="button" class="st169-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}">${id?`<img src="${esc(imgUrl(id,700))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</button>`;
+  if(site)return `<button type="button" class="st169-pic st184-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, installed photo and artwork"><img src="${esc(site)}"${p195(site,true)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)"><span class="st184-tag">Installed</span>${id?`<span class="st184-in"><img src="${esc(imgUrl(id,300))}"${p195(imgUrl(id,300),pics.length)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this,this.parentNode)"></span>`:""}</button>`;
+  return `<button type="button" class="st169-pic" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}">${id?`<img src="${esc(imgUrl(id,700))}"${p195(imgUrl(id,700),pics.length)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)">`:""}</button>`;
 }
 function st169Steps(j){
   const ph=st169Ph(j),dd=st169DesignDone(j);
@@ -15074,7 +15106,7 @@ function st186Tile(j){
   const p=galleryCurrent(j);let id=p.length?p[p.length-1].id:"";if(!id){try{const f=fxFileSet(j),a=[f.pdf,f.cdr,...f.lists.other].find(x=>x?.id);id=a?a.id:""}catch(e){}}const late=st169Late(j)?days(j.due,today()):0,left=j.due&&pd(j.due)?days(today(),j.due):null;
   const c=jtype(j)==="Signage"?st186C[id]:null,pos=c?` class="z" style="width:${100/c[2]}%;height:${100/c[3]}%;left:${-c[0]/c[2]*100}%;top:${-c[1]/c[3]*100}%"`:"";
   const word=late?late+(late===1?" day late":" days late"):left===0?"Due today":left===null?"No due date":"Due "+nice(j.due),name=st186Name(j);
-  return `<button type="button" class="st186-t" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, ${esc(name)}, ${word}"><span class="st186-p"><i>No artwork</i>${id?`<img src="${esc(imgUrl(id,700))}" ${jtype(j)==="Signage"?`data-st186-img="${esc(id)}"`:""}${pos} alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span><b>${esc(name)}</b><small class="${late?"late":""}">${word}</small></button>`;
+  return `<button type="button" class="st186-t" data-st169-open="${esc(j._id)}" aria-label="Open job ${esc(j.no)}, ${esc(name)}, ${word}"><span class="st186-p"><i>No artwork</i>${id?`<img src="${esc(imgUrl(id,700))}" ${jtype(j)==="Signage"?`data-st186-img="${esc(id)}"`:""}${pos}${p195(imgUrl(id,700),p.length)} alt="" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)">`:""}</span><b>${esc(name)}</b><small class="${late?"late":""}">${word}</small></button>`;
 }
 /* v188: printing media recorded for the client on screen, the same figure as "Printing media used" on the Stock page */
 function st188Used(){return Math.round(jobs.reduce((a,j)=>j.deleted||projOf(j)!==S169.p?a:a+(j.materials||[]).reduce((n,m)=>n+(m&&!m.deleted&&m.type==="Printing vinyl"&&m.unit!=="sheet"?+m.qty||0:0),0),0))}
@@ -15164,7 +15196,7 @@ function st169Render(){
   if(html===st169Last&&st169Wrap.firstChild)return;const full189=!st169Last;st169Last=html;if(full189&&st169Wrap.firstElementChild)st169Wrap.firstElementChild._h="";
   const sc=st169Wrap.querySelector(".st169-scroll"),row189=st169Wrap.querySelector(".st186-row");if(sc)st169Y=sc.scrollTop;
   const x186=st169Wrap.querySelector(".st186-row")?.scrollLeft||0;
-  st189Draw(html);
+  st189Draw(html);w195Soon();
   if(x186){const r186=st169Wrap.querySelector(".st186-row");if(r186&&r186!==row189)r186.scrollLeft=x186}
   st186Crops();
   const logo=document.querySelector("#dashHome .plate img");if(logo&&!st169Wrap.querySelector(".st169-logo img")){const c=logo.cloneNode(false);c.removeAttribute("id");st169Wrap.querySelector(".st169-logo").append(c)}
@@ -15258,7 +15290,7 @@ function st169Start(){
     }
     st169Save();st169Render();
   });
-  st169Wrap.addEventListener("error",e=>{if(e.target.localName!=="img")return;for(let n=e.target.parentElement;n&&n!==st169Wrap;n=n.parentElement)if(n._h)n._h="retry";st169Last="retry"},true);
+  st169Wrap.addEventListener("error",e=>{if(e.target.localName!=="img"||e.target.hasAttribute("crossorigin"))return;for(let n=e.target.parentElement;n&&n!==st169Wrap;n=n.parentElement)if(n._h)n._h="retry";st169Last="retry"},true);
   st169Wrap.addEventListener("change",e=>{if(e.target.matches("[data-st169-mine]")){S169.mine=e.target.value==="mine";if(S169.mine&&!myStages().length)toast("Choose your stations in Menu › My stations first.");st169Save();st169Render()}});
   st169Wrap.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-st169-target]")){e.preventDefault();st169Wrap.querySelector('[data-st169-cmd="tset"]')?.click()}});
   const L=$("list");if(L)new MutationObserver(st169Later).observe(L,{childList:true});
