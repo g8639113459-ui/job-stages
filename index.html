@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612272115">
+<meta name="tjs-build" content="202612280429">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5628,7 +5628,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 @media(min-width:660px){#private153 section{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){#private153 form{grid-template-columns:minmax(0,1fr)}}
 </style></head>
-<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>/* v171: one app. The ChatGPT Studio layer is retired; the board's own Job Stages screen (st169) is the team view. */</script><script>if(!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=|site$)/.test(location.hash)))document.documentElement.classList.add('st169')</script>
+<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>/* v171: one app. The ChatGPT Studio layer is retired; the board's own Job Stages screen (st169) is the team view. */</script><script>if(!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=|site$|buy$)/.test(location.hash)))document.documentElement.classList.add('st169')</script>
 
 
 
@@ -9518,9 +9518,9 @@ function dashQueue(){
 
 /* v43 speed: the phone opens its saved copy at once; when a new version arrives the page refreshes itself
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
-window.tjsSaving=()=>busy||!!OUT?.length;
+window.tjsSaving=()=>busy||!!OUT?.length||pr206Busy();
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v198</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v206</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -14952,7 +14952,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    Draws the client / phase / card screen from the board's own jobs (no second app, no iframe).
    Every card button opens the job pop-up: Approve opens it at Approval, Material used at Material,
    Next and the card at the top. Nothing on a card writes by itself. Team link (no ?manage) is unchanged. */
-const ST169=!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=|site$)/.test(location.hash));
+const ST169=!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=|site$|buy$)/.test(location.hash));
 const P169=[["Design","M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"],["Production","M3 21V10l5 3V10l5 3V5h3l1 6h4v10H3zM7 17h2M12 17h2M17 17h1"],["Installation","M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"],["Certification","M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM9.5 9l1.7 1.7L14.5 7.5M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"],["Invoice","M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M10 15h3"]];
 const S169={p:"",t:"Graphics",ph:0,scope:"active",mine:false,focus:false,more:false,late:false,stuck:false,hide:false,filt:false,target:0};
 try{Object.assign(S169,JSON.parse(localStorage.getItem("st169")||"{}"))}catch(e){}
@@ -15103,7 +15103,7 @@ function st169Html(){
     <select data-st169-mine aria-label="Whose jobs"><option value="all"${S169.mine?"":" selected"}>My Jobs · All</option><option value="mine"${S169.mine?" selected":""}>My stations only</option></select>
     <button type="button" class="ic" data-st169-cmd="list" aria-label="List view" aria-pressed="${!!S169.list}">${st169Ic("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",22)}</button>
     <button type="button" class="ic" data-st169-cmd="filt" aria-pressed="${S169.filt||S169.late||S169.stuck}" aria-label="Filters">${st169Ic("M3 4h18l-7 8v7l-4 2v-9z",22)}</button></div>
-  <div class="st169-toy">${(()=>{const open=andonAll().filter(x=>!x.p.fixedAt).length;return `<button type="button" data-st169-cmd="today">${st169Ic("M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",19)}Today stand-up</button><button type="button" data-st169-cmd="problems" class="${open?"hot":""}">${st169Ic("M12 3l10 18H2zM12 10v4M12 17h.01",19)}Problems <b>${open}</b></button><button type="button" data-st169-cmd="photos">${st184Cam(19)}Site photos${st184Miss()?" <b>"+st184Miss()+"</b>":""}</button><button type="button" data-st169-cmd="way">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3",19)}Tactile Way</button>${(()=>{const L=st177Points(),r=L[0];return `<button type="button" data-st169-cmd="star" class="star">★ ${r?esc(r.who)+" <b>"+r.n+"</b>":"Star of the week"}</button><button type="button" data-st169-cmd="mat188" class="mat188">${st169Ic("M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4",19)}Material used${st188Used()?" <b>"+st188Used().toLocaleString("en-IN")+" SFT</b>":""}</button><button type="button" data-st169-cmd="tv">${st169Ic("M3 5h18v12H3zM8 21h8M12 17v4",19)}Factory TV</button>`})()}`})()}</div>
+  <div class="st169-toy">${(()=>{const open=andonAll().filter(x=>!x.p.fixedAt).length;return `<button type="button" data-st169-cmd="today">${st169Ic("M4 5h16v15H4zM4 9h16M9 3v4M15 3v4",19)}Today stand-up</button><button type="button" data-st169-cmd="problems" class="${open?"hot":""}">${st169Ic("M12 3l10 18H2zM12 10v4M12 17h.01",19)}Problems <b>${open}</b></button><button type="button" data-st169-cmd="photos">${st184Cam(19)}Site photos${st184Miss()?" <b>"+st184Miss()+"</b>":""}</button><button type="button" data-st169-cmd="buy206">${st169Ic("M3 4h2.5l2.3 10.5h9.4L19.5 7H7M9.5 18.5h.01M16.5 18.5h.01",19)}Procurement${pr206Count()?" <b>"+pr206Count()+"</b>":""}</button><button type="button" data-st169-cmd="way">${st169Ic("M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3",19)}Tactile Way</button>${(()=>{const L=st177Points(),r=L[0];return `<button type="button" data-st169-cmd="star" class="star">★ ${r?esc(r.who)+" <b>"+r.n+"</b>":"Star of the week"}</button><button type="button" data-st169-cmd="mat188" class="mat188">${st169Ic("M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4",19)}Material used${st188Used()?" <b>"+st188Used().toLocaleString("en-IN")+" SFT</b>":""}</button><button type="button" data-st169-cmd="tv">${st169Ic("M3 5h18v12H3zM8 21h8M12 17v4",19)}Factory TV</button>`})()}`})()}</div>
   ${S169.filt?`<div class="st169-filt"><button type="button" data-st169-cmd="late" aria-pressed="${S169.late}">Overdue only</button><button type="button" data-st169-cmd="stuck" aria-pressed="${S169.stuck}">Stuck or stopped only</button></div>`:""}
   <div class="st169-phs" role="group" aria-label="Phase">${P169.map((_,i)=>tab(i)).join("")}</div>
   <section class="st169-panel"><div class="st169-ph-h"><b>${P169[k][0]} progress</b><button type="button" data-st169-cmd="hide">${S169.hide?"Show ˅":"Hide ˄"}</button></div>
@@ -15306,6 +15306,7 @@ function st169Start(){
     else{const c=b.dataset.st169Cmd;
       if(c==="stock"){if(ok())$("stockOpen").click();return}
       if(c==="mat188"){if(ok())st188Open();return}
+      if(c==="buy206"){if(ok())pr206Open();return}
       if(c==="new"){if(ok())$("addBtn").click();return}
       if(c==="menu"){$("moreBtn").click();return}
       if(c==="list")S169.list=!S169.list;
@@ -15898,6 +15899,1480 @@ function st177Tick(){try{st177Celebrate();st177TvRender()}catch(e){}}
 if(ST169&&/[?&]tv=1/.test(location.search))setTimeout(()=>st177TvOpen(true),300);
 
 if(ST169)setTimeout(st169Start,0);
+
+/* ===== v206 Procurement (Gowtham, 27 Dec: "Add this to the job tracker app", said of the Tactile Procurement app; he chose
+   the full screen inside the board, opened from a chip in the top row, with purchases saved to the board's Google Sheet).
+   What has to be bought moves through five steps with one tap: Quote, Approval, Order, Delivery, Payment. No login, no PIN.
+   It opens from the Procurement button after Site photos, and at the board link with #buy at the end.
+   How it is kept apart: the screen lives in its own shadow tree on #pr206, so the board's styles and its own never meet.
+   It reads with getBuy and saves with saveBuy (server v51), one row per purchase in the Sheet's tab "Purchases".
+   The Jobs data, the board version and Firebase are not touched, and nothing here runs while the Job Stages screen is drawn
+   except pr206Count(), the number on the button.
+   PR206_MONEY: true shows and asks for amounts. The board opens for anyone with the link, so option A leaves amounts out;
+   option B keeps them.
+   P1 rules kept: nothing is hidden or skipped to save drawing time, no container-unit font sizes. ===== */
+const PR206_MONEY=false;
+const PR206_SVG={
+  search:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  quote:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/>',
+  approve:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  order:'<path d="M3 4h2.5l2.3 10.5h9.4L19.5 7H7"/><circle cx="9.5" cy="18.5" r="1.4"/><circle cx="16.5" cy="18.5" r="1.4"/>',
+  truck:'<path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/>',
+  rupee:'<path d="M7 5h10M7 9h10M7 5h3.5a4 4 0 0 1 0 8H7l7.5 7"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  warn:'<path d="M12 4l9 16H3zM12 10v5M12 17.6v.2"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.2M4.5 12h.2M4.5 18h.2"/>',
+  cards:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  roll:'<path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/>',
+  sheet:'<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
+  nut:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
+  out:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  box:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'
+};
+function pr206Ic(n,cls){return '<svg class="ic'+(cls?" "+cls:"")+'" viewBox="0 0 24 24" aria-hidden="true">'+(PR206_SVG[n]||"")+"</svg>"}
+const PR206_CSS=`
+:host{--bg:#ffffff;--card:#ffffff;--ink:#142239;--mut:#50647d;--line:#dbe3ec;--blue:#0066ff;--fill:#0066ff;--soft:#eff4fc;--softk:#154f9c;--onsoftk:#ffffff;--tile:#f8f9fd;--chip:#e8f1fd;--track:#e1e6ec;--stepoff:#c9ccd2;--panel:#e6ecf8;--navy:#132843;--done:#0d7f65;--doneb:#f1faf7;--todo:#914300;--todob:#fdf8ee;--todoline:#efcf8f;--late:#b42318;--lateb:#ffedef;--lateline:#f0c4c4;--stopfill:#b42318;--veil:rgba(20,34,57,.45)}
+*{box-sizing:border-box}
+/* all:initial first: nothing the board sets on its page (letter spacing, line height, colour) reaches this screen */
+.prb{all:initial;display:block;position:absolute;inset:0;overflow:hidden;color-scheme:light;background:var(--bg);color:var(--ink);font:500 15px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:flex;flex-direction:column;height:100%;--gut:max(12px,calc((100vw - 1400px)/2))}
+.top{display:flex;align-items:center;gap:8px;padding:8px var(--gut);border-bottom:1px solid var(--line);flex:none;background:var(--bg);min-width:0}
+.top strong{border-left:1px solid var(--line);padding-left:10px;font-weight:760;font-size:clamp(15px,4.2vw,24px);line-height:1.1;letter-spacing:-.04em;white-space:nowrap}
+.live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;line-height:1;white-space:nowrap;color:var(--mut)}
+.live i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.live.ok{color:var(--done)}
+.live.warn{color:var(--todo)}
+.tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;background:var(--soft);color:var(--softk);border:0;border-radius:11px;min-height:44px;padding:0 13px;font-weight:650;white-space:nowrap}
+.tb.pri{background:var(--fill);color:#fff}
+.tb .n{display:none}
+@media (max-width:640px){
+  .top{gap:6px}
+  .top strong{padding-left:8px}
+  .live span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tb .w{display:none}
+  .tb .n{display:inline}
+  .tb{padding:0 11px}
+  .tb.sq{width:40px;padding:0}
+}
+@media (max-width:375px){.top{padding:8px}}
+.tb.back{width:auto;padding:0 12px 0 8px}
+@media (max-width:640px){.tb.back{width:40px;padding:0}}
+@media (max-width:340px){.top{gap:4px}.top strong{border-left:0;padding-left:0}.tb.back{width:36px}}
+.scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.note{margin:10px var(--gut) 0;padding:10px 12px;border:1px solid var(--todoline);border-radius:12px;background:var(--todob);color:var(--todo);font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.note span{flex:1 1 220px;min-width:0}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px var(--gut) 6px}
+.bar>button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;min-height:44px;padding:0 4px;color:var(--mut);font-weight:600}
+.bar>button b{font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar .sp{flex:1}
+.bar>button.sqb{background:var(--soft);color:var(--softk);border-radius:11px;padding:0 12px}
+.toy{display:flex;gap:8px;flex-wrap:wrap;padding:0 var(--gut) 10px}
+.toy button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font-weight:600;white-space:nowrap}
+@media (max-width:420px){.toy{gap:6px}.toy button{padding:0 10px;gap:5px;font-size:14px}.toy .ic{width:18px;height:18px}}
+.toy button b{font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.toy button.hot{border-color:var(--lateline);background:var(--lateb);color:var(--late)}
+.toy button.hot b{color:var(--late)}
+.phs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:4px var(--gut) 12px}
+.ph{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:72px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--tile);color:var(--ink);text-align:left;min-width:0}
+.ph .ic{width:24px;height:24px;color:var(--softk)}
+.ph b{display:block;font-weight:700;font-size:16px;line-height:1.2}
+.ph small{display:block;font-size:13px;color:var(--mut);white-space:nowrap}
+.ph em{display:none;font-style:normal;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.ph[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+.ph[aria-pressed=true] .ic,.ph[aria-pressed=true] small{color:#fff}
+.ph u{display:none;position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--stopfill);border:2px solid var(--tile)}
+.ph.haslate u{display:block}
+.ph[aria-pressed=true] u{border-color:#fff}
+@media (max-width:760px){
+  .phs{gap:6px;padding:4px 10px 10px}
+  .ph{flex-direction:column;gap:4px;min-height:62px;padding:6px 2px;text-align:center}
+  .ph .ic,.ph small{display:none}
+  .ph em{display:block}
+  .ph b{font-size:11.5px;font-weight:650;letter-spacing:-.01em}
+}
+@media (max-width:340px){.ph b{font-size:10.5px}}
+.panel{background:var(--panel);padding:10px var(--gut) 14px}
+.panel-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.panel-h b{font-weight:700}
+.panel-h button{border:0;background:none;color:var(--softk);font-weight:650;min-height:40px;padding:0 4px}
+.pbox{background:var(--card);border-radius:16px;padding:4px 16px 14px}
+.seg{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.seg button{position:relative;min-height:44px;min-width:44px;padding:0 9px;border:0;background:none;font-weight:650;color:var(--mut)}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg button[aria-pressed=true]::after{content:"";position:absolute;left:5px;right:5px;bottom:-1px;height:3px;border-radius:3px;background:var(--blue)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;align-items:center}
+.pbig{display:block;border:0;background:none;padding:0;text-align:left;color:var(--todo);border-radius:8px}
+.pbig b{font-size:clamp(40px,7vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.pbig span{font-size:17px;font-weight:700;margin-left:8px}
+.pbig.done{color:var(--done)}
+.pbig.none{color:var(--mut)}
+.pbig.none b{font-size:26px;letter-spacing:-.02em}
+.psub{display:block;margin-top:2px;font-size:14px;color:var(--mut)}
+.pright{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
+.pdone{border:0;background:none;padding:0;min-height:36px;text-align:left;font-size:19px;font-weight:700;color:var(--done);border-radius:8px}
+.pdone[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
+.ppct{font-size:19px;font-weight:700;color:var(--done);font-variant-numeric:tabular-nums}
+.bar2{grid-column:1/-1;height:9px;border-radius:9px;background:var(--track);overflow:hidden}
+.bar2 s{display:block;height:100%;border-radius:9px;background:var(--done)}
+.plines{margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--mut)}
+.plines b{color:var(--ink);font-weight:650}
+@media (max-width:760px){
+  .pbox{padding:2px 12px 12px}
+  .seg button{min-height:40px;padding:0 8px}
+  .pgrid{gap:6px 12px}
+  .pbig b{font-size:40px}
+  .pbig span{font-size:15px;margin-left:6px}
+  .pdone,.ppct{font-size:16px}
+  .psub{font-size:13px}
+}
+.pasthint{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:8px var(--gut) 0;color:var(--mut);font-size:14px}
+.pasthint button{border:0;background:none;color:var(--softk);font-weight:650;min-height:40px;padding:0 4px}
+.ctl{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px var(--gut);border-bottom:1px solid var(--line);min-height:60px}
+.ctl select{background:var(--soft);color:var(--softk);border:0;border-radius:11px;min-height:44px;padding:0 6px;font-weight:600;font-size:16px;max-width:100%}
+.ctl .sp{flex:1}
+.latechip{flex:none;border:0;min-height:40px;padding:0 14px;border-radius:10px;background:var(--lateb);color:var(--late);font-weight:650;white-space:nowrap}
+.latechip[aria-pressed=true]{background:var(--late);color:var(--bg)}
+.nolate{color:var(--mut);font-size:14px;white-space:nowrap}
+.list{display:flex;align-items:flex-start;min-height:180px}
+/* wide enough for "Hyderabad" and "Coimbatore" on one line: project names end with the city */
+.rail{flex:none;width:102px;display:flex;flex-direction:column;gap:8px;padding:10px 6px 10px 8px;position:sticky;top:0;align-self:flex-start;max-height:calc(100vh - 64px);overflow-y:auto}
+.rail:not([hidden])+.groups{border-left:1px solid var(--line)}
+.rail button{display:block;width:100%;text-align:left;padding:8px 6px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font-weight:700;font-size:12.5px;line-height:1.25;overflow-wrap:anywhere;min-height:48px}
+.rail button small{display:block;margin-top:2px;font-weight:500;font-size:12px;color:var(--mut)}
+.rail button[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+.rail button[aria-pressed=true] small{color:#fff}
+@media (max-width:340px){.rail{width:92px}.rail button{font-size:11.5px}}
+.groups{flex:1;min-width:0}
+.gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;padding:10px 14px;background:var(--tile);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gh:first-child{border-top:0}
+.gh b{font-size:20px;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;min-width:0}
+.gh span{color:var(--mut);font-size:15px}
+.gh em{font-style:normal;color:var(--late);font-weight:700;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 10px}
+.rows{display:flex;flex-direction:column;gap:8px;padding:10px}
+.empty{padding:36px 16px;text-align:center;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty b{color:var(--ink);font-size:18px;font-weight:700}
+@media (min-width:761px){
+  .rail{width:150px;padding:12px 8px 12px var(--gut);gap:8px}
+  .rail button{font-size:14.5px;padding:9px 10px}
+  .rail button small{font-size:13px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px var(--gut) 14px 14px}
+  .rows{padding:12px var(--gut) 12px 14px}
+}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;gap:7px;padding:12px 12px 14px;border:1px solid var(--line);border-radius:19px;background:var(--card);box-shadow:0 2px 3px rgba(22,53,83,.035);min-width:0}
+.card.stopped{border-color:var(--late);box-shadow:0 0 0 2px var(--late) inset}
+.stopband{padding:7px 10px;border-radius:11px;background:var(--stopfill);color:#fff;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.card h3{margin:0 4px;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.card h3 button{border:0;background:none;padding:0;text-align:left;font-weight:700;min-height:40px;color:inherit;overflow-wrap:anywhere;border-radius:6px}
+.card h3 span{color:var(--mut)}
+.cchips{margin:0 4px;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tchip{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:0 8px;border-radius:7px;background:var(--chip);color:var(--softk);font-weight:700;font-size:12.5px;white-space:nowrap}
+.tchip .ic{width:14px;height:14px}
+.qty{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;padding:8px 14px;border-radius:12px;background:var(--navy);color:#fff;min-width:0}
+.qty b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.qty small{font-size:13px;font-weight:600;color:#d5deea}
+.who{margin:2px 4px 0;font-weight:650;font-size:14.5px;overflow-wrap:anywhere}
+.need{margin:0 4px;font-weight:700;font-size:14px;color:var(--todo);overflow-wrap:anywhere}
+.meta{margin:0 4px;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.meta b{color:var(--late);font-weight:650}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);margin:6px 0 2px}
+.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:0;color:var(--mut);min-width:0;text-align:center}
+.step::before{content:"";position:absolute;top:11px;right:50%;width:100%;height:3px;background:var(--track)}
+.step:first-child::before{display:none}
+.step.done::before,.step.now::before{background:var(--blue)}
+.step i{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;border:2px solid var(--stepoff);background:var(--card);display:grid;place-items:center;font-style:normal}
+.step.done i{background:var(--blue);border-color:var(--blue)}
+.step.done i::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.step.now i{border:3px solid var(--blue)}
+.step.now i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.now{display:flex;justify-content:space-between;gap:8px;margin:0 4px;font-size:14px;color:var(--mut)}
+.now b{color:var(--blue);font-weight:700}
+.b{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--fill);color:#fff;font-weight:650;font-size:16px;padding:0 14px;text-align:center}
+.card>.b{margin-top:auto}
+.b.bstop{background:var(--lateb);color:var(--late);border:1.5px solid var(--lateline)}
+.b.quiet{background:var(--doneb);color:var(--done);border:1px solid var(--line);cursor:default}
+.row{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px 8px 6px 6px;min-width:0}
+.row.stopped{border-color:var(--late);box-shadow:0 0 0 1.5px var(--late) inset}
+.row-t{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:4px;min-height:48px;color:inherit;border-radius:10px}
+.row-i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--chip);color:var(--softk);display:grid;place-items:center}
+.row-x{min-width:0;display:flex;flex-direction:column;gap:2px}
+.row-x b{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.row-x small{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.row-x small em{font-style:normal;color:var(--late);font-weight:650}
+.row-x small i{font-style:normal;color:var(--todo);font-weight:650}
+.row .b{width:auto;flex:none;min-height:42px;font-size:14px;padding:0 12px;border-radius:11px;white-space:nowrap}
+@media (max-width:760px){.groups .row-i{display:none}.groups .row .b{padding:0 10px}.nolate{display:none}}
+@media (max-width:480px){.row-i{display:none}.row .b{padding:0 10px}}
+.doneband{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px var(--gut) 20px;min-height:48px;padding:0 14px;border:0;border-radius:11px;background:var(--soft);color:var(--softk);font-weight:700;font-size:16px;width:calc(100% - 2*var(--gut))}
+.donerows{display:flex;flex-direction:column;gap:8px;padding:0 var(--gut) 24px}
+.veil{position:fixed;inset:0;background:var(--veil);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;top:28px;z-index:50;display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(11,42,90,.2);max-width:760px;margin:0 auto}
+@media (min-width:800px){.sheet{top:36px;bottom:20px;border-radius:22px}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none}
+.backb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;min-height:48px;padding:0 8px 0 0;font-weight:650;font-size:16px;color:var(--ink);border-radius:8px}
+.sheet-no{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet-b{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet-b>*{flex-shrink:0}          /* a long sheet scrolls; it never squeezes its boxes */
+.sheet-b h2{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.sheet-b h3{font-size:16px;font-weight:750;margin-top:6px}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;background:var(--card)}
+.box .steps{margin:0}
+.box .step{font-size:11px;letter-spacing:-.02em;white-space:nowrap}
+.box .step.now{color:var(--blue);font-weight:700}
+.b.big{min-height:54px;font-size:17px}
+.b2{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:11px;background:var(--soft);color:var(--softk);font-weight:650;white-space:nowrap}
+.b2.del{background:var(--card);color:var(--late);border:1px solid var(--lateline)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.mainact{display:flex;flex-wrap:wrap;gap:8px}
+.mainact .b{flex:1 1 220px;width:auto}
+.mainact .b2{flex:0 0 auto;min-height:54px}
+.stopbox{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;padding:8px 8px 8px 14px;border:1px solid var(--lateline);border-radius:12px;background:var(--card);color:var(--mut);font-weight:600;font-size:14px}
+.stopbox>span,.stopbox>div{flex:1 1 150px;min-width:0}
+.stopbox button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--lateline);border-radius:10px;background:var(--lateb);color:var(--late);font-weight:650;white-space:nowrap}
+.stopbox.on{background:var(--lateb);color:var(--late);border-color:var(--late)}
+.stopbox.on b{display:block;font-weight:750;font-size:15px;overflow-wrap:anywhere}
+.stopbox.on small{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.stopbox.on button{background:var(--done);border-color:var(--done);color:var(--bg)}
+.proj{color:var(--mut);font-size:15px;overflow-wrap:anywhere}
+/* the job a purchase is for: always with its artwork */
+.jobl{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:left}
+.jobl .th{position:relative;flex:none;width:96px;height:64px;border-radius:9px;border:1px solid var(--line);background:#fff;overflow:hidden;display:grid;place-items:center}
+.jobl .th i{font-style:normal;font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.jobl .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.jobl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:5px 0}
+.jobl b{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.jobl small{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.jobl .go{flex:none;color:var(--mut);font-size:22px;line-height:1}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.sumrow b{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums}
+.sumrow span{color:var(--mut);font-size:15px}
+.latep{color:var(--late);font-weight:700}
+.todop{color:var(--todo);font-weight:700}
+.mutp{color:var(--mut)}
+.ready{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--doneb);color:var(--done);font-weight:700;font-size:13px;white-space:nowrap}
+button.chk{border:1px dashed var(--todoline);background:var(--todob);color:var(--todo);min-height:40px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.facts dt{color:var(--mut);font-size:14px}
+.facts dd{font-weight:650;overflow-wrap:anywhere}
+.hist{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.hist b{color:var(--ink);font-weight:650}
+.lab,.sheet-b label{display:block;font-size:13.5px;font-weight:650;color:var(--mut);margin-bottom:-6px}
+.in{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
+textarea.in{padding:10px 12px;min-height:76px;resize:vertical;line-height:1.35}
+.in:focus{outline:3px solid var(--blue);outline-offset:1px}
+.chipsrow{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:42px;padding:0 11px;font-size:15px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600}
+.chip[aria-pressed=true]{background:var(--softk);border-color:var(--softk);color:var(--onsoftk)}
+.qtyrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+select.in{padding:0 8px}
+.sug{display:flex;flex-direction:column;gap:6px}
+.sug button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--tile);color:var(--ink);text-align:left;font-weight:600}
+.sug button small{color:var(--mut);font-weight:500;white-space:nowrap}
+.err{color:var(--late);font-weight:650;font-size:14px;margin-top:-6px}
+.more{align-self:flex-start;border:0;background:none;color:var(--softk);font-weight:650;min-height:44px;padding:0}
+.morebox{display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fld{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.formact{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.formact .b{flex:1 1 200px;width:auto}
+.formact .b2{min-height:54px}
+.reasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.reasons button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;min-height:60px;padding:8px 10px;font-weight:700;font-size:15px;line-height:1.25;color:var(--ink)}
+.reasons button[aria-pressed=true]{border-color:var(--late);background:var(--lateb);color:var(--late)}
+.b.stopb{background:var(--stopfill)}
+.sec{font-size:16px;font-weight:750;display:flex;gap:8px;align-items:baseline;margin-top:6px}
+.sec span{color:var(--mut);font-weight:600;font-size:14px}
+.sec.hot{color:var(--late)}
+.mrows{display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:650;text-align:left;text-decoration:none;width:100%}
+.mrow small{color:var(--mut);font-weight:500;text-align:right;overflow-wrap:anywhere;min-width:0}
+.fine{color:var(--mut);font-size:13.5px;line-height:1.45}
+.fine b{color:var(--ink)}
+.help{padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.4}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;width:max-content;max-width:min(560px,calc(100% - 20px));padding:8px 8px 8px 16px;border-radius:16px;background:var(--navy);color:#fff;font-weight:650;box-shadow:0 6px 20px rgba(11,42,90,.35)}
+.undo span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.undo.two span{flex-basis:100%}
+.daterow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.daterow label{margin:0;white-space:nowrap}
+.undo button{min-height:44px;padding:0 14px;border:0;border-radius:11px;background:#fff;color:#132843;font-weight:700;white-space:nowrap}
+.undo button.q{background:rgba(255,255,255,.16);color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top));z-index:80;width:max-content;max-width:calc(100% - 24px);padding:12px 16px;border-radius:14px;background:var(--navy);color:#fff;font-weight:650;box-shadow:0 6px 20px rgba(11,42,90,.35);text-align:center}
+.toast.bad{background:var(--stopfill)}
+`;
+const pr206Html=I=>`<div class="prb"><div id="app">
+<header class="top">
+  <button type="button" class="tb sq back" data-a="leave" aria-label="Back to Job Stages">${I("back")}<span class="w">Job Stages</span></button>
+  <strong>Procurement</strong>
+  <span id="live" class="live" role="status"><i></i><span>Opening</span></span>
+  <button type="button" class="tb sq" data-a="find" aria-label="Find a purchase">${I("search")}<span class="w">Find</span></button>
+  <button type="button" class="tb pri" data-a="new"><span class="w">+ New purchase</span><span class="n">+ New</span></button>
+  <button type="button" class="tb sq" data-a="menu" aria-label="Menu">${I("menu")}<span class="w">Menu</span></button>
+</header>
+<div class="scroll" id="scroll">
+<div id="note" class="note" hidden></div>
+<div class="bar">
+  <button type="button" data-a="top">${I("bag")}To buy <b id="n-open">0</b></button>
+  <button type="button" data-a="donejump">${I("done")}Done <b id="n-done">0</b></button>
+  <span class="sp"></span>
+  <button type="button" class="sqb" id="btn-view" data-a="view" aria-pressed="false" aria-label="Show as a list">${I("list")}</button>
+</div>
+<div class="toy">
+  <button type="button" id="chip-today" data-a="today">${I("cal")}Today <b id="n-today">0</b></button>
+  <button type="button" id="chip-prob" data-a="problems">${I("warn")}Problems <b id="n-prob">0</b></button>
+  <button type="button" data-a="copylist">${I("copy")}Copy list</button>
+</div>
+<div class="phs" id="phs" role="group" aria-label="Steps">
+  <button type="button" class="ph" data-a="phase" data-v="Quote" aria-pressed="true">${I("quote")}<em></em><span><b>Quote</b><small></small></span><u></u></button>
+  <button type="button" class="ph" data-a="phase" data-v="Approval" aria-pressed="false">${I("approve")}<em></em><span><b>Approval</b><small></small></span><u></u></button>
+  <button type="button" class="ph" data-a="phase" data-v="Order" aria-pressed="false">${I("order")}<em></em><span><b>Order</b><small></small></span><u></u></button>
+  <button type="button" class="ph" data-a="phase" data-v="Delivery" aria-pressed="false">${I("truck")}<em></em><span><b>Delivery</b><small></small></span><u></u></button>
+  <button type="button" class="ph" data-a="phase" data-v="Payment" aria-pressed="false">${I("rupee")}<em></em><span><b>Payment</b><small></small></span><u></u></button>
+</div>
+<section class="panel" aria-label="Progress">
+  <div class="panel-h"><b id="panel-t">Quote progress</b><button type="button" id="panel-x" data-a="panel" aria-expanded="true">Hide &#708;</button></div>
+  <div class="pbox" id="pbox"></div>
+</section>
+<div class="pasthint" id="pasthint" hidden></div>
+<div class="ctl">
+  <select id="sel-group" aria-label="Group the list by"><option value="project">By project</option><option value="supplier">By supplier</option></select>
+  <select id="sel-sort" aria-label="Order of the list"><option value="need">Needed first</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+  <span class="sp"></span>
+  <span id="latebox"></span>
+</div>
+<div class="list" id="list">
+  <nav class="rail" id="rail" aria-label="Groups"></nav>
+  <div class="groups" id="groups"><div class="empty"><b>Opening the list</b><span>One moment.</span></div></div>
+</div>
+<button type="button" class="doneband" id="doneband" data-a="donefold" aria-expanded="false" hidden></button>
+<div class="donerows" id="donerows" hidden></div>
+</div>
+<div class="veil" id="veil" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details" hidden></section>
+<div class="undo" id="undo" role="status" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div></div>`;
+const PR206=(()=>{
+  const KEY="tjs_buy206",pend=new Map(),turn=new Map();
+  let host=null,root=null,app=null,on=false,list=[],ver=0,loaded=false,dead=false,off=false,pulling=false,again=false,saving=0,gen=0,timer=0,last=0;
+  const good=p=>!!p&&typeof p==="object"&&typeof p.id==="string"&&!!p.id;
+  /* the list as this phone saw it last: shown at once, then read again */
+  try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&Array.isArray(o.list))list=o.list.filter(good)}catch(e){}
+  /* past 300 purchases only the open ones are kept on the phone, so that this never crowds out the board's own saved copy */
+  const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({list:list.length>300?list.filter(p=>p.stage!=="Done"&&!p.cancelled):list}))}catch(e){}};
+  /* the list as it should look now: what the server said last, with the changes still on their way laid over it,
+     so an answer about one purchase never makes another one jump back */
+  const seen=()=>{const L=list.map(p=>pend.has(p.id)?Object.assign({},p,...pend.get(p.id)):p);
+    for(const [id,B] of pend)if(!list.some(p=>p.id===id))L.push(Object.assign({id},...B));return L};
+  const count=()=>seen().reduce((n,p)=>n+(p.cancelled||p.stage==="Done"?0:1),0);
+  let shown=count();
+  const chip=()=>{const n=count();if(n!==shown){shown=n;try{st169Later()}catch(e){}}};
+  const tell=()=>{if(app)try{app.take(seen(),!loaded)}catch(e){console.warn("Procurement",e)}chip()};
+  const state=()=>{if(app)try{app.state({dead,off})}catch(e){}};
+  const more=()=>{if(again&&!pulling&&!saving)setTimeout(pull,300)};
+  /* Read the list. The server answers "same" when nothing changed. Nothing is read while a save is on its way. */
+  async function pull(){
+    if(dead||lockedBoard)return;
+    if(pulling||saving){again=true;return}
+    pulling=true;again=false;const g=gen;
+    try{
+      const r=await api("getBuy",loaded?ver:null);
+      if(g!==gen)again=true;                                    /* a save finished meanwhile: this answer may be older than it */
+      else{
+        const first=!loaded;
+        if(r&&Array.isArray(r.list)){list=r.list.filter(good);ver=+r.ver||0;loaded=true;keep();tell()}
+        else if(r&&r.same&&first){loaded=true;tell()}
+        last=Date.now();
+      }
+      if(off){off=false;state()}
+    }catch(e){
+      if(/Unknown call/i.test(String(e&&e.message||""))){dead=true;state()}    /* the server is older than v51 */
+      else if(!off){off=true;state()}
+    }finally{pulling=false;more()}
+  }
+  /* Save one purchase. Changes to the same purchase go one after another. was = the step this phone saw it in: the server
+     refuses the move if somebody else has moved it since. Of the history only the newest line is sent; the server adds it. */
+  function save(id,body,was){
+    const B=pend.get(id)||[];B.push(body);pend.set(id,B);saving++;chip();
+    const drop=()=>{B.splice(B.indexOf(body),1);if(!B.length&&pend.get(id)===B)pend.delete(id)};
+    const send=async()=>{
+      let r;
+      try{r=await api("saveBuy",id,body.hist?Object.assign({},body,{hist:body.hist.slice(-1)}):body,was||"");if(!r||!good(r.p))throw{message:""}}
+      catch(e){drop();again=true;tell();throw e}
+      gen++;drop();
+      const i=list.findIndex(p=>p.id===r.p.id);if(i>=0)list[i]=r.p;else list.push(r.p);
+      if(loaded&&!r.moved&&+r.ver===ver+1)ver=+r.ver;else again=true;     /* somebody else saved too: read the list again */
+      keep();tell();
+      if(r.moved&&r.p.stage!==body.stage)throw{moved:true};                 /* two people tapped the same step: it is where both wanted it, nothing is wrong */
+    };
+    const run=(turn.get(id)||Promise.resolve()).then(send,send);
+    turn.set(id,run.catch(()=>{}));
+    return run.finally(()=>{saving--;more()});
+  }
+  const ENV={
+    money:PR206_MONEY,save,leave:()=>close(),
+    projects:()=>{let P=[];try{P=st169Projects()}catch(e){}return["Factory stock"].concat(P)},
+    materials:()=>{try{return mats.filter(m=>m&&m.name).map(m=>({name:String(m.name),type:/^(Acrylic|Board)$/.test(m.type)?"Sheets":"Print media",unit:m.unit==="sheet"?"sheets":"SFT"}))}catch(e){return[]}},
+    names:()=>{try{return allNames().filter(n=>!/^claude\b/i.test(n)).slice(0,16)}catch(e){return[]}},
+    job:no=>{try{const j=find(no);if(!j)return null;const id=st184ArtId(j);
+      return{no:String(j.no),name:st186Name(j).replace(/ · Job\u00a0.*$/,""),sub:[projOf(j),st183Item(j)].filter(Boolean).join(" · "),img:id?imgUrl(id,300):""}}catch(e){return null}},
+    /* the job opens over the board; its "Back to list" comes back here, with the purchase still open */
+    openJob:no=>{const j=find(no);if(!j)return;close();st183Go(j._id,"",pr206Open)},
+    download:(name,text)=>{const u=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+      a.href=u;a.download=name;a.style.display="none";document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
+  };
+  function find(no){const k=String(no||"").replace(/^\s*(job|#)\s*/i,"").trim().toLowerCase();return k?jobs.find(j=>j&&!j.deleted&&String(j.no).toLowerCase()===k):null}
+  /* while the screen is open: every 30 seconds, every 8 while the list has not come yet. The answer is a few bytes when nothing changed. */
+  function tick(){clearTimeout(timer);if(on)timer=setTimeout(()=>{if(!document.hidden)pull();tick()},loaded&&!off?30000:8000)}
+  const back=()=>root&&root.querySelector('.top [data-a="leave"]');
+  function open(){
+    if(!ST169||lockedBoard)return;
+    if(!host){
+      host=document.createElement("div");host.id="pr206";host.setAttribute("role","dialog");host.setAttribute("aria-modal","true");host.setAttribute("aria-label","Procurement");
+      host.style.cssText="position:fixed;inset:0;z-index:10015;background:#fff";
+      root=host.attachShadow({mode:"open"});root.innerHTML="<style>"+PR206_CSS+"</style>"+pr206Html(pr206Ic);
+      document.body.append(host);
+      /* keys typed here stay here ("/" must not open Find a job behind this screen); Escape with nothing open goes back */
+      for(const t of ["keydown","keyup","keypress"])host.addEventListener(t,e=>{if(t==="keydown"&&e.key==="Escape"&&!e.defaultPrevented&&!e.isComposing){e.preventDefault();close()}e.stopPropagation()});
+      app=pr206App(root,ENV);
+      if(loaded||list.length)tell();
+      state();
+    }
+    if($("st184"))document.body.append(host);                                         /* a #buy link opened while Site is up: Procurement comes in front of it */
+    host.hidden=false;host.style.display="";on=true;
+    try{history.replaceState(null,"",location.pathname+location.search+"#buy")}catch(e){}
+    back()?.focus({preventScroll:true});
+    pull();tick();
+  }
+  function close(){
+    if(!on)return;on=false;host.hidden=true;host.style.display="none";clearTimeout(timer);
+    if(location.hash==="#buy")try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+    try{($("st184")||st169Wrap).querySelector($("st184")?"button":'[data-st169-cmd="buy206"]')?.focus({preventScroll:true})}catch(e){}
+  }
+  /* a key pressed while this screen is open but nothing in it has the cursor: it must not reach the board underneath */
+  window.addEventListener("keydown",e=>{
+    if(!on||e.composedPath().includes(host))return;
+    e.stopPropagation();
+    if(e.key==="Escape"&&!e.isComposing){const k=new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true});if(root.querySelector("#app").dispatchEvent(k))close()}
+  },true);
+  if(ST169){
+    document.addEventListener("focusin",e=>{if(on&&st169Wrap&&st169Wrap.contains(e.target))back()?.focus({preventScroll:true})});   /* Tab does not wander behind the screen */
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(on||Date.now()-last>300000))pull()});
+    setTimeout(()=>{if(!on)pull()},6000);                                              /* the number on the button, after the board itself is up */
+    setInterval(()=>{if(!on&&!document.hidden)pull()},600000);
+    const go=()=>{const h=location.hash;if(h==="#buy"){if(!on)open()}else if(on&&/^#(job=|site$)/.test(h))close()};
+    setTimeout(go,300);window.addEventListener("hashchange",go);
+  }
+  return{open,close,count,busy:()=>saving>0||(on&&!!root.querySelector("#sheet:not([hidden])"))};
+})();
+function pr206Open(){PR206.open()}
+/* these two are read while the board draws or looks for a new version: they must never throw */
+function pr206Count(){try{return PR206.count()}catch(e){return 0}}
+function pr206Busy(){try{return PR206.busy()}catch(e){return false}}
+/* The screen. DOC = its own shadow tree; ENV = what it takes from the board (see PR206 above).
+   Everything in the list is text typed by people: it is escaped before it is shown and it is never run. */
+function pr206App(DOC, ENV) {
+  'use strict';
+  const MONEY = ENV.money;                                      // true: amounts are typed and shown (option B)
+
+  /* ---------- the five steps ---------- */
+  const FLOW = ['Quote', 'Approval', 'Order', 'Delivery', 'Payment'];
+  const STAGES = FLOW.concat('Done');
+  const DO = { Quote: 'Quote taken', Approval: 'Approve', Order: 'Ordered', Delivery: 'Received', Payment: 'Paid' };
+  const DID = { Quote: 'Quote taken', Approval: 'Approved', Order: 'Ordered', Delivery: 'Received', Payment: 'Paid' };
+  const LEFT = { Quote: 'to quote', Approval: 'to approve', Order: 'to order', Delivery: 'to receive', Payment: 'to pay' };
+  const PAST = { Quote: 'quoted', Approval: 'approved', Order: 'ordered', Delivery: 'received', Payment: 'paid' };
+  const STATUS = { Quote: 'Quote needed', Approval: 'Awaiting approval', Order: 'To be ordered', Delivery: 'On order', Payment: 'Bill to pay', Done: 'Done' };
+  const EMPTY = { Quote: 'Nothing to quote right now.', Approval: 'Nothing is waiting for approval.', Order: 'Nothing to order right now.', Delivery: 'Nothing is on order.', Payment: 'No bills to pay.' };
+  const TYPES = ['Print media', 'Sheets', 'Hardware', 'Ink & spares', 'Outsourced', 'Other'];
+  const TICON = { 'Print media': 'roll', Sheets: 'sheet', Hardware: 'nut', 'Ink & spares': 'drop', Outsourced: 'out', Other: 'box' };
+  const UNITS = ['SFT', 'sheets', 'rolls', 'pcs', 'kg', 'litres', 'sets', 'job'];
+  const TYPE_UNIT = { 'Print media': 'SFT', Sheets: 'sheets', Hardware: 'pcs', 'Ink & spares': 'pcs', Outsourced: 'job', Other: 'pcs' };   // the unit offered first for each type
+  const REASONS = ['Rate too high', 'No stock with supplier', 'Wrong item came', 'Short quantity', 'Damaged', 'Bill does not match', 'Payment held', 'Other'];
+  const materials = ENV.materials;                              // the board's own material list: names, no rates
+
+  /* ---------- small helpers ---------- */
+  const $ = (s, r) => (r || DOC).querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = pr206Ic;
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = () => ymd(new Date());
+  const nowIso = () => new Date().toISOString();
+  function parseYmd(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
+  }
+  function addDays(s, n) { const d = parseYmd(s) || new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+  function dayDiff(a, b) { const A = parseYmd(a), B = parseYmd(b); return A && B ? Math.round((B - A) / 864e5) : 0; }
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dmy(s) {
+    const d = parseYmd(String(s || '').slice(0, 10));
+    if (!d) return '';
+    return d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+  }
+  function stamp(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    let h = d.getHours(); const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12;
+    return dmy(ymd(d)) + ', ' + h + ':' + pad(d.getMinutes()) + ' ' + ap;
+  }
+  const num = n => (Math.round(n * 100) / 100).toLocaleString('en-IN');
+  const rupee = n => '\u20B9' + Math.round(n).toLocaleString('en-IN');
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  function toNum(x) {
+    const s = String(x == null ? '' : x).replace(/[,\s\u20B9]/g, '');
+    return /^\d+(\.\d+)?$|^\.\d+$/.test(s) ? +s : NaN;
+  }
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* this browser keeps nothing: carry on */ } }
+  };
+
+  /* ---------- state ---------- */
+  const S = {
+    loaded: false, cached: false, stale: false, dead: false, off: false,
+    server: new Map(), items: new Map(), pending: 0, moved: 0,
+    typed: '', get name() { const v = ls.get('tjs_name'); return (v == null ? this.typed : v).slice(0, 40); }, set name(v) { this.typed = v; },   // the board's own name, read each time
+    after: null, form: null, lost: null, undo: null, undoT: 0, toastT: 0, opener: null,
+    stack: [],
+    ui: { phase: 'Quote', type: 'All', group: 'project', sort: 'need', view: 'cards', panel: true, show: 'left', late: false, rail: '', doneOpen: false, sheet: null, find: '' }
+  };
+
+  /* ---------- reading a stored purchase: every field is checked, nothing is trusted ---------- */
+  function norm(id, x) {
+    const str = (v, max) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '').slice(0, max);
+    const n = v => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : null);
+    const date = v => (parseYmd(v) ? v : '');
+    const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+    const hist = Array.isArray(x.hist) ? x.hist.filter(obj).slice(-40).map(h => ({ s: str(h.s, 24), at: str(h.at, 30), by: str(h.by, 40), t: str(h.t, 90) })) : [];
+    const st = obj(x.stop), ca = obj(x.cancelled);
+    const no = n(x.no), qty = n(x.qty);
+    return {
+      id: id, no: no != null && no > 0 ? Math.round(no) : 0, item: str(x.item, 140).trim() || 'No name', qty: qty != null && qty > 0 ? qty : 0, unit: str(x.unit, 16),
+      type: TYPES.indexOf(x.type) >= 0 ? x.type : 'Other', project: str(x.project, 60).trim(), job: str(x.job, 30).trim(), need: date(x.need), by: str(x.by, 40),
+      stage: STAGES.indexOf(x.stage) >= 0 ? x.stage : 'Quote', stageAt: date(x.stageAt), supplier: str(x.supplier, 60).trim(), amount: n(x.amount),
+      po: str(x.po, 30).trim(), eta: date(x.eta), got: n(x.got), bill: str(x.bill, 30).trim(), note: str(x.note, 400),
+      stop: st && st.why ? { why: str(st.why, 80), note: str(st.note, 200), at: str(st.at, 30), by: str(st.by, 40) } : null,
+      cancelled: ca ? { at: str(ca.at, 30), by: str(ca.by, 40) } : null,
+      hist: hist, created: str(x.created, 30)
+    };
+  }
+  function toDoc(o) { const d = {}; for (const k in o) if (k !== 'id' && o[k] !== undefined) d[k] = o[k]; return d; }
+
+  /* ---------- rules ---------- */
+  const openItems = () => Array.from(S.items.values()).filter(p => !p.cancelled);
+  const allItems = () => Array.from(S.items.values());
+  const isLate = p => !!p.need && p.need < today() && p.stage !== 'Payment' && p.stage !== 'Done';   // needed date passed and not received
+  const lateDays = p => dayDiff(p.need, today());
+  const hereDays = p => (p.stageAt ? Math.max(0, dayDiff(p.stageAt, today())) : 0);
+  const qtyText = p => num(p.qty) + (p.unit ? ' ' + p.unit : '');
+  const partGot = p => p.stage === 'Delivery' && p.got != null && p.got > 0 && p.got < p.qty;
+  const etaLate = p => p.stage === 'Delivery' && !!p.eta && p.eta < today();
+  function needWords(d) {
+    if (!d) return 'no needed date';
+    const n = dayDiff(today(), d);
+    return n === 0 ? 'needed today' : n === 1 ? 'needed tomorrow' : 'needed ' + dmy(d);
+  }
+  function guessType(name) {
+    const s = String(name || '');
+    const m = materials().find(x => x.name.toLowerCase() === s.trim().toLowerCase());
+    if (m) return m.type;
+    if (/\bink\b|cartridge|print ?head|blade|router bit|\bbits?\b|spare|filter|maintenance|belt|nozzle|lamp/i.test(s)) return 'Ink & spares';
+    if (/work\b|fabricat|powder ?coat|fixing|labou?r|transport|outsourc|braille|job work|welding|polish/i.test(s)) return 'Outsourced';
+    if (/vinyl|laminat|\bIJ ?\d|avery|canvas|flex\b|backlit|wallpaper|fabric|frost|film|one.?way|media|\broll\b/i.test(s)) return 'Print media';
+    if (/acrylic|\bmdf\b|ply|board|sunboard|foam|\bacp\b|sheet|wpc|hdf|cork|glass/i.test(s)) return 'Sheets';
+    if (/stud|stand.?off|tape|vhb|screw|bolt|anchor|rawl|silicone|adhesive|glue|hook|wire|\bled\b|driver|smps|magnet|channel|hinge|drill|paint|primer|thinner|spray|cable|nail|fastener/i.test(s)) return 'Hardware';
+    return 'Other';
+  }
+  /* The one thing still missing on a purchase, in words. Shown in amber. */
+  function missing(p) {
+    if (p.stop || p.cancelled || p.stage === 'Done') return '';
+    if (partGot(p)) return num(p.got) + ' of ' + qtyText(p) + ' received';
+    if (p.stage === 'Delivery') return etaLate(p) ? 'Expected ' + dmy(p.eta) + ', not here yet' : !p.eta ? 'No expected date' : '';
+    if (!p.supplier) return 'Supplier not chosen';
+    if (MONEY && p.amount == null && p.stage !== 'Order') return 'Amount not entered';
+    return '';
+  }
+  function whoLine(p) {
+    const a = [];
+    if (p.supplier) a.push(p.supplier);
+    if (MONEY && p.amount != null) a.push(rupee(p.amount));
+    if (p.stage === 'Delivery' && p.eta && !etaLate(p)) a.push(p.eta === today() ? 'expected today' : 'expected ' + dmy(p.eta));
+    return a.join(' \u00B7 ');
+  }
+  function todayLists() {
+    const t = today(), soon = addDays(t, 3);
+    const L = openItems().filter(p => p.stage !== 'Done');
+    return [
+      { t: 'Stopped by a problem', hot: true, L: L.filter(p => p.stop) },
+      { t: 'Late', hot: true, L: L.filter(p => !p.stop && isLate(p)) },
+      { t: 'Needed within 3 days, not ordered yet', L: L.filter(p => !p.stop && !isLate(p) && p.need && p.need <= soon && FLOW.indexOf(p.stage) < 3) },
+      { t: 'Waiting for approval', L: L.filter(p => !p.stop && p.stage === 'Approval') },
+      { t: 'Expected by today, not received', L: L.filter(p => !p.stop && p.stage === 'Delivery' && p.eta && p.eta <= t) },
+      { t: 'Bills to pay', L: L.filter(p => !p.stop && p.stage === 'Payment') }
+    ];
+  }
+
+  /* ---------- the list: read and saved through the board ---------- */
+  const isReady = () => S.loaded || (S.cached && S.server.size > 0);
+  const NOT_ON = 'Procurement is not switched on for this board yet.';
+  function canWrite() {
+    if (S.dead) toast(NOT_ON, true);
+    return !S.dead;
+  }
+  /* the board hands over the whole list each time it changes, with what this phone has just done laid over it */
+  function take(docs, cached) {
+    S.server = new Map(docs.map(x => [x.id, norm(x.id, x)]));
+    if (cached) S.cached = true; else { S.loaded = true; S.stale = false; }
+    S.items = new Map(S.server);
+    render();
+  }
+  function state(o) { S.dead = o.dead; S.off = o.off; paintStatus(); paintNote(); if (S.dead) paintList(); }
+  async function commit(id, patch, isNew) {
+    const cur = S.items.get(id);
+    if (!isNew && !cur) return false;
+    S.items.set(id, Object.assign({ id: id }, cur, patch));
+    render();
+    S.pending++; paintStatus();
+    try {
+      await ENV.save(id, toDoc(patch), !isNew && patch.stage && patch.stage !== cur.stage ? cur.stage : '');
+      return true;
+    } catch (e) {
+      const sv = S.server.get(id);                          // put back what the board last said
+      if (sv) S.items.set(id, sv); else S.items.delete(id);
+      render();
+      const m = String((e && e.message) || '');
+      toast(e && e.moved ? 'Someone else has already moved this purchase. The list is up to date now.'
+        : 'Not saved. ' + (/^(No connection|The connection is slow|This purchase)/.test(m) ? m : 'The board did not answer. Try again.'), true);
+      return false;
+    } finally { S.pending--; paintStatus(); }
+  }
+  const say = (job, msg) => job.then(saved => { if (saved) toast(msg); });       // said only when it is really saved
+  const nextNo = () => allItems().reduce((m, p) => Math.max(m, p.no), 0) + 1;
+  const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);   // letters and digits only: the server refuses anything else
+  const histAdd = (p, s, t) => p.hist.concat([Object.assign({ s: s, at: nowIso(), by: S.name }, t ? { t: t } : {})]).slice(-40);
+
+  /* ---------- moves ---------- */
+  function move(id, dir) {
+    const p = S.items.get(id);
+    if (!p || p.cancelled || !canWrite()) return;
+    const j = STAGES.indexOf(p.stage) + dir;
+    if (j < 0 || j >= STAGES.length) return;
+    if (p.stop && dir > 0) { openSheet({ kind: 'item', id: id }); return; }
+    if (Date.now() - S.moved < 350) return;                       // a double tap must not move the next card that slides into its place
+    needName(() => {
+      const p = S.items.get(id);                                  // read again: the name box may have been open a while
+      if (!p || p.cancelled || STAGES[STAGES.indexOf(p.stage) + dir] !== STAGES[j]) return;
+      const to = STAGES[j], from = p.stage;
+      const prev = { stage: p.stage, stageAt: p.stageAt, got: p.got };
+      S.moved = Date.now();
+      const patch = { stage: to, stageAt: today(), hist: histAdd(p, to, dir < 0 ? 'Moved back to ' + to : '') };
+      if (dir > 0 && from === 'Delivery') patch.got = p.qty;        // received in full
+      const job = commit(id, patch);
+      if (dir < 0) { say(job, 'Moved back to ' + to + '.'); return; }
+      job.then(saved => { if (!saved && S.undo && S.undo.id === id) { clearTimeout(S.undoT); S.undo = null; paintUndo(); } });
+      let more = null;
+      if (from === 'Quote' && (!p.supplier || (MONEY && p.amount == null))) more = { label: MONEY ? 'Add supplier and amount' : 'Add supplier', focus: p.supplier ? 'amount' : 'supplier' };
+      else if (from === 'Order' && (!p.po || !p.eta)) more = { label: 'Add PO no. and date', focus: p.po ? 'eta' : 'po' };
+      else if (from === 'Delivery' && !p.bill) more = { label: 'Add bill no.', focus: 'bill' };
+      showUndo({ id: id, prev: prev, more: more, msg: to === 'Done' ? 'Paid. This purchase is done.' : DID[from] + '. Now in ' + to + '.' });
+    });
+  }
+  function showUndo(u) {
+    clearTimeout(S.undoT);
+    S.undo = u; paintUndo();
+    S.undoT = setTimeout(() => { S.undo = null; paintUndo(); }, 10000);
+  }
+  function paintUndo() {
+    const el = $('#undo'), u = S.undo;
+    if (!u) { el.hidden = true; el.innerHTML = ''; return; }
+    el.classList.toggle('two', !!u.more);
+    el.innerHTML = '<span>' + esc(u.msg) + '</span>' + (u.more ? '<button type="button" class="q" data-a="undomore">' + esc(u.more.label) + '</button>' : '') + '<button type="button" data-a="undo">Undo</button>';
+    el.hidden = false;
+  }
+  function toast(msg, bad) {
+    const el = $('#toast');
+    clearTimeout(S.toastT);
+    el.textContent = msg; el.classList.toggle('bad', !!bad); el.hidden = false;
+    S.toastT = setTimeout(() => { el.hidden = true; }, bad ? 6500 : 4200);
+  }
+  function needName(then) {
+    if (S.name) { then(); return; }
+    S.after = then;
+    openSheet({ kind: 'name' });
+  }
+
+  /* ---------- what is on screen ---------- */
+  function currentList() {
+    const u = S.ui, i = FLOW.indexOf(u.phase);
+    const all = openItems().filter(p => u.type === 'All' || p.type === u.type);
+    const here = all.filter(p => p.stage === u.phase), past = all.filter(p => STAGES.indexOf(p.stage) > i);
+    const lateN = here.filter(isLate).length;
+    if (u.late && (!lateN || u.show === 'past')) u.late = false;      // nothing late any more: show the whole step again
+    let base = u.show === 'past' ? past : here;
+    if (u.late) base = base.filter(isLate);
+    return { all: all, here: here, past: past, base: base, lateN: lateN };
+  }
+  function sortList(L) {
+    const byNo = (a, b) => a.no - b.no, s = S.ui.sort;
+    if (s === 'new') return L.slice().sort((a, b) => b.no - a.no);
+    if (s === 'old') return L.slice().sort(byNo);
+    return L.slice().sort((a, b) => (a.need || '9999').localeCompare(b.need || '9999') || byNo(a, b));
+  }
+  const noGroup = () => (S.ui.group === 'supplier' ? 'No supplier yet' : 'No project');
+  const groupOf = p => (S.ui.group === 'supplier' ? p.supplier : p.project) || noGroup();
+  function groups(L) {
+    const m = new Map();
+    sortList(L).forEach(p => { const k = groupOf(p); if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+    const G = Array.from(m, e => ({ k: e[0], L: e[1] }));
+    if (S.ui.sort !== 'need') G.sort((a, b) => a.k.localeCompare(b.k));
+    const none = noGroup();
+    return G.sort((a, b) => (a.k === none) - (b.k === none));
+  }
+
+  /* ---------- parts ---------- */
+  function stepsHtml(p, labels) {
+    const i = STAGES.indexOf(p.stage);
+    return '<div class="steps" role="img" aria-label="' + (i > 4 ? 'All 5 steps done' : 'Step ' + (i + 1) + ' of 5: ' + p.stage) + '">' +
+      FLOW.map((s, k) => '<span class="step' + (k < i ? ' done' : k === i ? ' now' : '') + '"><i></i>' + (labels ? s : '') + '</span>').join('') + '</div>';
+  }
+  function metaHtml(p, withGroup) {
+    const a = [];
+    if (withGroup) { const g = S.ui.group === 'supplier' ? p.project : ''; if (g) a.push(esc(g)); }
+    if (p.stage === 'Done') a.push('paid ' + esc(dmy(p.stageAt)));
+    else {
+      a.push(needWords(p.need));
+      a.push(hereDays(p) + 'd waiting');
+      if (isLate(p)) a.push('<b>' + lateDays(p) + 'd late</b>');
+    }
+    return a.join(' \u00B7 ');
+  }
+  const typeChip = p => '<span class="tchip">' + ic(TICON[p.type]) + esc(p.type) + '</span>';
+  function goButton(p, small) {
+    if (p.cancelled) return '';
+    if (p.stop) return '<button type="button" class="b bstop" data-a="open" data-id="' + esc(p.id) + '">Stopped \u00B7 open</button>';
+    if (p.stage === 'Done') return small ? '' : '<span class="b quiet">Done \u2713</span>';
+    return '<button type="button" class="b" data-a="go" data-id="' + esc(p.id) + '">' + DO[p.stage] + ' \u2192</button>';
+  }
+  function cardHtml(p) {
+    const i = STAGES.indexOf(p.stage), who = whoLine(p), miss = missing(p), id = esc(p.id);
+    return '<article class="card' + (p.stop ? ' stopped' : '') + '" data-id="' + id + '">' +
+      (p.stop ? '<div class="stopband">Stopped \u00B7 ' + esc(p.stop.why) + '</div>' : '') +
+      '<h3><button type="button" data-a="open" data-id="' + id + '">' + esc(p.item) + ' <span aria-hidden="true">\u203A</span></button></h3>' +
+      '<p class="cchips"><span>#' + (p.no || '\u2013') + ' \u00B7 ' + STATUS[p.stage] + '</span>' + typeChip(p) + '</p>' +
+      '<div class="qty"><b>' + num(p.qty) + '</b><small>' + esc(p.unit) + '</small></div>' +
+      (who ? '<p class="who">' + esc(who) + '</p>' : '') +
+      (miss ? '<p class="need">' + esc(miss) + '</p>' : '') +
+      '<p class="meta">' + metaHtml(p, true) + '</p>' +
+      stepsHtml(p, false) +
+      '<p class="now" aria-hidden="true"><b>' + (i > 4 ? 'Done' : p.stage) + '</b><span>' + (i > 4 ? '5 of 5 steps' : 'Step ' + (i + 1) + ' of 5') + '</span></p>' +
+      goButton(p, false) + '</article>';
+  }
+  function rowHtml(p, opt) {
+    opt = opt || {};
+    const id = esc(p.id), bits = ['#' + (p.no || '\u2013'), esc(qtyText(p))];
+    if (opt.step) bits.push(p.cancelled ? 'Cancelled' : STATUS[p.stage]);
+    if (p.supplier) bits.push(esc(p.supplier));
+    if (MONEY && p.amount != null) bits.push(rupee(p.amount));
+    if (opt.project && p.project) bits.push(esc(p.project));
+    if (p.stage === 'Done') bits.push('paid ' + esc(dmy(p.stageAt)));
+    else if (!p.cancelled) {
+      bits.push(needWords(p.need));
+      if (isLate(p)) bits.push('<em>' + lateDays(p) + 'd late</em>');
+      const miss = p.stop ? 'Stopped: ' + p.stop.why : missing(p);
+      if (miss) bits.push((p.stop ? '<em>' : '<i>') + esc(miss) + (p.stop ? '</em>' : '</i>'));
+    }
+    return '<div class="row' + (p.stop ? ' stopped' : '') + '"><button type="button" class="row-t" data-a="open" data-id="' + id + '">' +
+      '<span class="row-i">' + ic(TICON[p.type]) + '</span><span class="row-x"><b>' + esc(p.item) + '</b><small>' + bits.join(' \u00B7 ') + '</small></span></button>' +
+      (opt.act === false ? '' : opt.restore ? '<button type="button" class="b" data-a="restore" data-id="' + id + '">Bring back</button>' : goButton(p, true)) + '</div>';
+  }
+
+  /* ---------- painting the main screen ---------- */
+  function paintStatus() {
+    let t = 'Saved', k = 'ok';
+    if (S.dead) { t = 'Not switched on'; k = 'warn'; }
+    else if (S.pending > 0) { t = 'Saving'; k = ''; }
+    else if (!S.loaded) { t = S.stale || S.off ? 'Can\u2019t reach the list' : 'Opening'; k = S.stale || S.off ? 'warn' : ''; }
+    else if (S.off) { t = 'No connection'; k = 'warn'; }
+    const el = $('#live');
+    el.className = 'live' + (k ? ' ' + k : '');
+    el.lastElementChild.textContent = t;
+    el.title = t;
+  }
+  function paintNote() {
+    const el = $('#note');
+    const h = S.dead ? NOT_ON : !S.loaded && (S.stale || S.off) ? 'Can\u2019t reach the saved list yet. Still trying. What you see may be out of date.'
+      : S.off ? 'No connection. What you see may be out of date.' : '';
+    el.innerHTML = h ? '<span>' + h + '</span>' : ''; el.hidden = !h;
+  }
+  function paintTop() {
+    const L = openItems();
+    $('#n-open').textContent = L.filter(p => p.stage !== 'Done').length;
+    $('#n-done').textContent = L.filter(p => p.stage === 'Done').length;
+    const ids = new Set();
+    todayLists().forEach(s => s.L.forEach(p => ids.add(p.id)));
+    $('#n-today').textContent = ids.size;
+    const stopped = L.filter(p => p.stop && p.stage !== 'Done').length;
+    $('#n-prob').textContent = stopped;
+    $('#chip-prob').classList.toggle('hot', stopped > 0);
+    $('#sel-group').value = S.ui.group; $('#sel-sort').value = S.ui.sort;
+    const v = $('#btn-view'), list = S.ui.view === 'list';
+    v.setAttribute('aria-pressed', String(list));
+    v.setAttribute('aria-label', list ? 'Show as cards' : 'Show as a list');
+    v.innerHTML = ic(list ? 'cards' : 'list');
+    DOC.querySelectorAll('#phs .ph').forEach(b => {
+      const s = b.dataset.v, here = L.filter(p => p.stage === s), n = here.length, late = here.filter(isLate).length;
+      b.setAttribute('aria-pressed', String(s === S.ui.phase));
+      b.setAttribute('aria-label', s + ', ' + n + ' ' + LEFT[s] + (late ? ', ' + late + ' late' : ''));
+      b.classList.toggle('haslate', late > 0);
+      $('em', b).textContent = n;
+      $('small', b).textContent = n + ' ' + LEFT[s];
+    });
+  }
+  function paintPanel() {
+    const u = S.ui, c = currentList();
+    $('#panel-t').textContent = u.phase + ' progress';
+    const x = $('#panel-x');
+    x.setAttribute('aria-expanded', String(u.panel));
+    x.textContent = u.panel ? 'Hide \u02C4' : 'Show \u02C5';
+    const box = $('#pbox');
+    box.hidden = !u.panel;
+    if (u.panel) {
+      const left = c.here.length, past = c.past.length, total = c.all.length, pct = total ? Math.round(past / total * 100) : 0;
+      const seg = '<div class="seg" role="group" aria-label="Type">' + ['All'].concat(TYPES).map(t =>
+        '<button type="button" data-a="type" data-v="' + esc(t) + '" aria-pressed="' + (u.type === t) + '">' + esc(t) + '</button>').join('') + '</div>';
+      const big = left ? '<button type="button" class="pbig" data-a="show" data-v="left" aria-pressed="' + (u.show === 'left') + '"><b>' + left + '</b><span>' + LEFT[u.phase] + '</span></button>'
+        : total ? '<div class="pbig done"><b>All done</b></div>' : '<div class="pbig none"><b>Nothing yet</b></div>';
+      const lines = [];
+      if (left) {
+        if (u.type === 'All') {
+          const by = {};
+          c.here.forEach(p => { by[p.type] = (by[p.type] || 0) + 1; });
+          const top = Object.keys(by).sort((a, b) => by[b] - by[a])[0];
+          lines.push('Most waiting: <b>' + esc(top) + ' ' + by[top] + '</b>');
+        }
+        lines.push('Longest wait: <b>' + plural(Math.max.apply(null, c.here.map(hereDays)), 'day', 'days') + '</b>');
+        if (MONEY) {
+          const amt = c.here.filter(p => p.amount != null), none = left - amt.length;
+          if (amt.length) lines.push('<b>' + rupee(amt.reduce((s, p) => s + p.amount, 0)) + '</b> in this step' + (none ? ' (' + none + ' without an amount)' : ''));
+          else lines.push('No amounts entered yet');
+        }
+      }
+      box.innerHTML = seg + '<div class="pgrid"><div>' + big + '<small class="psub">' + plural(total, 'purchase', 'purchases') + (u.type === 'All' ? ' in all' : ' of this type') + '</small></div>' +
+        '<div class="pright"><button type="button" class="pdone" data-a="show" data-v="past" aria-pressed="' + (u.show === 'past') + '">' + past + ' ' + PAST[u.phase] + ' \u203A</button><b class="ppct">' + pct + '%</b>' +
+        '<i class="bar2"><s style="width:' + pct + '%"></s></i></div></div>' + (lines.length ? '<p class="plines">' + lines.join(' \u00B7 ') + '</p>' : '');
+    }
+    const hint = $('#pasthint');
+    hint.hidden = u.show !== 'past';
+    hint.innerHTML = hint.hidden ? '' : '<span>Showing what is already ' + PAST[u.phase] + '.</span><button type="button" data-a="show" data-v="left">Back to ' + LEFT[u.phase] + '</button>';
+    $('#latebox').innerHTML = u.show === 'past' ? '' : c.lateN ? '<button type="button" class="latechip" data-a="late" aria-pressed="' + u.late + '">Late \u00B7 ' + c.lateN + '</button>' : '<span class="nolate">Nothing late in this step</span>';
+  }
+  function paintList() {
+    const rail = $('#rail'), box = $('#groups');
+    if (!isReady()) {
+      rail.hidden = true;
+      box.innerHTML = '<div class="empty">' + (S.dead ? '<b>Not switched on yet</b>' : '<b>Opening the list</b><span>One moment.</span>') + '</div>';
+      return;
+    }
+    const u = S.ui, c = currentList(), G = groups(c.base);
+    if (u.rail && !G.some(g => g.k === u.rail)) u.rail = '';
+    if (!c.base.length) {
+      rail.hidden = true;
+      const anyAtAll = S.items.size > 0;
+      let h;
+      if (!anyAtAll) h = '<b>No purchases yet</b><span>Tap + New to add what has to be bought.</span>';
+      else if (u.late) h = '<b>Nothing late in this step</b>';
+      else if (u.show === 'past') h = '<b>Nothing is ' + PAST[u.phase] + ' yet</b>';
+      else {
+        const other = FLOW.filter(s => s !== u.phase).map(s => ({ s: s, n: c.all.filter(p => p.stage === s).length })).filter(o => o.n);
+        h = '<b>' + (u.type === 'All' ? EMPTY[u.phase] : 'No ' + esc(u.type) + ' purchases in this step.') + '</b>' + (other.length ? '<span>' + other.map(o => o.n + ' in ' + o.s).join(' \u00B7 ') + '</span>' : '');
+      }
+      box.innerHTML = '<div class="empty">' + h + '</div>';
+      return;
+    }
+    rail.hidden = G.length < 2;
+    const noun = u.group === 'supplier' ? 'suppliers' : 'projects';
+    const rb = (k, label, n) => '<button type="button" data-a="rail" data-k="' + esc(k) + '" aria-pressed="' + (u.rail === k) + '">' + esc(label) + '<small>' + plural(n, 'item', 'items') + '</small></button>';
+    rail.innerHTML = rb('', 'All ' + noun, c.base.length) + G.map(g => rb(g.k, g.k, g.L.length)).join('');
+    const show = u.rail ? G.filter(g => g.k === u.rail) : G;
+    box.innerHTML = show.map(g => {
+      const late = g.L.filter(isLate).length, stop = g.L.filter(p => p.stop).length;
+      return '<div class="gh"><b>' + esc(g.k) + '</b><span>' + plural(g.L.length, 'item', 'items') + '</span>' +
+        (late ? '<em>' + late + ' late</em>' : '') + (stop ? '<em>' + stop + ' stopped</em>' : '') + '</div>' +
+        (u.view === 'list' ? '<div class="rows">' + g.L.map(p => rowHtml(p, { project: u.group === 'supplier' })).join('') + '</div>'
+          : '<div class="grid">' + g.L.map(cardHtml).join('') + '</div>');
+    }).join('');
+  }
+  function paintDone() {
+    const L = openItems().filter(p => p.stage === 'Done').sort((a, b) => (b.stageAt || '').localeCompare(a.stageAt || '') || b.no - a.no);
+    const band = $('#doneband'), rows = $('#donerows');
+    band.hidden = !L.length || !isReady();
+    rows.hidden = band.hidden || !S.ui.doneOpen;
+    band.setAttribute('aria-expanded', String(S.ui.doneOpen));
+    band.innerHTML = '<span>Purchases done \u00B7 ' + L.length + '</span><span aria-hidden="true">' + (S.ui.doneOpen ? '\u02C4' : '\u02C5') + '</span>';
+    rows.innerHTML = rows.hidden ? '' : L.slice(0, 60).map(p => rowHtml(p, { project: true })).join('') +
+      (L.length > 60 ? '<p class="fine">' + (L.length - 60) + ' older ones are in the download (Menu).</p>' : '');
+  }
+  function render() {
+    paintStatus(); paintNote(); paintTop(); paintPanel(); paintList(); paintDone(); refreshSheet();
+    ls.set('tjs_buy206_ui', JSON.stringify({ phase: S.ui.phase, group: S.ui.group, sort: S.ui.sort, view: S.ui.view, panel: S.ui.panel }));
+  }
+
+  /* ---------- sheets (the pop-ups) ---------- */
+  const LIVE = { item: 1, today: 1, problems: 1, cancelled: 1, menu: 1 };   // rebuilt when the data changes; forms never are
+  function openSheet(s) {
+    if (S.undo) { clearTimeout(S.undoT); S.undo = null; paintUndo(); }       // moving on: the Undo offer goes
+    if (S.ui.sheet) S.stack.push(S.ui.sheet);
+    else { const a = DOC.activeElement; S.opener = a && a.dataset ? { a: a.dataset.a || '', id: a.dataset.id || '' } : null; }
+    S.ui.sheet = s;
+    showSheet();
+  }
+  function closeSheet(all) {
+    const k = S.ui.sheet && S.ui.sheet.kind;
+    if (k === 'name') S.after = null;
+    if (k === 'form') S.form = null;
+    S.ui.sheet = all ? null : S.stack.pop() || null;
+    if (all) S.stack = [];
+    showSheet();
+    if (!S.ui.sheet && S.lost) {                                    // a save that failed while something else was open: its form comes back now
+      const f = S.lost;
+      S.lost = null; S.form = f; openSheet({ kind: 'form' }); return;
+    }
+    if (!S.ui.sheet && S.opener) {
+      const q = '[data-a="' + S.opener.a + '"]' + (S.opener.id ? '[data-id="' + S.opener.id.replace(/[^\w-]/g, '') + '"]' : '');
+      const el = S.opener.a ? DOC.querySelector(q) : null;
+      if (el) el.focus();
+      S.opener = null;
+    }
+  }
+  const head = (title, right) => '<div class="sheet-h"><button type="button" class="backb" data-a="back">' + ic('back') + '<span>' + esc(title) + '</span></button>' + (right ? '<b class="sheet-no">' + right + '</b>' : '') + '</div>';
+  const backWord = () => { const u = S.stack[S.stack.length - 1]; return !u ? 'Back to Procurement' : u.kind === 'today' ? 'Back to Today' : u.kind === 'item' ? 'Back to the purchase' : 'Back'; };
+  function showSheet() {
+    const s = S.ui.sheet, el = $('#sheet');
+    $('#veil').hidden = el.hidden = !s;
+    $('.top').inert = $('#scroll').inert = !!s;
+    if (!s) { el.innerHTML = ''; return; }
+    el.innerHTML = sheetHtml(s);
+    el.setAttribute('aria-label', s.kind === 'item' ? 'Purchase' : s.kind === 'form' ? 'Purchase form' : s.kind);
+    if (s.kind === 'form') fillFormParts();
+    if (s.kind === 'find') paintFind();
+    const f = s.kind === 'form' ? (S.form && S.form.focus ? $('#f-' + S.form.focus) : S.form && S.form.mode === 'new' ? $('#f-item') : null)
+      : s.kind === 'name' ? $('#name-in') : s.kind === 'find' ? $('#find-q') : s.kind === 'part' ? $('#part-in') : null;
+    const first = f || $('.backb', el);
+    if (first) first.focus();
+    if (f && f.scrollIntoView && s.kind === 'form' && S.form.focus) f.scrollIntoView({ block: 'center' });
+  }
+  function refreshSheet() {
+    const s = S.ui.sheet;
+    if (!s) return;
+    if (s.kind === 'find') { paintFind(); return; }
+    if (!LIVE[s.kind]) return;
+    const el = $('#sheet'), b = $('.sheet-b', el), y = b ? b.scrollTop : 0;
+    const ae = el.contains(DOC.activeElement) ? DOC.activeElement : null;
+    const had = ae && ae.dataset.a ? '[data-a="' + ae.dataset.a + '"]' + (ae.dataset.id ? '[data-id="' + ae.dataset.id.replace(/[^\w-]/g, '') + '"]' : '') : '';
+    el.innerHTML = sheetHtml(s);
+    const nb = $('.sheet-b', el);
+    if (nb) nb.scrollTop = y;
+    const again = had ? $(had, el) : null, bk = $('.backb', el);
+    if (again) again.focus(); else if (ae && bk) bk.focus();
+  }
+  function sheetHtml(s) {
+    if (s.kind === 'item') return itemSheet(S.items.get(s.id));
+    if (s.kind === 'form') return formSheet();
+    if (s.kind === 'name') return nameSheet();
+    if (s.kind === 'problem') return problemSheet(S.items.get(s.id));
+    if (s.kind === 'part') return partSheet(S.items.get(s.id));
+    if (s.kind === 'confirm') return confirmSheet(S.items.get(s.id));
+    if (s.kind === 'today') return todaySheet();
+    if (s.kind === 'problems') return problemsSheet();
+    if (s.kind === 'cancelled') return cancelledSheet();
+    if (s.kind === 'find') return head(backWord(), 'Find') + '<div class="sheet-b"><label for="find-q">Item, supplier, project, PO or number</label>' +
+      '<input class="in" id="find-q" type="search" autocomplete="off" enterkeyhint="search" value="' + esc(S.ui.find) + '"><div class="mrows" id="find-r"></div></div>';
+    if (s.kind === 'menu') return menuSheet();
+    if (s.kind === 'help') return helpSheet();
+    if (s.kind === 'copy') return head(backWord(), 'Copy') + '<div class="sheet-b"><p class="mutp">Copying is blocked here. Press and hold the text, choose Select all, then Copy.</p>' +
+      '<label for="copy-t">Text to copy</label><textarea class="in" id="copy-t" rows="14" readonly>' + esc(s.text) + '</textarea></div>';
+    return '';
+  }
+  const gone = () => head(backWord(), '') + '<div class="sheet-b"><div class="empty"><b>' + (isReady() ? 'This purchase is not on the list' : 'Opening the list') + '</b></div></div>';
+
+  function itemSheet(p) {
+    if (!p) return gone();
+    const i = STAGES.indexOf(p.stage), id = esc(p.id), done = p.stage === 'Done';
+    const jb = p.job ? ENV.job(p.job) : null;                      // a job on the board is always shown with its artwork
+    const jobl = jb ? '<button type="button" class="jobl" data-a="job" aria-label="Open job ' + esc(jb.no) + '"><span class="th"><i>No artwork</i>' +
+      (jb.img ? '<img src="' + esc(jb.img) + '" alt="Artwork, job ' + esc(jb.no) + '" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span><span class="tx"><b>Job ' + esc(jb.no) + ' \u00B7 ' + esc(jb.name) +
+      '</b><small>' + esc(jb.sub) + '</small></span><span class="go" aria-hidden="true">\u203A</span></button>' : '';
+    const chk = (ok, label, focus) => (ok ? '<span class="chk">\u2713 ' + label + '</span>' : p.cancelled || done ? '' : '<button type="button" class="chk" data-a="edit" data-focus="' + focus + '">' + label + ' missing</button>');
+    const fact = (k, v) => (v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : '');
+    let act = '';
+    if (p.cancelled) act = '<div class="stopbox"><span>Cancelled' + (p.cancelled.at ? ' on ' + esc(dmy(p.cancelled.at)) : '') + (p.cancelled.by ? ' by ' + esc(p.cancelled.by) : '') + '</span><button type="button" data-a="restore" data-id="' + id + '">Bring back</button></div>';
+    else if (p.stop) act = '<div class="stopbox on"><div><b>Stopped \u00B7 ' + esc(p.stop.why) + '</b><small>' + [p.stop.note, p.stop.by, stamp(p.stop.at)].filter(Boolean).map(esc).join(' \u00B7 ') + '</small></div><button type="button" data-a="fixed">Mark fixed</button></div>';
+    else if (!done) act = '<div class="mainact"><button type="button" class="b big" data-a="move">' + DO[p.stage] + ' \u2192</button>' + (p.stage === 'Delivery' ? '<button type="button" class="b2" data-a="part">Part received</button>' : '') + '</div>' +
+      '<div class="stopbox"><span>Something wrong with this purchase?</span><button type="button" data-a="problem">' + ic('warn') + 'Problem \u00B7 stop</button></div>';
+    const late = isLate(p), n = dayDiff(today(), p.need);
+    const when = done ? '<p class="mutp">Paid ' + esc(dmy(p.stageAt)) + '</p>'
+      : !p.need ? '<p class="todop">No needed date</p>'
+      : late ? '<p class="latep">Needed by ' + esc(dmy(p.need)) + ' \u00B7 ' + plural(lateDays(p), 'day', 'days') + ' late</p>'
+      : '<p class="mutp">Needed by ' + esc(dmy(p.need)) + ' \u00B7 ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days') + '</p>';
+    const miss = missing(p);
+    const checks = chk(!!p.supplier, 'Supplier', 'supplier') + (MONEY ? chk(p.amount != null, 'Amount', 'amount') : '') +
+      (i >= 3 ? chk(!!p.po, 'PO no.', 'po') : '') + (i === 3 ? chk(!!p.eta, 'Expected date', 'eta') : '') + (i >= 4 ? chk(!!p.bill, 'Bill no.', 'bill') : '');
+    return head(backWord(), '#' + (p.no || '\u2013')) + '<div class="sheet-b">' +
+      '<div class="box">' + stepsHtml(p, true) + '</div>' + act +
+      '<p class="proj">' + esc(p.project || 'No project') + (p.job && !jobl ? ' \u00B7 Job ' + esc(p.job) : '') + '</p>' + jobl +
+      '<div class="ready">' + typeChip(p) + '</div>' +
+      '<h2>' + esc(p.item) + '</h2>' +
+      '<div class="sumrow"><b>' + esc(qtyText(p)) + '</b><span>' + (done ? 'Done' : p.stage + ' \u00B7 ' + STATUS[p.stage]) + '</span></div>' + when +
+      (miss && !p.stop ? '<p class="todop">' + esc(miss) + '</p>' : '') +
+      (done || p.cancelled ? '' : '<p class="mutp">' + plural(hereDays(p), 'day', 'days') + ' in this step' + (p.by ? ' \u00B7 asked by ' + esc(p.by) : '') + '</p>') +
+      (checks ? '<div class="ready">' + checks + '</div>' : '') +
+      '<dl class="facts">' + (fact('Supplier', esc(p.supplier)) + fact('Amount', MONEY && p.amount != null ? rupee(p.amount) : '') + fact('PO no.', esc(p.po)) + fact('Expected', esc(dmy(p.eta))) +
+        fact('Received', p.got != null ? esc(num(p.got) + ' of ' + qtyText(p)) : '') + fact('Bill no.', esc(p.bill)) + fact('Asked by', esc(p.by)) + fact('Note', esc(p.note)) || '<dt>Details</dt><dd>Nothing entered yet</dd>') + '</dl>' +
+      '<div class="acts">' + (p.cancelled ? '' : '<button type="button" class="b2" data-a="edit">Edit details</button>') + '<button type="button" class="b2" data-a="copyitem">' + ic('copy') + 'Copy for WhatsApp</button>' +
+        (!p.cancelled && i > 0 ? '<button type="button" class="b2" data-a="moveback">Move back to ' + STAGES[i - 1] + '</button>' : '') +
+        (p.cancelled ? '' : '<button type="button" class="b2 del" data-a="cancel">Cancel purchase</button>') + '</div>' +
+      '<h3>What happened</h3><ol class="hist">' + (p.hist.length ? p.hist.slice().reverse().map(h =>
+        '<li><b>' + esc(h.t || (h.s === 'Done' ? 'Paid, done' : 'Moved to ' + h.s)) + '</b>' + (h.by ? ' \u00B7 ' + esc(h.by) : '') + (stamp(h.at) ? ' \u00B7 ' + esc(stamp(h.at)) : '') + '</li>').join('') : '<li>Nothing recorded</li>') + '</ol></div>';
+  }
+  function todaySheet() {
+    const secs = todayLists(), any = secs.some(s => s.L.length);
+    return head(backWord(), 'Today') + '<div class="sheet-b"><p class="mutp">' + esc(dmy(today())) + ' \u00B7 what needs someone today</p>' +
+      (any ? '<div class="acts"><button type="button" class="b2" data-a="copytoday">' + ic('copy') + 'Copy for WhatsApp</button></div>' : '<div class="empty"><b>Nothing needs attention today</b></div>') +
+      secs.map((s, k) => (s.L.length ? '<p class="sec' + (s.hot ? ' hot' : '') + '">' + (k + 1) + ' \u00B7 ' + s.t + '<span>' + s.L.length + '</span></p><div class="mrows">' +
+        sortList(s.L).map(p => rowHtml(p, { step: true, project: true })).join('') + '</div>' : '')).join('') + '</div>';
+  }
+  function problemsSheet() {
+    const L = openItems().filter(p => p.stop && p.stage !== 'Done');
+    return head(backWord(), 'Problems') + '<div class="sheet-b">' + (L.length ? '<p class="mutp">Stopped purchases. Open one and tap Mark fixed when it is sorted.</p><div class="mrows">' +
+      sortList(L).map(p => rowHtml(p, { step: true, project: true })).join('') + '</div>' : '<div class="empty"><b>No problems</b><span>Nothing is stopped.</span></div>') + '</div>';
+  }
+  function cancelledSheet() {
+    const L = Array.from(S.items.values()).filter(p => p.cancelled).sort((a, b) => b.no - a.no);
+    return head(backWord(), 'Cancelled') + '<div class="sheet-b">' + (L.length ? '<div class="mrows">' + L.map(p => rowHtml(p, { step: true, project: true, restore: true })).join('') + '</div>'
+      : '<div class="empty"><b>Nothing cancelled</b></div>') + '</div>';
+  }
+  function paintFind() {
+    const box = $('#find-r');
+    if (!box) return;
+    const q = S.ui.find.trim().toLowerCase();
+    if (q.length < 2) { box.innerHTML = '<p class="mutp">Type at least 2 letters or the purchase number.</p>'; return; }
+    const hit = p => [p.item, p.supplier, p.project, p.po, p.bill, p.job, p.note, p.by, '#' + p.no].join(' ').toLowerCase().indexOf(q) >= 0 || String(p.no) === q;
+    const L = Array.from(S.items.values()).filter(hit).sort((a, b) => b.no - a.no).slice(0, 40);
+    box.innerHTML = L.length ? L.map(p => rowHtml(p, { step: true, project: true, act: false })).join('') : '<p class="mutp">Nothing found.</p>';
+  }
+  function menuSheet() {
+    const row = (a, label, small) => '<button type="button" class="mrow" data-a="' + a + '"><span>' + label + '</span><small>' + small + '</small></button>';
+    return head(backWord(), 'Menu') + '<div class="sheet-b"><div class="mrows">' +
+      row('name', 'Your name', esc(S.name || 'Not set')) +
+      row('menudone', 'Purchases done', String(openItems().filter(p => p.stage === 'Done').length)) +
+      row('cancelled', 'Cancelled purchases', String(allItems().filter(p => p.cancelled).length)) +
+      (S.items.size ? row('csv', 'Download the full list', 'CSV, opens in Excel') : '') +
+      row('help', 'How it works', '5 steps') +
+      row('leave', 'Back to Job Stages', 'the job board') + '</div>' +
+      '<p class="fine">Purchases are kept in the board\u2019s Google Sheet, tab Purchases. No login, one tap for each move.</p></div>';
+  }
+  function helpSheet() {
+    return head(backWord(), 'How it works') + '<div class="sheet-b"><ol class="help">' +
+      '<li><b>Quote.</b> Someone adds what is needed with + New. Take the rate from the supplier, then tap Quote taken.</li>' +
+      '<li><b>Approval.</b> The purchase waits for a yes. Tap Approve.</li>' +
+      '<li><b>Order.</b> Send the PO to the supplier, then tap Ordered.</li>' +
+      '<li><b>Delivery.</b> When the material comes, tap Received. If only part came, open the purchase and tap Part received.</li>' +
+      '<li><b>Payment.</b> When the bill is paid, tap Paid. The purchase moves to Purchases done.</li></ol>' +
+      '<p class="fine"><b>One tap moves a purchase.</b> A wrong tap can be undone for 10 seconds, or with Move back inside the purchase.</p>' +
+      '<p class="fine"><b>Late</b> means the needed date has passed and the material has not been received. Late is always red.</p>' +
+      '<p class="fine"><b>Problem \u00B7 stop</b> marks a purchase red and stops it until someone taps Mark fixed.</p>' +
+      '<p class="fine"><b>Amber</b> means something is missing, such as the supplier' + (MONEY ? ', the amount' : '') + ' or the expected date.</p>' +
+      (MONEY ? '' : '<p class="fine"><b>Amounts</b> are not kept here, because this board opens for anyone with the link.</p>') +
+      '<p class="fine">Your name goes on what you add and move. There is no password.</p></div>';
+  }
+  function nameSheet() {
+    const names = ENV.names();                                     // the names the board already knows
+    return head('Back', 'Your name') + '<form class="sheet-b" id="nform" novalidate><p class="mutp">Your name goes on what you add and move. There is no password.</p>' +
+      '<label for="name-in">Your name</label><input class="in" id="name-in" autocomplete="name" maxlength="40" value="' + esc(S.name) + '">' +
+      (names.length ? '<div class="chipsrow">' + names.map(n => '<button type="button" class="chip" data-a="pickname" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
+      '<p class="err" id="e-name" hidden>Type your name.</p><button type="submit" class="b big">Save name</button></form>';
+  }
+  function problemSheet(p) {
+    if (!p) return gone();
+    return head('Back', '#' + (p.no || '\u2013')) + '<form class="sheet-b" id="sform" novalidate><h2>What is wrong?</h2><p class="mutp">' + esc(p.item) + ' \u00B7 ' + esc(qtyText(p)) + '</p>' +
+      '<div class="reasons" role="group" aria-label="Reason">' + REASONS.map(r => '<button type="button" data-a="reason" data-v="' + esc(r) + '" aria-pressed="false">' + esc(r) + '</button>').join('') + '</div>' +
+      '<label for="stop-note">Note (if needed)</label><textarea class="in" id="stop-note" maxlength="200" rows="2"></textarea>' +
+      '<p class="err" id="e-stop" hidden>Pick what is wrong.</p><button type="submit" class="b big stopb">Stop this purchase</button></form>';
+  }
+  function partSheet(p) {
+    if (!p) return gone();
+    return head('Back', '#' + (p.no || '\u2013')) + '<form class="sheet-b" id="gform" novalidate><h2>How much has come so far?</h2><p class="mutp">' + esc(p.item) + ' \u00B7 ordered ' + esc(qtyText(p)) + '</p>' +
+      '<label for="part-in">Received so far' + (p.unit ? ' (' + esc(p.unit) + ')' : '') + '</label><input class="in" id="part-in" inputmode="decimal" autocomplete="off" value="' + (p.got != null ? esc(String(p.got)) : '') + '">' +
+      '<p class="err" id="e-part" hidden></p><button type="submit" class="b big">Save</button></form>';
+  }
+  function confirmSheet(p) {
+    if (!p) return gone();
+    return head('Back', '#' + (p.no || '\u2013')) + '<div class="sheet-b"><h2>Cancel this purchase?</h2><p class="mutp">' + esc(p.item) + ' \u00B7 ' + esc(qtyText(p)) + '</p>' +
+      '<p class="mutp">It leaves the list. You can bring it back from Menu, Cancelled purchases.</p>' +
+      '<div class="formact"><button type="button" class="b big stopb" data-a="cancelyes">Cancel the purchase</button><button type="button" class="b2" data-a="back">Keep it</button></div></div>';
+  }
+
+  /* ---------- the purchase form ---------- */
+  const lastProject = () => { const v = ls.get('tjs_buy206_proj'); return v && v.length <= 60 ? v : 'Factory stock'; };
+  function knownProjects() {
+    const seen = allItems().map(p => p.project).filter(Boolean);
+    return Array.from(new Set(ENV.projects().concat(seen))).slice(0, 12);
+  }
+  function openForm(mode, id, focus) {
+    if (!canWrite()) return;
+    needName(() => {
+      const p = id ? S.items.get(id) : null;
+      if (mode === 'edit' && !p) return;
+      S.form = {
+        mode: mode, id: id || '', focus: focus || '', more: mode === 'edit', typeSet: mode === 'edit', unitSet: mode === 'edit', nid: newId(), base: p,
+        v: p ? { item: p.item, qty: String(p.qty), unit: p.unit, need: p.need, project: p.project, type: p.type, supplier: p.supplier, amount: p.amount == null ? '' : String(p.amount),
+          po: p.po, eta: p.eta, got: p.got == null ? '' : String(p.got), bill: p.bill, job: p.job, note: p.note }
+          : { item: '', qty: '', unit: 'pcs', need: '', project: lastProject(), type: 'Other', supplier: '', amount: '', po: '', eta: '', got: '', bill: '', job: '', note: '' }
+      };
+      openSheet({ kind: 'form' });
+    });
+  }
+  function formSheet() {
+    const f = S.form;
+    if (!f) return gone();
+    const v = f.v, edit = f.mode === 'edit', p = edit ? S.items.get(f.id) : null, i = p ? STAGES.indexOf(p.stage) : 0;
+    const txt = (id, label, val, extra) => '<div class="fld"><label for="f-' + id + '">' + label + '</label><input class="in" id="f-' + id + '" autocomplete="off" value="' + esc(val) + '" ' + (extra || '') + '></div>';
+    return head(backWord(), edit ? 'Edit #' + (p && p.no ? p.no : '') : 'New purchase') + '<form class="sheet-b" id="pform" novalidate>' +
+      (f.failed ? '<p class="err" role="alert">Not saved yet. Nothing you typed is lost: tap ' + (edit ? 'Save changes' : 'Save purchase') + ' to try again.</p>' : '') +
+      '<label for="f-item">What is needed?</label><input class="in" id="f-item" autocomplete="off" maxlength="120" enterkeyhint="next" placeholder="For example 3M IJ1220" value="' + esc(v.item) + '">' +
+      '<div class="sug" id="f-sug"></div><p class="err" id="e-item" hidden></p>' +
+      '<div class="qtyrow"><div class="fld"><label for="f-qty">How much?</label><input class="in" id="f-qty" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(v.qty) + '"></div>' +
+      '<div class="fld"><label for="f-usel">Unit</label><select class="in" id="f-usel">' + UNITS.map(u => '<option value="' + u + '">' + u + '</option>').join('') + '<option value="*">Other\u2026</option></select></div></div>' +
+      '<input class="in" id="f-unit" autocomplete="off" maxlength="16" placeholder="Type the unit" aria-label="Other unit" hidden><p class="err" id="e-qty" hidden></p>' +
+      '<span class="lab" id="l-need">Needed by</span><div class="chipsrow" id="f-needc" role="group" aria-labelledby="l-need"></div>' +
+      '<div class="daterow"><label for="f-need">or pick a date</label><input class="in" id="f-need" type="date" value="' + esc(v.need) + '"></div><p class="err" id="e-need" hidden></p>' +
+      '<div class="fld"><label for="f-psel">For</label><select class="in" id="f-psel">' + knownProjects().map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('') +
+      '<option value="">No project</option><option value="*">Other\u2026</option></select>' +
+      '<input class="in" id="f-project" autocomplete="off" maxlength="60" placeholder="Project or client name" aria-label="Other project" hidden></div>' +
+      (edit ? '' : '<button type="button" class="more" data-a="more" aria-expanded="' + f.more + '">' + (f.more ? MORE_OPEN : MORE_SHUT) + '</button>') +
+      '<div class="morebox" id="f-more"' + (f.more ? '' : ' hidden') + '>' +
+      '<div class="two"><div class="fld"><label for="f-tsel">Type</label><select class="in" id="f-tsel">' + TYPES.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('') + '</select></div>' +
+      txt('supplier', 'Supplier', v.supplier, 'maxlength="60"') + '</div>' +
+      (MONEY ? '<div class="two">' + txt('amount', 'Amount \u20B9 (whole purchase)', v.amount, 'inputmode="decimal"') + txt('job', 'Job no. on Job Stages', v.job, 'maxlength="30"') + '</div><p class="err" id="e-amount" hidden></p>'
+        : txt('job', 'Job no. on Job Stages', v.job, 'maxlength="30"')) +
+      (edit && i >= 2 ? '<div class="two">' + txt('po', 'PO no.', v.po, 'maxlength="30"') + '<div class="fld"><label for="f-eta">Expected on</label><input class="in" id="f-eta" type="date" value="' + esc(v.eta) + '"></div></div>' : '') +
+      (edit && i >= 3 ? '<div class="two">' + txt('got', 'Received so far' + (v.unit ? ' (' + esc(v.unit) + ')' : ''), v.got, 'inputmode="decimal"') + txt('bill', 'Bill no.', v.bill, 'maxlength="30"') + '</div><p class="err" id="e-got" hidden></p>' : '') +
+      '<div class="fld"><label for="f-note">Note</label><textarea class="in" id="f-note" maxlength="400" rows="2">' + esc(v.note) + '</textarea></div></div>' +
+      '<div class="formact"><button type="submit" class="b big">' + (edit ? 'Save changes' : 'Save purchase') + '</button>' + (edit ? '' : '<button type="button" class="b2" data-a="saveadd">Save and add another</button>') + '</div></form>';
+  }
+  const MORE_SHUT = 'More details: type, supplier, ' + (MONEY ? 'amount' : 'job no.') + ', note \u02C5', MORE_OPEN = 'Fewer details \u02C4';
+  const chip = (a, v, label, on) => '<button type="button" class="chip" data-a="' + a + '" data-v="' + esc(v) + '" aria-pressed="' + !!on + '">' + esc(label) + '</button>';
+  function fillFormParts() {
+    const f = S.form;
+    if (!f || !$('#pform')) return;
+    const v = f.v, t = today(), keep = (el, val) => { if (DOC.activeElement !== el && el.value !== val) el.value = val; };
+    $('#f-needc').innerHTML = [['Today', 0], ['Tomorrow', 1], ['+3 days', 3], ['+1 week', 7]].map(d => chip('needc', addDays(t, d[1]), d[0], v.need === addDays(t, d[1]))).join('');
+    const otherUnit = !!f.unitOther || (v.unit !== '' && UNITS.indexOf(v.unit) < 0), ux = $('#f-unit');
+    $('#f-usel').value = otherUnit ? '*' : v.unit || 'pcs';
+    ux.hidden = !otherUnit;
+    if (otherUnit) keep(ux, v.unit);
+    const P = knownProjects(), otherProj = !!f.projOther || (v.project !== '' && P.indexOf(v.project) < 0), px = $('#f-project');
+    $('#f-psel').value = otherProj ? '*' : v.project;
+    px.hidden = !otherProj;
+    if (otherProj) keep(px, v.project);
+    $('#f-tsel').value = v.type;
+  }
+  function suggest() {
+    const box = $('#f-sug'), f = S.form;
+    if (!box || !f) return;
+    const q = f.v.item.trim().toLowerCase();
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    const seen = new Set(), pool = [];
+    allItems().forEach(p => { const k = p.item.toLowerCase(); if (!seen.has(k)) { seen.add(k); pool.push({ name: p.item, type: p.type, unit: p.unit }); } });
+    materials().forEach(m => { const k = m.name.toLowerCase(); if (!seen.has(k)) { seen.add(k); pool.push(m); } });
+    const hits = pool.filter(m => m.name.toLowerCase().indexOf(q) >= 0 && m.name.toLowerCase() !== q)
+      .sort((a, b) => (b.name.toLowerCase().indexOf(q) === 0) - (a.name.toLowerCase().indexOf(q) === 0)).slice(0, 4);
+    box.innerHTML = hits.map(m => '<button type="button" data-a="sug" data-name="' + esc(m.name) + '" data-type="' + esc(m.type) + '" data-unit="' + esc(m.unit) + '"><span>' + esc(m.name) + '</span><small>' + esc(m.type) + (m.unit ? ' \u00B7 ' + esc(m.unit) : '') + '</small></button>').join('');
+  }
+  /* Reads what is typed into the form. */
+  function pullForm() {
+    const f = S.form;
+    if (!f || !$('#pform')) return;
+    const v = f.v, val = id => { const el = $('#f-' + id); return el ? el.value : null; };
+    ['item', 'qty', 'supplier', 'amount', 'po', 'eta', 'got', 'bill', 'job', 'note'].forEach(k => { const x = val(k); if (x != null) v[k] = x; });
+    const d = val('need'); if (d != null) v.need = d;
+    v.unit = $('#f-usel').value === '*' ? $('#f-unit').value.trim() : $('#f-usel').value;
+    v.project = $('#f-psel').value === '*' ? $('#f-project').value.trim() : $('#f-psel').value;
+    if (TYPES.indexOf($('#f-tsel').value) >= 0) v.type = $('#f-tsel').value;
+  }
+  function formError(id, msg) {
+    const el = $('#e-' + id);
+    if (!el) return;
+    el.textContent = msg || ''; el.hidden = !msg;
+  }
+  /* A save that failed must not cost what was typed: the same form comes back with everything in it. The purchase keeps its
+     id, so trying again can never make a second one, even if the first try did reach the board. */
+  function orBack(f, job) {
+    job.then(saved => {
+      if (saved) return;
+      f.failed = true; f.focus = '';
+      const s = S.ui.sheet, blank = s && s.kind === 'form' && S.form !== f && (pullForm(), !S.form.v.item.trim() && !S.form.v.qty.trim());
+      if (!s) { S.form = f; openSheet({ kind: 'form' }); }
+      else if (blank) { S.form = f; showSheet(); }
+      else S.lost = f;                                              // shown when what is open now is closed
+    });
+  }
+  function saveForm(another) {
+    const f = S.form;
+    if (!f || !canWrite()) return;
+    pullForm();
+    const v = f.v, item = v.item.trim().replace(/\s+/g, ' '), qty = toNum(v.qty), unit = v.unit.trim(), need = parseYmd(v.need) ? v.need : '';
+    const amount = v.amount.trim() === '' ? null : toNum(v.amount), got = v.got.trim() === '' ? null : toNum(v.got);
+    const bad = { item: !item ? 'Type what is needed.' : '', qty: !(qty > 0) ? 'Enter how much is needed, more than 0.' : !unit ? 'Pick a unit, or type one.' : '',
+      need: !need ? 'Pick the date it is needed by.' : '', amount: amount !== null && isNaN(amount) ? 'The amount must be a number, such as 12500.' : '',
+      got: got !== null && isNaN(got) ? 'Received so far must be a number.' : '' };
+    Object.keys(bad).forEach(k => formError(k, bad[k]));
+    const first = Object.keys(bad).find(k => bad[k]);
+    if (first) {
+      if ((first === 'amount' || first === 'got') && !f.more) { f.more = true; $('#f-more').hidden = false; }
+      const el = $('#f-' + first); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
+      return;
+    }
+    const data = { item: item.slice(0, 120), qty: qty, unit: unit.slice(0, 16), type: v.type, project: v.project.trim().slice(0, 60), job: v.job.trim().slice(0, 30), need: need,
+      supplier: v.supplier.trim().slice(0, 60), amount: amount, note: v.note.trim().slice(0, 400) };
+    ls.set('tjs_buy206_proj', data.project || 'Factory stock');
+    if (f.mode === 'edit') {
+      const p = S.items.get(f.id);
+      if (!p) { toast('This purchase is no longer on the list.', true); closeSheet(); return; }
+      Object.assign(data, { po: v.po.trim().slice(0, 30), eta: parseYmd(v.eta) ? v.eta : '', got: got, bill: v.bill.trim().slice(0, 30) });
+      const patch = {};
+      Object.keys(data).forEach(k => { if (data[k] !== f.base[k]) patch[k] = data[k]; });      // only what was changed here: what others changed meanwhile stays
+      let job = null;
+      if (Object.keys(patch).length) { patch.hist = histAdd(p, p.stage, 'Details changed'); job = commit(f.id, patch); say(job, 'Saved.'); }
+      closeSheet();
+      if (job) orBack(f, job);
+      return;
+    }
+    const cur = S.items.get(f.nid), at = nowIso();                    // on the list already: the first try did reach the board, so only the details go again
+    const job = cur ? commit(f.nid, Object.assign(data, { hist: histAdd(cur, cur.stage, 'Details changed') }))
+      : commit(f.nid, Object.assign(data, { no: nextNo(), by: S.name, stage: 'Quote', stageAt: today(), po: '', eta: '', got: null, bill: '', stop: null, cancelled: null,
+        hist: [{ s: 'Quote', at: at, by: S.name, t: 'Added' }], created: at }), true);
+    say(job, 'Added. It is in Quote.');
+    Object.assign(S.ui, { phase: 'Quote', show: 'left', late: false, rail: '', type: 'All' });
+    if (another) {
+      S.form = { mode: 'new', id: '', focus: '', more: f.more, typeSet: false, unitSet: false, nid: newId(), base: null, v: Object.assign({}, v, { item: '', qty: '', supplier: '', amount: '', job: '', note: '', type: 'Other', unit: 'pcs' }) };
+      showSheet();
+    } else closeSheet();
+    render();
+    orBack(f, job);
+  }
+
+  /* ---------- copying and the download ---------- */
+  function copyText(text, ok) {
+    let done;
+    try { done = navigator.clipboard.writeText(text); } catch (e) { done = Promise.reject(e); }
+    Promise.resolve(done).then(() => toast(ok), () => openSheet({ kind: 'copy', text: text }));
+  }
+  const lineText = p => p.item + ' \u00B7 ' + qtyText(p) + (p.supplier ? ' \u00B7 ' + p.supplier : '') + (p.stage === 'Done' ? '' : ' \u00B7 ' + needWords(p.need) + (isLate(p) ? ' (' + lateDays(p) + 'd late)' : ''));
+  function listText() {
+    const u = S.ui, c = currentList(), G = groups(c.base).filter(g => !u.rail || g.k === u.rail);
+    if (!G.length) return '';
+    const out = ['Tactile procurement \u00B7 ' + (u.show === 'past' ? PAST[u.phase] : LEFT[u.phase]) + (u.late ? ' \u00B7 late only' : '') + ' \u00B7 ' + dmy(today())];
+    G.forEach(g => { out.push('', g.k); g.L.forEach((p, k) => out.push((k + 1) + '. ' + lineText(p))); });
+    return out.join('\n');
+  }
+  function todayText() {
+    const out = ['Tactile procurement \u00B7 today \u00B7 ' + dmy(today())];
+    todayLists().forEach(s => { if (s.L.length) { out.push('', s.t + ' (' + s.L.length + ')'); sortList(s.L).forEach((p, k) => out.push((k + 1) + '. ' + lineText(p) + (p.stop ? ' \u00B7 ' + p.stop.why : ''))); } });
+    return out.join('\n');
+  }
+  function itemText(p) {
+    return ['Purchase ' + (p.no || '') + ' \u00B7 ' + p.item, qtyText(p) + (p.project ? ' \u00B7 ' + p.project : ''),
+      (p.stage === 'Done' ? 'Done, paid ' + dmy(p.stageAt) : 'Step: ' + p.stage + ' (' + STATUS[p.stage].toLowerCase() + ') \u00B7 ' + needWords(p.need) + (isLate(p) ? ', ' + lateDays(p) + 'd late' : '')),
+      [p.supplier && 'Supplier: ' + p.supplier, MONEY && p.amount != null && rupee(p.amount), p.po && 'PO ' + p.po, p.eta && 'expected ' + dmy(p.eta)].filter(Boolean).join(' \u00B7 '),
+      p.stop ? 'STOPPED: ' + p.stop.why + (p.stop.note ? ' \u00B7 ' + p.stop.note : '') : ''].filter(Boolean).join('\n');
+  }
+  function saveCsv() {
+    /* the apostrophe keeps a name such as =SUM(1) from running in Excel */
+    const cell = x => { let s = x == null ? '' : String(x); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const cols = [['No', p => p.no], ['Item', p => p.item], ['Qty', p => p.qty], ['Unit', p => p.unit], ['Type', p => p.type], ['Project', p => p.project], ['Job no', p => p.job], ['Needed by', p => p.need],
+      ['Asked by', p => p.by], ['Step', p => p.stage], ['In this step since', p => p.stageAt], ['Supplier', p => p.supplier]].concat(MONEY ? [['Amount', p => p.amount]] : [],
+      [['PO no', p => p.po], ['Expected on', p => p.eta], ['Received', p => p.got], ['Bill no', p => p.bill], ['Problem', p => (p.stop ? p.stop.why : '')], ['Cancelled', p => (p.cancelled ? 'yes' : '')], ['Note', p => p.note], ['Added on', p => (p.created || '').slice(0, 10)]]);
+    const rows = [cols.map(c => c[0])].concat(allItems().sort((a, b) => a.no - b.no).map(p => cols.map(c => c[1](p))));
+    try { ENV.download('Tactile procurement ' + today() + '.csv', '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n')); toast('File saved.'); }
+    catch (e) { toast('The file could not be saved. Try again.', true); }
+  }
+
+  /* ---------- taps ---------- */
+  const cur = () => (S.ui.sheet && S.ui.sheet.id ? S.items.get(S.ui.sheet.id) : null);
+  const A = {
+    phase(t) { Object.assign(S.ui, { phase: t.dataset.v, show: 'left', late: false, rail: '' }); render(); },
+    type(t) { S.ui.type = t.dataset.v; S.ui.rail = ''; render(); },
+    panel() { S.ui.panel = !S.ui.panel; if (!S.ui.panel) S.ui.type = 'All'; render(); },
+    show(t) { S.ui.show = t.dataset.v === 'past' && S.ui.show !== 'past' ? 'past' : 'left'; S.ui.late = false; S.ui.rail = ''; render(); },
+    late() { S.ui.late = !S.ui.late; S.ui.rail = ''; render(); },
+    rail(t) { S.ui.rail = t.dataset.k || ''; render(); },
+    view() { S.ui.view = S.ui.view === 'cards' ? 'list' : 'cards'; render(); },
+    leave() { ENV.leave(); },
+    job() { const p = cur(); if (p) ENV.openJob(p.job); },
+    top() { $('#scroll').scrollTop = 0; },
+    donejump() { S.ui.doneOpen = true; render(); const b = $('#doneband'); if (!b.hidden) b.scrollIntoView(); else toast('Nothing is done yet.'); },
+    donefold() { S.ui.doneOpen = !S.ui.doneOpen; render(); },
+    menudone() { closeSheet(true); A.donejump(); },
+    open(t) { openSheet({ kind: 'item', id: t.dataset.id }); },
+    go(t) { move(t.dataset.id, 1); },
+    back() { closeSheet(); },
+    'new'() { openForm('new'); },
+    find() { openSheet({ kind: 'find' }); },
+    menu() { openSheet({ kind: 'menu' }); },
+    today() { openSheet({ kind: 'today' }); },
+    problems() { openSheet({ kind: 'problems' }); },
+    cancelled() { openSheet({ kind: 'cancelled' }); },
+    help() { openSheet({ kind: 'help' }); },
+    name() { openSheet({ kind: 'name' }); },
+    pickname(t) { $('#name-in').value = t.dataset.v; $('#name-in').focus(); },
+    copylist() { const x = listText(); if (x) copyText(x, 'List copied.'); else toast('Nothing to copy in this view.'); },
+    copytoday() { copyText(todayText(), 'Today\u2019s list copied.'); },
+    copyitem() { const p = cur(); if (p) copyText(itemText(p), 'Copied.'); },
+    csv() { saveCsv(); },
+    move() { const p = cur(); if (p) move(p.id, 1); },
+    moveback() { const p = cur(); if (p) move(p.id, -1); },
+    edit(t) { const p = cur(); if (p) openForm('edit', p.id, t.dataset.focus || ''); },
+    problem() { const p = cur(); if (p && canWrite()) needName(() => openSheet({ kind: 'problem', id: p.id })); },
+    reason(t) { DOC.querySelectorAll('.reasons button').forEach(b => b.setAttribute('aria-pressed', String(b === t))); formError('stop', ''); },
+    fixed() { const p = cur(); if (p && p.stop && canWrite()) needName(() => { say(commit(p.id, { stop: null, hist: histAdd(p, p.stage, 'Problem fixed') }), 'Marked fixed. The purchase can move again.'); }); },
+    part() { const p = cur(); if (p && canWrite()) needName(() => openSheet({ kind: 'part', id: p.id })); },
+    cancel() { const p = cur(); if (p && canWrite()) needName(() => openSheet({ kind: 'confirm', id: p.id })); },
+    cancelyes() {
+      const p = cur();
+      if (!p || !canWrite()) return;
+      say(commit(p.id, { cancelled: { at: nowIso(), by: S.name }, hist: histAdd(p, p.stage, 'Cancelled') }), 'Cancelled. It is in Menu, Cancelled purchases.');
+      closeSheet(true);
+    },
+    restore(t) {
+      const p = S.items.get(t.dataset.id) || cur();
+      if (p && p.cancelled && canWrite()) needName(() => { say(commit(p.id, { cancelled: null, hist: histAdd(p, p.stage, 'Brought back') }), 'Brought back to ' + p.stage + '.'); });
+    },
+    undo() {
+      const u = S.undo;
+      if (!u) return;
+      clearTimeout(S.undoT); S.undo = null; paintUndo();
+      const p = S.items.get(u.id);
+      if (p && canWrite()) say(commit(u.id, Object.assign({ hist: histAdd(p, u.prev.stage, 'Undone, back to ' + u.prev.stage) }, u.prev)), 'Undone.');
+    },
+    undomore() {
+      const u = S.undo;
+      if (!u) return;
+      clearTimeout(S.undoT); S.undo = null; paintUndo();
+      openForm('edit', u.id, u.more.focus);
+    },
+    /* form chips */
+    needc(t) { const f = S.form; f.v.need = t.dataset.v; $('#f-need').value = f.v.need; fillFormParts(); formError('need', ''); },
+    more(t) { const f = S.form; f.more = !f.more; $('#f-more').hidden = !f.more; t.setAttribute('aria-expanded', String(f.more)); t.textContent = f.more ? MORE_OPEN : MORE_SHUT; },
+    sug(t) {
+      const f = S.form, d = t.dataset;
+      f.v.item = d.name; $('#f-item').value = d.name;
+      if (TYPES.indexOf(d.type) >= 0) { f.v.type = d.type; f.typeSet = true; }
+      if (d.unit) { f.v.unit = d.unit; f.unitOther = UNITS.indexOf(d.unit) < 0; f.unitSet = true; }
+      fillFormParts(); $('#f-sug').innerHTML = ''; formError('item', ''); $('#f-qty').focus();
+    },
+    saveadd() { saveForm(true); }
+  };
+  function bind() {
+    DOC.addEventListener('click', e => {
+      if (e.target.id === 'veil') { if (S.ui.sheet && S.ui.sheet.kind !== 'form') closeSheet(); return; }      // a tap beside a half-filled form does not throw it away
+      const t = e.target.closest('[data-a]');
+      if (!t || t.disabled) return;
+      const f = A[t.dataset.a];
+      if (f) f(t);
+    });
+    DOC.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = e.target.id;
+      if (id === 'pform') saveForm(false);
+      else if (id === 'nform') {
+        const v = $('#name-in').value.trim().replace(/\s+/g, ' ').slice(0, 40);
+        if (!v) { $('#e-name').hidden = false; $('#name-in').focus(); return; }
+        S.name = v; ls.set('tjs_name', v);
+        const then = S.after; S.after = null;
+        closeSheet();
+        if (then) then(); else render();
+      } else if (id === 'sform') {
+        const p = cur(), on = $('.reasons button[aria-pressed="true"]');
+        if (!p || !canWrite()) return;
+        if (!on) { formError('stop', 'Pick what is wrong.'); return; }
+        const note = $('#stop-note').value.trim().slice(0, 200);
+        say(commit(p.id, { stop: { why: on.dataset.v, note: note, at: nowIso(), by: S.name }, hist: histAdd(p, p.stage, 'Stopped: ' + on.dataset.v) }), 'Stopped. It shows red until someone marks it fixed.');
+        closeSheet();
+      } else if (id === 'gform') {
+        const p = cur(), n = toNum($('#part-in').value);
+        if (!p || !canWrite()) return;
+        if (!(n >= 0)) { formError('part', 'Enter how much has come, as a number.'); $('#part-in').focus(); return; }
+        if (n >= p.qty) { closeSheet(); if (p.stage === 'Delivery') move(p.id, 1); return; }
+        say(commit(p.id, { got: n, hist: histAdd(p, p.stage, 'Part received: ' + num(n) + (p.unit ? ' ' + p.unit : '')) }), 'Saved. ' + num(n) + ' of ' + qtyText(p) + ' received.');
+        closeSheet();
+      }
+    });
+    DOC.addEventListener('input', e => {
+      const t = e.target, f = S.form;
+      if (t.id === 'find-q') { S.ui.find = t.value.slice(0, 80); paintFind(); return; }
+      if (t.id === 'name-in') { $('#e-name').hidden = true; return; }
+      if (!f || !t.id || t.id.indexOf('f-') !== 0 || t.tagName === 'SELECT') return;
+      pullForm();
+      if (t.id === 'f-item') {
+        if (!f.typeSet) { const g = guessType(f.v.item); if (g !== f.v.type) { f.v.type = g; $('#f-tsel').value = g; } }
+        if (!f.unitSet) {                                 // until a unit is picked by hand, it follows the item
+          const m = materials().find(x => x.name.toLowerCase() === f.v.item.trim().toLowerCase()), u = m ? m.unit : TYPE_UNIT[f.v.type];
+          if (u !== f.v.unit) { f.v.unit = u; f.unitOther = false; fillFormParts(); }
+        }
+        suggest(); formError('item', '');
+      } else if (t.id === 'f-need') { fillFormParts(); formError('need', ''); }
+      else if (t.id === 'f-qty' || t.id === 'f-unit') formError('qty', '');
+      else if (t.id === 'f-amount') formError('amount', '');
+      else if (t.id === 'f-got') formError('got', '');
+    });
+    DOC.addEventListener('change', e => {
+      const t = e.target;
+      if (t.id === 'sel-group') { S.ui.group = t.value === 'supplier' ? 'supplier' : 'project'; S.ui.rail = ''; render(); }
+      else if (t.id === 'sel-sort') { S.ui.sort = ['need', 'new', 'old'].indexOf(t.value) >= 0 ? t.value : 'need'; render(); }
+      else if (S.form && t.id === 'f-usel') { S.form.unitSet = true; S.form.unitOther = t.value === '*'; if (S.form.unitOther) $('#f-unit').value = ''; pullForm(); fillFormParts(); if (S.form.unitOther) $('#f-unit').focus(); formError('qty', ''); }
+      else if (S.form && t.id === 'f-psel') { S.form.projOther = t.value === '*'; if (S.form.projOther) $('#f-project').value = ''; pullForm(); fillFormParts(); if (S.form.projOther) $('#f-project').focus(); }
+      else if (S.form && t.id === 'f-tsel') { const f = S.form; f.typeSet = true; pullForm(); if (!f.unitSet) { f.v.unit = TYPE_UNIT[f.v.type]; f.unitOther = false; fillFormParts(); } }
+    });
+    DOC.addEventListener('keydown', e => { if (e.key === 'Escape' && S.ui.sheet) { e.preventDefault(); closeSheet(); } });
+    setInterval(() => { if (S.day !== today()) { S.day = today(); render(); } }, 60000);     // a new day changes what is late
+  }
+
+  /* ---------- start ---------- */
+  try {
+    const o = JSON.parse(ls.get('tjs_buy206_ui') || 'null') || {}, u = S.ui;
+    if (FLOW.indexOf(o.phase) >= 0) u.phase = o.phase;
+    if (o.group === 'supplier') u.group = o.group;
+    if (o.sort === 'new' || o.sort === 'old') u.sort = o.sort;
+    if (o.view === 'list') u.view = o.view;
+    if (o.panel === false) u.panel = false;
+  } catch (e) { /* a broken saved setting is ignored */ }
+  S.day = today();
+  bind();
+  render();
+  setTimeout(() => { if (!S.loaded) { S.stale = true; paintStatus(); paintNote(); } }, 10000);
+  return { take: take, state: state };
+}
 
 start();
 
