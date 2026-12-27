@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612262230">
+<meta name="tjs-build" content="202612272115">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -5628,7 +5628,7 @@ body .art151.miss151,#sheet .art151.miss151,#op146 .art151.miss151{background:#f
 @media(min-width:660px){#private153 section{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){#private153 form{grid-template-columns:minmax(0,1fr)}}
 </style></head>
-<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>/* v171: one app. The ChatGPT Studio layer is retired; the board's own Job Stages screen (st169) is the team view. */</script><script>if(!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=)/.test(location.hash)))document.documentElement.classList.add('st169')</script>
+<body><style>html.jobs162 body> :is(header,main,.bar,section:not(#work162),#list,#hero){display:none!important}</style><script>/* v171: one app. The ChatGPT Studio layer is retired; the board's own Job Stages screen (st169) is the team view. */</script><script>if(!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=|site$)/.test(location.hash)))document.documentElement.classList.add('st169')</script>
 
 
 
@@ -9520,7 +9520,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length;
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v196</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v198</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -14952,7 +14952,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
    Draws the client / phase / card screen from the board's own jobs (no second app, no iframe).
    Every card button opens the job pop-up: Approve opens it at Approval, Material used at Material,
    Next and the card at the top. Nothing on a card writes by itself. Team link (no ?manage) is unchanged. */
-const ST169=!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=)/.test(location.hash));
+const ST169=!/[?&](station|shared)=/.test(location.search)&&(!location.hash||/^#(k=|job=|site$)/.test(location.hash));
 const P169=[["Design","M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"],["Production","M3 21V10l5 3V10l5 3V5h3l1 6h4v10H3zM7 17h2M12 17h2M17 17h1"],["Installation","M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"],["Certification","M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM9.5 9l1.7 1.7L14.5 7.5M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"],["Invoice","M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M10 15h3"]];
 const S169={p:"",t:"Graphics",ph:0,scope:"active",mine:false,focus:false,more:false,late:false,stuck:false,hide:false,filt:false,target:0};
 try{Object.assign(S169,JSON.parse(localStorage.getItem("st169")||"{}"))}catch(e){}
@@ -15226,6 +15226,7 @@ function st189Draw(html){
 }
 function st169Render(){
   if(typeof st177Tick==="function")st177Tick();
+  st198Sync();
   if(!st169Wrap||st169Wrap.hidden)return;
   /* v178: Menu › Display size (Small / Medium / Large) sets the card size on this screen */
   const sz=st169Size();if(st169Wrap.dataset.size!==sz)st169Wrap.dataset.size=sz;
@@ -15316,7 +15317,7 @@ function st169Start(){
       if(c==="tv"){st177TvOpen(true);return}
       if(c==="health"){st182Sheet();return}
       if(c==="find"){st183Find();return}
-      if(c==="photos"){st184Round();return}
+      if(c==="photos"){st198Open("photos");return}
       if(c==="focus"||c==="more"){S169.more=!S169.more;}
       if(c==="filt")S169.filt=!S169.filt;
       if(c==="late")S169.late=!S169.late;
@@ -15439,7 +15440,7 @@ async function st184Flush(){
       st184Q.delete(x.k);st184Wait=0;try{await st184Store("readwrite",s=>s.delete(x.k))}catch(e){}st184Redraw()}
     catch(e){try{st182Log("photo upload: "+((e&&e.message)||e))}catch(_){}st184Wait=Math.min(120000,Math.max(8000,st184Wait*2));break}}
   st184Busy=false;if(st184Q.size)st184T=setTimeout(st184Flush,st184Wait||8000)}
-function st184Redraw(){st169Last="";st169Later();const o=$("st184");if(o&&o.dataset.v==="round")st184Round()}
+function st184Redraw(){st169Last="";st169Later();const o=$("st184");if(o&&o.dataset.v==="round")st184Round();else if(o&&o.dataset.v==="site"){S198.last="";st198Draw()}}
 function st184Pick(id,camera){const el=document.createElement("input");el.type="file";el.accept="image/*";if(camera)el.setAttribute("capture","environment");else el.multiple=true;
   el.onchange=()=>{const F=Array.from(el.files||[]);if(!F.length)return;const o=$("st184");if(o&&o.dataset.v==="ask")st184Close();
     st184Add(id,F).catch(()=>toast("Could not save the photo. Try again.","failed"))};el.click()}
@@ -15448,11 +15449,11 @@ function st184Pick(id,camera){const el=document.createElement("input");el.type="
 let st184Prev=null;
 function st184Show(v,html,label){let o=$("st184");
   if(!o){o=document.createElement("div");o.id="st184";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.tabIndex=-1;document.body.append(o);st184Prev=document.activeElement}
-  const keep=o.dataset.v===v?o.scrollTop:0,cs=o.querySelector(".st184-chips"),cx=cs?cs.scrollLeft:0;
-  o.dataset.v=v;o.setAttribute("aria-label",label);o.innerHTML=html;o.scrollTop=keep;const c2=o.querySelector(".st184-chips");if(c2)c2.scrollLeft=cx;
+  const keep=o.dataset.v===v?o.scrollTop:0,cx={};o.querySelectorAll(".st184-chips").forEach(c=>{cx[c.className]=c.scrollLeft});
+  o.dataset.v=v;o.setAttribute("aria-label",label);o.innerHTML=html;o.scrollTop=keep;o.querySelectorAll(".st184-chips").forEach(c=>{if(cx[c.className])c.scrollLeft=cx[c.className]});
   document.documentElement.classList.toggle("st184on",v!=="ask");
   let pg=$("st184pg");if(v==="sheet"&&!pg){pg=document.createElement("style");pg.id="st184pg";pg.textContent="@page{size:A4;margin:12mm}";document.head.append(pg)}else if(v!=="sheet"&&pg)pg.remove();if(!o.contains(document.activeElement))o.focus({preventScroll:true})}
-function st184Close(){const o=$("st184");if(o)o.remove();const pg=$("st184pg");if(pg)pg.remove();document.documentElement.classList.remove("st184on");try{st184Prev&&st184Prev.isConnected&&st184Prev.focus({preventScroll:true})}catch(e){}st184Prev=null}
+function st184Close(){st198Off();const o=$("st184");if(o)o.remove();const pg=$("st184pg");if(pg)pg.remove();document.documentElement.classList.remove("st184on");try{st184Prev&&st184Prev.isConnected&&st184Prev.focus({preventScroll:true})}catch(e){}st184Prev=null}
 
 /* 1A: straight after a wall is marked installed */
 function st184Ask(id){const j=jobs.find(x=>x._id===id);if(!ST169||!j||selMode||canWrite===false||st184Has(j)||$("st184"))return;
@@ -15475,7 +15476,7 @@ function st184Sort(L){return L.slice().sort((a,b)=>st184Cmp(st169Title(a),st169T
 function st184Round(){
   const L=st184Jobs(),F=st184Floors(L);if(!F.includes(S184.f))S184.f=F.find(f=>L.some(j=>st184Floor(j)===f&&!st184Has(j)))||F[0]||"";
   const R=st184Sort(L.filter(j=>st184Floor(j)===S184.f)),n=R.filter(st184Has).length;
-  const head=`<div class="st184-bar"><button type="button" data-st184-x="1">‹ Back to Job Stages</button></div><h2>Site photos</h2>`;
+  const head=S198.on?st198Head("photos"):`<div class="st184-bar"><button type="button" data-st184-x="1">‹ Back to Job Stages</button></div><h2>Site photos</h2>`;
   if(!L.length){st184Show("round",`<div class="st184-page">${head}<p class="st184-none">Nothing is marked installed for ${esc(S169.p||"this client")} yet. When a job is ticked “Installation done”, it comes here for its photo.</p></div>`,"Site photos");return}
   st184Show("round",`<div class="st184-page">${head}
   <div class="st184-chips">${F.map(f=>{const m=L.filter(j=>st184Floor(j)===f&&!st184Has(j)).length;return `<button type="button" data-st184-f="${esc(f)}" aria-pressed="${f===S184.f}">${esc(f)}${m?` <b>${m}</b>`:" ✓"}</button>`}).join("")}</div>
@@ -15505,10 +15506,184 @@ if(ST169){
     if(!b)return;e.stopPropagation();const d=b.dataset;
     if(d.st184Cam)return st184Pick(d.st184Cam,true);if(d.st184Gal)return st184Pick(d.st184Gal,false);if(d.st184X)return st184Close();
     if(d.st184F){S184.f=d.st184F;return st184Round()}if(d.st184Ho)return st184Handover();if(d.st184Back)return st184Round();if(d.st184Print)return window.print()},true);
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("st184")){e.stopPropagation();st184Close()}},true);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("st184")&&!$("st198ask")){e.stopPropagation();st184Close()}},true);
   window.addEventListener("online",()=>{st184Wait=0;st184Flush()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){st184Wait=0;st184Flush()}});
   setTimeout(async()=>{try{const L=await st184Store("readonly",s=>s.getAll());(L||[]).forEach(x=>{if(!st184Q.has(x.k)){st184Q.set(x.k,x);st184Local.set(x.id,URL.createObjectURL(x.blob))}});if(st184Q.size){st184Redraw();st184Flush()}}catch(e){}},4000);
+}
+
+/* ===== v198 Site screen (Gowtham, 27 Dec: chose the site installation app; the Site daily work app is joined to the board).
+   For installers on a phone, at .../job-stages/#site or from the Site photos button: the jobs waiting at site, floor by floor,
+   one tap to mark a wall installed, then its photo; a Problem when a wall cannot go up. English, Telugu and Hindi (the board's language setting).
+   Nothing new is saved: the tap is the board's own Install -> Certification move (or the Installation done tick), the photo is the v184
+   installed photo, the problem is the v153 Problem. No server change, no new field. The main screen is not changed. */
+const S198={on:false,tab:"todo",f:"",last:"",busy:new Set(),view:"cards"};
+const T198={
+ en:{site:"Site",back:"‹ Job Stages",todo:"To install",photos:"Photos",all:"All",floor:"Floor",several:"Several floors",other:"Other areas",ground:"Ground floor",
+  ok:"Installed",prob:"Problem",cam:"Take photo",gal:"From gallery",added:"Photo added",up:"Uploading photo",done:"Installed",undo:"Undo",stopped:"Stopped",fix:"Mark fixed",today:"Today",
+  nDone:n=>n+" installed",nLeft:n=>n+" to install",nProb:n=>n+(n===1?" problem":" problems"),late:n=>n+(n===1?" day late":" days late"),
+  none:p=>"Nothing is waiting to be installed for "+p+".",load:"Loading jobs…",ask:"What is the problem?",note:"Note (optional)",noteph:"For example: wall is wet",
+  send:"Send problem",cancel:"Cancel",stays:"It shows as Stopped until someone taps Mark fixed.",
+  r_wall:"Wall not ready",r_size:"Size does not fit",r_dmg:"Print damaged",r_col:"Colour wrong",r_mat:"Material short",r_acc:"No access",r_help:"Need help",r_oth:"Other",
+  copy:"Copy today's report",copied:"Copied ✓",nocopy:"Could not copy",link:"Copy the Site link",sent:"Problem sent",saved:t=>t+" installed",isStop:"This job is stopped. Tap Mark fixed first.",
+  jobs:n=>n+(n===1?" job":" jobs"),noSft:"SFT not added",panels:n=>n+" panels",pcs:n=>n+" pcs"},
+ te:{site:"సైట్",back:"‹ జాబ్ స్టేజెస్",todo:"ఇన్‌స్టాల్ చేయాలి",photos:"ఫోటోలు",all:"అన్నీ",floor:"ఫ్లోర్",several:"కొన్ని ఫ్లోర్లు",other:"ఇతర ప్రాంతాలు",ground:"గ్రౌండ్ ఫ్లోర్",
+  ok:"ఇన్‌స్టాల్ అయింది",prob:"సమస్య",cam:"ఫోటో తీయండి",gal:"గ్యాలరీ నుండి",added:"ఫోటో జోడించారు",up:"ఫోటో అప్‌లోడ్ అవుతోంది",done:"ఇన్‌స్టాల్ అయింది",undo:"వెనక్కి తీయండి",stopped:"ఆగింది",fix:"సరిచేశాం",today:"ఈరోజు",
+  nDone:n=>n+(n===1?" ఇన్‌స్టాల్ అయింది":" ఇన్‌స్టాల్ అయ్యాయి"),nLeft:n=>n+(n===1?" మిగిలింది":" మిగిలాయి"),nProb:n=>n+(n===1?" సమస్య":" సమస్యలు"),late:n=>n+(n===1?" రోజు ఆలస్యం":" రోజులు ఆలస్యం"),
+  none:p=>p+": ఇన్‌స్టాల్ చేయాల్సినవి ఏమీ లేవు.",load:"జాబ్‌లు లోడ్ అవుతున్నాయి…",ask:"సమస్య ఏమిటి?",note:"నోట్ (అవసరమైతే)",noteph:"ఉదా: గోడ తడిగా ఉంది",
+  send:"సమస్య పంపండి",cancel:"రద్దు",stays:"‘సరిచేశాం’ నొక్కే వరకు ఇది ‘ఆగింది’ అని చూపిస్తుంది.",
+  r_wall:"గోడ రెడీ కాలేదు",r_size:"సైజు సరిపోలేదు",r_dmg:"ప్రింట్ పాడైంది",r_col:"రంగు తప్పు",r_mat:"మెటీరియల్ తక్కువ",r_acc:"లోపలికి అనుమతి లేదు",r_help:"సహాయం కావాలి",r_oth:"ఇతర",
+  copy:"ఈరోజు రిపోర్ట్ కాపీ చేయండి",copied:"కాపీ అయింది ✓",nocopy:"కాపీ కాలేదు",link:"సైట్ లింక్ కాపీ చేయండి",sent:"సమస్య పంపారు",saved:t=>t+" ఇన్‌స్టాల్ అయింది",isStop:"ఈ పని ఆగి ఉంది. ముందు ‘సరిచేశాం’ నొక్కండి.",
+  jobs:n=>n+(n===1?" జాబ్":" జాబ్‌లు"),noSft:"SFT నమోదు కాలేదు",panels:n=>n+" ప్యానెల్స్",pcs:n=>n+" పీసులు"},
+ hi:{site:"साइट",back:"‹ जॉब स्टेजेस",todo:"लगाना है",photos:"फ़ोटो",all:"सभी",floor:"फ़्लोर",several:"कई फ़्लोर",other:"अन्य जगह",ground:"ग्राउंड फ़्लोर",
+  ok:"लग गया",prob:"दिक्कत",cam:"फ़ोटो लें",gal:"गैलरी से",added:"फ़ोटो जुड़ गई",up:"फ़ोटो अपलोड हो रही है",done:"लग गया",undo:"वापस लें",stopped:"रुका है",fix:"ठीक हो गया",today:"आज",
+  nDone:n=>n+(n===1?" लग गया":" लग गए"),nLeft:n=>n+" बाकी",nProb:n=>n+(n===1?" दिक्कत":" दिक्कतें"),late:n=>n+" दिन देर",
+  none:p=>p+": लगाने के लिए कुछ बाकी नहीं है।",load:"जॉब लोड हो रहे हैं…",ask:"क्या दिक्कत है?",note:"नोट (ज़रूरी नहीं)",noteph:"जैसे: दीवार गीली है",
+  send:"दिक्कत भेजें",cancel:"रद्द करें",stays:"‘ठीक हो गया’ दबाने तक यह ‘रुका है’ दिखेगा।",
+  r_wall:"दीवार तैयार नहीं",r_size:"साइज़ फिट नहीं",r_dmg:"प्रिंट खराब",r_col:"रंग गलत",r_mat:"मटीरियल कम",r_acc:"अंदर जाने की अनुमति नहीं",r_help:"मदद चाहिए",r_oth:"अन्य",
+  copy:"आज की रिपोर्ट कॉपी करें",copied:"कॉपी हो गई ✓",nocopy:"कॉपी नहीं हुई",link:"साइट लिंक कॉपी करें",sent:"दिक्कत भेज दी",saved:t=>t+" लग गया",isStop:"यह काम रुका है। पहले ‘ठीक हो गया’ दबाएँ।",
+  jobs:n=>n+" जॉब",noSft:"SFT नहीं डाला",panels:n=>n+" पैनल",pcs:n=>n+" पीस"}};
+function t198(k,a){const D=T198[LANG]||T198.en,v=k in D?D[k]:T198.en[k];return typeof v==="function"?v(a):v}
+/* reason shown to the installer -> the board's own Problem reason, with a short English note the office can read */
+const R198=[["wall","site","Wall not ready"],["size","mea","Size does not fit"],["dmg","qua","Print damaged"],["col","qua","Colour wrong"],["mat","mat","Material short"],["acc","site","No access"],["help","help",""],["oth","oth",""]];
+function st198Can(){if(lockedBoard){toast("Use your authorised team link on this device for job management.");return false}if(!db){toast("Job records are loading. Please try again.");return false}return canWrite!==false}
+function st198Hold(){const w=$("who");return !!$("st198ask")||!!(w&&!w.classList.contains("hide"))}
+function st198N(p,photos){return jobs.filter(j=>!j.deleted&&projOf(j)===p&&(photos?st169Ph(j)>=3&&st169Ph(j)<5&&!st184Has(j):st169Ph(j)===2)).length}
+function st198At(j){return String((closeOf(j).inst||{}).at||"").slice(0,10)}
+function st198Fl(f){return f==="All floors"?t198("several"):f==="Other areas"?t198("other"):f==="Ground floor"?t198("ground"):f.replace(/^Floor /,t198("floor")+" ")}
+function st198Name(j,f){const t=st169Title(j),g=fl193Wall(j);if(g!==999&&/^Floor \d+$/.test(f||""))return "G"+g;if(f&&t.indexOf(f+" · ")===0)return t.slice(f.length+3);if(t!==f)return t;
+  const n=String(st183Item(j)||t).replace(/\s+/g," ").trim();return n.length>46?n.slice(0,44).trim()+"…":n}
+function st198Size(j){const E=(j.elements||[]).filter(Boolean),n=+pieces(j)||0;
+  if(jtype(j)==="Graphics")return E.length===1?String(E[0].size||(+E[0].w&&+E[0].h?Math.round(E[0].w)+" × "+Math.round(E[0].h)+" mm":"")):E.length?t198("panels",E.length):"";
+  return n?t198("pcs",st169N(n)):""}
+function st198Why(p){const note=String(p.note||""),R=R198.find(x=>x[1]===p.reason&&(!x[2]||note.indexOf(x[2])===0));
+  if(!R)return [andonLabel(p.reason),note].filter(Boolean).join(" · ");
+  return [t198("r_"+R[0]),note.slice(R[2].length).replace(/^\s*·\s*/,"")].filter(Boolean).join(" · ")}
+/* pictures are asked for the v195 way, so the board's picture store (sw.js) keeps them on the phone for a site with no signal */
+function st198Pic(j,site,w){
+  const up=site||galleryCurrent(j).length>0,id=site?"":st184ArtId(j),src=site?st184Src(j,w):id?imgUrl(id,w):"";
+  return src?`<img src="${esc(src)}"${p195(src,up)} alt="${esc((site?"Installed photo, ":"Artwork, ")+st169Title(j))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="p195Err(this)">`:""}
+function st198Row(j,f){
+  const id=esc(j._id),done=st169Ph(j)>=3,p=andonOpen(j),has=st184Has(j),up=st184Pend(j._id),can=canWrite!==false,t=today();
+  const c=closeOf(j).inst||{},lateBy=!done&&st169Late(j)?days(j.due,t):0,a=+jobSft(j)||0,nm=st198Name(j,f),it=String(st183Item(j)||"").replace(/\s+/g," ").trim();
+  const pic=st198Pic(j,done&&has,S198.view==="rows"?300:700);
+  const meta=["#"+esc(j.no),a?st169N(a)+" SFT":esc(t198("noSft")),esc(st198Size(j))].filter(Boolean).join(" · ");
+  const state=done?`<p class="st198-state"><b>✓ ${esc(t198("done"))}</b>${c.by?`<span>${esc(c.by)}</span>`:""}${can&&!p&&st198At(j)===t?`<button type="button" class="st198-lnk" data-st198-undo="${id}">${esc(t198("undo"))}</button>`:""}</p>`:"";
+  const act=p?`<div class="st198-stop"><b>⚠ ${esc(t198("stopped"))} · ${esc(st198Why(p))}</b><span>${esc([p.by,andonAgo(p.at)].filter(Boolean).join(" · "))}</span></div>${can?`<button type="button" class="st198-fix" data-st198-fix="${id}">✓ ${esc(t198("fix"))}</button>`:""}`
+    :!done&&can?`<div class="st198-act"><button type="button" class="st198-ok" data-st198-done="${id}"${S198.busy.has(j._id)?" disabled":""}>✓ ${esc(t198("ok"))}</button><button type="button" class="st198-pb" data-st198-prob="${id}">⚠ ${esc(t198("prob"))}</button></div>`:"";
+  const photo=!done?"":has?`<p class="st198-has"><i aria-hidden="true">✓</i>${esc(t198(up?"up":"added"))}</p>`
+    :can?`<div class="st198-act"><button type="button" class="st198-ok" data-st184-cam="${id}">${st184Cam(22)}${esc(t198("cam"))}</button><button type="button" class="st198-pb" data-st184-gal="${id}">${esc(t198("gal"))}</button></div>`:"";
+  const snag=done&&!p&&can?`<button type="button" class="st198-lnk w198" data-st198-prob="${id}">⚠ ${esc(t198("prob"))}</button>`:"";
+  return `<article class="st198-c${done?" d198":""}${p?" x198":""}" data-st198-id="${id}"><div class="st198-pic${done&&has?" ph198":""}">${pic||`<span>#${esc(j.no)}</span>`}</div>
+  <div class="st198-b"><h4><span>${esc(nm)}</span>${lateBy?`<em>${esc(t198("late",lateBy))}</em>`:""}</h4>${it&&it!==nm?`<p class="st198-it">${esc(it)}</p>`:""}<p class="st198-mt">${meta}</p>${state}${act}${photo}${snag}</div></article>`}
+function st198Head(tab){
+  st169Pool();const P=st169Projects().filter(p=>p===S169.p||st198N(p)||st198N(p,true));
+  const day=new Date().toLocaleDateString(LANG==="te"?"te-IN":LANG==="hi"?"hi-IN":"en-IN",{weekday:"short",day:"numeric",month:"short"});
+  const tb=(k,n)=>`<button type="button" data-st198-tab="${k}" aria-pressed="${tab===k}">${esc(t198(k))}<b>${n}</b></button>`;
+  return `<div class="st184-bar st198-bar"><button type="button" data-st184-x="1">${esc(t198("back"))}</button><div class="st198-lang" role="group" aria-label="Language">${[["en","EN"],["te","తెలుగు"],["hi","हिंदी"]].map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${LANG===k}">${l}</button>`).join("")}</div></div>
+  <h2 class="st198-h">${esc(t198("site"))}<small>${esc(day)}</small></h2>
+  ${P.length>1?`<div class="st184-chips st198-proj" role="group" aria-label="Client">${P.map(p=>{const n=st198N(p,tab==="photos");return `<button type="button" data-st198-p="${esc(p)}" aria-pressed="${p===S169.p}">${esc(p)}${n?`<b>${n}</b>`:""}</button>`}).join("")}</div>`:`<p class="st198-one">${esc(S169.p)}</p>`}
+  <div class="st198-tabs" role="group" aria-label="${esc(t198("site"))}">${tb("todo",st198N(S169.p))}${tb("photos",st198N(S169.p,true))}</div>`}
+function st198Draw(){
+  if(!S198.on||st198Hold())return;
+  const o=$("st184"),t=today(),pool=st169Pool(),L=pool.filter(j=>st169Ph(j)===2||(st169Ph(j)>=3&&st198At(j)===t));
+  const G=fl193Groups(L);if(S198.f&&!G.some(g=>g[0]===S198.f))S198.f="";
+  const todo=L.filter(j=>st169Ph(j)===2).length,pr=pool.filter(j=>andonOpen(j)&&st169Ph(j)>=2&&st169Ph(j)<5).length;
+  const sum=l=>{const s=l.reduce((a,j)=>a+(+jobSft(j)||0),0);return esc(t198("jobs",l.length))+(s?" · "+st169N(s)+" SFT":"")};
+  const chip=(v,txt,n)=>`<button type="button" data-st198-f="${esc(v)}" aria-pressed="${S198.f===v}">${esc(txt)}<b>${n}</b></button>`;
+  const html=`<div class="st184-page st198">${st198Head("todo")}
+  <p class="st198-day"><b>${esc(t198("today"))}</b><span>${esc(t198("nDone",L.length-todo))}</span><span>${esc(t198("nLeft",todo))}</span>${pr?`<em>${esc(t198("nProb",pr))}</em>`:""}</p>
+  ${G.length>1?`<div class="st184-chips st198-fl" role="group" aria-label="${esc(t198("floor"))}">${chip("",t198("all"),L.length)}${G.map(([f,l])=>chip(f,st198Fl(f),l.length)).join("")}</div>`:""}
+  ${!jobs.length&&!window.__tjsLoaded?`<p class="st184-none">${esc(t198("load"))}</p>`:!L.length?`<p class="st184-none">${esc(t198("none",S169.p||""))}</p>`
+    :G.filter(g=>!S198.f||g[0]===S198.f).map(([f,l])=>`<h3 class="st198-fh"><b>${esc(st198Fl(f))}</b><span>${sum(l)}</span></h3><div class="st198-list${S198.view==="rows"?" r198":""}">${l.map(j=>st198Row(j,f)).join("")}</div>`).join("")}
+  <div class="st198-foot"><button type="button" class="st184-go soft" data-st198-copy="1">${esc(t198("copy"))}</button><button type="button" class="st198-lnk" data-st198-link="1">${esc(t198("link"))}</button></div></div>`;
+  if(o&&o.dataset.v==="site"&&html===S198.last)return;S198.last=html;
+  st198Put(html)}
+function st198Put(html){
+  const o=$("st184"),mark=()=>$("st184").querySelectorAll(".st198-c").forEach(n=>{if(n._h===undefined)n._h=n.outerHTML});
+  if(!o||o.dataset.v!=="site"){st184Show("site",html,t198("site"));mark();return}
+  const t=document.createElement("template");t.innerHTML=html;
+  const old=new Map();o.querySelectorAll(".st198-c").forEach(n=>old.set(n.dataset.st198Id,n));
+  t.content.querySelectorAll(".st198-c").forEach(n=>{const k=old.get(n.dataset.st198Id);if(k&&k._h&&k._h===n.outerHTML)n.replaceWith(k)});
+  const y=o.scrollTop,cx={};o.querySelectorAll(".st184-chips").forEach(c=>{cx[c.className]=c.scrollLeft});
+  o.replaceChildren(t.content);mark();o.scrollTop=y;o.querySelectorAll(".st184-chips").forEach(c=>{if(cx[c.className])c.scrollLeft=cx[c.className]})}
+function st198Sync(){if(!S198.on)return;const o=$("st184");if(!o){S198.on=false;return}if(o.dataset.v==="site")st198Draw()}
+function st198Open(tab){if(!ST169)return;S198.on=true;S198.tab=tab==="photos"?"photos":"todo";S198.last="";if(S198.tab==="photos")st184Round();else st198Draw()}
+function st198Off(){if(!S198.on)return;S198.on=false;S198.last="";st198AskClose();
+  if(/^#site$/.test(location.hash))try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+/* the tap: the board's own move for a job at Install; the Installation done tick for a job that was moved on without it */
+async function st198Done(id){
+  const j=jobs.find(x=>x._id===id);if(!j||S198.busy.has(id)||!st198Can())return;
+  if(andonOpen(j)){toast(t198("isStop"),"failed");return}
+  S198.busy.add(id);S198.last="";st198Draw();
+  try{
+    if(j.stage==="Install")await moveTo(id,"Invoiced");
+    else if(st169Ph(j)===2){const me=await myName();
+      await write(id,{closeout:{...j.closeout,inst:{at:today(),by:me||"",t:new Date().toISOString()}},byName:me||""},"Installation done ✓");toast(t198("saved",st169Title(j)),"saved")}
+  }catch(e){try{st182Log(e,"site")}catch(x){}toast("Could not save. Check the connection and try again.","failed")}
+  S198.busy.delete(id);S198.last="";st198Draw()}
+async function st198Undo(id){
+  const j=jobs.find(x=>x._id===id);if(!j||!st198Can())return;const c=(j.closeout||{}).inst;if(!c)return;
+  if(c.mv&&j.stage==="Invoiced"){undoOffer(id,"Install","Invoiced");const b=$("undoBar")&&$("undoBar").querySelector("button");if(b&&!b.disabled)b.click();return}
+  const me=await myName(),k={...j.closeout};delete k.inst;
+  await write(id,{closeout:k,byName:me||""},"Installation done taken off.");S198.last="";st198Draw()}
+function st198Ask(id){
+  const j=jobs.find(x=>x._id===id);if(!j||!st198Can())return;st198AskClose();
+  const a=document.createElement("div");a.id="st198ask";a.dataset.r="";
+  a.innerHTML=`<div class="st198-sheet" role="dialog" aria-modal="true" aria-label="${esc(t198("ask"))}"><h3>${esc(t198("ask"))}</h3><p>${esc(st169Title(j))} · #${esc(j.no)}</p>
+  <div class="st198-rs" role="group" aria-label="${esc(t198("prob"))}">${R198.map(x=>`<button type="button" data-st198-r="${x[0]}" aria-pressed="false">${esc(t198("r_"+x[0]))}</button>`).join("")}</div>
+  <label for="st198Note">${esc(t198("note"))}</label><input id="st198Note" maxlength="100" autocomplete="off" placeholder="${esc(t198("noteph"))}">
+  <button type="button" class="st184-go" data-st198-send="${esc(id)}" disabled>${esc(t198("send"))}</button><button type="button" class="st198-no" data-st198-x="1">${esc(t198("cancel"))}</button><small>${esc(t198("stays"))}</small></div>`;
+  document.body.append(a);const b=a.querySelector("[data-st198-r]");if(b)b.focus({preventScroll:true})}
+function st198AskClose(){const a=$("st198ask");if(a){a.remove();if(S198.on){S198.last="";st198Sync()}}}
+async function st198Send(id){
+  const j=jobs.find(x=>x._id===id),a=$("st198ask"),R=a&&R198.find(x=>x[0]===a.dataset.r);if(!j||!R)return;
+  const typed=(($("st198Note")||{}).value||"").trim();
+  if(andonOpen(j)){st198AskClose();toast(t198("isStop"),"failed");return}
+  const by=await myName(),note=[R[2],typed].filter(Boolean).join(" · ").slice(0,140);
+  const p={id:"p"+Date.now().toString(36),reason:R[1],note,by:by||"",at:new Date().toISOString(),stage:j.stage};
+  st198AskClose();
+  await write(id,{problems:andonList(j).concat([p]).slice(-30),byName:by||""},"Problem sent. Job stopped.");
+  toast(t198("sent")+" · "+st169Title(j),"saved");S198.last="";st198Sync()}
+async function st198Fix(id){if(!st198Can())return;await myName();await andonFix(id);S198.last="";st198Sync()}
+/* the day's site report, in English for the office: what the Site daily work form asked the team to type */
+function st198Report(){
+  const t=today(),P=st169Pool(),nm=j=>st169Title(j)+" (#"+j.no+")",ar=j=>{const a=+jobSft(j)||0;return a?st169N(a)+" SFT":""};
+  const dn=P.filter(j=>st169Ph(j)>=3&&st198At(j)===t),td=P.filter(j=>st169Ph(j)===2),pr=P.filter(j=>andonOpen(j)&&st169Ph(j)>=2&&st169Ph(j)<5),ms=P.filter(j=>st169Ph(j)>=3&&st169Ph(j)<5&&!st184Has(j));
+  const tot=dn.reduce((s,j)=>s+(+jobSft(j)||0),0),L=["Site report · "+S169.p+" · "+nice(t),"","Installed today: "+dn.length+(tot?" · "+st169N(tot)+" SFT":"")];
+  st184Sort(dn).forEach(j=>L.push("• "+[nm(j),ar(j),(closeOf(j).inst||{}).by,st184Has(j)?"photo added":"no photo yet"].filter(Boolean).join(" · ")));
+  L.push("Still to install: "+td.length);
+  if(pr.length){L.push("Problems open: "+pr.length);pr.forEach(j=>{const p=andonOpen(j);L.push("• "+[nm(j),andonLabel(p.reason),p.note,p.by].filter(Boolean).join(" · "))})}
+  if(ms.length)L.push("Installed, photo missing: "+ms.length);
+  return L.join("\n")}
+if(ST169){
+  document.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("[data-st198-tab],[data-st198-p],[data-st198-f],[data-st198-done],[data-st198-prob],[data-st198-fix],[data-st198-undo],[data-st198-copy],[data-st198-link],[data-st198-r],[data-st198-send],[data-st198-x],#st184 [data-lang]");
+    if(!b){if(e.target&&e.target.id==="st198ask")st198AskClose();return}
+    const d=b.dataset;
+    /* language: the board's own handler saves it and reloads; the link is set first so the reload comes back to this screen */
+    if(d.lang){if(d.lang===LANG){e.stopPropagation();return}try{history.replaceState(null,"",location.pathname+location.search+"#site")}catch(x){}return}
+    e.stopPropagation();
+    if(d.st198Tab)return st198Open(d.st198Tab);
+    if(d.st198P!==undefined){S169.p=d.st198P;S169.fl="";S198.f="";S184.f="";st169Save();st169Last="";st169Later();st198Open(S198.tab);const o=$("st184");if(o)o.scrollTop=0;return}
+    if(d.st198F!==undefined){S198.f=d.st198F;return st198Draw()}
+    if(d.st198Done)return void st198Done(d.st198Done);
+    if(d.st198Prob)return st198Ask(d.st198Prob);
+    if(d.st198Fix)return void st198Fix(d.st198Fix);
+    if(d.st198Undo)return void st198Undo(d.st198Undo);
+    if(d.st198R){const a=$("st198ask");if(!a)return;a.dataset.r=d.st198R;a.querySelectorAll("[data-st198-r]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));const s=a.querySelector("[data-st198-send]");if(s)s.disabled=false;return}
+    if(d.st198Send)return void st198Send(d.st198Send);
+    if(d.st198X)return st198AskClose();
+    if(d.st198Copy||d.st198Link){/* the copied link names this build: a phone that still holds an older copy of the board then fetches the new one at once, instead of opening the old board */
+      const bv=(document.querySelector('meta[name="tjs-build"]')||{}).content||"",txt=d.st198Copy?st198Report():location.origin+location.pathname+(bv?"?v="+bv:"")+"#site",was=b.textContent;
+      const say=ok=>{b.textContent=t198(ok?"copied":"nocopy");setTimeout(()=>{if(b.isConnected)b.textContent=was},2000)};
+      try{navigator.clipboard.writeText(txt).then(()=>say(true),()=>say(false))}catch(x){say(false)}}
+  },true);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("st198ask")){e.stopPropagation();st198AskClose()}},true);
+  document.addEventListener("error",e=>{const im=e.target;if(!im||im.localName!=="img"||im.hasAttribute("crossorigin")||!im.closest)return;
+    const c=im.closest(".st198-c");if(c){c._h="";S198.last=""}},true);
+  const go198=()=>{if(/^#site$/.test(location.hash)&&!S198.on)st198Open("todo")};
+  setTimeout(go198,300);window.addEventListener("hashchange",go198);
 }
 
 /* ===== v183 Find a job, Today's actions, Project totals and fix lists (Gowtham, 22 Dec: "make it much better").
@@ -16559,6 +16734,85 @@ html.st184on,html.st184on body{overflow:hidden!important}
 .st184-a4 .st184-ft{margin-top:auto;padding-top:70px;display:grid;grid-template-columns:1fr 1fr;gap:36px;break-inside:avoid;}.st184-a4 .st184-ft div{border-top:1px solid #111;padding-top:8px}
 @media(max-width:760px){.st184-a4{padding:20px 14px;min-height:0;font-size:13px}#st184 .st184-a4 h2{font-size:21px}.st184-a4 .st184-hd p{font-size:14px}.st184-a4 .st184-hd img{height:34px}.st184-hr{gap:8px}.st184-hr .bx{height:92px}.st184-hr .dt b{font-size:15px}.st184-hr .dt small{font-size:12px}}
 @media(min-width:761px){#st184[data-v=ask]{align-items:center}.st184-card{border-radius:24px}}
+/* v198 Site screen */
+/* the name prompt sits above this screen. (v184's "#who{z-index:10018}" lost to "html.st169 #who", so on a phone
+   with no name saved the prompt opened behind the photo list.)
+   The board's Undo bar is left where it is, under the screen: every wall marked today carries its own Undo,
+   and a bar over the list would cover the next wall's buttons and the pop-up messages ("Photo saved"). */
+html.st184on #who{z-index:10018!important}
+#st184 h2.st198-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.st198-h small{font-size:15px;font-weight:600;color:#50647d;letter-spacing:0}
+.st198-lang{display:flex;gap:6px;flex:none}
+#st184 .st198-bar{flex-wrap:wrap;row-gap:4px}
+#st184 .st198-lang button{min-height:40px;border:1px solid #cdd7e3;border-radius:999px;background:#fff;color:#142239;padding:0 12px;font-size:14px;font-weight:600}
+#st184 .st198-lang button[aria-pressed=true]{background:#132843;border-color:#132843;color:#fff}
+.st198-one{margin:8px 0 10px;font-size:16px;font-weight:700;color:#142239}
+#st184 .st184-chips.st198-proj{padding:10px 0}
+.st198-proj button b,.st198-fl button b{margin-left:6px;color:#0057d9;font-weight:700}
+.st198-proj button[aria-pressed=true] b,.st198-fl button[aria-pressed=true] b{color:#fff}
+.st198-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#e8edf3;margin:0 0 12px}
+#st184 .st198-tabs button{min-height:46px;border:0;border-radius:10px;background:none;color:#50647d;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 6px;line-height:1.15}
+#st184 .st198-tabs button[aria-pressed=true]{background:#fff;color:#142239;box-shadow:0 1px 3px rgba(19,40,67,.18)}
+.st198-tabs b{flex:none;min-width:26px;padding:2px 7px;border-radius:999px;background:#d3dce7;color:#142239;font-size:14px;line-height:1.3}
+.st198-tabs button[aria-pressed=true] b{background:#0066ff;color:#fff}
+.st198-day{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0;font-size:15px;font-weight:600;color:#50647d}
+.st198-day b{color:#142239;font-weight:750}.st198-day em{font-style:normal;color:#b42318;font-weight:700}
+#st184 .st184-chips.st198-fl{padding:10px 0 0}
+.st198-fh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 0 10px;font-size:15px;font-weight:600;color:#50647d}
+.st198-fh b{font-size:20px;font-weight:750;color:#142239}
+.st198-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.st198-c{display:flex;flex-direction:column;min-width:0;border:1px solid #dbe3ec;border-radius:16px;background:#fff;overflow:hidden}
+.st198-c.d198{background:#f1faf7;border-color:#bfe3d6}
+.st198-c.x198{border-color:#e9a59c}
+.st198-pic{position:relative;height:140px;background:#f3f5f9;border-bottom:1px solid #e6ebf1;display:grid;place-items:center}
+.st198-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.st198-pic.ph198 img{object-fit:cover}
+.st198-pic span{font-size:15px;font-weight:600;color:#8a99ad}
+.st198-b{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px}
+.st198-b h4{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;font-size:20px;font-weight:750;line-height:1.2;color:#142239;overflow-wrap:anywhere}
+.st198-b h4 em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#b42318}
+.st198-it{margin:0;font-size:14px;line-height:1.35;color:#50647d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.st198-mt{margin:0;font-size:15px;font-weight:600;color:#142239;overflow-wrap:anywhere}
+.st198-act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+#st184 .st198-act button{min-height:56px;border-radius:14px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 14px;line-height:1.15}
+#st184 .st198-ok{border:0;background:#0066ff;color:#fff}
+#st184 .st198-ok:disabled{background:#9db8dd}
+#st184 .st198-pb{border:1px solid #cdd7e3;background:#fff;color:#142239}
+.st198-stop{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding:10px 12px;border-radius:12px;background:#ffedef;color:#b42318;font-size:15px;overflow-wrap:anywhere}
+.st198-stop span{font-size:13px;font-weight:500;color:#7a2a22}
+#st184 .st198-fix{min-height:52px;border:1px solid #b42318;border-radius:14px;background:#fff;color:#b42318;font-size:16px;font-weight:700}
+.st198-state{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:0;font-size:15px;color:#50647d}
+.st198-state b{color:#0d7f65;font-weight:700}
+#st184 .st198-lnk{min-height:44px;border:0;background:none;padding:0 4px;color:#154f9c;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#st184 .st198-state .st198-lnk{margin-left:auto}
+#st184 .st198-lnk.w198{align-self:flex-start;color:#50647d;text-decoration:none}
+.st198-has{display:flex;align-items:center;gap:8px;margin:0;color:#0d7f65;font-size:15px;font-weight:700}
+.st198-has i{width:24px;height:24px;border-radius:50%;background:#0d7f65;color:#fff;display:grid;place-items:center;font:800 13px/1 Inter,system-ui,sans-serif}
+.st198-foot{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px}
+.st198-foot .st184-go{margin-top:14px}
+.st198-list.r198 .st198-c{display:grid;grid-template-columns:116px minmax(0,1fr)}
+.st198-list.r198 .st198-pic{height:auto;min-height:104px;border-bottom:0;border-right:1px solid #e6ebf1}
+.st198-list.r198 .st198-b{padding:10px 10px 10px 12px;gap:4px}
+.st198-list.r198 .st198-b h4{font-size:18px}
+#st184 .st198-list.r198 .st198-act button{min-height:48px;font-size:15px;padding:4px 10px}
+@media(min-width:700px){.st198-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#st198ask{position:fixed;inset:0;z-index:10017;display:flex;align-items:flex-end;justify-content:center;background:rgba(11,26,48,.62);color:#142239;font-family:Inter,-apple-system,system-ui,sans-serif}
+#st198ask *{box-sizing:border-box}
+#st198ask button{font-family:inherit;cursor:pointer}
+.st198-sheet{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px;max-height:100%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.st198-sheet h3{margin:0;font-size:22px;font-weight:750;color:#142239}
+.st198-sheet p{margin:0;font-size:15px;color:#50647d}
+.st198-rs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.st198-rs button{min-height:52px;border:1px solid #cdd7e3;border-radius:12px;background:#fff;color:#142239;font-size:15px;font-weight:600;padding:4px 8px;line-height:1.2}
+.st198-rs button[aria-pressed=true]{background:#132843;border-color:#132843;color:#fff}
+.st198-sheet label{font-size:14px;font-weight:600;color:#50647d}
+.st198-sheet input{width:100%;min-height:50px;border:1px solid #cdd7e3;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;color:#142239;background:#fff}
+.st198-sheet .st184-go:disabled{background:#c5d0dc}
+#st198ask :focus-visible{outline:3px solid #0066ff;outline-offset:2px}
+#st198ask input:focus{outline:2px solid #0066ff;outline-offset:1px;border-color:#0066ff}
+.st198-no{min-height:48px;border:0;background:none;color:#154f9c;font-size:16px;font-weight:700}
+.st198-sheet small{text-align:center;font-size:13px;color:#50647d}
+@media(min-width:761px){#st198ask{align-items:center}.st198-sheet{border-radius:24px}}
 #who{z-index:10018!important}
 @media print{
  html.st184on,html.st184on body{overflow:visible!important;height:auto!important;background:#fff!important}
