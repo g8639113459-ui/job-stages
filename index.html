@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tactile Job Stages</title>
-<meta name="tjs-build" content="202612280429">
+<meta name="tjs-build" content="202612280524">
 <script>
 // With no saved board, overlap the first read with the stylesheet and script download.
 // The main API still handles parsing, team access, retry and every write.
@@ -9520,7 +9520,7 @@ function dashQueue(){
    (straight away if nobody is typing or has a job open, otherwise a small "New version" button). */
 window.tjsSaving=()=>busy||!!OUT?.length||pr206Busy();
 function appVersion168(){
- return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v206</small>'
+ return '<small style="display:block;text-align:center;color:#637386;font-size:12px;margin-top:12px">Job Stages v207</small>'
 }
 
 function clientFor(){const sel=$("nProj");let p=sel&&sel.value==="__new"?(($("nProjNew")||{}).value||"").trim():((sel&&sel.value)||"");
@@ -10858,6 +10858,8 @@ function fxoMarkup(r,panels){
     <div class="fxo-screen">
       <div id="fxo-overview">
         <p class="fxo-topline">Tactile Artworks</p><h2 tabindex="-1">Owner dashboard</h2>
+        ${ow197Html()}
+        <div class="fxo-heading ow197-old ow197-old-h"><h3>Daily production report</h3><span>pieces, people, collections</span></div>
         <div class="fxo-tools">
           <label for="fxo-day">Activity date<input id="fxo-day" type="date" max="${r.asOf}" value="${r.day}"></label>
           <button type="button" data-fxo-cmd="refresh">Refresh</button>
@@ -17374,6 +17376,185 @@ function pr206App(DOC, ENV) {
   return { take: take, state: state };
 }
 
+/* ===== v197 Owner view (Gowtham, 27 Dec: "Add this in the job stages app", said of the Tactile Owner page).
+   It sits at the top of Menu › Management › Owner dashboard, a place that already exists: late jobs with a 14-day trend,
+   what to do first, the most late jobs with their artwork, where work waits against the stage limits, jobs moved each day,
+   and every project by floor. Every row opens the job pop-up (standing rule), with "Back to list".
+   Read only: nothing is saved and no server call is made. Money and quotes are NOT here, and there is no link to the
+   private Tactile Owner page: this board is open to anyone with the link.
+   Late on this page = due date passed and the job has not left Install (the rule of v192 "One late count", not live yet).
+   P1 rules kept: nothing is hidden or skipped to save drawing time, no container-unit font sizes, no :has() on the page root. */
+const OW197={m:null,list:"",scroll:0,ls:0,ret:null};
+const ow197Pl=(n,w,ws)=>st169N(n)+" "+(Math.round(+n||0)===1?w:(ws||w+"s"));
+const ow197Day=h=>{const a=String(h&&h.at||"");return /^\d{4}-\d{2}-\d{2}$/.test(a)?a:dayOf(h&&h.t)};
+const ow197Add=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
+const ow197Dow=(d,long)=>pd(d).toLocaleDateString("en-IN",{weekday:long?"long":"short"});
+const ow197Seg=L=>{const s=[0,0,0,0];L.forEach(j=>s[Math.min(st169Ph(j),3)]++);return s};
+const ow197Floor=f=>f==="All floors"?"Several floors":f;
+function ow197Late(j){return !!(j.due&&pd(j.due)&&days(j.due,today())>0&&!siteDone(j))}
+function ow197By(L){const c=new Map();L.forEach(j=>{const p=projOf(j);c.set(p,(c.get(p)||0)+1)});return [...c].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+function ow197Qty(L){let sft=0,pcs=0;L.forEach(j=>{const t=jtype(j);if(t==="Graphics"||t==="Frosting")sft+=+jobSft(j)||0;else pcs+=+pieces(j)||0});
+  return [sft?st169N(Math.round(sft))+" SFT":"",pcs?ow197Pl(pcs,"pc"):""].filter(Boolean).join(" · ")}
+function ow197Model(){
+  const t=today(),J=jobs.filter(j=>j&&!j.deleted),open=J.filter(j=>!siteDone(j)),dl=j=>days(j.due,t),due=j=>j.due&&pd(j.due)?j.due:"9999";
+  const late=open.filter(ow197Late).sort((a,b)=>dl(b)-dl(a));
+  const ready=open.filter(j=>tyReadyStage(j.stage)).sort((a,b)=>due(a).localeCompare(due(b)));
+  const bill=J.filter(j=>siteDone(j)&&st169Ph(j)<5).sort((a,b)=>st169Ph(a)-st169Ph(b));
+  const soon=open.filter(j=>j.due&&pd(j.due)&&dl(j)<=0&&dl(j)>=-3).sort((a,b)=>due(a).localeCompare(due(b)));
+  /* the last 14 days, worked out from every job's move history */
+  const H=J.map(j=>({j,h:(j.history||[]).filter(h=>h&&h.stage).map(h=>({s:h.stage,d:ow197Day(h),add:!!h.add,by:h.by}))})),tr=[];
+  for(let k=13;k>=0;k--){const d=ow197Add(t,-k);let l=0,m=0,s=0;
+    for(const x of H){let st=null,mv=false,si=false;
+      for(const h of x.h){if(h.d<=d)st=h.s;if(h.d===d&&!h.add){mv=true;if(h.s==="Install"||h.s==="Invoiced")si=true}}
+      if(st&&x.j.due&&pd(x.j.due)&&x.j.due<d&&st!=="Invoiced")l++;if(mv)m++;if(si)s++}
+    tr.push({d,late:l,moved:m,site:s})}
+  tr[13].late=late.length;
+  const from=ow197Add(t,-7),W=new Map(),nm=new Map();
+  for(const x of H)for(const h of x.h){if(h.add||h.d<from||h.d>t)continue;const s=String(h.by||"").trim().replace(/\s+/g," ");if(!s)continue;
+    const a=(game.aliases||{})[nkey(s)]||s,k=nkey(a);if(!nm.has(k))nm.set(k,a);W.set(k,(W.get(k)||0)+1)}
+  const who=[...W].map(([k,n])=>[nm.get(k),n]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const reached=H.filter(x=>x.h.some(h=>!h.add&&(h.s==="Install"||h.s==="Invoiced")&&h.d>=from&&h.d<=t)).length;
+  /* the six steps and limits, counted the way the Today stand-up counts them */
+  const steps=t155Counts().map(c=>{const L=open.filter(j=>STEPS[c.i][1].includes(j.stage)).sort((a,b)=>(judge(b).at||0)-(judge(a).at||0));
+    return {i:c.i,nm:c.nm,n:c.n,lim:c.lim,over:c.n>c.lim,oldest:L.length?judge(L[0]).at||0:0,jobs:L}});
+  const miss={};let pass=0;ready.forEach(j=>{const x=tyMissing(j);if(!x.length)pass++;x.forEach(k=>miss[k]=(miss[k]||0)+1)});
+  const P=new Map();J.forEach(j=>{const p=projOf(j);if(!P.has(p))P.set(p,[]);P.get(p).push(j)});
+  const projects=[...P].map(([name,L])=>{const d=dlOf(name),F=new Map();L.forEach(j=>{const f=fl193(j);if(!F.has(f))F.set(f,[]);F.get(f).push(j)});
+    return {name,jobs:L,seg:ow197Seg(L),late:L.filter(ow197Late).length,open:L.filter(j=>!siteDone(j)).length,deadline:d&&pd(d)?d:"",
+      floors:[...F].sort((a,b)=>fl193N(b[0])-fl193N(a[0])).map(([f,l])=>({f,jobs:l,seg:ow197Seg(l),late:l.filter(ow197Late).length,open:l.filter(j=>!siteDone(j)).length}))}})
+    .sort((a,b)=>b.open-a.open||b.jobs.length-a.jobs.length||a.name.localeCompare(b.name));
+  return {t,J,open,late,ready,bill,soon,tr,who,reached,steps,miss:Object.entries(miss).sort((a,b)=>b[1]-a[1]),pass,projects};
+}
+/* one job as a row: picture, where it is, how late, which stage */
+function ow197Thumb(j){const site=st184Src(j,300),id=st184ArtId(j),src=site||(id?imgUrl(id,300):"");
+  return `<span class="ow197-th"><i>No artwork</i>${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`}
+function ow197State(j){const ph=st169Ph(j),at=judge(j).at;
+  return siteDone(j)?(ph>=5?"Done":["","","Installation tick open","Certificate open","Invoice open"][ph]):stepLbl(j.stage)+(at?", "+ow197Pl(at,"working day"):"")}
+function ow197When(j){const lt=ow197Late(j)?days(j.due,today()):0;return lt?ow197Pl(lt,"day")+" late":siteDone(j)?"":j.due&&pd(j.due)?"Due "+nice(j.due):"No due date"}
+function ow197Row(j,o){o=o||{};const name=st186Name(j),item=st183Item(j),lt=ow197Late(j),when=ow197When(j),miss=o.miss?tyMissing(j):[],at=o.miss?(miss.includes("Material")?"mat":"approval"):"";
+  const sub=[/Job\u00a0/.test(name)?"":"Job "+j.no,o.noProj?"":projOf(j),item&&!name.toLowerCase().includes(String(item).toLowerCase().slice(0,14))?item:""].filter(Boolean).map(esc).join(" · ");
+  return `<button type="button" class="ow197-row" data-ow197-job="${esc(j._id)}"${at?` data-ow197-at="${at}"`:""}>${ow197Thumb(j)}<span class="ow197-t"><b>${esc(name).replace(/Job\u00a0\S+/,m=>`<span class="ow197-nb">${m}</span>`)}</b><small>${sub}</small><small>${when?`<em class="${lt?"ow197-late":""}">${esc(when)}</em> · `:""}${esc(ow197State(j))}</small>${miss.length?`<small class="ow197-todo">Needs ${esc(miss.join(", ").toLowerCase().replace("sft","SFT"))}</small>`:""}</span></button>`}
+function ow197Spark(tr){const v=tr.map(x=>x.late),max=Math.max(1,...v),n=v.length,pt=v.map((y,i)=>[(i/(n-1)*100).toFixed(2),(100-y/max*90).toFixed(2)]),line="M"+pt.map(p=>p[0]+" "+p[1]).join(" L");
+  return `<div class="ow197-spark" id="ow197-spark" tabindex="0" role="img" data-v="${v.join(",")}" data-d="${tr.map(x=>x.d).join(",")}" aria-label="Late jobs at the end of each day, ${esc(nice(tr[0].d))} to today: ${v[0]} to ${v[n-1]}. Left and right arrow keys read a day."><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="${line} L100 100 L0 100 Z"/><path class="ln" d="${line}"/></svg><span class="hair" id="ow197-hair" hidden></span><span class="dot" style="left:100%;top:${pt[n-1][1]}%"></span></div>
+  <div class="ow197-sx"><span>${esc(nice(tr[0].d))}</span><b id="ow197-sr" aria-live="polite"></b><span>Today</span></div>
+  <details class="ow197-nums"><summary>Numbers</summary><table><tr><th>Day</th><th>Late jobs</th></tr>${tr.map((x,i)=>`<tr><td>${i===n-1?"Today":esc(nice(x.d))}</td><td>${v[i]}</td></tr>`).join("")}</table></details>`}
+function ow197SegBar(seg,total){const names=["Design","Production","Installation","Installed"];
+  return `<span class="ow197-split" role="img" aria-label="${names.map((n,i)=>n+" "+seg[i]).join(", ")}">${seg.map((n,i)=>n?`<i class="s${i}" style="flex:${n} 1 0"></i>`:"").join("")}</span>`}
+function ow197Html(){
+  let M;try{M=OW197.m=ow197Model()}catch(err){OW197.m=null;if(typeof st182Log==="function")st182Log(err,"owner");return ""}
+  try{
+  const {t,open,late,ready,bill,soon,tr}=M,yd=tr[12],dlt=late.length-yd.late;
+  const delta=dlt>0?"▲ "+dlt+" more than yesterday":dlt<0?"▼ "+(-dlt)+" fewer than yesterday":"Same as yesterday";
+  const tile=(attr,cls,n,label,sub)=>`<button type="button" class="ow197-kpi ${cls}" ${attr}><b>${st169N(n)}</b><span>${label}</span><small>${sub}</small></button>`;
+  /* do first */
+  const rows=[],add=(key,b,s)=>rows.push(`<button type="button" class="ow197-do" data-ow197-list="${key}"><span class="ow197-n">${rows.length+1}</span><span class="ow197-t"><b>${esc(b)}</b><small>${esc(s)}</small></span><span class="ow197-chev" aria-hidden="true">›</span></button>`);
+  if(ready.length){const low=n=>n==="SFT"?n:n.toLowerCase(),missing=M.miss.map(x=>low(x[0])+" on "+x[1]).join(", ");
+    if(M.pass===0)add("ready",ow197Pl(ready.length,"job")+" cannot be approved yet",(tyLocked()?"The board locks Approve until its four Ready checks pass. ":"")+"Missing: "+missing+". "+TY_APPROVER+" approves.");
+    else add("ready",ow197Pl(ready.length,"job")+" await approval, "+M.pass+(M.pass===1?" is":" are")+" ready",(missing?"Missing on the rest: "+missing+". ":"")+TY_APPROVER+" approves.")}
+  if(late.length)add("late",ow197Pl(late.length,"job")+" late",ow197By(late).slice(0,3).map(x=>x[0]+" "+x[1]).join(" · ")+". Oldest is job "+late[0].no+", "+ow197Pl(days(late[0].due,t),"day")+" late.");
+  if(bill.length)add("bill",ow197Pl(bill.length,"finished job")+" not invoiced",[["Certificate",3],["Invoice",4],["Installation tick",2]].map(x=>{const n=bill.filter(j=>st169Ph(j)===x[1]).length;return n?x[0]+" open on "+n:""}).filter(Boolean).join(", ")+".");
+  const top=late.slice(0,5),big=Math.max(1,...M.steps.map(s=>Math.max(s.n,s.lim)));
+  const last=tr.slice(-8),mx=Math.max(1,...last.map(x=>x.moved));let peak=0;last.forEach((x,i)=>{if(i<7&&x.moved>last[peak].moved)peak=i});
+  const pm=M.who.length?M.who[0][1]:1;
+  return `<section class="ow197" id="ow197" aria-label="Owner view">
+  <div class="ow197-hero${late.length?" is-late":""}">
+    <div class="ow197-ht"><b>Late jobs · ${esc(ow197Dow(t,true))}, ${esc(nice(t))}</b><span class="${dlt>0?"is-bad":dlt<0?"is-good":""}">${delta}</span></div>
+    <button type="button" class="ow197-fig" data-ow197-list="late"><b>${st169N(late.length)}</b><span>of ${ow197Pl(open.length,"open job")}</span><i>See them ›</i></button>
+    ${late.length?`<div class="ow197-by">${ow197By(late).slice(0,4).map(x=>`<span>${esc(x[0])} <b>${x[1]}</b></span>`).join("")}</div>`:""}
+    ${ow197Spark(tr)}
+  </div>
+  <div class="ow197-tiles">
+    ${tile('data-ow197-list="ready"',ready.length?"is-todo":"",ready.length,"Awaiting approval",esc(TY_APPROVER)+" approves")}
+    ${tile('data-ow197="act"',"",yd.moved,(yd.moved===1?"Job":"Jobs")+" moved yesterday",esc(ow197Dow(yd.d)+", "+nice(yd.d)))}
+    ${tile('data-ow197-list="bill"',"",bill.length,"Finished, not invoiced",esc(ow197Qty(bill)))}
+    ${tile('data-ow197-list="soon"',"",soon.length,"Due in 3 days",esc(ow197Qty(soon))||"Nothing due")}
+  </div>
+  <div class="ow197-cols"><div class="ow197-col">
+    ${rows.length?`<div class="ow197-sec"><h3>Do first</h3><div class="ow197-box">${rows.join("")}</div></div>`:""}
+    ${top.length?`<div class="ow197-sec"><div class="ow197-sh"><h3>Most late</h3><button type="button" class="ow197-more" data-ow197-list="late">All ${late.length} ›</button></div><div class="ow197-box">${top.map(j=>ow197Row(j)).join("")}</div></div>`:""}
+  </div><div class="ow197-col">
+    <div class="ow197-sec"><div class="ow197-sh"><h3>Where work waits</h3><small>jobs / limit</small></div><div class="ow197-stages">${M.steps.map(s=>`<button type="button" class="ow197-st${s.over?" is-over":""}" data-ow197-list="step:${s.i}" aria-label="${esc(s.nm)}, ${ow197Pl(s.n,"job")}, limit ${s.lim}${s.over?", over limit":""}"><small>${esc(s.nm)}</small><b>${s.n}<em>/${s.lim}</em></b><i>${s.over?"over limit":s.n?"oldest "+ow197Pl(s.oldest,"day"):"empty"}</i><span class="ow197-meter"><u style="width:${s.n?Math.max(2,s.n/big*100):0}%"></u><s style="left:${s.lim/big*100}%"></s></span></button>`).join("")}</div></div>
+    <div class="ow197-sec" id="ow197-act"><div class="ow197-sh"><h3>Jobs moved each day</h3><small>last 7 days</small></div><div class="ow197-box ow197-pad">
+      <div class="ow197-bars" role="group" aria-label="Jobs moved each day">${last.map((x,i)=>{const part=i===7,lab=(part?"Today so far":ow197Dow(x.d)+" "+nice(x.d))+": "+ow197Pl(x.moved,"job")+" moved, "+x.site+" reached the site";
+        return `<button type="button" class="ow197-barc${part?" is-part":""}${x.moved?"":" is-zero"}" data-ow197-bar="${esc(lab)}" aria-label="${esc(lab)}">${(i===peak||i===6)&&x.moved?`<em style="bottom:calc(${x.moved/mx*100}% + 4px)">${x.moved}</em>`:""}<u style="height:${x.moved/mx*100}%"></u></button>`}).join("")}</div>
+      <div class="ow197-barx" aria-hidden="true">${last.map((x,i)=>`<span>${i===7?"Today":pd(x.d).getDate()}</span>`).join("")}</div>
+      <p class="ow197-read" id="ow197-br" aria-live="polite">${ow197Pl(M.reached,"job")} reached the site in the last 7 days.</p>
+      <details class="ow197-nums"><summary>Numbers</summary><table><tr><th>Day</th><th>Jobs moved</th><th>Reached the site</th></tr>${last.map((x,i)=>`<tr><td>${i===7?"Today":esc(nice(x.d))}</td><td>${x.moved}</td><td>${x.site}</td></tr>`).join("")}</table></details>
+      ${M.who.length?`<h4>Who moved jobs, last 7 days</h4><div class="ow197-people">${M.who.slice(0,6).map(p=>`<div><span>${esc(p[0])}</span><i><u style="width:${p[1]/pm*100}%"></u></i><b>${p[1]}</b></div>`).join("")}</div><p>Every move recorded on the board is counted. Star of the week scores at most 15 a person a day.</p>`:`<p>No moves recorded on the board in the last 7 days.</p>`}
+    </div></div>
+  </div></div>
+  <div class="ow197-sec"><div class="ow197-sh"><h3>Projects</h3><small>by floor</small></div><div class="ow197-pgrid">${M.projects.map(p=>{
+    const seg=p.seg,od=p.deadline?days(p.deadline,t):null;
+    return `<div class="ow197-pj"><button type="button" class="ow197-ph" data-ow197-list="proj:${encodeURIComponent(p.name)}">${companyMark(p.name,"ow197-mark")}<span class="ow197-t"><b>${esc(p.name)}</b><small>${ow197Pl(p.jobs.length,"job")}${p.open?", "+p.open+" open":", all past Install"}${p.late?` · <em class="ow197-late">${p.late} late</em>`:""}</small></span><span class="ow197-chev" aria-hidden="true">›</span></button>
+      ${ow197SegBar(seg)}<div class="ow197-leg">${["Design","Production","Installation","Installed"].map((n,i)=>`<span><i class="s${i}"></i>${n} <b>${seg[i]}</b></span>`).join("")}</div>
+      ${p.deadline?`<p class="${od>0&&p.open?"ow197-late":""}">Deadline ${esc(nice(p.deadline))}${od>0?(p.open?" passed, "+ow197Pl(p.open,"job")+" not finished":" passed, all jobs past Install"):od===0?" is today":", "+ow197Pl(-od,"day")+" left"}</p>`:""}
+      ${p.floors.length>1||(p.floors[0]&&p.floors[0].f!=="Other areas")?`<details><summary>${p.floors.length+(p.floors.length===1?" floor or area":" floors or areas")}</summary>${p.floors.map(f=>`<button type="button" class="ow197-fl" data-ow197-list="floor:${encodeURIComponent(p.name)}:${encodeURIComponent(f.f)}"><b>${esc(ow197Floor(f.f))}</b><span>${ow197Pl(f.jobs.length,"job")}${f.late?` · <em class="ow197-late">${f.late} late</em>`:""}</span>${ow197SegBar(f.seg)}</button>`).join("")}</details>`:""}</div>`}).join("")}</div></div>
+  <p class="ow197-foot">Late means the due date has passed and the job has not been moved past Install. The trend is worked out from the moves recorded on the board. Money and quotes are not shown here, because this board opens for anyone with the link. They stay in the owner's private Tactile Owner page.</p>
+  </section>`;
+  }catch(err){if(typeof st182Log==="function")st182Log(err,"owner");return ""}
+}
+/* the lists behind the numbers, shown in the Owner dashboard's own detail panel */
+function ow197Get(key){const M=OW197.m;if(!M)return null;const k=String(key||"").split(":");
+  if(key==="late")return {t:"Late jobs",rows:M.late,sub:"Due date passed and not moved past Install. Most late first."};
+  if(key==="ready")return {t:"Awaiting approval",rows:M.ready,sub:TY_APPROVER+" approves."+(tyLocked()?" Approve is locked until the four Ready checks pass.":"")+" Earliest due date first.",miss:1};
+  if(key==="bill")return {t:"Finished, not invoiced",rows:M.bill,sub:"Moved past Install, with close-out ticks still open."};
+  if(key==="soon")return {t:"Due in 3 days",rows:M.soon,sub:"Open jobs due today or in the next three days."};
+  if(k[0]==="step"){const s=M.steps[+k[1]];return s?{t:s.nm,rows:s.jobs,sub:ow197Pl(s.n,"job")+", limit "+s.lim+(s.over?", over limit":"")+". Longest in the stage first."}:null}
+  const pj=k[1]!==undefined&&k[0]!=="step"?M.projects.find(p=>p.name===decodeURIComponent(k[1])):null;
+  if(k[0]==="proj"){const p=pj;if(!p)return null;const o=p.jobs.filter(j=>!siteDone(j)),key2=j=>ow197Late(j)?-days(j.due,M.t):1;
+    return {t:p.name,rows:o.slice().sort((a,b)=>key2(a)-key2(b)||STAGES.indexOf(a.stage)-STAGES.indexOf(b.stage)),sub:ow197Pl(o.length,"open job")+" of "+p.jobs.length+(p.late?", "+p.late+" late":"")+". Late first.",noProj:1}}
+  if(k[0]==="floor"){const p=pj,f=p&&p.floors.find(x=>x.f===decodeURIComponent(k[2]||""));if(!f)return null;
+    return {t:p.name+" · "+ow197Floor(f.f),rows:f.jobs.slice().sort((a,b)=>(siteDone(a)-siteDone(b))||fl193Wall(a)-fl193Wall(b)||String(a.no).localeCompare(String(b.no),"en-IN",{numeric:true})),sub:ow197Pl(f.jobs.length,"job")+(f.late?", "+f.late+" late":"")+". Open jobs first, by wall.",noProj:1}}
+  return null}
+function ow197Text(L){const out=["*"+L.t+" · "+nice(today())+"* ("+ow197Pl(L.rows.length,"job")+")"],G=new Map();
+  L.rows.forEach(j=>{const p=projOf(j);if(!G.has(p))G.set(p,[]);G.get(p).push(j)});
+  [...G].sort((a,b)=>b[1].length-a[1].length).forEach(([p,l])=>{out.push("","*"+p+"* ("+l.length+")");
+    l.forEach(j=>{const t=jtype(j),a=(t==="Graphics"||t==="Frosting")&&+jobSft(j)?st169N(Math.round(jobSft(j)))+" SFT":+pieces(j)?ow197Pl(pieces(j),"pc"):"";
+      out.push("#"+j.no+" "+st186Name(j).replace(/ · Job\u00a0.*$/,"")+": "+[ow197When(j),ow197State(j),a].filter(Boolean).join(" · "))})});
+  return out.join("\n")}
+function ow197Open(key,keep){const L=ow197Get(key),ov=$("fxo-overview"),dt=$("fxo-detail"),sh=$("sheet");if(!L||!ov||!dt)return;
+  if(!keep)OW197.scroll=sh.scrollTop;OW197.list=key;
+  dt.innerHTML=`<div class="ow197 ow197-list"><button type="button" class="fxo-link" data-ow197="back">Back to dashboard</button>
+    <h2 tabindex="-1">${esc(L.t)} · ${L.rows.length}</h2><p>${esc(L.sub||"")}</p>
+    <div class="ow197-acts"><button type="button" data-ow197="copy">Copy list</button><span role="status" id="ow197-note"></span></div>
+    <textarea hidden readonly aria-label="List as text" id="ow197-text">${esc(ow197Text(L))}</textarea>
+    <div class="ow197-box">${L.rows.map(j=>ow197Row(j,{miss:L.miss,noProj:L.noProj})).join("")||'<p class="ow197-empty">No jobs here.</p>'}</div></div>`;
+  ov.hidden=true;dt.hidden=false;sh.scrollTop=keep?OW197.ls:0;if(!keep)dt.querySelector("h2")?.focus({preventScroll:true})}
+function ow197Back(){const ov=$("fxo-overview"),dt=$("fxo-detail");if(!ov||!dt)return;dt.hidden=true;ov.hidden=false;OW197.list="";$("sheet").scrollTop=OW197.scroll}
+function ow197Again(){const r=OW197.ret||{};OW197.ret=null;fxOwner(r.day||undefined);const sh=$("sheet");let y;
+  if(r.key&&ow197Get(r.key)){OW197.scroll=r.scroll||0;OW197.ls=y=r.ls||0;ow197Open(r.key,true)}else sh.scrollTop=y=r.scroll||0;
+  /* The job pop-up asks for "scroll to the top" on its next frame. On a slow device that frame can arrive after Back,
+     which would throw this page to the top. Once that frame has passed, put the place back: the place restored here,
+     or wherever the person has scrolled to since. Nothing is touched if the page is not at the very top. */
+  const dt=$("fxo-detail"),was=dt?dt.hidden:true;let last=y;
+  const seen=()=>{if(sh.scrollTop)last=sh.scrollTop};
+  const fix=()=>{const d=$("fxo-detail");if(last&&d&&sh.dataset.view==="fxowner"&&d.hidden===was&&sh.scrollTop===0)sh.scrollTop=last};
+  sh.addEventListener("scroll",seen,{passive:true});
+  requestAnimationFrame(()=>{fix();requestAnimationFrame(()=>{fix();sh.removeEventListener("scroll",seen)})})}
+function ow197Scrub(s,i){const v=s.dataset.v.split(","),d=s.dataset.d.split(","),n=v.length,hair=$("ow197-hair");
+  s.dataset.i=i;hair.hidden=false;hair.style.left=(i/(n-1)*100)+"%";$("ow197-sr").textContent=(i===n-1?"Today":nice(d[i]))+": "+v[i]+" late"}
+/* Taps are heard on the pop-up sheet only, so nothing here runs while the board itself is being used. */
+const ow197Sheet=$("sheet");
+ow197Sheet.addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("[data-ow197],[data-ow197-list],[data-ow197-job],[data-ow197-bar]");if(!b||!b.closest("#fxo"))return;
+  const d=b.dataset;
+  if(d.ow197Job){const sh=$("sheet"),inList=!!b.closest("#fxo-detail"),day=$("fxo-day");
+    OW197.ret={key:inList?OW197.list:"",ls:sh.scrollTop,scroll:inList?OW197.scroll:sh.scrollTop,day:day&&day.value!==today()?day.value:""};
+    st183Go(d.ow197Job,d.ow197At||"",ow197Again);return}
+  if(d.ow197List){ow197Open(d.ow197List);return}
+  if(d.ow197Bar!==undefined){b.closest(".ow197-bars").querySelectorAll(".ow197-barc").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));$("ow197-br").textContent=d.ow197Bar;return}
+  if(d.ow197==="back"){ow197Back();return}
+  if(d.ow197==="act"){const a=$("ow197-act"),sh=$("sheet");if(a)sh.scrollTop+=a.getBoundingClientRect().top-sh.getBoundingClientRect().top-12;return}
+  if(d.ow197==="copy"){const area=$("ow197-text"),note=$("ow197-note");
+    try{await navigator.clipboard.writeText(area.value);note.textContent="List copied.";area.hidden=true}
+    catch(err){area.hidden=false;area.focus();area.select();note.textContent="Select Copy to copy this list."}}
+});
+ow197Sheet.addEventListener("keydown",e=>{const s=e.target.closest&&e.target.closest("#ow197-spark");
+  if(s&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();const n=s.dataset.v.split(",").length,i=s.dataset.i===undefined?n-1:+s.dataset.i;ow197Scrub(s,Math.max(0,Math.min(n-1,i+(e.key==="ArrowLeft"?-1:1))))}});
+function ow197Point(e){const s=e.target.closest&&e.target.closest("#ow197-spark");if(!s)return;const r=s.getBoundingClientRect(),n=s.dataset.v.split(",").length;
+  ow197Scrub(s,Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))))}
+ow197Sheet.addEventListener("pointermove",ow197Point);ow197Sheet.addEventListener("pointerdown",ow197Point);
+
 start();
 
 }
@@ -18106,6 +18287,152 @@ html.st177on,html.st177on body{overflow:hidden!important}
 .st182-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.st182-acts .btn{flex:1 1 160px}
 .st182-fail{margin:40px auto;max-width:420px;text-align:center;padding:24px;border:1px solid #f0c4c4;border-radius:16px;background:#fff;color:#142239;font-family:Inter,system-ui,sans-serif}
 .st182-fail button{margin-top:10px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#0066ff;color:#fff;font-weight:650;font-size:16px}
+</style>
+<style id="ow197css">
+/* v197 Owner view, at the top of the Owner dashboard. P1 rules kept: nothing hidden or skipped to save drawing time, no container-unit sizes.
+   Colours are the Tactile Factory Design System's (one blue, red only for late or over a limit, amber for something missing,
+   green only for done), each with a dark partner because this sheet follows the phone's dark mode. */
+.fxo .ow197{--o-ink:light-dark(#142239,#eef2f8);--o-mut:light-dark(#50647d,#aab6c6);--o-line:light-dark(#dbe3ec,#3a3a44);--o-card:light-dark(#ffffff,#1c1c22);
+  --o-blue:light-dark(#0066ff,#4d94ff);--o-soft:light-dark(#eff4fc,#1c2a40);--o-softink:light-dark(#154f9c,#9cc3ff);--o-tile:light-dark(#f8f9fd,#22222a);
+  --o-late:light-dark(#b42318,#ff9a90);--o-latebg:light-dark(#ffedef,#3a1f22);--o-lateline:light-dark(#e7a3a8,#7a3a40);
+  --o-todo:light-dark(#914300,#f0b46a);--o-todobg:light-dark(#fff4e0,#33260f);--o-todoline:light-dark(#efcf8f,#6b5320);--o-done:light-dark(#0d7f65,#4fd0ad);--o-track:light-dark(#e1e6ec,#2f2f38);
+  --o-s0:light-dark(#84b9f3,#1757ac);--o-s1:light-dark(#338ced,#338ced);--o-s2:light-dark(#1757ac,#84b9f3);
+  display:flex;flex-direction:column;gap:14px;margin-top:14px;color:var(--o-ink);font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+.fxo .ow197 b,.fxo .ow197 strong,.fxo .ow197 h3,.fxo .ow197 h4,.fxo .ow197 h2{color:var(--o-ink);letter-spacing:-.01em}
+.fxo .ow197 p,.fxo .ow197 small{color:var(--o-mut);font-size:13px;line-height:1.35;margin:0}
+.fxo .ow197 em{font-style:normal}
+.fxo .ow197 button{color:var(--o-ink);font-family:inherit}
+.fxo .ow197 .ow197-late{color:var(--o-late);font-weight:700}
+.fxo .ow197 .ow197-todo{color:var(--o-todo);font-weight:650}
+/* the one big number, with its trend */
+.fxo .ow197-hero{border:1px solid var(--o-line);border-radius:16px;background:var(--o-card);padding:14px 14px 8px;display:flex;flex-direction:column;gap:6px}
+.fxo .ow197-hero.is-late{border-color:var(--o-lateline);background:var(--o-latebg)}
+.fxo .ow197-ht{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.fxo .ow197-ht b{font-size:15px;font-weight:700}
+.fxo .ow197-ht span{font-size:13px;font-weight:700;color:var(--o-mut)}
+.fxo .ow197-ht span.is-bad{color:var(--o-late)}.fxo .ow197-ht span.is-good{color:var(--o-done)}
+.fxo .ow197 .ow197-fig{display:flex;align-items:flex-end;gap:10px;width:100%;min-height:56px;border-radius:10px}
+.fxo .ow197 .ow197-fig b{font-size:56px;line-height:.95;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.fxo .ow197-hero.is-late .ow197-fig b{color:var(--o-late)}
+.fxo .ow197 .ow197-fig span{flex:1;min-width:0;font-size:14px;line-height:1.3;font-weight:600;color:var(--o-mut);padding-bottom:6px}
+.fxo .ow197-by{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13.5px;line-height:1.35;font-weight:600;color:var(--o-mut)}
+.fxo .ow197-by span{white-space:nowrap}
+.fxo .ow197 .ow197-nb{white-space:nowrap}
+.fxo .ow197 .ow197-fig i{font-style:normal;font-size:14px;font-weight:650;color:var(--o-softink);padding-bottom:7px;white-space:nowrap}
+.fxo .ow197-spark{position:relative;height:64px;margin-top:4px;touch-action:pan-y;border-bottom:1px solid var(--o-line);outline-offset:3px}
+.fxo .ow197-hero.is-late .ow197-spark{border-bottom-color:var(--o-lateline)}
+.fxo .ow197-spark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fxo .ow197-spark .ln{fill:none;stroke:var(--o-late);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.fxo .ow197-spark .ar{fill:var(--o-late);opacity:.1}
+.fxo .ow197-spark .dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--o-late);border:2px solid var(--o-latebg)}
+.fxo .ow197-spark .hair{position:absolute;top:0;bottom:0;width:1px;background:var(--o-mut);opacity:.6}
+.fxo .ow197-sx{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.2;font-weight:600;color:var(--o-mut)}
+.fxo .ow197-sx b{font-weight:700;text-align:center;flex:1}
+/* every fold in the owner view shows that it opens */
+.fxo .ow197 details>summary{list-style:none}
+.fxo .ow197 details>summary::-webkit-details-marker{display:none}
+.fxo .ow197 details>summary::after{content:"\02C5";margin-left:6px;font-weight:700}
+.fxo .ow197 details[open]>summary::after{content:"\02C4"}
+.fxo .ow197 details.ow197-nums{font-size:12.5px;color:var(--o-mut)}
+.fxo .ow197 details.ow197-nums summary{min-height:40px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:650;color:var(--o-softink)}
+.fxo .ow197 details.ow197-nums table{border-collapse:collapse;margin:2px 0 6px}
+.fxo .ow197 details.ow197-nums th,.fxo .ow197 details.ow197-nums td{padding:3px 14px 3px 0;text-align:left;font-variant-numeric:tabular-nums;border-top:1px solid var(--o-line)}
+.fxo .ow197 details.ow197-nums th{font-weight:650}
+/* four smaller numbers */
+.fxo .ow197-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fxo .ow197 .ow197-kpi{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--o-line);border-radius:12px;background:var(--o-tile);min-height:84px}
+.fxo .ow197 .ow197-kpi b{font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fxo .ow197 .ow197-kpi span{font-size:13.5px;line-height:1.25;font-weight:650}
+.fxo .ow197 .ow197-kpi.is-todo{border-color:var(--o-todoline);background:var(--o-todobg)}
+.fxo .ow197 .ow197-kpi.is-todo b{color:var(--o-todo)}
+/* sections */
+.fxo .ow197-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:start}
+.fxo .ow197-col,.fxo .ow197-sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fxo .ow197-col{gap:14px}
+.fxo .ow197 h3{font-size:16px;line-height:1.3;font-weight:750;margin:0}
+.fxo .ow197 h4{font-size:13.5px;line-height:1.3;font-weight:700;margin:4px 0 0;text-transform:none;letter-spacing:0;padding:0;border:0}
+.fxo .ow197-sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.fxo .ow197 .ow197-more{min-height:32px;font-size:13.5px;font-weight:650;color:var(--o-softink)}
+.fxo .ow197-box{border:1px solid var(--o-line);border-radius:12px;background:var(--o-card);overflow:hidden}
+.fxo .ow197-pad{padding:12px;display:flex;flex-direction:column;gap:8px}
+.fxo .ow197 .ow197-do,.fxo .ow197 .ow197-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left}
+.fxo .ow197 .ow197-do+.ow197-do,.fxo .ow197 .ow197-row+.ow197-row{border-top:1px solid var(--o-line)}
+.fxo .ow197-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.fxo .ow197-t b{font-size:14.5px;line-height:1.3;font-weight:700}
+.fxo .ow197-n{flex:none;width:26px;height:26px;border-radius:50%;background:light-dark(#132843,#dfe8f5);color:light-dark(#ffffff,#132843);font-size:13px;font-weight:750;display:flex;align-items:center;justify-content:center}
+.fxo .ow197-chev{flex:none;color:var(--o-mut);font-size:20px;line-height:1}
+.fxo .ow197-th{flex:none;position:relative;width:72px;height:54px;border-radius:8px;border:1px solid var(--o-line);background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fxo .ow197-th i{font-style:normal;font-size:11px;line-height:1.15;font-weight:600;color:#50647d;text-align:center;padding:2px}
+.fxo .ow197-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+/* where work waits */
+.fxo .ow197-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fxo .ow197 .ow197-st{display:flex;flex-direction:column;gap:1px;padding:9px 10px 10px;border:1px solid var(--o-line);border-radius:12px;background:var(--o-card);min-height:92px}
+.fxo .ow197 .ow197-st small{font-size:12px;font-weight:650;line-height:1.2}
+.fxo .ow197 .ow197-st b{font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fxo .ow197 .ow197-st b em{font-size:13px;font-weight:650;color:var(--o-mut);letter-spacing:0}
+.fxo .ow197 .ow197-st>i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--o-mut);line-height:1.2}
+.fxo .ow197 .ow197-st.is-over{border-color:var(--o-lateline);background:var(--o-latebg)}
+.fxo .ow197 .ow197-st.is-over b,.fxo .ow197 .ow197-st.is-over>i{color:var(--o-late)}
+.fxo .ow197-meter{position:relative;display:block;height:6px;border-radius:3px;background:var(--o-track);margin-top:auto}
+.fxo .ow197-meter u{display:block;height:100%;border-radius:3px;background:var(--o-blue);text-decoration:none}
+.fxo .ow197-st.is-over .ow197-meter u{background:var(--o-late)}
+.fxo .ow197-meter s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--o-ink);text-decoration:none}
+/* jobs moved each day */
+.fxo .ow197-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;height:96px;padding-top:22px;box-sizing:content-box;align-items:end;border-bottom:1px solid var(--o-line)}
+.fxo .ow197 .ow197-barc{position:relative;height:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center;border-radius:6px 6px 0 0}
+.fxo .ow197 .ow197-barc u{display:block;width:min(24px,80%);min-height:2px;border-radius:4px 4px 0 0;background:var(--o-blue);text-decoration:none}
+.fxo .ow197 .ow197-barc.is-zero u{background:var(--o-track)}
+.fxo .ow197 .ow197-barc.is-part u{background:var(--o-s0)}
+.fxo .ow197 .ow197-barc[aria-pressed=true]{background:var(--o-soft)}
+.fxo .ow197 .ow197-barc em{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:var(--o-ink)}
+.fxo .ow197-barx{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font-size:11.5px;font-weight:600;color:var(--o-mut);text-align:center}
+.fxo .ow197 .ow197-read{min-height:19px;font-size:13px;font-weight:600;color:var(--o-ink)}
+.fxo .ow197-people{display:flex;flex-direction:column;gap:6px}
+.fxo .ow197-people div{display:grid;grid-template-columns:minmax(0,38%) 1fr auto;gap:8px;align-items:center;font-size:13.5px;font-weight:600}
+.fxo .ow197-people i{display:block;height:8px;border-radius:4px;background:var(--o-track)}
+.fxo .ow197-people u{display:block;height:100%;border-radius:4px;background:var(--o-blue);text-decoration:none}
+.fxo .ow197-people b{font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+/* projects */
+.fxo .ow197-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.fxo .ow197-pj{border:1px solid var(--o-line);border-radius:12px;background:var(--o-card);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fxo .ow197 .ow197-ph{display:flex;align-items:center;gap:10px;width:100%}
+.fxo .ow197 .ow197-ph .ow197-t b{font-size:15.5px;font-weight:750;line-height:1.25}
+.fxo .ow197 .ow197-ph .ow197-t small{font-size:13.5px;font-weight:600}
+.fxo .ow197 .ow197-mark{width:auto;min-width:34px;max-width:84px;height:30px;padding:3px 6px;border-radius:7px;border:1px solid var(--o-line);font-size:13px}
+.fxo .ow197 .ow197-mark img{height:100%;width:auto;max-width:72px;object-fit:contain;display:block}
+.fxo .ow197-split{display:flex;gap:2px;height:8px;width:100%}
+.fxo .ow197-split i{min-width:4px;border-radius:2px}
+.fxo .ow197 .s0{background:var(--o-s0)}.fxo .ow197 .s1{background:var(--o-s1)}.fxo .ow197 .s2{background:var(--o-s2)}.fxo .ow197 .s3{background:var(--o-done)}
+.fxo .ow197-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;font-weight:600;color:var(--o-mut)}
+.fxo .ow197-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.fxo .ow197-leg i{width:9px;height:9px;border-radius:2px;flex:none}
+.fxo .ow197-leg b{font-variant-numeric:tabular-nums}
+.fxo .ow197 .ow197-pj details>summary{font-size:13.5px;font-weight:650;color:var(--o-softink);min-height:36px;display:flex;align-items:center}
+.fxo .ow197 .ow197-fl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;width:100%;padding:8px 0;border-top:1px solid var(--o-line)}
+.fxo .ow197 .ow197-fl b{font-size:14px;font-weight:700}
+.fxo .ow197 .ow197-fl>span:not(.ow197-split){font-size:13px;font-weight:600;color:var(--o-mut);white-space:nowrap}
+.fxo .ow197 .ow197-fl .ow197-split{grid-column:1/-1;height:6px}
+.fxo .ow197 .ow197-foot{font-size:12.5px;line-height:1.45}
+/* a list behind a number */
+/* a plain block, so its lines run beside the round close button and the list below it keeps the full width */
+.fxo .ow197.ow197-list{display:block;margin-top:0}
+.fxo .ow197.ow197-list>*+*{margin-top:8px}
+.fxo .ow197.ow197-list h2{margin:10px 0 0}
+.fxo .ow197-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fxo .ow197 .ow197-acts button{border:1px solid var(--o-line);border-radius:10px;padding:8px 14px;background:var(--o-card);font-size:14px;font-weight:650;text-align:center}
+.fxo .ow197-acts span{font-size:13px;font-weight:600;color:var(--o-mut)}
+.fxo .ow197 #ow197-text{width:100%;min-height:180px;border:1px solid var(--o-line);border-radius:10px;padding:10px;color:var(--o-ink);background:var(--o-card);font:inherit;font-size:14px}
+.fxo .ow197 .ow197-empty{padding:14px 12px}
+/* the old report keeps its place below */
+.fxo .ow197-old{margin-top:26px;padding-top:18px;border-top:1px solid var(--fxo-line)}
+@media(hover:hover){.fxo .ow197 button:hover{background:var(--o-soft)}.fxo .ow197 .ow197-st.is-over:hover,.fxo .ow197 .ow197-kpi.is-todo:hover{filter:brightness(.98)}}
+.fxo .ow197 button:focus-visible,.fxo .ow197 summary:focus-visible,.fxo .ow197-spark:focus-visible{outline:3px solid var(--o-blue);outline-offset:1px}
+@media(max-width:760px){
+  .fxo .ow197-cols,.fxo .ow197-pgrid{grid-template-columns:1fr}
+  .fxo .ow197-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.fxo .ow197 .ow197-fig b{font-size:48px}.fxo .ow197-th{width:60px;height:46px}}
+@media print{.fxo .ow197,.fxo .ow197-old-h{display:none!important}}
 </style>
 <style id="st183css">
 /* v183 Find, Today's actions, Project totals, fix lists */
